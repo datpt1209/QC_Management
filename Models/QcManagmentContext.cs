@@ -466,7 +466,7 @@ public partial class QcManagmentContext : DbContext
                .HasForeignKey(d => d.TestType)
                .HasConstraintName("FK_Test_TestType");
 
-        });
+       });
 
         modelBuilder.Entity<TestType>(entity =>
         {
@@ -544,6 +544,17 @@ public partial class QcManagmentContext : DbContext
             // new columns
             entity.Property(e => e.Sample).HasMaxLength(200).HasColumnName("Sample");
             entity.Property(e => e.ReceivedAt).HasColumnType("datetime2").HasColumnName("ReceivedAt");
+
+            // map new ReferenceText column
+            entity.Property(result => result.ReferenceText)
+                .HasMaxLength(500)
+                .HasColumnName("ReferenceText");
+
+            // map new Evaluation column
+            entity.Property(result => result.Evaluation)
+                .HasMaxLength(50)
+                .HasColumnName("Evaluation")
+                .HasDefaultValueSql("('')");
 
 
             // foreign keys (use consistent names)

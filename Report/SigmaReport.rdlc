@@ -41,6 +41,10 @@
           <DataField>Cv</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
+        <Field Name="Grade">
+          <DataField>Grade</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
         <Field Name="Sigma">
           <DataField>Sigma</DataField>
           <rd:TypeName>System.String</rd:TypeName>
@@ -72,64 +76,34 @@
             <TablixBody>
               <TablixColumns>
                 <TablixColumn>
-                  <Width>1in</Width>
+                  <Width>0.49849in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>1in</Width>
+                  <Width>0.55598in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>1in</Width>
+                  <Width>0.67265in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>1in</Width>
+                  <Width>0.49733in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>1in</Width>
+                  <Width>0.71689in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>1in</Width>
+                  <Width>0.9319in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>1in</Width>
+                  <Width>0.45454in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>1in</Width>
+                  <Width>1.3722in</Width>
                 </TablixColumn>
               </TablixColumns>
               <TablixRows>
                 <TablixRow>
-                  <Height>0.25in</Height>
+                  <Height>0.25833in</Height>
                   <TablixCells>
-                    <TablixCell>
-                      <CellContents>
-                        <Textbox Name="Textbox7">
-                          <CanGrow>true</CanGrow>
-                          <KeepTogether>true</KeepTogether>
-                          <Paragraphs>
-                            <Paragraph>
-                              <TextRuns>
-                                <TextRun>
-                                  <Value>Test Name</Value>
-                                  <Style />
-                                </TextRun>
-                              </TextRuns>
-                              <Style />
-                            </Paragraph>
-                          </Paragraphs>
-                          <rd:DefaultName>Textbox7</rd:DefaultName>
-                          <Style>
-                            <Border>
-                              <Color>LightGrey</Color>
-                              <Style>Solid</Style>
-                            </Border>
-                            <PaddingLeft>2pt</PaddingLeft>
-                            <PaddingRight>2pt</PaddingRight>
-                            <PaddingTop>2pt</PaddingTop>
-                            <PaddingBottom>2pt</PaddingBottom>
-                          </Style>
-                        </Textbox>
-                      </CellContents>
-                    </TablixCell>
                     <TablixCell>
                       <CellContents>
                         <Textbox Name="Textbox5">
@@ -140,10 +114,15 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>Level</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Textbox5</rd:DefaultName>
@@ -152,6 +131,7 @@
                               <Color>LightGrey</Color>
                               <Style>Solid</Style>
                             </Border>
+                            <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
                             <PaddingTop>2pt</PaddingTop>
@@ -169,11 +149,16 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>Tea</Value>
-                                  <Style />
+                                  <Value>Tea (%)</Value>
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Textbox9</rd:DefaultName>
@@ -182,6 +167,7 @@
                               <Color>LightGrey</Color>
                               <Style>Solid</Style>
                             </Border>
+                            <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
                             <PaddingTop>2pt</PaddingTop>
@@ -199,11 +185,16 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>Bias</Value>
-                                  <Style />
+                                  <Value>Bias (%)</Value>
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Textbox11</rd:DefaultName>
@@ -212,6 +203,7 @@
                               <Color>LightGrey</Color>
                               <Style>Solid</Style>
                             </Border>
+                            <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
                             <PaddingTop>2pt</PaddingTop>
@@ -229,11 +221,16 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>Cv</Value>
-                                  <Style />
+                                  <Value>Cv (%)</Value>
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Textbox13</rd:DefaultName>
@@ -242,6 +239,7 @@
                               <Color>LightGrey</Color>
                               <Style>Solid</Style>
                             </Border>
+                            <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
                             <PaddingTop>2pt</PaddingTop>
@@ -260,10 +258,15 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>Sigma</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Textbox15</rd:DefaultName>
@@ -272,6 +275,43 @@
                               <Color>LightGrey</Color>
                               <Style>Solid</Style>
                             </Border>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox3">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Đánh giá</Value>
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox3</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
                             <PaddingTop>2pt</PaddingTop>
@@ -290,10 +330,15 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>Qgi</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Textbox19</rd:DefaultName>
@@ -302,6 +347,7 @@
                               <Color>LightGrey</Color>
                               <Style>Solid</Style>
                             </Border>
+                            <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
                             <PaddingTop>2pt</PaddingTop>
@@ -320,10 +366,15 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>Qc Rules</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Textbox17</rd:DefaultName>
@@ -332,6 +383,7 @@
                               <Color>LightGrey</Color>
                               <Style>Solid</Style>
                             </Border>
+                            <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
                             <PaddingTop>2pt</PaddingTop>
@@ -347,36 +399,6 @@
                   <TablixCells>
                     <TablixCell>
                       <CellContents>
-                        <Textbox Name="TestName">
-                          <CanGrow>true</CanGrow>
-                          <KeepTogether>true</KeepTogether>
-                          <Paragraphs>
-                            <Paragraph>
-                              <TextRuns>
-                                <TextRun>
-                                  <Value>=Fields!TestName.Value</Value>
-                                  <Style />
-                                </TextRun>
-                              </TextRuns>
-                              <Style />
-                            </Paragraph>
-                          </Paragraphs>
-                          <rd:DefaultName>TestName</rd:DefaultName>
-                          <Style>
-                            <Border>
-                              <Color>LightGrey</Color>
-                              <Style>Solid</Style>
-                            </Border>
-                            <PaddingLeft>2pt</PaddingLeft>
-                            <PaddingRight>2pt</PaddingRight>
-                            <PaddingTop>2pt</PaddingTop>
-                            <PaddingBottom>2pt</PaddingBottom>
-                          </Style>
-                        </Textbox>
-                      </CellContents>
-                    </TablixCell>
-                    <TablixCell>
-                      <CellContents>
                         <Textbox Name="Level">
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
@@ -385,10 +407,14 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!Level.Value</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Level</rd:DefaultName>
@@ -397,6 +423,7 @@
                               <Color>LightGrey</Color>
                               <Style>Solid</Style>
                             </Border>
+                            <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
                             <PaddingTop>2pt</PaddingTop>
@@ -415,10 +442,14 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!Tea.Value</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Tea</rd:DefaultName>
@@ -445,10 +476,14 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!Bias.Value</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Bias</rd:DefaultName>
@@ -475,10 +510,14 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!Cv.Value</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Cv</rd:DefaultName>
@@ -505,13 +544,51 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!Sigma.Value</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Sigma</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Grade">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Grade.Value</Value>
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Left</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Grade</rd:DefaultName>
                           <Style>
                             <Border>
                               <Color>LightGrey</Color>
@@ -535,10 +612,14 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!Qgi.Value</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Qgi</rd:DefaultName>
@@ -565,10 +646,14 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!QcRules.Value</Value>
-                                  <Style />
+                                  <Style>
+                                    <FontFamily>times New Roman</FontFamily>
+                                  </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Left</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>QcRules</rd:DefaultName>
@@ -583,7 +668,6 @@
                             <PaddingBottom>2pt</PaddingBottom>
                           </Style>
                         </Textbox>
-                        <rd:Selected>true</rd:Selected>
                       </CellContents>
                     </TablixCell>
                   </TablixCells>
@@ -605,18 +689,189 @@
             <TablixRowHierarchy>
               <TablixMembers>
                 <TablixMember>
-                  <KeepWithGroup>After</KeepWithGroup>
+                  <TablixHeader>
+                    <Size>0.31759in</Size>
+                    <CellContents>
+                      <Textbox Name="Textbox14">
+                        <CanGrow>true</CanGrow>
+                        <KeepTogether>true</KeepTogether>
+                        <Paragraphs>
+                          <Paragraph>
+                            <TextRuns>
+                              <TextRun>
+                                <Value>STT</Value>
+                                <Style>
+                                  <FontFamily>times New Roman</FontFamily>
+                                  <FontWeight>Bold</FontWeight>
+                                </Style>
+                              </TextRun>
+                            </TextRuns>
+                            <Style>
+                              <TextAlign>Center</TextAlign>
+                            </Style>
+                          </Paragraph>
+                        </Paragraphs>
+                        <rd:DefaultName>Textbox14</rd:DefaultName>
+                        <Style>
+                          <Border>
+                            <Color>LightGrey</Color>
+                            <Style>Solid</Style>
+                          </Border>
+                          <VerticalAlign>Middle</VerticalAlign>
+                          <PaddingLeft>2pt</PaddingLeft>
+                          <PaddingRight>2pt</PaddingRight>
+                          <PaddingTop>2pt</PaddingTop>
+                          <PaddingBottom>2pt</PaddingBottom>
+                        </Style>
+                      </Textbox>
+                    </CellContents>
+                  </TablixHeader>
+                  <TablixMembers>
+                    <TablixMember>
+                      <TablixHeader>
+                        <Size>1.18922in</Size>
+                        <CellContents>
+                          <Textbox Name="Textbox8">
+                            <CanGrow>true</CanGrow>
+                            <KeepTogether>true</KeepTogether>
+                            <Paragraphs>
+                              <Paragraph>
+                                <TextRuns>
+                                  <TextRun>
+                                    <Value>Tên Xét nghiệm</Value>
+                                    <Style>
+                                      <FontFamily>times New Roman</FontFamily>
+                                      <FontWeight>Bold</FontWeight>
+                                    </Style>
+                                  </TextRun>
+                                </TextRuns>
+                                <Style>
+                                  <TextAlign>Center</TextAlign>
+                                </Style>
+                              </Paragraph>
+                            </Paragraphs>
+                            <rd:DefaultName>Textbox8</rd:DefaultName>
+                            <Style>
+                              <Border>
+                                <Color>LightGrey</Color>
+                                <Style>Solid</Style>
+                              </Border>
+                              <VerticalAlign>Middle</VerticalAlign>
+                              <PaddingLeft>2pt</PaddingLeft>
+                              <PaddingRight>2pt</PaddingRight>
+                              <PaddingTop>2pt</PaddingTop>
+                              <PaddingBottom>2pt</PaddingBottom>
+                            </Style>
+                          </Textbox>
+                        </CellContents>
+                      </TablixHeader>
+                      <TablixMembers>
+                        <TablixMember />
+                      </TablixMembers>
+                    </TablixMember>
+                  </TablixMembers>
                 </TablixMember>
                 <TablixMember>
-                  <Group Name="Details" />
+                  <Group Name="TestGroup">
+                    <GroupExpressions>
+                      <GroupExpression>=Fields!TestName.Value</GroupExpression>
+                    </GroupExpressions>
+                  </Group>
+                  <SortExpressions>
+                    <SortExpression>
+                      <Value>=Fields!Level.Value</Value>
+                    </SortExpression>
+                  </SortExpressions>
+                  <TablixHeader>
+                    <Size>0.31759in</Size>
+                    <CellContents>
+                      <Textbox Name="Textbox16">
+                        <CanGrow>true</CanGrow>
+                        <KeepTogether>true</KeepTogether>
+                        <Paragraphs>
+                          <Paragraph>
+                            <TextRuns>
+                              <TextRun>
+                                <Value>= RunningValue(Fields!TestName.Value, CountDistinct, Nothing)</Value>
+                                <Style>
+                                  <FontFamily>times New Roman</FontFamily>
+                                </Style>
+                              </TextRun>
+                            </TextRuns>
+                            <Style>
+                              <TextAlign>Center</TextAlign>
+                            </Style>
+                          </Paragraph>
+                        </Paragraphs>
+                        <rd:DefaultName>Textbox16</rd:DefaultName>
+                        <Style>
+                          <Border>
+                            <Color>LightGrey</Color>
+                            <Style>Solid</Style>
+                          </Border>
+                          <VerticalAlign>Middle</VerticalAlign>
+                          <PaddingLeft>2pt</PaddingLeft>
+                          <PaddingRight>2pt</PaddingRight>
+                          <PaddingTop>2pt</PaddingTop>
+                          <PaddingBottom>2pt</PaddingBottom>
+                        </Style>
+                      </Textbox>
+                    </CellContents>
+                  </TablixHeader>
+                  <TablixMembers>
+                    <TablixMember>
+                      <TablixHeader>
+                        <Size>1.18922in</Size>
+                        <CellContents>
+                          <Textbox Name="TestName1">
+                            <CanGrow>true</CanGrow>
+                            <KeepTogether>true</KeepTogether>
+                            <Paragraphs>
+                              <Paragraph>
+                                <TextRuns>
+                                  <TextRun>
+                                    <Value>=Fields!TestName.Value</Value>
+                                    <Style>
+                                      <FontFamily>times New Roman</FontFamily>
+                                    </Style>
+                                  </TextRun>
+                                </TextRuns>
+                                <Style>
+                                  <TextAlign>Left</TextAlign>
+                                </Style>
+                              </Paragraph>
+                            </Paragraphs>
+                            <rd:DefaultName>TestName1</rd:DefaultName>
+                            <Style>
+                              <Border>
+                                <Color>LightGrey</Color>
+                                <Style>Solid</Style>
+                              </Border>
+                              <VerticalAlign>Middle</VerticalAlign>
+                              <PaddingLeft>2pt</PaddingLeft>
+                              <PaddingRight>2pt</PaddingRight>
+                              <PaddingTop>2pt</PaddingTop>
+                              <PaddingBottom>2pt</PaddingBottom>
+                            </Style>
+                          </Textbox>
+                        </CellContents>
+                      </TablixHeader>
+                      <TablixMembers>
+                        <TablixMember>
+                          <Group Name="Details" />
+                        </TablixMember>
+                      </TablixMembers>
+                    </TablixMember>
+                  </TablixMembers>
                 </TablixMember>
               </TablixMembers>
             </TablixRowHierarchy>
+            <RepeatRowHeaders>true</RepeatRowHeaders>
             <DataSetName>DataSet1</DataSetName>
-            <Top>0.57167in</Top>
-            <Left>0.93in</Left>
-            <Height>0.5in</Height>
-            <Width>8in</Width>
+            <Top>0.21394in</Top>
+            <Left>0.47802in</Left>
+            <Height>0.50833in</Height>
+            <Width>7.20676in</Width>
             <Style>
               <Border>
                 <Style>None</Style>
@@ -624,15 +879,424 @@
             </Style>
           </Tablix>
         </ReportItems>
-        <Height>2in</Height>
+        <Height>2.21761cm</Height>
         <Style />
       </Body>
-      <Width>8.93in</Width>
+      <Width>20.96102cm</Width>
       <Page>
-        <LeftMargin>1in</LeftMargin>
-        <RightMargin>1in</RightMargin>
-        <TopMargin>1in</TopMargin>
-        <BottomMargin>1in</BottomMargin>
+        <PageHeader>
+          <Height>3.53458cm</Height>
+          <PrintOnFirstPage>true</PrintOnFirstPage>
+          <PrintOnLastPage>true</PrintOnLastPage>
+          <ReportItems>
+            <Rectangle Name="Rectangle1">
+              <ReportItems>
+                <Textbox Name="Textbox29">
+                  <CanGrow>true</CanGrow>
+                  <KeepTogether>true</KeepTogether>
+                  <Paragraphs>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>BỆNH VIỆN TRIỀU AN</Value>
+                          <Style>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontSize>11pt</FontSize>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Center</TextAlign>
+                      </Style>
+                    </Paragraph>
+                  </Paragraphs>
+                  <rd:DefaultName>Textbox1</rd:DefaultName>
+                  <Top>0cm</Top>
+                  <Left>2.83281cm</Left>
+                  <Height>0.6cm</Height>
+                  <Width>10.62879cm</Width>
+                  <Style>
+                    <Border>
+                      <Style>Solid</Style>
+                    </Border>
+                    <VerticalAlign>Middle</VerticalAlign>
+                    <PaddingLeft>2pt</PaddingLeft>
+                    <PaddingRight>2pt</PaddingRight>
+                    <PaddingTop>2pt</PaddingTop>
+                    <PaddingBottom>2pt</PaddingBottom>
+                  </Style>
+                </Textbox>
+                <Textbox Name="Textbox165">
+                  <CanGrow>true</CanGrow>
+                  <KeepTogether>true</KeepTogether>
+                  <Paragraphs>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>BÁO CÁO KẾT QUẢ SIX SIGMA</Value>
+                          <Style>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontSize>18pt</FontSize>
+                            <FontWeight>Bold</FontWeight>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Center</TextAlign>
+                      </Style>
+                    </Paragraph>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>=Parameters!Period.Value</Value>
+                          <Style>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontSize>15pt</FontSize>
+                            <FontWeight>Bold</FontWeight>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Center</TextAlign>
+                      </Style>
+                    </Paragraph>
+                  </Paragraphs>
+                  <rd:DefaultName>Textbox163</rd:DefaultName>
+                  <Top>0.6cm</Top>
+                  <Left>2.83281cm</Left>
+                  <Height>1.6cm</Height>
+                  <Width>10.62879cm</Width>
+                  <ZIndex>1</ZIndex>
+                  <Style>
+                    <Border>
+                      <Style>None</Style>
+                    </Border>
+                    <LeftBorder>
+                      <Style>Solid</Style>
+                    </LeftBorder>
+                    <VerticalAlign>Middle</VerticalAlign>
+                    <PaddingLeft>2pt</PaddingLeft>
+                    <PaddingRight>2pt</PaddingRight>
+                    <PaddingTop>2pt</PaddingTop>
+                    <PaddingBottom>2pt</PaddingBottom>
+                  </Style>
+                </Textbox>
+                <Textbox Name="Textbox30">
+                  <CanGrow>true</CanGrow>
+                  <KeepTogether>true</KeepTogether>
+                  <Paragraphs>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>Mã số: </Value>
+                          <Style>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontSize>11pt</FontSize>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Left</TextAlign>
+                      </Style>
+                    </Paragraph>
+                  </Paragraphs>
+                  <rd:DefaultName>Textbox4</rd:DefaultName>
+                  <Top>0cm</Top>
+                  <Left>13.46161cm</Left>
+                  <Height>0.6cm</Height>
+                  <Width>4.63991cm</Width>
+                  <ZIndex>2</ZIndex>
+                  <Style>
+                    <Border>
+                      <Style>Solid</Style>
+                    </Border>
+                    <VerticalAlign>Middle</VerticalAlign>
+                    <PaddingLeft>2pt</PaddingLeft>
+                    <PaddingRight>2pt</PaddingRight>
+                    <PaddingTop>2pt</PaddingTop>
+                    <PaddingBottom>2pt</PaddingBottom>
+                  </Style>
+                </Textbox>
+                <Textbox Name="Textbox31">
+                  <CanGrow>true</CanGrow>
+                  <KeepTogether>true</KeepTogether>
+                  <Paragraphs>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>Phiên bản:</Value>
+                          <Style>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontSize>11pt</FontSize>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Left</TextAlign>
+                      </Style>
+                    </Paragraph>
+                  </Paragraphs>
+                  <rd:DefaultName>Textbox4</rd:DefaultName>
+                  <Top>0.6cm</Top>
+                  <Left>13.46161cm</Left>
+                  <Height>0.8cm</Height>
+                  <Width>4.63991cm</Width>
+                  <ZIndex>3</ZIndex>
+                  <Style>
+                    <Border>
+                      <Style>Solid</Style>
+                    </Border>
+                    <VerticalAlign>Middle</VerticalAlign>
+                    <PaddingLeft>2pt</PaddingLeft>
+                    <PaddingRight>2pt</PaddingRight>
+                    <PaddingTop>2pt</PaddingTop>
+                    <PaddingBottom>2pt</PaddingBottom>
+                  </Style>
+                </Textbox>
+                <Textbox Name="Textbox33">
+                  <CanGrow>true</CanGrow>
+                  <KeepTogether>true</KeepTogether>
+                  <Paragraphs>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>Hiệu lực:</Value>
+                          <Style>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontSize>11pt</FontSize>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Left</TextAlign>
+                      </Style>
+                    </Paragraph>
+                  </Paragraphs>
+                  <rd:DefaultName>Textbox4</rd:DefaultName>
+                  <Top>1.4cm</Top>
+                  <Left>13.46161cm</Left>
+                  <Height>0.8cm</Height>
+                  <Width>4.63991cm</Width>
+                  <ZIndex>4</ZIndex>
+                  <Style>
+                    <Border>
+                      <Style>Solid</Style>
+                    </Border>
+                    <VerticalAlign>Middle</VerticalAlign>
+                    <PaddingLeft>2pt</PaddingLeft>
+                    <PaddingRight>2pt</PaddingRight>
+                    <PaddingTop>2pt</PaddingTop>
+                    <PaddingBottom>2pt</PaddingBottom>
+                  </Style>
+                </Textbox>
+                <Textbox Name="Textbox34">
+                  <CanGrow>true</CanGrow>
+                  <KeepTogether>true</KeepTogether>
+                  <Paragraphs>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>= "Số trang: " &amp; Globals!OverallTotalPages</Value>
+                          <Style>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontSize>11pt</FontSize>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Left</TextAlign>
+                      </Style>
+                    </Paragraph>
+                  </Paragraphs>
+                  <rd:DefaultName>Textbox4</rd:DefaultName>
+                  <Top>2.2cm</Top>
+                  <Left>13.46161cm</Left>
+                  <Height>0.6cm</Height>
+                  <Width>4.63991cm</Width>
+                  <ZIndex>5</ZIndex>
+                  <Style>
+                    <Border>
+                      <Style>Solid</Style>
+                    </Border>
+                    <VerticalAlign>Middle</VerticalAlign>
+                    <PaddingLeft>2pt</PaddingLeft>
+                    <PaddingRight>2pt</PaddingRight>
+                    <PaddingTop>2pt</PaddingTop>
+                    <PaddingBottom>2pt</PaddingBottom>
+                  </Style>
+                </Textbox>
+                <Image Name="Image3">
+                  <Source>Embedded</Source>
+                  <Value>LOgoBV</Value>
+                  <Sizing>FitProportional</Sizing>
+                  <Top>0.44333cm</Top>
+                  <Left>0.50633cm</Left>
+                  <Height>1.93506cm</Height>
+                  <Width>1.82373cm</Width>
+                  <ZIndex>6</ZIndex>
+                  <Style>
+                    <Border>
+                      <Style>None</Style>
+                    </Border>
+                  </Style>
+                </Image>
+                <Textbox Name="Textbox166">
+                  <CanGrow>true</CanGrow>
+                  <KeepTogether>true</KeepTogether>
+                  <Paragraphs>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>Thiết bị: </Value>
+                          <Style>
+                            <FontStyle>Italic</FontStyle>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontWeight>Bold</FontWeight>
+                          </Style>
+                        </TextRun>
+                        <TextRun>
+                          <Value>=Parameters!DeviceName.Value</Value>
+                          <Style>
+                            <FontStyle>Italic</FontStyle>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontWeight>Bold</FontWeight>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Center</TextAlign>
+                      </Style>
+                    </Paragraph>
+                  </Paragraphs>
+                  <rd:DefaultName>Textbox164</rd:DefaultName>
+                  <Top>2.2cm</Top>
+                  <Left>2.83281cm</Left>
+                  <Height>0.6cm</Height>
+                  <Width>10.62879cm</Width>
+                  <ZIndex>7</ZIndex>
+                  <Style>
+                    <Border>
+                      <Style>None</Style>
+                    </Border>
+                    <LeftBorder>
+                      <Style>Solid</Style>
+                    </LeftBorder>
+                    <PaddingLeft>2pt</PaddingLeft>
+                    <PaddingRight>2pt</PaddingRight>
+                    <PaddingTop>2pt</PaddingTop>
+                    <PaddingBottom>2pt</PaddingBottom>
+                  </Style>
+                </Textbox>
+              </ReportItems>
+              <KeepTogether>true</KeepTogether>
+              <Top>0.66402cm</Top>
+              <Left>1.41783cm</Left>
+              <Height>2.80001cm</Height>
+              <Width>18.10152cm</Width>
+              <Style>
+                <Border>
+                  <Style>Solid</Style>
+                </Border>
+              </Style>
+            </Rectangle>
+          </ReportItems>
+          <Style>
+            <Border>
+              <Style>None</Style>
+            </Border>
+          </Style>
+        </PageHeader>
+        <PageFooter>
+          <Height>1.60867cm</Height>
+          <PrintOnFirstPage>true</PrintOnFirstPage>
+          <PrintOnLastPage>true</PrintOnLastPage>
+          <ReportItems>
+            <Textbox Name="Textbox12">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>Người phụ trách: Phan Tiến Đạt</Value>
+                      <Style>
+                        <FontStyle>Italic</FontStyle>
+                        <FontFamily>times New Roman</FontFamily>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Left</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>Textbox11</rd:DefaultName>
+              <Top>0.43378cm</Top>
+              <Left>0.9115cm</Left>
+              <Height>0.70583cm</Height>
+              <Width>6.2465cm</Width>
+              <Style>
+                <Border>
+                  <Style>None</Style>
+                </Border>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+            <Textbox Name="PageNumber">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>Trang:</Value>
+                      <Style>
+                        <FontStyle>Italic</FontStyle>
+                        <FontFamily>times New Roman</FontFamily>
+                      </Style>
+                    </TextRun>
+                    <TextRun>
+                      <Value>=Globals!PageNumber</Value>
+                      <Style>
+                        <FontStyle>Italic</FontStyle>
+                        <FontFamily>times New Roman</FontFamily>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style />
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>PageNumber</rd:DefaultName>
+              <Top>0.43378cm</Top>
+              <Left>17.66087cm</Left>
+              <Height>0.74111cm</Height>
+              <Width>1.85848cm</Width>
+              <ZIndex>1</ZIndex>
+              <Style>
+                <Border>
+                  <Style>None</Style>
+                </Border>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+          </ReportItems>
+          <Style>
+            <Border>
+              <Style>None</Style>
+            </Border>
+          </Style>
+        </PageFooter>
+        <PageHeight>29.7cm</PageHeight>
+        <PageWidth>21cm</PageWidth>
+        <RightMargin>0cm</RightMargin>
+        <TopMargin>0cm</TopMargin>
+        <ColumnSpacing>1.27cm</ColumnSpacing>
         <Style />
       </Page>
     </ReportSection>
@@ -674,6 +1338,16 @@
       </CellDefinitions>
     </GridLayoutDefinition>
   </ReportParametersLayout>
-  <rd:ReportUnitType>Inch</rd:ReportUnitType>
+  <EmbeddedImages>
+    <EmbeddedImage Name="LOgoBV">
+      <MIMEType>image/png</MIMEType>
+      <ImageData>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</ImageData>
+    </EmbeddedImage>
+  </EmbeddedImages>
+  <rd:ReportUnitType>Cm</rd:ReportUnitType>
   <rd:ReportID>e9df898b-b304-4efd-9cb6-f9f460ff23fa</rd:ReportID>
 </Report>

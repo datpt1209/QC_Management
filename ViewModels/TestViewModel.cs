@@ -81,6 +81,7 @@ namespace QC_Management.ViewModels
                     ParameterName = SelectedItem.ParameterName;
                     TEaPercent = SelectedItem.TEaPercent;
                     OnlineNumber = SelectedItem.OnlineNumber;
+                    ExternalParameter = SelectedItem.ExternalParameter;
 
                     // simple integer check per requirement
                     IsQualitative = SelectedItem.TestType == 1;
@@ -148,8 +149,9 @@ namespace QC_Management.ViewModels
         private string _ParameterName;
         public string ParameterName { get => _ParameterName; set { _ParameterName = value; OnPropertyChanged(); } }
 
-
-
+        // Ngoại kiểm
+        private string _ExternalParameter;
+        public string ExternalParameter { get => _ExternalParameter; set { _ExternalParameter = value; OnPropertyChanged(); } }
         // fields
         private int? QualitativeTypeId;
         private int? QuantitativeTypeId;
@@ -268,8 +270,10 @@ namespace QC_Management.ViewModels
                     SelectedItem.IdCategory != SelectedCategoryByTest?.Id ||
                     SelectedItem.TestType != SelectedTestType?.Id ||
                     (SelectedItem.ParameterName ?? "") != (ParameterName ?? "") ||
+                    (SelectedItem.ExternalParameter ?? "") != (ExternalParameter ?? "") ||
                     SelectedItem.TEaPercent != TEaPercent ||
                     SelectedItem.OnlineNumber != OnlineNumber;
+
 
                 return changed;
             }, (p) =>
@@ -286,6 +290,7 @@ namespace QC_Management.ViewModels
                 testEditor.IdCategory = SelectedCategoryByTest.Id;
                 testEditor.TestType = IsQualitative ? QualitativeTypeId : QuantitativeTypeId;
                 testEditor.ParameterName = ParameterName;
+                testEditor.ExternalParameter = ExternalParameter;
                 testEditor.TEaPercent = TEaPercent;
                 testEditor.OnlineNumber = OnlineNumber;
 

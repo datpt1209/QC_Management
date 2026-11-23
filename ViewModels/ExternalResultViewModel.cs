@@ -18,6 +18,7 @@ using System.Data;
 using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using UglyToad.PdfPig;
+using QC_Management.Views;
 
 namespace QC_Management.ViewModels
 {
@@ -57,49 +58,62 @@ namespace QC_Management.ViewModels
         public string Batch { get => _batch; set { _batch = value; OnPropertyChanged(); } }
 
         // DateRun stored and used by models. Keep a DateTime that includes time for binding.
-        private DateTime _dateRun = DateTime.UtcNow;
-        private bool _suppressDateSync;
-        private DateTime _selectedDateTime = DateTime.UtcNow;
+        private DateTime _dateRun = DateTime.Now;
+        private DateTime _selectedDateTime = DateTime.Now;
+        private bool _suppressDateTimeSync;
 
-        // Date+time for UI (bound to DatePicker + TimePicker). Changing this updates DateRun.
+        public DateTime SelectedDate
+        {
+            get => _selectedDateTime.Date;
+            set
+            {
+                var date = value.Date;
+
+                if (_selectedDateTime.Date == date)
+                    return;
+
+                _selectedDateTime = date.Add(
+                    _selectedDateTime.TimeOfDay);
+
+                _dateRun = _selectedDateTime;
+
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SelectedDateTime));
+                OnPropertyChanged(nameof(DateRun));
+            }
+        }
+
         public DateTime SelectedDateTime
         {
             get => _selectedDateTime;
             set
             {
-                if (_selectedDateTime == value) return;
-                _selectedDateTime = value;
-                OnPropertyChanged();
+                if (_selectedDateTime == value)
+                    return;
 
-                if (_suppressDateSync) return;
-                try
-                {
-                    _suppressDateSync = true;
-                    DateRun = _selectedDateTime;
-                }
-                finally { _suppressDateSync = false; }
+                _selectedDateTime = value;
+                _dateRun = value;
+
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SelectedDate));
+                OnPropertyChanged(nameof(DateRun));
             }
         }
 
-        // Existing DateRun. Keep in sync with SelectedDateTime.
         public DateTime DateRun
         {
             get => _dateRun;
             set
             {
-                if (_dateRun == value) return;
-                _dateRun = value;
-                OnPropertyChanged();
+                if (_dateRun == value)
+                    return;
 
-                if (_suppressDateSync) return;
-                try
-                {
-                    _suppressDateSync = true;
-                    // Preserve existing time component from SelectedDateTime if needed
-                    _selectedDateTime = new DateTime(value.Year, value.Month, value.Day, _selectedDateTime.Hour, _selectedDateTime.Minute, _selectedDateTime.Second);
-                    OnPropertyChanged(nameof(SelectedDateTime));
-                }
-                finally { _suppressDateSync = false; }
+                _dateRun = value;
+                _selectedDateTime = value;
+
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SelectedDate));
+                OnPropertyChanged(nameof(SelectedDateTime));
             }
         }
 
@@ -140,10 +154,30 @@ namespace QC_Management.ViewModels
         public ICommand ImportExcelCommand { get; }
         public ICommand ExportCsvCommand { get; }
         public ICommand ImportPdfCommand { get; }
+        public ICommand OpenSavedResultsCommand { get; }
 
         public ExternalResultViewModel()
         {
-            LoadedCommand = new RelayCommand<object>((p) => true, _ => { /* no auto-load */ });
+            var now = DateTime.Now;
+
+            _dateRun = now;
+            _selectedDateTime = now;
+
+            LoadedCommand = new RelayCommand<object>(
+                _ => true,
+                async _ =>
+                {
+                    var currentTime = DateTime.Now;
+
+                    _dateRun = currentTime;
+                    _selectedDateTime = currentTime;
+
+                    OnPropertyChanged(nameof(DateRun));
+                    OnPropertyChanged(nameof(SelectedDate));
+                    OnPropertyChanged(nameof(SelectedDateTime));
+
+                    await LoadLookupsAsync();
+                });
 
             ImportPdfCommand = new RelayCommand<object>((p) => true, (p) => ImportFromPdf());
             LoadTestsCommand = new RelayCommand<object>(
@@ -166,9 +200,14 @@ namespace QC_Management.ViewModels
 
             ImportExcelCommand = new RelayCommand<object>((p) => true, (p) => ImportFromExcel());
 
-          //  ExportCsvCommand = new RelayCommand<object>((p) => NewResults.Any(), (p) => ExportCsv());
+            OpenSavedResultsCommand = new RelayCommand<object>(
+                _ => true,
+                _ => OpenSavedResultsWindow());
+
+            //  ExportCsvCommand = new RelayCommand<object>((p) => NewResults.Any(), (p) => ExportCsv());
 
             // initialize SelectedDateTime to match DateRun
+            _dateRun = DateTime.Now;
             _selectedDateTime = _dateRun;
         }
 
@@ -211,105 +250,221 @@ namespace QC_Management.ViewModels
             @"(?:\s+(?<z>[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?))?\s*$",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        private static readonly Regex PdfQualitativeRowRegex = new(
+            @"^(?<name>.+?)\s+" +
+            @"(?<result>\S+)\s+" +
+            @"(?<reference>.+?\(\s*\d+(?:[.,]\d+)?\s*%\s*\))\s+" +
+            @"(?<score>-?\d+(?:[.,]\d+)?)\s+" +
+            @"(?<conclusion>.+)$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static readonly Regex PdfQualitativeValuesRegex = new(
+            @"^(?<result>\S+)\s+" +
+            @"(?<reference>.+?\(\s*\d+(?:[.,]\d+)?\s*%\s*\))\s+" +
+            @"(?<score>-?\d+(?:[.,]\d+)?)\s+" +
+            @"(?<conclusion>.+)$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
         private void ImportFromPdf()
         {
             try
             {
-                if (SelectedProgram == null)
-                {
-                    MessageBox.Show("Vui lòng chọn Chương trình trước.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                if (!ValidateImportSelection())
                     return;
-                }
 
-                var dlg = new Microsoft.Win32.OpenFileDialog
+                var dialog = new Microsoft.Win32.OpenFileDialog
                 {
                     Filter = "PDF files (*.pdf)|*.pdf",
                     Title = "Chọn file kết quả ngoại kiểm (PDF)"
                 };
-                if (dlg.ShowDialog() != true) return;
 
-                var lines = ReadPdfLines(dlg.FileName);
-                var allTests = DataProvider.Ins.DB.Tests.ToList();
+                if (dialog.ShowDialog() != true)
+                    return;
+
+                var lines = ReadPdfLines(dialog.FileName);
+                var availableTests = LoadTestsForSelectedDevice();
+
+                if (availableTests.Count == 0)
+                {
+                    MessageBox.Show(
+                        "Thiết bị đã chọn chưa được cấu hình xét nghiệm.",
+                        "Thông báo",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
+                    return;
+                }
 
                 NewResults.Clear();
-                var unmatched = new List<string>();
-                int created = 0, parsedLines = 0;
+
+                var unmatchedTests = new List<string>();
+                var created = 0;
+                var parsedLines = 0;
 
                 foreach (var line in lines)
                 {
-                    var match = PdfRowRegex.Match(line);
-
-                    if (!match.Success)
+                    if (string.IsNullOrWhiteSpace(line))
                         continue;
 
-                    parsedLines++;
+                    var quantitativeMatch = PdfRowRegex.Match(line);
 
-                    var rawTest = match.Groups["name"].Value.Trim();
-                    var test = FindMatchingTest(allTests, rawTest);
-
-                    if (test == null)
+                    if (quantitativeMatch.Success)
                     {
-                        unmatched.Add(rawTest);
+                        var testName =
+                            quantitativeMatch.Groups["name"].Value.Trim();
+
+                        var test = FindMatchingTest(
+                            availableTests,
+                            testName);
+
+                        if (test == null)
+                        {
+                            unmatchedTests.Add(testName);
+                            continue;
+                        }
+
+                        parsedLines++;
+
+                        if (NewResults.Any(row =>
+                                row.Model.IdTest == test.Id))
+                        {
+                            continue;
+                        }
+
+                        var quantitativeResult = new ExternalResult
+                        {
+                            ExternalProgramId = SelectedProgram.Id,
+                            ExternalProgram = SelectedProgram,
+                            Batch = Batch,
+                            DateRun = DateRun,
+                            IdDevice = SelectedDevice.Id,
+                            IdDeviceNavigation = SelectedDevice,
+                            IdTest = test.Id,
+                            IdTestNavigation = test,
+                            Sample = SharedSample,
+                            ReceivedAt = SharedReceivedAt,
+                            TempResult =
+                                quantitativeMatch.Groups["res"].Value.Trim(),
+                            ReferenceValue =
+                                ParseNumber(
+                                    quantitativeMatch.Groups["ref"].Value),
+                            SigmaP =
+                                ParseNumber(
+                                    quantitativeMatch.Groups["sigma"].Value)
+                        };
+
+                        quantitativeResult.ApplyReferenceEvaluation();
+
+                        NewResults.Add(
+                            new ExternalResultRow(quantitativeResult));
+
+                        created++;
                         continue;
                     }
 
-                    if (NewResults.Any(row => row.Model.IdTest == test.Id))
+                    if (!TryParseQualitativeRow(
+                            line,
+                            availableTests,
+                            out var qualitativeTest,
+                            out var qualitativeMatch))
+                    {
                         continue;
+                    }
 
-                    var resultText = match.Groups["res"].Value.Trim();
-                    var reference = ParseNumber(match.Groups["ref"].Value);
-                    var sigma = ParseNumber(match.Groups["sigma"].Value);
+                    var matchedQualitativeTest = qualitativeTest!;
 
-                    var model = new ExternalResult
+                    parsedLines++;
+
+                    if (NewResults.Any(row =>
+                            row.Model.IdTest == matchedQualitativeTest.Id))
+                    {
+                        continue;
+                    }
+
+                    var referenceText =
+                        qualitativeMatch!.Groups["reference"].Value.Trim();
+
+                    var qualitativeResult = new ExternalResult
                     {
                         ExternalProgramId = SelectedProgram.Id,
                         ExternalProgram = SelectedProgram,
                         Batch = Batch,
                         DateRun = DateRun,
-                        IdDevice = SelectedDevice?.Id,
+                        IdDevice = SelectedDevice.Id,
                         IdDeviceNavigation = SelectedDevice,
-                        IdTest = test.Id,
-                        IdTestNavigation = test,
+                        IdTest = matchedQualitativeTest.Id,
+                        IdTestNavigation = matchedQualitativeTest,
                         Sample = SharedSample,
                         ReceivedAt = SharedReceivedAt,
-
-                        // Giữ nguyên dạng chuỗi kết quả từ PDF.
-                        // Ví dụ: "33.000".
-                        TempResult = resultText,
-
-                        // Cột "Giá trị ấn định".
-                        ReferenceValue = reference,
-
-                        // Cột "σp".
-                        SigmaP = sigma
+                        TempResult =
+                            qualitativeMatch.Groups["result"].Value.Trim(),
+                        ReferenceText = referenceText,
+                        Evaluation =
+                            qualitativeMatch.Groups["conclusion"].Value.Trim()
                     };
 
-                    // Không lấy Z-score từ PDF.
-                    // Tính lại theo Result, ReferenceValue và SigmaP.
-                    model.ApplyReferenceEvaluation();
+                    qualitativeResult.ApplyReferenceEvaluation();
 
-                    NewResults.Add(new ExternalResultRow(model));
+                    qualitativeResult.ZScore =
+                        ParseNumber(
+                            qualitativeMatch.Groups["score"].Value);
+
+                    NewResults.Add(
+                        new ExternalResultRow(qualitativeResult));
+
                     created++;
                 }
 
                 if (parsedLines == 0)
                 {
-                    MessageBox.Show("Không nhận dạng được dòng dữ liệu nào trong PDF.\n" +
-                                    "File có thể là bản scan (ảnh) hoặc bố cục bảng khác mẫu.",
-                                    "Nhập PDF", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(
+                        "Không nhận dạng được xét nghiệm hợp lệ nào trong PDF.",
+                        "Nhập PDF",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
                     return;
                 }
 
-                var msg = $"Đã nhập {created} dòng từ PDF.";
-                if (unmatched.Any())
-                    msg += $"\nKhông khớp xét nghiệm: {string.Join(", ", unmatched.Distinct().Take(20))}" +
-                           (unmatched.Distinct().Count() > 20 ? " ..." : "");
-                MessageBox.Show(msg, "Nhập PDF", MessageBoxButton.OK,
-                    unmatched.Any() ? MessageBoxImage.Warning : MessageBoxImage.Information);
+                var message =
+                    $"Đã nhập {created} dòng kết quả từ PDF.";
+
+                var distinctUnmatchedTests = unmatchedTests
+                    .Where(testName => !string.IsNullOrWhiteSpace(testName))
+                    .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                    .Take(20)
+                    .ToList();
+
+                if (distinctUnmatchedTests.Count > 0)
+                {
+                    message +=
+                        $"\nKhông khớp xét nghiệm: " +
+                        $"{string.Join(", ", distinctUnmatchedTests)}";
+
+                    var unmatchedCount =
+                        unmatchedTests
+                            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                            .Count();
+
+                    if (unmatchedCount > 20)
+                        message += " ...";
+                }
+
+                MessageBox.Show(
+                    message,
+                    "Nhập PDF",
+                    MessageBoxButton.OK,
+                    distinctUnmatchedTests.Count > 0
+                        ? MessageBoxImage.Warning
+                        : MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Nhập PDF thất bại: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    $"Nhập PDF thất bại: {ex.Message}",
+                    "Lỗi",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -396,10 +551,20 @@ namespace QC_Management.ViewModels
              * Trang được xem là trang dữ liệu nếu có các tiêu đề
              * đặc trưng của bảng VEQAS trong hình.
              */
-            return normalizedText.Contains("thong so") &&
-                   normalizedText.Contains("đon vi đo") &&
-                   normalizedText.Contains("gia tri an đinh") &&
-                   normalizedText.Contains("z-score");
+            var isQuantitativePage =
+                normalizedText.Contains("thong so") &&
+                normalizedText.Contains("đon vi đo") &&
+                normalizedText.Contains("gia tri an đinh") &&
+                normalizedText.Contains("z-score");
+
+            var isQualitativePage =
+                normalizedText.Contains("thong so") &&
+                normalizedText.Contains("ket qua đon vi") &&
+                normalizedText.Contains("gia tri an đinh") &&
+                normalizedText.Contains("điem") &&
+                normalizedText.Contains("ket luan");
+
+            return isQuantitativePage || isQualitativePage;
         }
 
         private static string NormalizePdfText(string value)
@@ -452,17 +617,76 @@ namespace QC_Management.ViewModels
         // Cùng quy tắc khớp với nhập Excel: ưu tiên ParameterName, sau đó Name
         private static Test? FindMatchingTest(List<Test> tests, string raw)
         {
-            return tests.FirstOrDefault(t =>
-            {
-                foreach (var candidate in new[] { t.ParameterName?.Trim(), t.Name?.Trim() })
+            if (string.IsNullOrWhiteSpace(raw))
+                return null;
+
+            var normalizedRaw = raw.Trim();
+            const StringComparison cmp = StringComparison.CurrentCultureIgnoreCase;
+
+            var candidates = tests
+                .Select(test => new
                 {
-                    if (string.IsNullOrWhiteSpace(candidate)) continue;
-                    if (string.Equals(candidate, raw, StringComparison.CurrentCultureIgnoreCase)) return true;
-                    if (candidate.IndexOf(raw, StringComparison.CurrentCultureIgnoreCase) >= 0) return true;
-                    if (raw.IndexOf(candidate, StringComparison.CurrentCultureIgnoreCase) >= 0) return true;
-                }
+                    Test = test,
+                    Value = test.ExternalParameter?.Trim()
+                })
+                .Where(c => !string.IsNullOrWhiteSpace(c.Value))
+                .ToList();
+
+            // Ưu tiên khớp chính xác
+            var exact = candidates.FirstOrDefault(c =>
+                string.Equals(c.Value, normalizedRaw, cmp));
+            if (exact != null)
+                return exact.Test;
+
+            // Sau đó mới khớp một phần, ưu tiên giá trị dài nhất
+            return candidates
+                .OrderByDescending(c => c.Value!.Length)
+                .FirstOrDefault(c =>
+                    c.Value!.IndexOf(normalizedRaw, cmp) >= 0
+                    || normalizedRaw.IndexOf(c.Value, cmp) >= 0)
+                ?.Test;
+        }
+        private bool ValidateImportSelection()
+        {
+            if (SelectedProgram == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn chương trình ngoại kiểm trước.",
+                    "Thông báo",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
                 return false;
-            });
+            }
+
+            if (SelectedDevice == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn thiết bị trước.",
+                    "Thông báo",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        private List<Test> LoadTestsForSelectedDevice()
+        {
+            if (SelectedDevice == null)
+                return new List<Test>();
+
+            return DataProvider.Ins.DB.Tests
+                .AsNoTracking()
+                .Include(test => test.IdUnitTableNavigation)
+                .Where(test =>
+                    test.DeviceTests.Any(deviceTest =>
+                        deviceTest.IdDevice == SelectedDevice.Id))
+                .OrderBy(test => test.Index)
+                .ThenBy(test => test.Name)
+                .ToList();
         }
 
         // Build one row for each test on the selected device
@@ -475,11 +699,7 @@ namespace QC_Management.ViewModels
             {
                 NewResults.Clear();
 
-                var tests = DataProvider.Ins.DB.DeviceTests
-                    .Where(d => d.IdDevice == SelectedDevice.Id)
-                    .Select(d => d.IdTestNavigation)
-                    .OrderBy(t => t.Index)
-                    .ToList();
+                var tests = LoadTestsForSelectedDevice();
 
                 foreach (var test in tests)
                 {
@@ -523,98 +743,233 @@ namespace QC_Management.ViewModels
         {
             if (!NewResults.Any())
             {
-                MessageBox.Show("No results to save.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    "No results to save.",
+                    "Info",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            if (SelectedDevice == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn thiết bị trước khi lưu kết quả ngoại kiểm.",
+                    "Thông báo",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
+            if (SelectedProgram == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn chương trình ngoại kiểm.",
+                    "Thông báo",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
                 return;
             }
 
             try
             {
-                var pairsToSave = new System.Collections.Generic.List<(ExternalResultRow Row, ExternalResult Model)>();
-                var partialRows = new System.Collections.Generic.List<string>();
+                var pairsToSave =
+                    new List<(ExternalResultRow Row, ExternalResult Model)>();
+
+                var partialRows = new List<string>();
 
                 foreach (var row in NewResults)
                 {
-                    var m = row.Model;
-                    bool hasResult = !string.IsNullOrWhiteSpace(m.TempResult);
-                    bool hasReference = !string.IsNullOrWhiteSpace(Convert.ToString(m.ReferenceValue, CultureInfo.InvariantCulture));
+                    var model = row.Model;
+
+                    bool hasResult =
+                        !string.IsNullOrWhiteSpace(model.TempResult);
+
+                    var testType = model.IdTestNavigation?.TestType ?? 0;
+
+                    var isTextEvaluation =
+                        !string.IsNullOrWhiteSpace(model.ReferenceText);
+
+                    bool hasReference = isTextEvaluation
+                        ? !string.IsNullOrWhiteSpace(model.ReferenceText)
+                        : model.ReferenceValue.HasValue;
 
                     if (!hasResult && !hasReference)
                         continue;
-
-                    var testType = m.IdTestNavigation?.TestType ?? 0;
-
+               
                     if (testType == 2)
                     {
-                        bool hasSigma = !string.IsNullOrWhiteSpace(Convert.ToString(m.SigmaP, CultureInfo.InvariantCulture));
-                        bool parsable = double.TryParse(m.TempResult, NumberStyles.Any, CultureInfo.CurrentCulture, out _)
-                                        && double.TryParse(Convert.ToString(m.ReferenceValue, CultureInfo.InvariantCulture), NumberStyles.Any, CultureInfo.CurrentCulture, out _)
-                                        && double.TryParse(Convert.ToString(m.SigmaP, CultureInfo.InvariantCulture), NumberStyles.Any, CultureInfo.CurrentCulture, out var sigma) && Math.Abs(sigma) > double.Epsilon;
+                        bool hasSigma =
+                            !string.IsNullOrWhiteSpace(
+                                Convert.ToString(
+                                    model.SigmaP,
+                                    CultureInfo.InvariantCulture));
+
+                        bool parsable =
+                            double.TryParse(
+                                model.TempResult,
+                                NumberStyles.Any,
+                                CultureInfo.CurrentCulture,
+                                out _)
+                        &&
+                        double.TryParse(
+                            Convert.ToString(
+                                model.ReferenceValue,
+                                CultureInfo.InvariantCulture),
+                            NumberStyles.Any,
+                            CultureInfo.CurrentCulture,
+                            out _)
+                        &&
+                        double.TryParse(
+                            Convert.ToString(
+                                model.SigmaP,
+                                CultureInfo.InvariantCulture),
+                            NumberStyles.Any,
+                            CultureInfo.CurrentCulture,
+                            out var sigma)
+                        &&
+                        Math.Abs(sigma) > double.Epsilon;
 
                         if (hasResult && hasReference && hasSigma && parsable)
-                            pairsToSave.Add((row, m));
+                        {
+                            pairsToSave.Add((row, model));
+                        }
                         else
                         {
-                            var id = $"{row.TestName ?? $"TestId:{m.IdTest}"} ({row.DeviceName ?? $"Device:{m.IdDevice}"})";
-                            partialRows.Add($"{id} - Quantitative requires numeric Result, Reference and non-zero σp");
+                            var rowName =
+                                $"{row.TestName ?? $"TestId:{model.IdTest}"} " +
+                                $"({row.DeviceName ?? $"Device:{model.IdDevice}"})";
+
+                            partialRows.Add(
+                                $"{rowName} - " +
+                                "Quantitative requires numeric Result, " +
+                                "Reference and non-zero σp");
                         }
                     }
                     else
                     {
                         if (hasResult && hasReference)
-                            pairsToSave.Add((row, m));
+                        {
+                            pairsToSave.Add((row, model));
+                        }
                         else
                         {
-                            var id = $"{row.TestName ?? $"TestId:{m.IdTest}"} ({row.DeviceName ?? $"Device:{m.IdDevice}"})";
-                            partialRows.Add($"{id} - Qualitative requires both Result and Reference text");
+                            var rowName =
+                                $"{row.TestName ?? $"TestId:{model.IdTest}"} " +
+                                $"({row.DeviceName ?? $"Device:{model.IdDevice}"})";
+
+                            partialRows.Add(
+                                $"{rowName} - " +
+                                "Qualitative requires both Result and Reference text");
                         }
                     }
                 }
 
                 if (partialRows.Any())
                 {
-                    MessageBox.Show($"Cannot save. The following rows are missing or invalid and must be completed or cleared before saving:\n\n{string.Join("\n", partialRows)}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(
+                        "Cannot save. The following rows are missing or invalid " +
+                        "and must be completed or cleared before saving:\n\n" +
+                        string.Join("\n", partialRows),
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+
                     return;
                 }
 
                 if (!pairsToSave.Any())
                 {
-                    MessageBox.Show("No results to save.", "Information", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(
+                        "No results to save.",
+                        "Information",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+
                     return;
                 }
 
                 using var db = new QcManagmentContext();
 
-                var models = pairsToSave.Select(p =>
-                {
-                    var mm = p.Model;
+                /*
+                 * Tạo DataTable trước khi detach navigation properties.
+                 * Nếu tạo sau khi IdTestNavigation bị gán null,
+                 * report sẽ mất tên xét nghiệm và đơn vị.
+                 */
+                var reportResults = pairsToSave
+                    .Select(pair => pair.Model)
+                    .Where(model => model.IdDevice == SelectedDevice.Id)
+                    .ToList();
 
-                    mm.EvaluatedBy = UserManager.Instance?.CurrentUser?.DisplayName;
-                    mm.ResultSavedAt = DateTime.UtcNow;
+                var reportTable =
+                    ExternalResultReportWindow.CreateReportTable(
+                        reportResults,
+                        SelectedProgram.Name,
+                        SelectedDevice.Name,
+                        Batch ?? string.Empty);
 
-                    // Recompute evaluation while navigation props still present
-                    mm.ApplyReferenceEvaluation();
+                var models = pairsToSave
+                    .Select(pair =>
+                    {
+                        var model = pair.Model;
 
-                    // detach nav props
-                    mm.ExternalProgram = default!;
-                    mm.IdDeviceNavigation = null;
-                    mm.IdTestNavigation = default!;
+                        model.EvaluatedBy =
+                            UserManager.Instance
+                                ?.CurrentUser
+                                ?.DisplayName;
 
-                    return mm;
-                }).ToList();
+                        model.ResultSavedAt = DateTime.UtcNow;
+
+                        // Tính lại đánh giá khi navigation properties vẫn còn.
+                        model.ApplyReferenceEvaluation();
+
+                        /*
+                         * Chỉ detach sau khi đã tạo reportTable.
+                         */
+                        model.ExternalProgram = default!;
+                        model.IdDeviceNavigation = null;
+                        model.IdTestNavigation = default!;
+
+                        return model;
+                    })
+                    .ToList();
 
                 db.ExternalResults.AddRange(models);
+
                 await db.SaveChangesAsync();
 
-                foreach (var p in pairsToSave.ToList())
+                if (reportTable.Rows.Count > 0)
                 {
-                    NewResults.Remove(p.Row);
+                    var reportWindow = new ExternalResultReportWindow
+                    {
+                        Owner = Application.Current.Windows
+                            .OfType<Window>()
+                            .FirstOrDefault(window => window.IsActive)
+                    };
+
+                    reportWindow.LoadReport(reportTable);
+                    reportWindow.ShowDialog();
                 }
 
-                MessageBox.Show("External results saved successfully.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                foreach (var pair in pairsToSave)
+                    NewResults.Remove(pair.Row);
+
+                MessageBox.Show(
+                    "External results saved successfully.",
+                    "Success",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Save failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    $"Save failed: {ex.Message}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -680,89 +1035,123 @@ namespace QC_Management.ViewModels
         {
             try
             {
-                if (SelectedProgram == null)
-                {
-                    MessageBox.Show("Please select Program first.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                if (!ValidateImportSelection())
                     return;
-                }
 
-                var dlg = new Microsoft.Win32.OpenFileDialog
+                var dialog = new Microsoft.Win32.OpenFileDialog
                 {
                     Filter = "Excel files (*.xlsx;*.xls)|*.xlsx;*.xls",
                     Title = "Select Excel file"
                 };
 
-                if (dlg.ShowDialog() != true)
+                if (dialog.ShowDialog() != true)
                     return;
 
-                var file = dlg.FileName;
-                System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+                Encoding.RegisterProvider(
+                    System.Text.CodePagesEncodingProvider.Instance);
 
-                using var stream = System.IO.File.Open(file, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite);
-                using var reader = ExcelDataReader.ExcelReaderFactory.CreateReader(stream);
-                var ds = reader.AsDataSet(new ExcelDataReader.ExcelDataSetConfiguration()
-                {
-                    ConfigureDataTable = (_) => new ExcelDataReader.ExcelDataTableConfiguration() { UseHeaderRow = true }
-                });
+                using var stream = File.Open(
+                    dialog.FileName,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.ReadWrite);
 
-                if (ds.Tables.Count == 0)
+                using var reader =
+                    ExcelDataReader.ExcelReaderFactory.CreateReader(stream);
+
+                var dataSet = reader.AsDataSet(
+                    new ExcelDataReader.ExcelDataSetConfiguration
+                    {
+                        ConfigureDataTable = _ =>
+                            new ExcelDataReader.ExcelDataTableConfiguration
+                            {
+                                UseHeaderRow = true
+                            }
+                    });
+
+                if (dataSet.Tables.Count == 0)
                 {
-                    MessageBox.Show("Excel file contains no sheets.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(
+                        "Excel file contains no sheets.",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+
                     return;
                 }
 
-                var table = ds.Tables[0];
+                var table = dataSet.Tables[0];
+                var availableTests = LoadTestsForSelectedDevice();
 
-                // preload tests from DB for matching (include AlinityName if present)
-                var allTests = DataProvider.Ins.DB.Tests.ToList();
+                if (availableTests.Count == 0)
+                {
+                    MessageBox.Show(
+                        "Thiết bị đã chọn chưa được cấu hình xét nghiệm.",
+                        "Thông báo",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
+                    return;
+                }
 
                 NewResults.Clear();
-                var unmatched = new System.Collections.Generic.List<string>();
+
+                var unmatchedTests = new List<string>();
                 var created = 0;
 
-                for (int r = 0; r < table.Rows.Count; r++)
+                for (var rowIndex = 0; rowIndex < table.Rows.Count; rowIndex++)
                 {
-                    var row = table.Rows[r];
-                    // expected headers: A=Thông số, B=Đơn vị đo, C=Kết quả đơn vị, D=Giá trị ấn định, E=σp, F=z-score
-                    var rawTest = row.ItemArray.Length > 0 ? row[0]?.ToString()?.Trim() : null;
-                    var resultCell = row.ItemArray.Length > 2 ? row[2]?.ToString()?.Trim() : null;
-                    var refCell = row.ItemArray.Length > 3 ? row[3]?.ToString()?.Trim() : null;
-                    var sigmaCell = row.ItemArray.Length > 4 ? row[4]?.ToString()?.Trim() : null;
+                    var excelRow = table.Rows[rowIndex];
+
+                    // A: Thông số
+                    // B: Đơn vị đo
+                    // C: Kết quả
+                    // D: Giá trị ấn định
+                    // E: σp
+                    // F: z-score
+                    var rawTest =
+                        excelRow.ItemArray.Length > 0
+                            ? excelRow[0]?.ToString()?.Trim()
+                            : null;
+
+                    var resultText =
+                        excelRow.ItemArray.Length > 2
+                            ? excelRow[2]?.ToString()?.Trim()
+                            : null;
+
+                    var referenceText =
+                        excelRow.ItemArray.Length > 3
+                            ? excelRow[3]?.ToString()?.Trim()
+                            : null;
+
+                    var sigmaText =
+                        excelRow.ItemArray.Length > 4
+                            ? excelRow[4]?.ToString()?.Trim()
+                            : null;
+
+                    var scoreText =
+                        excelRow.ItemArray.Length > 5
+                            ? excelRow[5]?.ToString()?.Trim()
+                            : null;
 
                     if (string.IsNullOrWhiteSpace(rawTest))
                         continue;
 
-                    // find matching Test entity (prefer AlinityName)
-                    var matchedTest = allTests.FirstOrDefault(t =>
-                    {
-                        var al = t.GetType().GetProperty("ParameterName")?.GetValue(t)?.ToString()?.Trim();
-                        if (!string.IsNullOrWhiteSpace(al))
-                        {
-                            if (string.Equals(al, rawTest, StringComparison.CurrentCultureIgnoreCase)) return true;
-                            if (al.IndexOf(rawTest, StringComparison.CurrentCultureIgnoreCase) >= 0) return true;
-                            if (rawTest.IndexOf(al, StringComparison.CurrentCultureIgnoreCase) >= 0) return true;
-                        }
-
-                        var name = t.Name?.Trim();
-                        if (!string.IsNullOrWhiteSpace(name))
-                        {
-                            if (string.Equals(name, rawTest, StringComparison.CurrentCultureIgnoreCase)) return true;
-                            if (name.IndexOf(rawTest, StringComparison.CurrentCultureIgnoreCase) >= 0) return true;
-                            if (rawTest.IndexOf(name, StringComparison.CurrentCultureIgnoreCase) >= 0) return true;
-                        }
-
-                        return false;
-                    });
+                    var matchedTest = FindMatchingTest(
+                        availableTests,
+                        rawTest ?? string.Empty);
 
                     if (matchedTest == null)
                     {
-                        unmatched.Add(rawTest);
+                        unmatchedTests.Add(rawTest);
                         continue;
                     }
 
-                    // avoid duplicates: if NewResults already contains same test id skip (keep first occurrence)
-                    if (NewResults.Any(nr => nr.Model.IdTest == matchedTest.Id))
+                    if (NewResults.Any(row =>
+                            row.Model.IdTest == matchedTest.Id))
+                    {
                         continue;
+                    }
 
                     var model = new ExternalResult
                     {
@@ -770,35 +1159,193 @@ namespace QC_Management.ViewModels
                         ExternalProgram = SelectedProgram,
                         Batch = Batch,
                         DateRun = DateRun,
-                        IdDevice = SelectedDevice?.Id,
+                        IdDevice = SelectedDevice.Id,
                         IdDeviceNavigation = SelectedDevice,
                         IdTest = matchedTest.Id,
                         IdTestNavigation = matchedTest,
                         Sample = SharedSample,
                         ReceivedAt = SharedReceivedAt,
-                        TempResult = resultCell,
-                        ReferenceValue = double.TryParse(refCell, NumberStyles.Any, CultureInfo.CurrentCulture, out var refVal) ? refVal : (double?)null,
-                        SigmaP = double.TryParse(sigmaCell, NumberStyles.Any, CultureInfo.CurrentCulture, out var sigmaVal) ? sigmaVal : (double?)null
+                        TempResult = resultText
                     };
 
-                    // ensure ZScore/status computed
-                    model.ApplyReferenceEvaluation();
+                    if (matchedTest.TestType == 2)
+                    {
+                        // Định lượng.
+                        model.ReferenceValue =
+                            ParseNumber(referenceText);
 
-                    var rowVm = new ExternalResultRow(model);
-                    NewResults.Add(rowVm);
+                        model.SigmaP =
+                            ParseNumber(sigmaText);
+
+                        model.ApplyReferenceEvaluation();
+                    }
+                    else
+                    {
+                        // Định tính.
+                        // Lưu đầy đủ cả phần phần trăm, ví dụ: "8 (83%)".
+                        model.ReferenceText = referenceText;
+
+                        model.ApplyReferenceEvaluation();
+
+                        // Excel có cột z-score/điểm ở cột F.
+                        model.ZScore =
+                            ParseNumber(scoreText);
+
+                        model.Evaluation =
+                            model.IsDefect == true
+                                ? "Không đạt"
+                                : "Đạt";
+                    }
+
+                    NewResults.Add(
+                        new ExternalResultRow(model));
+
                     created++;
                 }
 
-                var msg = $"Imported {created} test rows from Excel.";
-                if (unmatched.Any())
-                    msg += $"\nUnmatched tests: {string.Join(", ", unmatched.Take(20))}" + (unmatched.Count > 20 ? $" (+{unmatched.Count-20} more)" : "");
+                var message =
+                    $"Imported {created} test rows from Excel.";
 
-                MessageBox.Show(msg, "Import Excel", MessageBoxButton.OK, MessageBoxImage.Information);
+                var distinctUnmatchedTests = unmatchedTests
+                    .Where(testName =>
+                        !string.IsNullOrWhiteSpace(testName))
+                    .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                    .Take(20)
+                    .ToList();
+
+                if (distinctUnmatchedTests.Count > 0)
+                {
+                    message +=
+                        $"\nUnmatched tests: " +
+                        $"{string.Join(", ", distinctUnmatchedTests)}";
+
+                    var unmatchedCount = unmatchedTests
+                        .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                        .Count();
+
+                    if (unmatchedCount > 20)
+                        message += " ...";
+                }
+
+                MessageBox.Show(
+                    message,
+                    "Import Excel",
+                    MessageBoxButton.OK,
+                    distinctUnmatchedTests.Count > 0
+                        ? MessageBoxImage.Warning
+                        : MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Import failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    $"Import failed: {ex.Message}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
+        }
+
+        private void OpenSavedResultsWindow()
+        {
+            try
+            {
+                var mainWindow = Application.Current.Windows
+                    .OfType<MainWindow>()
+                    .FirstOrDefault();
+
+                if (mainWindow == null)
+                {
+                    MessageBox.Show(
+                        "Không tìm thấy cửa sổ chính của ứng dụng.",
+                        "Lỗi",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+
+                    return;
+                }
+
+                if (mainWindow.DataContext is not MainViewModel mainViewModel)
+                {
+                    mainViewModel = new MainViewModel();
+                    mainWindow.DataContext = mainViewModel;
+                }
+
+                if (mainViewModel.LoadExternalReviewCommand.CanExecute(null))
+                {
+                    mainViewModel.LoadExternalReviewCommand.Execute(null);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Không thể mở màn hình kết quả ngoại kiểm đã lưu: {ex.Message}",
+                    "Lỗi",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+        private static bool TryParseQualitativeRow(
+            string line,
+            List<Test> tests,
+            out Test? test,
+            out Match? match)
+        {
+            test = tests
+                .SelectMany(currentTest => new[]
+                {
+                    new
+                    {
+                        Test = currentTest,
+                        Name = currentTest.Name?.Trim()
+                    },
+                    new
+                    {
+                        Test = currentTest,
+                        Name = currentTest.ParameterName?.Trim()
+                    }
+                })
+                .Where(candidate =>
+                    !string.IsNullOrWhiteSpace(candidate.Name) &&
+                    line.StartsWith(
+                        candidate.Name + " ",
+                        StringComparison.CurrentCultureIgnoreCase))
+                .OrderByDescending(candidate => candidate.Name!.Length)
+                .Select(candidate => candidate.Test)
+                .FirstOrDefault();
+
+            if (test == null)
+            {
+                match = null;
+                return false;
+            }
+
+            var testName = new[]
+            {
+                test.Name?.Trim(),
+                test.ParameterName?.Trim()
+            }
+            .Where(name =>
+                !string.IsNullOrWhiteSpace(name) &&
+                line.StartsWith(
+                    name + " ",
+                    StringComparison.CurrentCultureIgnoreCase))
+            .OrderByDescending(name => name!.Length)
+            .First();
+
+            var valuesText = line[testName!.Length..].Trim();
+
+            match = PdfQualitativeValuesRegex.Match(valuesText);
+
+            return match.Success;
+        }
+
+        private static string RemovePercentageSuffix(string value)
+        {
+            return Regex.Replace(
+                value?.Trim() ?? string.Empty,
+                @"\s*\([^)]*\)\s*$",
+                string.Empty);
         }
     }
 }

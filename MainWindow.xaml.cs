@@ -15,7 +15,9 @@ namespace QC_Management
         {
             InitializeComponent();
 
-            // Drawer closed by default
+            if (DataContext is not MainViewModel)
+                DataContext = new MainViewModel();
+
             if (NavDrawer != null)
                 NavDrawer.IsLeftDrawerOpen = false;
 

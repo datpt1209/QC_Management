@@ -668,13 +668,13 @@ namespace QC_Management.ViewModels
                 : "Tất cả";
 
         public string TeaText =>
-            $"{Metric.TEaPercent:0.##}%";
+            $"{Metric.TEaPercent:0.##}";
 
         public string BiasText =>
-            $"{Metric.BiasPercent:0.##}% ({Metric.BiasN})";
+            $"{Metric.BiasPercent:0.##} ({Metric.BiasN})";
 
         public string CvText =>
-            $"{Metric.CvPercent:0.##}% ({Metric.CvN})";
+            $"{Metric.CvPercent:0.##} ({Metric.CvN})";
 
         public string SigmaText =>
             Metric.Sigma.ToString("0.##");
@@ -686,34 +686,40 @@ namespace QC_Management.ViewModels
             $"{Metric.PeriodStart:dd/MM/yyyy} - {Metric.PeriodEnd:dd/MM/yyyy}";
 
         public Brush SigmaBrush =>
-            Metric.Sigma >= 5
-                ? new SolidColorBrush(Color.FromRgb(76, 142, 52))
-                : Metric.Sigma >= 4
-                    ? new SolidColorBrush(Color.FromRgb(25, 118, 210))
-                    : Metric.Sigma >= 3
-                        ? new SolidColorBrush(Color.FromRgb(245, 166, 35))
-                        : new SolidColorBrush(Color.FromRgb(214, 40, 40));
+            Metric.Sigma >= 6
+                ? new SolidColorBrush(Color.FromRgb(27, 94, 32))
+                : Metric.Sigma >= 5
+                    ? new SolidColorBrush(Color.FromRgb(76, 142, 52))
+                    : Metric.Sigma >= 4
+                        ? new SolidColorBrush(Color.FromRgb(25, 118, 210))
+                        : Metric.Sigma >= 3
+                            ? new SolidColorBrush(Color.FromRgb(245, 166, 35))
+                            : new SolidColorBrush(Color.FromRgb(214, 40, 40));
 
         public double SigmaBarWidth =>
             Math.Clamp(Metric.Sigma / 6.0 * 100.0, 0, 100);
 
         public Brush GradeBackground =>
-            Metric.Sigma >= 5
-                ? new SolidColorBrush(Color.FromRgb(220, 239, 209))
-                : Metric.Sigma >= 4
-                    ? new SolidColorBrush(Color.FromRgb(190, 224, 255))
-                    : Metric.Sigma >= 3
-                        ? new SolidColorBrush(Color.FromRgb(255, 224, 178))
-                        : new SolidColorBrush(Color.FromRgb(255, 205, 205));
+            Metric.Sigma >= 6
+                ? new SolidColorBrush(Color.FromRgb(200, 230, 201))
+                : Metric.Sigma >= 5
+                    ? new SolidColorBrush(Color.FromRgb(220, 239, 209))
+                    : Metric.Sigma >= 4
+                        ? new SolidColorBrush(Color.FromRgb(190, 224, 255))
+                        : Metric.Sigma >= 3
+                            ? new SolidColorBrush(Color.FromRgb(255, 224, 178))
+                            : new SolidColorBrush(Color.FromRgb(255, 205, 205));
 
         public Brush GradeForeground =>
-            Metric.Sigma >= 5
-                ? new SolidColorBrush(Color.FromRgb(46, 125, 50))
-                : Metric.Sigma >= 4
-                    ? new SolidColorBrush(Color.FromRgb(21, 101, 192))
-                    : Metric.Sigma >= 3
-                        ? new SolidColorBrush(Color.FromRgb(164, 91, 0))
-                        : new SolidColorBrush(Color.FromRgb(190, 30, 30));
+            Metric.Sigma >= 6
+                ? new SolidColorBrush(Color.FromRgb(27, 94, 32))
+                : Metric.Sigma >= 5
+                    ? new SolidColorBrush(Color.FromRgb(46, 125, 50))
+                    : Metric.Sigma >= 4
+                        ? new SolidColorBrush(Color.FromRgb(21, 101, 192))
+                        : Metric.Sigma >= 3
+                            ? new SolidColorBrush(Color.FromRgb(164, 91, 0))
+                            : new SolidColorBrush(Color.FromRgb(190, 30, 30));
 
         public string DetailTitle =>
             $"Chi tiết: {TestName} (Level {LevelText})";

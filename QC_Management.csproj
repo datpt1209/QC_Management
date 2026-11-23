@@ -10,6 +10,7 @@
      </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Logo\LOgo BV.png" />
     <None Remove="Report\CorrectiveActionReport.rdlc" />
     <None Remove="Report\ExternalResulReport.rdlc" />
     <None Remove="Report\InternalErrorsReportrt1.rdlc" />
@@ -22,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Logo\LOgo BV.png" />
     <EmbeddedResource Include="Report\CALResultsReport.rdlc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -112,10 +114,6 @@
     <Page Update="Views\CalibReportView.xaml">
       <SubType>Designer</SubType>
     </Page>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Logo\" />
   </ItemGroup>
 
 </Project>

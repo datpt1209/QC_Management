@@ -139,8 +139,11 @@ namespace QC_Management.ViewModels
                         // Fail silently — login should not be blocked by persistence errors
                     }
 
-                    MainWindow view = new MainWindow();
-                    view.Show();
+                    var mainWindow = new MainWindow();
+
+                    Application.Current.MainWindow = mainWindow;
+
+                    mainWindow.Show();
                     p.Close();
                 }
                 else

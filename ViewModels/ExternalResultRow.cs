@@ -99,23 +99,51 @@ namespace QC_Management.ViewModels
             }
         }
 
-        // Reference/target value stored as string
+        private bool IsQualitative =>
+            Model.IdTestNavigation?.TestType != 2;
+
+        private bool UsesReferenceText =>
+            Model.IdTestNavigation?.TestType != 2 ||
+            !string.IsNullOrWhiteSpace(Model.ReferenceText);
+
+        // Reference value displayed by the existing View binding.
+        // Numeric tests use ReferenceValue; qualitative tests use ReferenceText.
         public string? ReferenceValue
         {
-            get => Model.ReferenceValue?.ToString(CultureInfo.InvariantCulture);
+            get => UsesReferenceText
+                ? Model.ReferenceText
+                : Model.ReferenceValue?.ToString(CultureInfo.InvariantCulture);
+
             set
             {
-                if (double.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
+                if (UsesReferenceText)
                 {
-                    if (Model.ReferenceValue == d) return;
-                    Model.ReferenceValue = d;
+                    if (Model.ReferenceText == value)
+                        return;
+
+                    Model.ReferenceText = value;
                 }
                 else
                 {
-                    if (Model.ReferenceValue == null && string.IsNullOrWhiteSpace(value)) return;
-                    Model.ReferenceValue = null;
+                    if (double.TryParse(
+                            value,
+                            NumberStyles.Any,
+                            CultureInfo.InvariantCulture,
+                            out var numericValue))
+                    {
+                        if (Model.ReferenceValue == numericValue)
+                            return;
+
+                        Model.ReferenceValue = numericValue;
+                    }
+                    else
+                    {
+                        Model.ReferenceValue = null;
+                    }
                 }
+
                 Model.ApplyReferenceEvaluation();
+
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ZScore));
                 OnPropertyChanged(nameof(Status));
@@ -149,5 +177,18 @@ namespace QC_Management.ViewModels
             }
         }
 
+        public string? Evaluation
+        {
+            get => Model.Evaluation;
+            set
+            {
+                if (Model.Evaluation == value)
+                    return;
+
+                Model.Evaluation = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Evaluation));
+            }
+        }
     }
 }

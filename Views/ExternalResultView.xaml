@@ -1,121 +1,430 @@
 ﻿<UserControl x:Class="QC_Management.Views.ExternalResultView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:QC_Management.Views"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800"
-             DataContext="{StaticResource ExternalResultVM}"
-             MinHeight="400" MinWidth="700">
+             mc:Ignorable="d"
+             d:DesignHeight="650"
+             d:DesignWidth="1200"
+             MinHeight="500"
+             MinWidth="850"
+             Background="#F4F7FB"
+             DataContext="{StaticResource ExternalResultVM}">
+
+    <UserControl.Resources>
+        <Style x:Key="SectionTitleStyle"
+               TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#26364A"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style x:Key="ActionButtonStyle"
+               TargetType="Button">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="ExternalResultDataGridStyle"
+               TargetType="DataGrid">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#DCE3EC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#E7ECF2"/>
+            <Setter Property="VerticalGridLinesBrush" Value="#E7ECF2"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="AlternatingRowBackground" Value="#F8FAFC"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="CanUserResizeRows" Value="False"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="IsReadOnly" Value="False"/>
+        </Style>
+
+        <Style x:Key="ExternalResultHeaderStyle"
+               TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#26364A"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#26364A"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        </Style>
+
+        <Style x:Key="ExternalResultTempCellStyle"
+               TargetType="DataGridCell">
+            <Setter Property="Background" Value="#EAF7EE"/>
+            <Setter Property="Foreground" Value="#237A45"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="IsTabStop" Value="False"/>
+
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding TempResult}"
+                             Value="">
+                    <Setter Property="Background" Value="#F0F2F5"/>
+                    <Setter Property="Foreground" Value="#8792A2"/>
+                </DataTrigger>
+
+                <DataTrigger Binding="{Binding TempResult}"
+                             Value="{x:Null}">
+                    <Setter Property="Background" Value="#F0F2F5"/>
+                    <Setter Property="Foreground" Value="#8792A2"/>
+                </DataTrigger>
+
+                <DataTrigger Binding="{Binding Status}"
+                             Value="True">
+                    <Setter Property="Background" Value="#FFF0F0"/>
+                    <Setter Property="Foreground" Value="#C62828"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RightLinkButtonStyle"
+               TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="Foreground" Value="#2F80ED"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
 
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
-            <i:InvokeCommandAction Command="{Binding RefreshCommand}" />
+            <i:InvokeCommandAction Command="{Binding RefreshCommand}"/>
         </i:EventTrigger>
     </i:Interaction.Triggers>
 
-    <DockPanel Margin="12">
-        <!-- Entry controls -->
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="0,0,0,8" VerticalAlignment="Center" >
-            <ComboBox Width="220" Margin="0,0,8,0"
-                      ItemsSource="{Binding Programs}"
-                      SelectedItem="{Binding SelectedProgram, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                      DisplayMemberPath="Name"
-                      Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                      materialDesign:HintAssist.Hint="Chương trình" />
-            <TextBox Width="140" Margin="0,0,8,0"
-                     Text="{Binding Batch, UpdateSourceTrigger=PropertyChanged}"
-                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                     materialDesign:HintAssist.Hint="Đợt / Batch" />
-            <TextBox Width="180" Margin="12,0,8,0"
-                     Text="{Binding SharedSample, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                     materialDesign:HintAssist.Hint="Mẫu" />
-            <ComboBox Width="200" Margin="0,0,8,0"
-                      ItemsSource="{Binding Devices}"
-                      SelectedItem="{Binding SelectedDevice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                      DisplayMemberPath="Name"
-                      Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                      materialDesign:HintAssist.Hint="Thiết bị" />
-            <!-- Date + Time picker for DateRun -->
-            <DatePicker Width="140" Margin="0,0,8,0"
-                        SelectedDate="{Binding SelectedDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        Style="{StaticResource MaterialDesignOutlinedDatePicker}"
-                        materialDesign:HintAssist.Hint="Ngày chạy" />
-            <Border Margin="0,0,8,0" Width="120" Height="40" CornerRadius="4"
-                    Background="{DynamicResource MaterialDesignPaper}"
-                    BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1"
-                    materialDesign:HintAssist.Hint="Giờ chạy" materialDesign:HintAssist.IsFloating="True">
-                <materialDesign:TimePicker
-                    VerticalAlignment="Center"
-                    HorizontalAlignment="Stretch"
-                    Margin="2,0"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    SelectedTime="{Binding SelectedDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    Style="{StaticResource MaterialDesignFloatingHintTimePicker}" />
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0"
+              Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <TextBlock Text="KẾT QUẢ NGOẠI KIỂM"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Foreground="#1F2D3D"/>
+
+                <TextBlock Text="Nhập và quản lý kết quả đánh giá ngoại kiểm"
+                           Margin="0,4,0,0"
+                           FontSize="13"
+                           Foreground="#718096"/>
+            </StackPanel>
+
+            <Border Grid.Column="1"
+                    Padding="5"
+                    Background="#E8F1FF"
+                    CornerRadius="8"
+                    VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="8"
+                             Height="8"
+                             Fill="#2F80ED"
+                             Margin="0,0,8,0"
+                             VerticalAlignment="Center"/>
+
+                    <TextBlock Text="Nhập dữ liệu"
+                               Foreground="#2365B2"
+                               FontWeight="SemiBold"/>
+                </StackPanel>
             </Border>
-            <DatePicker Width="160" Margin="0,0,8,0"
-                        SelectedDate="{Binding SharedReceivedAt, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        Style="{StaticResource MaterialDesignOutlinedDatePicker}"
-                        materialDesign:HintAssist.Hint="Ngày nhận" />
-        </StackPanel>
+        </Grid>
 
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="0,0,0,12">
-            <Button Content="Load (tests)" Width="100" Command="{Binding LoadTestsCommand}" Margin="0,0,8,0"/>
-            <Button Content="Save All" Width="90" Command="{Binding SaveCommand}" Margin="0,0,8,0"/>
-            <Button Content="Delete" Width="80" Command="{Binding DeleteCommand}" Margin="0,0,8,0"/>
-            <Button Content="Refresh" Width="80" Command="{Binding RefreshCommand}" Margin="0,0,8,0"/>
-            <Button Content="Manage Programs" Width="140" Margin="12,0,0,0" Command="{Binding OpenProgramCommand}" />
-            <Button Content="Import Excel" Width="120" Margin="8,0,0,0" Command="{Binding ImportExcelCommand}" />
-            <Button Content="Import PDF" Width="110" Margin="8,0,0,0" Command="{Binding ImportPdfCommand}" />
-        </StackPanel>
+        <!-- Input section -->
+        <Border Grid.Row="1"
+                Padding="5"
+                Margin="0,0,0,14"
+                Background="White"
+                BorderBrush="#E1E8F0"
+                BorderThickness="1"
+                CornerRadius="10">
 
-        <DataGrid ItemsSource="{Binding NewResults}" SelectedItem="{Binding SelectedResult}" AutoGenerateColumns="False" CanUserAddRows="False">
-            <!-- reusable style: empty -> dim, Status true -> yellow -->
-            <DataGrid.Resources>
-                <Style x:Key="ExternalResultTempCellStyle" TargetType="DataGridCell">
-                    <Setter Property="Background" Value="LightGray"/>
-                    <Setter Property="FontWeight" Value="Bold"/>
-                    <Setter Property="Foreground" Value="Green"/>
-                    <Setter Property="Padding" Value="4,2"/>
-                    <Setter Property="VerticalAlignment" Value="Center"/>
-                    <Setter Property="IsTabStop" Value="False"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding TempResult}" Value="">
-                            <Setter Property="Background" Value="#FFDCDCDC"/>
-                            <Setter Property="Foreground" Value="Gray"/>
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding Status}" Value="True">
-                            <Setter Property="Background" Value="Yellow"/>
-                            <Setter Property="Foreground" Value="Red"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </DataGrid.Resources>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Test" Binding="{Binding TestName}"
-                                    IsReadOnly="True" Width="0.7*"/>
-                <DataGridTextColumn Header="Kết quả"
-                                    Binding="{Binding TempResult, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    Width="0.5*" >
-                    <DataGridTextColumn.CellStyle>
-                        <StaticResource ResourceKey="ExternalResultTempCellStyle"/>
-                    </DataGridTextColumn.CellStyle>
-                </DataGridTextColumn>
-                <DataGridTextColumn Header="Giá trị ấn định"
-                                    Binding="{Binding ReferenceValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
-                                    Width="0.5*" />
-                <DataGridTextColumn Header="σp" 
-                                    Binding="{Binding SigmaP, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
-                                    Width="0.5*" />
-                <DataGridTextColumn Header="ZScore" Binding="{Binding ZScore}" Width="0.5*" IsReadOnly="True"/>
-                <DataGridTextColumn Header="Ghi chú" Binding="{Binding Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="1.5*"/>
-            </DataGrid.Columns>
-        </DataGrid>
-    </DockPanel>
+                <TextBlock Text="Thông tin đợt ngoại kiểm"
+                           Style="{StaticResource SectionTitleStyle}"/>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="1.4*"/>
+                        <ColumnDefinition Width="1.5*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <ComboBox Grid.Column="0"
+                              Margin="0,0,10,0"
+                              ItemsSource="{Binding Programs}"
+                              SelectedItem="{Binding SelectedProgram,
+                                                     Mode=TwoWay,
+                                                     UpdateSourceTrigger=PropertyChanged}"
+                              DisplayMemberPath="Name"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              materialDesign:HintAssist.Hint="Chương trình"/>
+
+                    <TextBox Grid.Column="1"
+                             Margin="0,0,10,0"
+                             Text="{Binding Batch,
+                                            UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Đợt / Batch"/>
+
+                    <TextBox Grid.Column="2"
+                             Margin="0,0,10,0"
+                             Text="{Binding SharedSample,
+                                            Mode=TwoWay,
+                                            UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Mẫu"/>
+
+                    <ComboBox Grid.Column="3"
+                              Margin="0,0,10,0"
+                              ItemsSource="{Binding Devices}"
+                              SelectedItem="{Binding SelectedDevice,
+                                                     Mode=TwoWay,
+                                                     UpdateSourceTrigger=PropertyChanged}"
+                              DisplayMemberPath="Name"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              materialDesign:HintAssist.Hint="Thiết bị"/>
+
+                    <DatePicker Grid.Column="4"
+                                Margin="0,0,10,0"
+                                SelectedDate="{Binding SelectedDate,
+                                                       Mode=TwoWay,
+                                                       UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                                materialDesign:HintAssist.Hint="Ngày chạy"/>
+
+                    <Border Grid.Column="5"
+                            Height="50"
+                            Margin="0,0,10,0"
+                            Padding="2,0"
+                            Background="{DynamicResource MaterialDesignPaper}"
+                            BorderBrush="{DynamicResource MaterialDesignDivider}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            materialDesign:HintAssist.Hint="Giờ thực hiện"
+                            materialDesign:HintAssist.IsFloating="True">
+
+                        <materialDesign:TimePicker
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Stretch"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Is24Hours="True"
+                            SelectedTime="{Binding SelectedDateTime,
+                                                   Mode=TwoWay,
+                                                   UpdateSourceTrigger=PropertyChanged}"
+                            Style="{StaticResource MaterialDesignOutlinedTimePicker}" />
+                    </Border>
+
+                    <DatePicker Grid.Column="6"
+                                SelectedDate="{Binding SharedReceivedAt,
+                                                       Mode=TwoWay,
+                                                       UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                                materialDesign:HintAssist.Hint="Ngày nhận"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Actions -->
+        <Border Grid.Row="2"
+                Padding="5"
+                Margin="0,0,0,14"
+                Background="White"
+                BorderBrush="#E1E8F0"
+                BorderThickness="1"
+                CornerRadius="10">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Nhóm thao tác chính -->
+                <WrapPanel Grid.Column="0"
+                           VerticalAlignment="Center">
+
+                    <Button Content="Load xét nghiệm"
+                            Command="{Binding LoadTestsCommand}"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#2F80ED"
+                            Foreground="White"/>
+
+                    <Button Content="Lưu tất cả"
+                            Command="{Binding SaveCommand}"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#27AE60"
+                            Foreground="White"/>
+
+                    <Button Content="Xóa dòng"
+                            Command="{Binding DeleteCommand}"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#FFF1F1"
+                            Foreground="#C62828"/>
+
+                    <Button Content="Làm mới"
+                            Command="{Binding RefreshCommand}"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#F1F5F9"
+                            Foreground="#334155"/>
+
+                    <Button Content="Nhập Excel"
+                            Command="{Binding ImportExcelCommand}"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#EAF7EE"
+                            Foreground="#237A45"/>
+
+                    <Button Content="Nhập PDF"
+                            Command="{Binding ImportPdfCommand}"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#FFF5E6"
+                            Foreground="#A45B00"/>
+                </WrapPanel>
+
+                <!-- Link thao tác phụ bên phải -->
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+
+                    <Button Command="{Binding OpenProgramCommand}"
+                            Style="{StaticResource RightLinkButtonStyle}">
+                        <TextBlock Text="Quản lý chương trình"
+                                   TextDecorations="Underline"/>
+                    </Button>
+
+                    <Button Command="{Binding OpenSavedResultsCommand}"
+                            Style="{StaticResource RightLinkButtonStyle}">
+                        <TextBlock Text="Xem kết quả đã lưu"
+                                   TextDecorations="Underline"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Results -->
+        <Border Grid.Row="3"
+                Background="White"
+                BorderBrush="#E1E8F0"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="12">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0"
+                           Margin="4,0,4,10">
+                    <TextBlock Text="Danh sách kết quả"
+                               Style="{StaticResource SectionTitleStyle}"
+                               Margin="5"/>
+
+                    <TextBlock DockPanel.Dock="Right"
+                               Margin="5"
+                               Text="Nhập kết quả vào các ô được tô màu xanh"
+                               Foreground="#8792A2"
+                               FontSize="12"
+                               VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding NewResults}"
+                          SelectedItem="{Binding SelectedResult,
+                                                 Mode=TwoWay}"
+                          Style="{StaticResource ExternalResultDataGridStyle}"
+                          ColumnHeaderStyle="{StaticResource ExternalResultHeaderStyle}">
+
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Xét nghiệm"
+                                            Binding="{Binding TestName}"
+                                            IsReadOnly="True"
+                                            Width="1.4*"/>
+
+                        <DataGridTextColumn Header="Kết quả"
+                                            Binding="{Binding TempResult,
+                                                              Mode=TwoWay,
+                                                              UpdateSourceTrigger=PropertyChanged}"
+                                            Width="1*">
+                            <DataGridTextColumn.CellStyle>
+                                <StaticResource ResourceKey="ExternalResultTempCellStyle"/>
+                            </DataGridTextColumn.CellStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Giá trị ấn định"
+                                            Binding="{Binding ReferenceValue,
+                                                              Mode=TwoWay,
+                                                              UpdateSourceTrigger=PropertyChanged,
+                                                              TargetNullValue=''}"
+                                            Width="1*"/>
+
+                        <DataGridTextColumn Header="σp"
+                                            Binding="{Binding SigmaP,
+                                                              Mode=TwoWay,
+                                                              UpdateSourceTrigger=PropertyChanged,
+                                                              TargetNullValue=''}"
+                                            Width="0.7*"/>
+
+                        <DataGridTextColumn Header="Z-score"
+                                            Binding="{Binding ZScore}"
+                                            IsReadOnly="True"
+                                            Width="0.8*"/>
+
+                        <DataGridTextColumn
+                            Header="Đánh giá"
+                            Binding="{Binding Evaluation}"
+                            IsReadOnly="True"
+                            Width="1*"/>
+                        <DataGridTextColumn Header="Ghi chú"
+                                            Binding="{Binding Notes,
+                                                              Mode=TwoWay,
+                                                              UpdateSourceTrigger=PropertyChanged}"
+                                            Width="1*"/>
+
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
 </UserControl>

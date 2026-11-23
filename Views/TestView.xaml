@@ -123,6 +123,13 @@
                              Margin="5"
                              Height="50"
                              Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        
+                        <TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                                 materialDesign:HintAssist.Hint="External Parameter"
+                                 Text="{Binding ExternalParameter, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="5"
+                                 Height="50"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" />
 
                         <TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
                              materialDesign:HintAssist.Hint="Online number"

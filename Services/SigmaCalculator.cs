@@ -10,8 +10,8 @@ namespace QC_Management.Services
     public static class SigmaCalculator
     {
         public static string Grade(double s) =>
-            s >= 6 ? "Đẳng cấp thế giới" : s >= 5 ? "Xuất sắc" : s >= 4 ? "Tốt"
-            : s >= 3 ? "Biên" : "Không đạt";
+            s >= 6 ? "Xuất sắc" : s >= 5 ? "Rất tốt" : s >= 4 ? "Tốt"
+            : s >= 3 ? "Trung bình" : "Không đạt";
 
         // Sample SD (n-1). Lưu ý HomeViewModel_V2 đang chia n (population SD)
         public static double? CvPercent(IReadOnlyList<double> v)

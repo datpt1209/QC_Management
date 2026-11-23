@@ -1,5 +1,6 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using QC_Management.Models;
+using QC_Management.Views;
 using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -22,17 +23,74 @@ namespace QC_Management.ViewModels
         private ExternalResultRow _selectedRow;
         public ExternalResultRow SelectedRow { get => _selectedRow; set { _selectedRow = value; OnPropertyChanged(); } }
 
-        public ExternalProgram SelectedProgram { get; set; }
-        public Device SelectedDevice { get; set; }
-        public Test SelectedTest { get; set; }
+        private ExternalProgram _selectedProgram;
+        public ExternalProgram SelectedProgram
+        {
+            get => _selectedProgram;
+            set
+            {
+                if (_selectedProgram == value)
+                    return;
 
-        public DateTime? FromDate { get; set; } = DateTime.Today.AddMonths(-1);
-        public DateTime? ToDate { get; set; } = DateTime.Today;
+                _selectedProgram = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private Device _selectedDevice;
+        public Device SelectedDevice
+        {
+            get => _selectedDevice;
+            set
+            {
+                if (_selectedDevice == value)
+                    return;
+
+                _selectedDevice = value;
+                OnPropertyChanged();
+
+                SelectedTest = null;
+                _ = LoadTestsForDeviceAsync(value?.Id);
+            }
+        }
+
+        private Test _selectedTest;
+        public Test SelectedTest
+        {
+            get => _selectedTest;
+            set
+            {
+                if (_selectedTest == value)
+                    return;
+
+                _selectedTest = value;
+                OnPropertyChanged();
+            }
+        } 
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
+
+        private string _batchFilter = string.Empty;
+
+        public string BatchFilter
+        {
+            get => _batchFilter;
+            set
+            {
+                if (_batchFilter == value)
+                    return;
+
+                _batchFilter = value;
+                OnPropertyChanged();
+            }
+        }
 
         public ICommand LoadCommand { get; }
         public ICommand RefreshCommand { get; }
+        public ICommand SaveCommand { get; }
         public ICommand LoadedCommand { get; }
         public ICommand ExportCsvCommand { get; }
+        public ICommand ViewReportCommand { get; }
 
         public ExternalResultReviewViewModel()
         {
@@ -40,6 +98,9 @@ namespace QC_Management.ViewModels
             RefreshCommand = new RelayCommand<object>(_ => true, _ => _ = LoadLookupsAsync());
             LoadedCommand = new RelayCommand<object>(_ => true, async (p) => await LoadLookupsAsync());
             ExportCsvCommand = new RelayCommand<object>(_ => Results.Any(), _ => ExportCsv());
+            ViewReportCommand = new RelayCommand<object>(
+    _ => Results.Any(),
+    _ => ViewReport());
 
             // Do NOT load at ctor time; load when view is ready (LoadedCommand)
         }
@@ -50,40 +111,51 @@ namespace QC_Management.ViewModels
             {
                 using var db = new QcManagmentContext();
 
-                // quick connectivity check
-                if (!await db.Database.CanConnectAsync().ConfigureAwait(false))
+                if (!await db.Database.CanConnectAsync())
                 {
-                    Application.Current?.Dispatcher?.Invoke(() =>
-                        MessageBox.Show("Cannot connect to database. Check connection settings and SQL Server.", "DB Error", MessageBoxButton.OK, MessageBoxImage.Error)
-                    );
+                    MessageBox.Show(
+                        "Không thể kết nối cơ sở dữ liệu.",
+                        "Lỗi cơ sở dữ liệu",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+
                     return;
                 }
 
-                // Execute queries sequentially to avoid concurrent DbContext operations
-                var progsTask = Task.Run(async () => { using var c = new QcManagmentContext(); return await c.ExternalPrograms.AsNoTracking().OrderByDescending(p=>p.Year).ThenBy(p=>p.Name).ToListAsync(); });
-                var devsTask = Task.Run(async () => { using var c = new QcManagmentContext(); return await c.Devices.AsNoTracking().OrderBy(d => d.Name).ToListAsync(); });
-                var testsTask = Task.Run(async () => { using var c = new QcManagmentContext(); return await c.Tests.AsNoTracking().OrderBy(t => t.Index).ThenBy(t => t.Name).ToListAsync(); });
+                var programs = await db.ExternalPrograms
+                    .AsNoTracking()
+                    .OrderByDescending(program => program.Year)
+                    .ThenBy(program => program.Name)
+                    .ToListAsync();
 
-                // marshal updates to UI
-                UpdateCollectionOnUiThread(Programs, await progsTask);
-                UpdateCollectionOnUiThread(Devices, await devsTask);
-                UpdateCollectionOnUiThread(Tests, await testsTask);
+                var devices = await db.Devices
+                    .AsNoTracking()
+                    .OrderBy(device => device.Name)
+                    .ToListAsync();
 
-                await Task.WhenAll(progsTask, devsTask, testsTask);
+                Programs.Clear();
+
+                foreach (var program in programs)
+                    Programs.Add(program);
+
+                Devices.Clear();
+
+                foreach (var device in devices)
+                    Devices.Add(device);
+
+                Tests.Clear();
+                SelectedTest = null;
+
+                await LoadTestsForDeviceAsync(
+                    SelectedDevice?.Id);
             }
             catch (Exception ex)
             {
-                var detail = ex.ToString();
-                if (Application.Current?.Dispatcher != null)
-                {
-                    Application.Current.Dispatcher.Invoke(() =>
-                        MessageBox.Show($"Load lookups failed:\n{detail}", "Error", MessageBoxButton.OK, MessageBoxImage.Error)
-                    );
-                }
-                else
-                {
-                    MessageBox.Show($"Load lookups failed:\n{detail}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                MessageBox.Show(
+                    $"Load lookups failed:\n{ex}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -93,42 +165,123 @@ namespace QC_Management.ViewModels
         {
             try
             {
-                // load data from DB asynchronously (no UI modifications here)
                 using var db = new QcManagmentContext();
-                var start = FromDate ?? DateTime.MinValue;
-                var end = (ToDate ?? DateTime.MaxValue).Date.AddDays(1);
 
-                var q = db.ExternalResults
+                var query = db.ExternalResults
                     .AsNoTracking()
-                    .Include(r => r.IdTestNavigation)
-                    .Include(r => r.IdDeviceNavigation)
-                    .Include(r => r.ExternalProgram)
-                    .Where(r => r.DateRun >= start && r.DateRun < end);
+                    .Include(result => result.IdTestNavigation)
+                        .ThenInclude(test => test.IdUnitTableNavigation)
+                    .Include(result => result.IdDeviceNavigation)
+                    .Include(result => result.ExternalProgram)
+                    .AsQueryable();
 
-                if (SelectedProgram != null) q = q.Where(r => r.ExternalProgram != null && r.ExternalProgram.Id == SelectedProgram.Id);
-                if (SelectedDevice != null) q = q.Where(r => r.IdDevice == SelectedDevice.Id);
-                if (SelectedTest != null) q = q.Where(r => r.IdTest == SelectedTest.Id);
+                if (SelectedProgram != null)
+                {
+                    query = query.Where(result =>
+                        result.ExternalProgram != null &&
+                        result.ExternalProgram.Id == SelectedProgram.Id);
+                }
 
-                var list = await q.OrderByDescending(r => r.DateRun).Take(1000).ToListAsync().ConfigureAwait(false);
+                if (SelectedDevice != null)
+                {
+                    query = query.Where(result =>
+                        result.IdDevice == SelectedDevice.Id);
+                }
 
-                // build row VMs on background thread
-                var rows = list.Select(r => new ExternalResultRow(r)).ToList();
+                if (SelectedTest != null)
+                {
+                    query = query.Where(result =>
+                        result.IdTest == SelectedTest.Id);
+                }
 
-                // update ObservableCollection on UI thread
+                var batch = BatchFilter?.Trim();
+
+                if (!string.IsNullOrWhiteSpace(batch))
+                {
+                    query = query.Where(result =>
+                        result.Batch != null &&
+                        EF.Functions.Like(
+                            result.Batch,
+                            $"%{batch}%"));
+                }
+
+                var list = await query
+                    .OrderByDescending(result => result.DateRun)
+                    .Take(1000)
+                    .ToListAsync()
+                    .ConfigureAwait(false);
+
+                var rows = list
+                    .Select(result => new ExternalResultRow(result))
+                    .ToList();
+
                 UpdateCollectionOnUiThread(Results, rows);
+
+                CommandManager.InvalidateRequerySuggested();
             }
             catch (Exception ex)
             {
                 if (Application.Current?.Dispatcher != null)
                 {
                     Application.Current.Dispatcher.Invoke(() =>
-                        MessageBox.Show($"Load failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error)
-                    );
+                        MessageBox.Show(
+                            $"Load failed: {ex.Message}",
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error));
                 }
                 else
                 {
-                    MessageBox.Show($"Load failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(
+                        $"Load failed: {ex.Message}",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
                 }
+            }
+        }
+
+        private async Task LoadTestsForDeviceAsync(int? deviceId)
+        {
+            try
+            {
+                Tests.Clear();
+                SelectedTest = null;
+
+                if (!deviceId.HasValue)
+                {
+                    OnPropertyChanged(nameof(Tests));
+                    return;
+                }
+
+                using var db = new QcManagmentContext();
+
+                var testIds = db.DeviceTests
+                    .AsNoTracking()
+                    .Where(mapping =>
+                        mapping.IdDevice == deviceId.Value)
+                    .Select(mapping => mapping.IdTest)
+                    .Distinct();
+
+                var tests = await db.Tests
+                    .AsNoTracking()
+                    .Where(test => testIds.Contains(test.Id))
+                    .OrderBy(test => test.Index)
+                    .ThenBy(test => test.Name)
+                    .ToListAsync();
+
+                foreach (var test in tests)
+                    Tests.Add(test);
+
+                OnPropertyChanged(nameof(Tests));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Không thể tải danh sách xét nghiệm theo thiết bị: {ex.Message}",
+                    "Lỗi",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -187,6 +340,81 @@ namespace QC_Management.ViewModels
                         foreach (var it in source) target.Add(it);
                     }
                 });
+            }
+        }
+        private void ViewReport()
+        {
+            if (SelectedDevice == null)
+            {
+                MessageBox.Show("Vui lòng chọn thiết bị.");
+                return;
+            }
+            if (!Results.Any())
+            {
+                MessageBox.Show(
+                    "Không có dữ liệu để lập báo cáo.",
+                    "Thông báo",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            try
+            {
+                var reportResults = Results
+                    .Select(row => row.Model)
+                    .Where(result => result.IdDevice == SelectedDevice.Id)
+                    .ToList();
+
+                if (!reportResults.Any())
+                {
+                    MessageBox.Show(
+                        "Không có kết quả của thiết bị đã chọn.",
+                        "Thông báo",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+
+                    return;
+                }
+
+                var programName =
+                    SelectedProgram?.Name
+                    ?? reportResults
+                        .Select(result => result.ExternalProgram?.Name)
+                        .FirstOrDefault(name => !string.IsNullOrWhiteSpace(name))
+                    ?? string.Empty;
+
+                var batch = reportResults
+                    .Select(result => result.Batch)
+                    .FirstOrDefault(batchValue =>
+                        !string.IsNullOrWhiteSpace(batchValue))
+                    ?? string.Empty;
+
+                var reportTable =
+                    ExternalResultReportWindow.CreateReportTable(
+                        reportResults,
+                        programName,
+                        SelectedDevice.Name,
+                        batch);
+
+                var reportWindow = new ExternalResultReportWindow
+                {
+                    Owner = Application.Current.Windows
+                        .OfType<Window>()
+                        .FirstOrDefault(window => window.IsActive)
+                };
+
+                reportWindow.LoadReport(reportTable);
+                reportWindow.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Không thể mở báo cáo: {ex.Message}",
+                    "Lỗi",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
     }

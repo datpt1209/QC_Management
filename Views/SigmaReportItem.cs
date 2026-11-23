@@ -6,6 +6,8 @@ namespace QC_Management.Views
 
         public string TestName { get; set; } = string.Empty;
 
+        public string Unit { get; set; } = string.Empty;
+
         public string Level { get; set; } = string.Empty;
 
         public string Tea { get; set; } = string.Empty;

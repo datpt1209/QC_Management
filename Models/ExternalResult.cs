@@ -26,11 +26,13 @@ public class ExternalResult
     // Who evaluated / notes
     public string? EvaluatedBy { get; set; }
     public string? Notes { get; set; }
+    public string? Evaluation { get; set; }
 
     // Sample and dates
     public string? Sample { get; set; }                  // "Mẫu"
     public DateTime? ReceivedAt { get; set; }            // "Ngày nhận kết quả"
     public DateTime? ResultSavedAt { get; set; }         // "Ngày lưu kết quả" (set on save)
+    public string? ReferenceText { get; set; }
 
     /// <summary>
     /// Evaluate ZScore / acceptance using user-supplied SigmaP or direct comparison for qualitative tests.
@@ -38,44 +40,85 @@ public class ExternalResult
     ///   IsDefect = |ZScore| >= defectZThreshold (default 2.0).
     /// - Qualitative (other types): ZScore = null; IsDefect = TempResult.Trim() != ReferenceValue.Trim() (case-insensitive).
     /// </summary>
-    public void ApplyReferenceEvaluation(double defectZThreshold = 2.0)
+    public void ApplyReferenceEvaluation(double defectZThreshold = 3.0)
     {
-        ZScore = null;
         IsDefect = null;
 
         int? testType = IdTestNavigation?.TestType;
 
-        if (testType == 2)
+        var isTextEvaluation =
+            !string.IsNullOrWhiteSpace(ReferenceText);
+
+        if (testType == 2 && !isTextEvaluation)
         {
-            if (double.TryParse(TempResult, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.CurrentCulture, out var res)
-                && double.TryParse(ReferenceValue.ToString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.CurrentCulture, out var reference)
-                && double.TryParse(SigmaP.ToString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.CurrentCulture, out var sigma)
+            Evaluation = null;
+            ZScore = null;
+
+            if (double.TryParse(
+                    TempResult,
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.CurrentCulture,
+                    out var result)
+                && double.TryParse(
+                    ReferenceValue?.ToString(),
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.CurrentCulture,
+                    out var reference)
+                && double.TryParse(
+                    SigmaP?.ToString(),
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.CurrentCulture,
+                    out var sigma)
                 && Math.Abs(sigma) > double.Epsilon)
             {
-                var z = (res - reference) / sigma;
-                // Round to 3 decimal places per request
-                ZScore = Math.Round(z, 3);
-                IsDefect = Math.Abs(z) >= defectZThreshold;
+                var zScore = (result - reference) / sigma;
+
+                ZScore = Math.Round(zScore, 3);
+
+                var absoluteZScore = Math.Abs(zScore);
+
+                Evaluation = absoluteZScore > 3
+                    ? "Không đạt"
+                    : absoluteZScore > 2
+                        ? "Xem xét"
+                        : "Đạt";
+
+                IsDefect = absoluteZScore > 3;
             }
-            else
+
+            return;
+        }
+
+        // Định tính: giữ lại ZScore và Evaluation đã đọc từ PDF/database.
+        if (!string.IsNullOrWhiteSpace(TempResult) &&
+            !string.IsNullOrWhiteSpace(ReferenceText))
+        {
+            var resultValue = NormalizeQualitativeValue(TempResult);
+            var referenceValue = NormalizeQualitativeValue(ReferenceText);
+
+            IsDefect = !string.Equals(
+                resultValue,
+                referenceValue,
+                StringComparison.CurrentCultureIgnoreCase);
+
+            if (string.IsNullOrWhiteSpace(Evaluation))
             {
-                ZScore = null;
-                IsDefect = null;
+                Evaluation = IsDefect == true
+                    ? "Không đạt"
+                    : "Đạt";
             }
         }
         else
         {
-            if (!string.IsNullOrWhiteSpace(TempResult) && !string.IsNullOrWhiteSpace(ReferenceValue.ToString()))
-            {
-                var t = TempResult.Trim();
-                var r = ReferenceValue.ToString().Trim();
-                IsDefect = !string.Equals(t, r, StringComparison.CurrentCultureIgnoreCase);
-            }
-            else
-            {
-                IsDefect = null;
-            }
-            ZScore = null;
+            IsDefect = null;
         }
+    }
+
+    private static string NormalizeQualitativeValue(string value)
+    {
+        return System.Text.RegularExpressions.Regex.Replace(
+            value.Trim(),
+            @"\s*\([^)]*\)\s*$",
+            string.Empty);
     }
 }

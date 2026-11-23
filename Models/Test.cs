@@ -26,6 +26,9 @@ public partial class Test
     [MaxLength(250)]
     public string? ParameterName { get; set; }
 
+    [MaxLength(250)]
+    public string? ExternalParameter { get; set; }
+
     public virtual ICollection<CalDetail> CalDetails { get; set; } = new List<CalDetail>();
 
     public virtual ICollection<CalResult> CalResults { get; set; } = new List<CalResult>();

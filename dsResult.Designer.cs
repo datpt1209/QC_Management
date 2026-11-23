@@ -2064,6 +2064,34 @@ namespace QC_Management {
         [global::System.Xml.Serialization.XmlSchemaProviderAttribute("GetTypedTableSchema")]
         public partial class dtExternalResultDataTable : global::System.Data.TypedTableBase<dtExternalResultRow> {
             
+            private global::System.Data.DataColumn columnProgramName;
+            
+            private global::System.Data.DataColumn columnBatch;
+            
+            private global::System.Data.DataColumn columnDateRun;
+            
+            private global::System.Data.DataColumn columnReceivedAt;
+            
+            private global::System.Data.DataColumn columnSample;
+            
+            private global::System.Data.DataColumn columnDeviceName;
+            
+            private global::System.Data.DataColumn columnTestName;
+            
+            private global::System.Data.DataColumn columnUnit;
+            
+            private global::System.Data.DataColumn columnTempResult;
+            
+            private global::System.Data.DataColumn columnReferenceValue;
+            
+            private global::System.Data.DataColumn columnSigmaP;
+            
+            private global::System.Data.DataColumn columnZSCore;
+            
+            private global::System.Data.DataColumn columnEvaluation;
+            
+            private global::System.Data.DataColumn columnNotes;
+            
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
             public dtExternalResultDataTable() {
@@ -2095,6 +2123,118 @@ namespace QC_Management {
             protected dtExternalResultDataTable(global::System.Runtime.Serialization.SerializationInfo info, global::System.Runtime.Serialization.StreamingContext context) : 
                     base(info, context) {
                 this.InitVars();
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn ProgramNameColumn {
+                get {
+                    return this.columnProgramName;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn BatchColumn {
+                get {
+                    return this.columnBatch;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn DateRunColumn {
+                get {
+                    return this.columnDateRun;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn ReceivedAtColumn {
+                get {
+                    return this.columnReceivedAt;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn SampleColumn {
+                get {
+                    return this.columnSample;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn DeviceNameColumn {
+                get {
+                    return this.columnDeviceName;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn TestNameColumn {
+                get {
+                    return this.columnTestName;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn UnitColumn {
+                get {
+                    return this.columnUnit;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn TempResultColumn {
+                get {
+                    return this.columnTempResult;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn ReferenceValueColumn {
+                get {
+                    return this.columnReferenceValue;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn SigmaPColumn {
+                get {
+                    return this.columnSigmaP;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn ZSCoreColumn {
+                get {
+                    return this.columnZSCore;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn EvaluationColumn {
+                get {
+                    return this.columnEvaluation;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn NotesColumn {
+                get {
+                    return this.columnNotes;
+                }
             }
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
@@ -2134,9 +2274,23 @@ namespace QC_Management {
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
-            public dtExternalResultRow AdddtExternalResultRow() {
+            public dtExternalResultRow AdddtExternalResultRow(string ProgramName, string Batch, string DateRun, string ReceivedAt, string Sample, string DeviceName, string TestName, string Unit, string TempResult, string ReferenceValue, string SigmaP, string ZSCore, string Evaluation, string Notes) {
                 dtExternalResultRow rowdtExternalResultRow = ((dtExternalResultRow)(this.NewRow()));
-                object[] columnValuesArray = new object[0];
+                object[] columnValuesArray = new object[] {
+                        ProgramName,
+                        Batch,
+                        DateRun,
+                        ReceivedAt,
+                        Sample,
+                        DeviceName,
+                        TestName,
+                        Unit,
+                        TempResult,
+                        ReferenceValue,
+                        SigmaP,
+                        ZSCore,
+                        Evaluation,
+                        Notes};
                 rowdtExternalResultRow.ItemArray = columnValuesArray;
                 this.Rows.Add(rowdtExternalResultRow);
                 return rowdtExternalResultRow;
@@ -2159,11 +2313,53 @@ namespace QC_Management {
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
             internal void InitVars() {
+                this.columnProgramName = base.Columns["ProgramName"];
+                this.columnBatch = base.Columns["Batch"];
+                this.columnDateRun = base.Columns["DateRun"];
+                this.columnReceivedAt = base.Columns["ReceivedAt"];
+                this.columnSample = base.Columns["Sample"];
+                this.columnDeviceName = base.Columns["DeviceName"];
+                this.columnTestName = base.Columns["TestName"];
+                this.columnUnit = base.Columns["Unit"];
+                this.columnTempResult = base.Columns["TempResult"];
+                this.columnReferenceValue = base.Columns["ReferenceValue"];
+                this.columnSigmaP = base.Columns["SigmaP"];
+                this.columnZSCore = base.Columns["ZSCore"];
+                this.columnEvaluation = base.Columns["Evaluation"];
+                this.columnNotes = base.Columns["Notes"];
             }
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
             private void InitClass() {
+                this.columnProgramName = new global::System.Data.DataColumn("ProgramName", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnProgramName);
+                this.columnBatch = new global::System.Data.DataColumn("Batch", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnBatch);
+                this.columnDateRun = new global::System.Data.DataColumn("DateRun", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnDateRun);
+                this.columnReceivedAt = new global::System.Data.DataColumn("ReceivedAt", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnReceivedAt);
+                this.columnSample = new global::System.Data.DataColumn("Sample", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnSample);
+                this.columnDeviceName = new global::System.Data.DataColumn("DeviceName", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnDeviceName);
+                this.columnTestName = new global::System.Data.DataColumn("TestName", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnTestName);
+                this.columnUnit = new global::System.Data.DataColumn("Unit", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnUnit);
+                this.columnTempResult = new global::System.Data.DataColumn("TempResult", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnTempResult);
+                this.columnReferenceValue = new global::System.Data.DataColumn("ReferenceValue", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnReferenceValue);
+                this.columnSigmaP = new global::System.Data.DataColumn("SigmaP", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnSigmaP);
+                this.columnZSCore = new global::System.Data.DataColumn("ZSCore", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnZSCore);
+                this.columnEvaluation = new global::System.Data.DataColumn("Evaluation", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnEvaluation);
+                this.columnNotes = new global::System.Data.DataColumn("Notes", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnNotes);
             }
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
@@ -2309,6 +2505,8 @@ namespace QC_Management {
             
             private global::System.Data.DataColumn columnCv;
             
+            private global::System.Data.DataColumn columnGrade;
+            
             private global::System.Data.DataColumn columnSigma;
             
             private global::System.Data.DataColumn columnQgi;
@@ -2398,6 +2596,14 @@ namespace QC_Management {
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn GradeColumn {
+                get {
+                    return this.columnGrade;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
             public global::System.Data.DataColumn SigmaColumn {
                 get {
                     return this.columnSigma;
@@ -2457,7 +2663,7 @@ namespace QC_Management {
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
-            public SigmaDataSetRow AddSigmaDataSetRow(string DeviceName, string TestName, string Level, string Tea, string Bias, string Cv, string Sigma, string Qgi, string QcRules) {
+            public SigmaDataSetRow AddSigmaDataSetRow(string DeviceName, string TestName, string Level, string Tea, string Bias, string Cv, string Grade, string Sigma, string Qgi, string QcRules) {
                 SigmaDataSetRow rowSigmaDataSetRow = ((SigmaDataSetRow)(this.NewRow()));
                 object[] columnValuesArray = new object[] {
                         DeviceName,
@@ -2466,6 +2672,7 @@ namespace QC_Management {
                         Tea,
                         Bias,
                         Cv,
+                        Grade,
                         Sigma,
                         Qgi,
                         QcRules};
@@ -2497,6 +2704,7 @@ namespace QC_Management {
                 this.columnTea = base.Columns["Tea"];
                 this.columnBias = base.Columns["Bias"];
                 this.columnCv = base.Columns["Cv"];
+                this.columnGrade = base.Columns["Grade"];
                 this.columnSigma = base.Columns["Sigma"];
                 this.columnQgi = base.Columns["Qgi"];
                 this.columnQcRules = base.Columns["QcRules"];
@@ -2517,6 +2725,8 @@ namespace QC_Management {
                 base.Columns.Add(this.columnBias);
                 this.columnCv = new global::System.Data.DataColumn("Cv", typeof(string), null, global::System.Data.MappingType.Element);
                 base.Columns.Add(this.columnCv);
+                this.columnGrade = new global::System.Data.DataColumn("Grade", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnGrade);
                 this.columnSigma = new global::System.Data.DataColumn("Sigma", typeof(string), null, global::System.Data.MappingType.Element);
                 base.Columns.Add(this.columnSigma);
                 this.columnQgi = new global::System.Data.DataColumn("Qgi", typeof(string), null, global::System.Data.MappingType.Element);
@@ -4500,6 +4710,398 @@ namespace QC_Management {
                     base(rb) {
                 this.tabledtExternalResult = ((dtExternalResultDataTable)(this.Table));
             }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string ProgramName {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.ProgramNameColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'ProgramName\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.ProgramNameColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string Batch {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.BatchColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'Batch\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.BatchColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string DateRun {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.DateRunColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'DateRun\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.DateRunColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string ReceivedAt {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.ReceivedAtColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'ReceivedAt\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.ReceivedAtColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string Sample {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.SampleColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'Sample\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.SampleColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string DeviceName {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.DeviceNameColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'DeviceName\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.DeviceNameColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string TestName {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.TestNameColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'TestName\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.TestNameColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string Unit {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.UnitColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'Unit\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.UnitColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string TempResult {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.TempResultColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'TempResult\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.TempResultColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string ReferenceValue {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.ReferenceValueColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'ReferenceValue\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.ReferenceValueColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string SigmaP {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.SigmaPColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'SigmaP\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.SigmaPColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string ZSCore {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.ZSCoreColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'ZSCore\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.ZSCoreColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string Evaluation {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.EvaluationColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'Evaluation\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.EvaluationColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string Notes {
+                get {
+                    try {
+                        return ((string)(this[this.tabledtExternalResult.NotesColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'Notes\' in table \'dtExternalResult\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tabledtExternalResult.NotesColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsProgramNameNull() {
+                return this.IsNull(this.tabledtExternalResult.ProgramNameColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetProgramNameNull() {
+                this[this.tabledtExternalResult.ProgramNameColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsBatchNull() {
+                return this.IsNull(this.tabledtExternalResult.BatchColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetBatchNull() {
+                this[this.tabledtExternalResult.BatchColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsDateRunNull() {
+                return this.IsNull(this.tabledtExternalResult.DateRunColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetDateRunNull() {
+                this[this.tabledtExternalResult.DateRunColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsReceivedAtNull() {
+                return this.IsNull(this.tabledtExternalResult.ReceivedAtColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetReceivedAtNull() {
+                this[this.tabledtExternalResult.ReceivedAtColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsSampleNull() {
+                return this.IsNull(this.tabledtExternalResult.SampleColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetSampleNull() {
+                this[this.tabledtExternalResult.SampleColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsDeviceNameNull() {
+                return this.IsNull(this.tabledtExternalResult.DeviceNameColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetDeviceNameNull() {
+                this[this.tabledtExternalResult.DeviceNameColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsTestNameNull() {
+                return this.IsNull(this.tabledtExternalResult.TestNameColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetTestNameNull() {
+                this[this.tabledtExternalResult.TestNameColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsUnitNull() {
+                return this.IsNull(this.tabledtExternalResult.UnitColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetUnitNull() {
+                this[this.tabledtExternalResult.UnitColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsTempResultNull() {
+                return this.IsNull(this.tabledtExternalResult.TempResultColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetTempResultNull() {
+                this[this.tabledtExternalResult.TempResultColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsReferenceValueNull() {
+                return this.IsNull(this.tabledtExternalResult.ReferenceValueColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetReferenceValueNull() {
+                this[this.tabledtExternalResult.ReferenceValueColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsSigmaPNull() {
+                return this.IsNull(this.tabledtExternalResult.SigmaPColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetSigmaPNull() {
+                this[this.tabledtExternalResult.SigmaPColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsZSCoreNull() {
+                return this.IsNull(this.tabledtExternalResult.ZSCoreColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetZSCoreNull() {
+                this[this.tabledtExternalResult.ZSCoreColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsEvaluationNull() {
+                return this.IsNull(this.tabledtExternalResult.EvaluationColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetEvaluationNull() {
+                this[this.tabledtExternalResult.EvaluationColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsNotesNull() {
+                return this.IsNull(this.tabledtExternalResult.NotesColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetNotesNull() {
+                this[this.tabledtExternalResult.NotesColumn] = global::System.Convert.DBNull;
+            }
         }
         
         /// <summary>
@@ -4609,6 +5211,22 @@ namespace QC_Management {
                 }
                 set {
                     this[this.tableSigmaDataSet.CvColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string Grade {
+                get {
+                    try {
+                        return ((string)(this[this.tableSigmaDataSet.GradeColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'Grade\' in table \'SigmaDataSet\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tableSigmaDataSet.GradeColumn] = value;
                 }
             }
             
@@ -4730,6 +5348,18 @@ namespace QC_Management {
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
             public void SetCvNull() {
                 this[this.tableSigmaDataSet.CvColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsGradeNull() {
+                return this.IsNull(this.tableSigmaDataSet.GradeColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetGradeNull() {
+                this[this.tableSigmaDataSet.GradeColumn] = global::System.Convert.DBNull;
             }
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
