@@ -1,0 +1,309 @@
+using Microsoft.EntityFrameworkCore;
+using QC_Management.Models;
+using QC_Management.Services;
+using System;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Input;
+
+namespace QC_Management.ViewModels
+{
+    public class ExternalQualityManagementViewModel : BaseViewModel
+    {
+        private readonly ExternalErrorSuggestionService _suggestionService = new();
+
+        public ObservableCollection<ExternalResult> SuggestedResults { get; } = new();
+        public ObservableCollection<ExternalError> ExternalErrors { get; } = new();
+        public ObservableCollection<ExternalCorrectiveAction> CorrectiveActions { get; } = new();
+
+        private ExternalResult? _selectedSuggestedResult;
+        public ExternalResult? SelectedSuggestedResult
+        {
+            get => _selectedSuggestedResult;
+            set { _selectedSuggestedResult = value; OnPropertyChanged(); }
+        }
+
+        private ExternalError? _selectedError;
+        public ExternalError? SelectedError
+        {
+            get => _selectedError;
+            set
+            {
+                if (_selectedError == value) return;
+                _selectedError = value;
+                OnPropertyChanged();
+                _ = LoadCorrectiveActionsAsync();
+            }
+        }
+
+        private ExternalCorrectiveAction? _selectedAction;
+        public ExternalCorrectiveAction? SelectedAction
+        {
+            get => _selectedAction;
+            set { _selectedAction = value; OnPropertyChanged(); }
+        }
+
+        private string _errorType = "Kết quả ngoại kiểm không đạt";
+        public string ErrorType { get => _errorType; set { _errorType = value; OnPropertyChanged(); } }
+
+        private string _errorDescription = string.Empty;
+        public string ErrorDescription { get => _errorDescription; set { _errorDescription = value; OnPropertyChanged(); } }
+
+        private string _rootCause = string.Empty;
+        public string RootCause { get => _rootCause; set { _rootCause = value; OnPropertyChanged(); } }
+
+        private string _immediateCorrection = string.Empty;
+        public string ImmediateCorrection { get => _immediateCorrection; set { _immediateCorrection = value; OnPropertyChanged(); } }
+
+        private string _correctiveActionText = string.Empty;
+        public string CorrectiveActionText { get => _correctiveActionText; set { _correctiveActionText = value; OnPropertyChanged(); } }
+
+        private string _preventiveAction = string.Empty;
+        public string PreventiveAction { get => _preventiveAction; set { _preventiveAction = value; OnPropertyChanged(); } }
+
+        private string _effectivenessEvidence = string.Empty;
+        public string EffectivenessEvidence { get => _effectivenessEvidence; set { _effectivenessEvidence = value; OnPropertyChanged(); } }
+
+        private string _actionStatus = "Đang xử lý";
+        public string ActionStatus { get => _actionStatus; set { _actionStatus = value; OnPropertyChanged(); } }
+
+        public ICommand LoadedCommand { get; }
+        public ICommand RefreshCommand { get; }
+        public ICommand ConfirmCreateErrorCommand { get; }
+        public ICommand SaveActionCommand { get; }
+        public ICommand NewActionCommand { get; }
+        public ICommand CloseErrorCommand { get; }
+
+        public ExternalQualityManagementViewModel()
+        {
+            LoadedCommand = new RelayCommand<object>(_ => true, async _ => await LoadAllAsync());
+            RefreshCommand = new RelayCommand<object>(_ => true, async _ => await LoadAllAsync());
+            ConfirmCreateErrorCommand = new RelayCommand<object>(
+                _ => SelectedSuggestedResult != null,
+                async _ => await ConfirmCreateErrorAsync());
+            SaveActionCommand = new RelayCommand<object>(
+                _ => SelectedError != null,
+                async _ => await SaveActionAsync());
+            NewActionCommand = new RelayCommand<object>(
+                _ => SelectedError != null,
+                _ => ClearActionEditor());
+            CloseErrorCommand = new RelayCommand<object>(
+                _ => SelectedError != null,
+                async _ => await CloseErrorAsync());
+        }
+
+        private async Task LoadAllAsync()
+        {
+            try
+            {
+                var suggestions = await _suggestionService.GetSuggestedResultsAsync();
+                SuggestedResults.Clear();
+                foreach (var item in suggestions) SuggestedResults.Add(item);
+
+                using var db = new QcManagmentContext();
+                var errors = await db.ExternalErrors
+                    .AsNoTracking()
+                    .Include(e => e.ExternalResult).ThenInclude(r => r.IdTestNavigation)
+                    .Include(e => e.ExternalResult).ThenInclude(r => r.IdDeviceNavigation)
+                    .Include(e => e.ExternalResult).ThenInclude(r => r.ExternalProgram)
+                    .Include(e => e.ExternalResult).ThenInclude(r => r.ExternalRound)
+                    .OrderByDescending(e => e.DetectedAt)
+                    .Take(500)
+                    .ToListAsync();
+
+                ExternalErrors.Clear();
+                foreach (var error in errors) ExternalErrors.Add(error);
+
+                if (SelectedError != null)
+                {
+                    SelectedError = ExternalErrors.FirstOrDefault(e => e.Id == SelectedError.Id);
+                }
+                else if (ExternalErrors.Count > 0)
+                {
+                    SelectedError = ExternalErrors[0];
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể tải dữ liệu lỗi ngoại kiểm: {ex.Message}",
+                    "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task ConfirmCreateErrorAsync()
+        {
+            if (SelectedSuggestedResult == null) return;
+
+            var result = SelectedSuggestedResult;
+            var testName = result.IdTestNavigation?.Name ?? "Xét nghiệm";
+            var message = $"Xác nhận tạo lỗi ngoại kiểm cho {testName}?\n" +
+                          $"Kết quả: {result.TempResult ?? "(trống)"}\n" +
+                          $"Đánh giá: {result.Evaluation ?? "Không đạt"}";
+
+            if (MessageBox.Show(message, "Xác nhận tạo lỗi",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                var user = UserManager.Instance?.CurrentUser?.DisplayName;
+                var created = await _suggestionService.ConfirmCreateErrorAsync(
+                    result.Id, user, ErrorType, ErrorDescription);
+
+                MessageBox.Show(created
+                    ? "Đã tạo hồ sơ lỗi ngoại kiểm."
+                    : "Kết quả này đã được tạo hồ sơ lỗi trước đó.",
+                    "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                ErrorDescription = string.Empty;
+                await LoadAllAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể tạo hồ sơ lỗi: {ex.Message}",
+                    "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task LoadCorrectiveActionsAsync()
+        {
+            CorrectiveActions.Clear();
+            SelectedAction = null;
+            ClearActionEditor();
+
+            if (SelectedError == null) return;
+
+            try
+            {
+                using var db = new QcManagmentContext();
+                var actions = await db.ExternalCorrectiveActions
+                    .AsNoTracking()
+                    .Where(a => a.ExternalErrorId == SelectedError.Id)
+                    .OrderByDescending(a => a.CreatedAt)
+                    .ToListAsync();
+
+                foreach (var action in actions) CorrectiveActions.Add(action);
+                if (CorrectiveActions.Count > 0)
+                    LoadActionEditor(CorrectiveActions[0]);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể tải phiếu hành động khắc phục: {ex.Message}",
+                    "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void LoadActionEditor(ExternalCorrectiveAction action)
+        {
+            SelectedAction = action;
+            RootCause = action.RootCause ?? string.Empty;
+            ImmediateCorrection = action.ImmediateCorrection ?? string.Empty;
+            CorrectiveActionText = action.CorrectiveActionText ?? string.Empty;
+            PreventiveAction = action.PreventiveAction ?? string.Empty;
+            EffectivenessEvidence = action.EffectivenessEvidence ?? string.Empty;
+            ActionStatus = action.Status;
+        }
+
+        private void ClearActionEditor()
+        {
+            SelectedAction = null;
+            RootCause = string.Empty;
+            ImmediateCorrection = string.Empty;
+            CorrectiveActionText = string.Empty;
+            PreventiveAction = string.Empty;
+            EffectivenessEvidence = string.Empty;
+            ActionStatus = "Đang xử lý";
+        }
+
+        private async Task SaveActionAsync()
+        {
+            if (SelectedError == null) return;
+            if (string.IsNullOrWhiteSpace(RootCause) ||
+                string.IsNullOrWhiteSpace(ImmediateCorrection) ||
+                string.IsNullOrWhiteSpace(CorrectiveActionText))
+            {
+                MessageBox.Show("Vui lòng nhập nguyên nhân, khắc phục tức thời và hành động khắc phục.",
+                    "Thiếu thông tin", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                using var db = new QcManagmentContext();
+                ExternalCorrectiveAction entity;
+
+                if (SelectedAction == null)
+                {
+                    entity = new ExternalCorrectiveAction
+                    {
+                        ExternalErrorId = SelectedError.Id,
+                        CreatedAt = DateTime.Now,
+                        CreatedBy = UserManager.Instance?.CurrentUser?.DisplayName
+                    };
+                    db.ExternalCorrectiveActions.Add(entity);
+                }
+                else
+                {
+                    entity = await db.ExternalCorrectiveActions
+                        .FirstOrDefaultAsync(a => a.Id == SelectedAction.Id)
+                        ?? throw new InvalidOperationException("Không tìm thấy phiếu hành động khắc phục.");
+                }
+
+                entity.RootCause = RootCause.Trim();
+                entity.ImmediateCorrection = ImmediateCorrection.Trim();
+                entity.CorrectiveActionText = CorrectiveActionText.Trim();
+                entity.PreventiveAction = string.IsNullOrWhiteSpace(PreventiveAction) ? null : PreventiveAction.Trim();
+                entity.EffectivenessEvidence = string.IsNullOrWhiteSpace(EffectivenessEvidence) ? null : EffectivenessEvidence.Trim();
+                entity.Status = ActionStatus;
+
+                if (entity.Status == "Chờ đánh giá" || entity.Status == "Đã hoàn tất")
+                {
+                    entity.ReviewedAt = DateTime.Now;
+                    entity.ReviewedBy = UserManager.Instance?.CurrentUser?.DisplayName;
+                }
+
+                await db.SaveChangesAsync();
+                MessageBox.Show("Đã lưu phiếu hành động khắc phục.", "Thông báo",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                await LoadCorrectiveActionsAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể lưu phiếu: {ex.Message}",
+                    "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task CloseErrorAsync()
+        {
+            if (SelectedError == null) return;
+            if (!CorrectiveActions.Any(a => a.Status == "Đã hoàn tất" &&
+                                             !string.IsNullOrWhiteSpace(a.EffectivenessEvidence)))
+            {
+                MessageBox.Show("Chỉ đóng lỗi khi đã có phiếu hoàn tất và ghi nhận bằng chứng đánh giá hiệu lực.",
+                    "Chưa đủ điều kiện", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (MessageBox.Show("Xác nhận đóng hồ sơ lỗi ngoại kiểm?",
+                    "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                using var db = new QcManagmentContext();
+                var entity = await db.ExternalErrors.FirstAsync(e => e.Id == SelectedError.Id);
+                entity.Status = "Đã đóng";
+                await db.SaveChangesAsync();
+                await LoadAllAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể đóng hồ sơ lỗi: {ex.Message}",
+                    "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+    }
+}
