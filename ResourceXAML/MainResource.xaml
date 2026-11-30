@@ -124,6 +124,10 @@
         <views:ExternalResultView />
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type viewmodel:ExternalQualityManagementViewModel}">
+        <views:ExternalQualityManagementView />
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type viewmodel:ExternalResultReviewViewModel}">
         <views:ExternalResultReviewView />
     </DataTemplate>
