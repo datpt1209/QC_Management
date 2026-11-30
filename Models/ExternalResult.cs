@@ -7,6 +7,8 @@ public class ExternalResult
     public int Id { get; set; }
     public int ExternalProgramId { get; set; }
     public virtual ExternalProgram ExternalProgram { get; set; } = null!;
+    public int? ExternalRoundId { get; set; }
+    public virtual ExternalRound? ExternalRound { get; set; }
     public string? Batch { get; set; }
     public DateTime DateRun { get; set; }
     public int? IdDevice { get; set; }

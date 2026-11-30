@@ -27,4 +27,6 @@ public class ExternalProgram
 
     // Tập các kết quả thuộc chương trình này
     public virtual ICollection<ExternalResult> Results { get; set; } = new List<ExternalResult>();
+    public virtual ICollection<ExternalRound> Rounds { get; set; }
+    = new List<ExternalRound>();
 }

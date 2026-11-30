@@ -32,12 +32,27 @@ namespace QC_Management.ViewModels
         public ObservableCollection<ExternalResultRow> NewResults { get; } = new();
 
         private ExternalProgram _selectedProgram;
+
         public ExternalProgram SelectedProgram
         {
             get => _selectedProgram;
-            set { _selectedProgram = value; OnPropertyChanged(); }
-        }
+            set
+            {
+                if (_selectedProgram?.Id == value?.Id)
+                    return;
 
+                _selectedProgram = value;
+                OnPropertyChanged();
+
+                // Khi đổi chương trình, phải chọn lại đợt
+                SelectedRound = null;
+
+                // Xóa các dòng đang nhập để tránh nhầm chương trình
+                NewResults.Clear();
+
+                _ = LoadRoundsAsync();
+            }
+        }
         private Device _selectedDevice;
         public Device SelectedDevice
         {
@@ -55,8 +70,35 @@ namespace QC_Management.ViewModels
 
         // Input helpers
         private string _batch;
-        public string Batch { get => _batch; set { _batch = value; OnPropertyChanged(); } }
+        // Giữ Batch để tương thích phần report hiện tại
+        public string Batch => SelectedRound?.RoundCode ?? string.Empty;
+        public ObservableCollection<ExternalRound> Rounds { get; }
+    = new();
 
+        private ExternalRound? _selectedRound;
+
+        public ExternalRound? SelectedRound
+        {
+            get => _selectedRound;
+            set
+            {
+                if (_selectedRound?.Id == value?.Id)
+                    return;
+
+                _selectedRound = value;
+                OnPropertyChanged();
+
+                // Batch cũ được lấy tự động từ mã đợt
+                OnPropertyChanged(nameof(Batch));
+
+                // Cập nhật thông tin đợt cho các dòng chưa lưu
+                foreach (var row in NewResults)
+                {
+                    row.Model.ExternalRoundId = value?.Id;
+                    row.Model.Batch = value?.RoundCode;
+                }
+            }
+        }
         // DateRun stored and used by models. Keep a DateTime that includes time for binding.
         private DateTime _dateRun = DateTime.Now;
         private DateTime _selectedDateTime = DateTime.Now;
@@ -180,9 +222,12 @@ namespace QC_Management.ViewModels
                 });
 
             ImportPdfCommand = new RelayCommand<object>((p) => true, (p) => ImportFromPdf());
+
             LoadTestsCommand = new RelayCommand<object>(
-                (p) => SelectedDevice != null && SelectedProgram != null,
-                (p) => LoadTestsForDevice());
+                p => SelectedDevice != null
+                && SelectedProgram != null
+                && SelectedRound != null,
+                p => LoadTestsForDevice());
 
             SaveCommand = new RelayCommand<object>(
                 (p) => NewResults.Any(),
@@ -209,6 +254,38 @@ namespace QC_Management.ViewModels
             // initialize SelectedDateTime to match DateRun
             _dateRun = DateTime.Now;
             _selectedDateTime = _dateRun;
+        }
+
+        private async Task LoadRoundsAsync()
+        {
+            try
+            {
+                Rounds.Clear();
+
+                if (SelectedProgram == null)
+                    return;
+
+                using var db = new QcManagmentContext();
+
+                var rounds = await db.ExternalRounds
+                    .AsNoTracking()
+                    .Where(r => r.ExternalProgramId == SelectedProgram.Id)
+                    .Where(r => r.Status != 3)
+                    .OrderByDescending(r => r.RoundDate)
+                    .ThenBy(r => r.RoundCode)
+                    .ToListAsync();
+
+                foreach (var round in rounds)
+                    Rounds.Add(round);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Không thể tải danh sách đợt ngoại kiểm: {ex.Message}",
+                    "Lỗi",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
         }
 
         private async Task LoadLookupsAsync()
@@ -239,6 +316,10 @@ namespace QC_Management.ViewModels
             {
                 MessageBox.Show($"Load lookup failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+            if (SelectedProgram != null)
+            {
+                await LoadRoundsAsync();
+            }
         }
         // ------------------- PDF import -------------------
         private static readonly Regex PdfRowRegex = new(
@@ -248,14 +329,6 @@ namespace QC_Management.ViewModels
             @"(?<ref>[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?)\s+" +
             @"(?<sigma>[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?)" +
             @"(?:\s+(?<z>[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?))?\s*$",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex PdfQualitativeRowRegex = new(
-            @"^(?<name>.+?)\s+" +
-            @"(?<result>\S+)\s+" +
-            @"(?<reference>.+?\(\s*\d+(?:[.,]\d+)?\s*%\s*\))\s+" +
-            @"(?<score>-?\d+(?:[.,]\d+)?)\s+" +
-            @"(?<conclusion>.+)$",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex PdfQualitativeValuesRegex = new(
@@ -335,7 +408,8 @@ namespace QC_Management.ViewModels
                         {
                             ExternalProgramId = SelectedProgram.Id,
                             ExternalProgram = SelectedProgram,
-                            Batch = Batch,
+                            ExternalRoundId = SelectedRound!.Id,
+                            Batch = SelectedRound.RoundCode,
                             DateRun = DateRun,
                             IdDevice = SelectedDevice.Id,
                             IdDeviceNavigation = SelectedDevice,
@@ -388,7 +462,8 @@ namespace QC_Management.ViewModels
                     {
                         ExternalProgramId = SelectedProgram.Id,
                         ExternalProgram = SelectedProgram,
-                        Batch = Batch,
+                        ExternalRoundId = SelectedRound!.Id,
+                        Batch = SelectedRound.RoundCode,
                         DateRun = DateRun,
                         IdDevice = SelectedDevice.Id,
                         IdDeviceNavigation = SelectedDevice,
@@ -658,6 +733,16 @@ namespace QC_Management.ViewModels
 
                 return false;
             }
+            if (SelectedRound == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn đợt ngoại kiểm trước.",
+                    "Thông báo",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return false;
+            }
 
             if (SelectedDevice == null)
             {
@@ -692,7 +777,7 @@ namespace QC_Management.ViewModels
         // Build one row for each test on the selected device
         private void LoadTestsForDevice()
         {
-            if (SelectedDevice == null || SelectedProgram == null)
+            if (SelectedDevice == null || SelectedProgram == null || SelectedRound == null)
                 return;
 
             try
@@ -707,13 +792,13 @@ namespace QC_Management.ViewModels
                     {
                         ExternalProgramId = SelectedProgram.Id,
                         ExternalProgram = SelectedProgram,
-                        Batch = Batch,
+                        ExternalRoundId = SelectedRound.Id,
+                        Batch = SelectedRound.RoundCode,
                         DateRun = DateRun,
                         IdDevice = SelectedDevice.Id,
                         IdDeviceNavigation = SelectedDevice,
                         IdTest = test.Id,
                         IdTestNavigation = test,
-                        // apply shared values
                         Sample = SharedSample,
                         ReceivedAt = SharedReceivedAt
                     };
@@ -773,7 +858,16 @@ namespace QC_Management.ViewModels
 
                 return;
             }
+            if (SelectedRound == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn đợt ngoại kiểm trước khi lưu kết quả.",
+                    "Thông báo",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
 
+                return;
+            }
             try
             {
                 var pairsToSave =
@@ -891,6 +985,13 @@ namespace QC_Management.ViewModels
 
                     return;
                 }
+                foreach (var pair in pairsToSave)
+                {
+                    pair.Model.ExternalProgramId = SelectedProgram.Id;
+                    pair.Model.ExternalRoundId = SelectedRound!.Id;
+
+                    pair.Model.Batch = SelectedRound.RoundCode;
+                }
 
                 using var db = new QcManagmentContext();
 
@@ -922,16 +1023,11 @@ namespace QC_Management.ViewModels
                                 ?.DisplayName;
 
                         model.ResultSavedAt = DateTime.UtcNow;
-
-                        // Tính lại đánh giá khi navigation properties vẫn còn.
                         model.ApplyReferenceEvaluation();
-
-                        /*
-                         * Chỉ detach sau khi đã tạo reportTable.
-                         */
-                        model.ExternalProgram = default!;
+                        model.ExternalProgram = null!;
+                        model.ExternalRound = null;
                         model.IdDeviceNavigation = null;
-                        model.IdTestNavigation = default!;
+                        model.IdTestNavigation = null!;
 
                         return model;
                     })
@@ -1157,7 +1253,10 @@ namespace QC_Management.ViewModels
                     {
                         ExternalProgramId = SelectedProgram.Id,
                         ExternalProgram = SelectedProgram,
-                        Batch = Batch,
+
+                        ExternalRoundId = SelectedRound!.Id,
+                        Batch = SelectedRound.RoundCode,
+
                         DateRun = DateRun,
                         IdDevice = SelectedDevice.Id,
                         IdDeviceNavigation = SelectedDevice,
@@ -1332,11 +1431,8 @@ namespace QC_Management.ViewModels
                     StringComparison.CurrentCultureIgnoreCase))
             .OrderByDescending(name => name!.Length)
             .First();
-
             var valuesText = line[testName!.Length..].Trim();
-
             match = PdfQualitativeValuesRegex.Match(valuesText);
-
             return match.Success;
         }
 

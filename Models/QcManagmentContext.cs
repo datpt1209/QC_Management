@@ -61,6 +61,7 @@ public partial class QcManagmentContext : DbContext
     // Added external QC tables
     public virtual DbSet<ExternalProgram> ExternalPrograms { get; set; }
     public virtual DbSet<ExternalResult> ExternalResults { get; set; }
+    public virtual DbSet<ExternalRound> ExternalRounds { get; set; }
     public virtual DbSet<SigmaMetric> SigmaMetrics { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -576,11 +577,67 @@ public partial class QcManagmentContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_ExternalResult_Test");
 
+            entity.HasOne(d => d.ExternalRound)
+            .WithMany(r => r.Results)
+            .HasForeignKey(d => d.ExternalRoundId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_ExternalResult_ExternalRound");
+
+            entity.HasIndex(e => e.ExternalRoundId)
+                .HasDatabaseName("IX_ExternalResult_ExternalRoundId");
+
             // indexes
             entity.HasIndex(e => e.ExternalProgramId).HasDatabaseName("IX_ExternalResult_ExternalProgramId");
             entity.HasIndex(e => e.IdTest).HasDatabaseName("IX_ExternalResult_IdTest");
             entity.HasIndex(e => e.IdDevice).HasDatabaseName("IX_ExternalResult_IdDevice");
             entity.HasIndex(e => e.DateRun).HasDatabaseName("IX_ExternalResult_DateRun");
+        });
+
+        modelBuilder.Entity<ExternalRound>(entity =>
+        {
+            entity.ToTable("ExternalRound");
+
+            entity.HasKey(e => e.Id)
+                .HasName("PK_ExternalRound");
+
+            entity.Property(e => e.RoundCode)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.Property(e => e.RoundName)
+                .HasMaxLength(200);
+
+            entity.Property(e => e.RoundDate)
+                .HasColumnType("date");
+
+            entity.Property(e => e.ReceivedAt)
+                .HasColumnType("datetime2");
+
+            entity.Property(e => e.ResultDate)
+                .HasColumnType("datetime2");
+
+            entity.Property(e => e.Notes)
+                .HasMaxLength(1000);
+
+            entity.Property(e => e.CreatedAt)
+                .HasColumnType("datetime2");
+
+            entity.Property(e => e.CreatedBy)
+                .HasMaxLength(255);
+
+            entity.HasOne(e => e.ExternalProgram)
+                .WithMany(p => p.Rounds)
+                .HasForeignKey(e => e.ExternalProgramId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_ExternalRound_ExternalProgram");
+
+            entity.HasIndex(e => new
+            {
+                e.ExternalProgramId,
+                e.RoundCode
+            })
+                .IsUnique()
+                .HasDatabaseName("UQ_ExternalRound_Program_RoundCode");
         });
 
         modelBuilder.Entity<SigmaMetric>(entity =>
