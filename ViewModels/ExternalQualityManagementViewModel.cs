@@ -42,7 +42,21 @@ namespace QC_Management.ViewModels
         public ExternalCorrectiveAction? SelectedAction
         {
             get => _selectedAction;
-            set { _selectedAction = value; OnPropertyChanged(); }
+            set
+            {
+                if (_selectedAction == value) return;
+                _selectedAction = value;
+                OnPropertyChanged();
+                if (value != null)
+                {
+                    RootCause = value.RootCause ?? string.Empty;
+                    ImmediateCorrection = value.ImmediateCorrection ?? string.Empty;
+                    CorrectiveActionText = value.CorrectiveActionText ?? string.Empty;
+                    PreventiveAction = value.PreventiveAction ?? string.Empty;
+                    EffectivenessEvidence = value.EffectivenessEvidence ?? string.Empty;
+                    ActionStatus = value.Status;
+                }
+            }
         }
 
         private string _errorType = "Kết quả ngoại kiểm không đạt";
