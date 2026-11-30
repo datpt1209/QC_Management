@@ -300,7 +300,7 @@ namespace QC_Management.ViewModels
             if (SelectedError == null || SelectedAction == null) return;
             try
             {
-                var window = new QC_Management.Views.ExternalCorrectiveActionPrintWindow(
+                var window = new QC_Management.Views.ExternalCorrectiveActionReportWindow(
                     SelectedError, SelectedAction);
                 var owner = Application.Current?.MainWindow;
                 if (owner != null && owner.IsVisible) window.Owner = owner;
