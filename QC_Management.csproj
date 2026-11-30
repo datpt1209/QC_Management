@@ -30,7 +30,7 @@
     <EmbeddedResource Include="Report\CorrectiveActionReport.rdlc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Report\ExternalResulReport.rdlc">
+    <EmbeddedResource Include="Report\ExternalCorrectiveActionReport.rdlc">\n      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>\n    </EmbeddedResource>\n    <EmbeddedResource Include="Report\ExternalResulReport.rdlc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Report\InternalErrorsReportrt1.rdlc">
