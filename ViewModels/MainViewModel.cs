@@ -33,6 +33,7 @@ namespace QC_Management.ViewModels
         public ICommand LoadDeviceViewCommand { get; set; }
         public ICommand LoadCALViewCommand { get; set; }
         public ICommand LoadExternalReviewCommand { get; set; }
+        public ICommand LoadExternalQualityManagementCommand { get; set; }
 
         // New command to open Incident / CorrectiveAction management
         public ICommand LoadIncidentManagementViewCommand { get; set; }
@@ -96,6 +97,7 @@ namespace QC_Management.ViewModels
             LoadExternalProgramViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ExternalProgramViewModel()));
             LoadExternalResultViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ExternalResultViewModel()));
             LoadExternalReviewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ExternalResultReviewViewModel()));
+            LoadExternalQualityManagementCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ExternalQualityManagementViewModel()));
             LoadSixSigmaViewCommand = new RelayCommand<object>(
     parameter => true,
     parameter => LoadView(new SixSigmaViewModel()));
