@@ -201,7 +201,15 @@
                             </ListViewItem>
 
 
-                            <!-- Six Sigma -->
+                            <!-- Quản lý lỗi ngoại kiểm -->
+                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                Command="{Binding LoadExternalQualityManagementCommand}"
+                                ToolTipService.ToolTip="Quản lý lỗi ngoại kiểm"
+                                Margin="0,6">
+                            <materialDesign:PackIcon Kind="ClipboardAlertOutline" Width="24" Height="24"/>
+                        </Button>
+
+                        <!-- Six Sigma -->
                             <ListViewItem MouseEnter="ListViewItem_MouseEnter">
                                 <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="Selected">
