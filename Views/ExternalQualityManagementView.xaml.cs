@@ -1,4 +1,6 @@
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace QC_Management.Views
 {
@@ -9,9 +11,14 @@ namespace QC_Management.Views
             InitializeComponent();
         }
 
-        private void ActionList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
-            // The selected action is handled by the ViewModel binding.
+            if (DataContext is not null &&
+                DataContext.GetType().GetProperty("LoadedCommand")?.GetValue(DataContext) is ICommand command &&
+                command.CanExecute(null))
+            {
+                command.Execute(null);
+            }
         }
     }
 }
