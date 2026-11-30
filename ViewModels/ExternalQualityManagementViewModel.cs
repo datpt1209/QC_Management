@@ -89,6 +89,7 @@ namespace QC_Management.ViewModels
         public ICommand SaveActionCommand { get; }
         public ICommand NewActionCommand { get; }
         public ICommand CloseErrorCommand { get; }
+        public ICommand PrintActionCommand { get; }
 
         public ExternalQualityManagementViewModel()
         {
@@ -106,6 +107,9 @@ namespace QC_Management.ViewModels
             CloseErrorCommand = new RelayCommand<object>(
                 _ => SelectedError != null,
                 async _ => await CloseErrorAsync());
+            PrintActionCommand = new RelayCommand<object>(
+                _ => SelectedError != null && SelectedAction != null,
+                _ => PrintSelectedAction());
         }
 
         private async Task LoadAllAsync()
@@ -286,6 +290,25 @@ namespace QC_Management.ViewModels
             catch (Exception ex)
             {
                 MessageBox.Show($"Không thể lưu phiếu: {ex.Message}",
+                    "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+
+        private void PrintSelectedAction()
+        {
+            if (SelectedError == null || SelectedAction == null) return;
+            try
+            {
+                var window = new QC_Management.Views.ExternalCorrectiveActionPrintWindow(
+                    SelectedError, SelectedAction);
+                var owner = Application.Current?.MainWindow;
+                if (owner != null && owner.IsVisible) window.Owner = owner;
+                window.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể mở phiếu in: {ex.Message}",
                     "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
