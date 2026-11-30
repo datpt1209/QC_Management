@@ -100,6 +100,7 @@
                         <WrapPanel HorizontalAlignment="Right">
                             <Button Content="Phiếu mới" Command="{Binding NewActionCommand}" Margin="0,0,8,0" Padding="12,7"/>
                             <Button Content="Lưu phiếu" Command="{Binding SaveActionCommand}" Margin="0,0,8,0" Padding="16,7"/>
+                            <Button Content="In phiếu" Command="{Binding PrintActionCommand}" Margin="0,0,8,0" Padding="16,7"/>
                             <Button Content="Đóng hồ sơ lỗi" Command="{Binding CloseErrorCommand}" Padding="16,7"/>
                         </WrapPanel>
                     </StackPanel>
