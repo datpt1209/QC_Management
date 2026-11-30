@@ -79,8 +79,8 @@ namespace QC_Management.Views
             AddLine(doc, "Ngày đánh giá", _action.ReviewedAt?.ToString("dd/MM/yyyy HH:mm"));
 
             var signatures = new Table { CellSpacing = 0 };
-            signatures.Columns.Add(new TableColumn(new GridLength(1, GridUnitType.Star)));
-            signatures.Columns.Add(new TableColumn(new GridLength(1, GridUnitType.Star)));
+            signatures.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
+            signatures.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
             var group = new TableRowGroup();
             var row = new TableRow();
             row.Cells.Add(SignatureCell("NGƯỜI LẬP PHIẾU"));
@@ -116,7 +116,6 @@ namespace QC_Management.Views
                 BorderThickness = new Thickness(0.5),
                 Padding = new Thickness(7),
                 Margin = new Thickness(0, 0, 0, 4),
-                MinHeight = 42
             });
         }
 
@@ -128,7 +127,7 @@ namespace QC_Management.Views
             p.Inlines.Add(new LineBreak());
             p.Inlines.Add(new LineBreak());
             p.Inlines.Add(new LineBreak());
-            return new TableCell(p) { Padding = new Thickness(5), TextAlignment = TextAlignment.Center };
+            return new TableCell(p) { Padding = new Thickness(5) };
         }
 
         private void Print_Click(object sender, RoutedEventArgs e)
