@@ -62,6 +62,8 @@ public partial class QcManagmentContext : DbContext
     public virtual DbSet<ExternalProgram> ExternalPrograms { get; set; }
     public virtual DbSet<ExternalResult> ExternalResults { get; set; }
     public virtual DbSet<ExternalRound> ExternalRounds { get; set; }
+    public virtual DbSet<ExternalError> ExternalErrors { get; set; }
+    public virtual DbSet<ExternalCorrectiveAction> ExternalCorrectiveActions { get; set; }
     public virtual DbSet<SigmaMetric> SigmaMetrics { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -638,6 +640,47 @@ public partial class QcManagmentContext : DbContext
             })
                 .IsUnique()
                 .HasDatabaseName("UQ_ExternalRound_Program_RoundCode");
+        });
+
+        modelBuilder.Entity<ExternalError>(entity =>
+        {
+            entity.ToTable("ExternalError");
+            entity.HasKey(e => e.Id).HasName("PK_ExternalError");
+            entity.Property(e => e.DetectedAt).HasColumnType("datetime2");
+            entity.Property(e => e.DetectedBy).HasMaxLength(255);
+            entity.Property(e => e.ErrorType).HasMaxLength(100);
+            entity.Property(e => e.Description).HasMaxLength(2000);
+            entity.Property(e => e.Status).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.CreatedAt).HasColumnType("datetime2");
+            entity.HasOne(e => e.ExternalResult)
+                .WithMany()
+                .HasForeignKey(e => e.ExternalResultId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_ExternalError_ExternalResult");
+            entity.HasIndex(e => e.ExternalResultId)
+                .IsUnique()
+                .HasDatabaseName("UX_ExternalError_ExternalResultId");
+        });
+
+        modelBuilder.Entity<ExternalCorrectiveAction>(entity =>
+        {
+            entity.ToTable("ExternalCorrectiveAction");
+            entity.HasKey(e => e.Id).HasName("PK_ExternalCorrectiveAction");
+            entity.Property(e => e.CreatedAt).HasColumnType("datetime2");
+            entity.Property(e => e.CreatedBy).HasMaxLength(255);
+            entity.Property(e => e.RootCause).HasMaxLength(2000);
+            entity.Property(e => e.ImmediateCorrection).HasMaxLength(2000);
+            entity.Property(e => e.CorrectiveActionText).HasMaxLength(2000);
+            entity.Property(e => e.PreventiveAction).HasMaxLength(2000);
+            entity.Property(e => e.EffectivenessEvidence).HasMaxLength(2000);
+            entity.Property(e => e.Status).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.ReviewedAt).HasColumnType("datetime2");
+            entity.Property(e => e.ReviewedBy).HasMaxLength(255);
+            entity.HasOne(e => e.ExternalError)
+                .WithMany(e => e.CorrectiveActions)
+                .HasForeignKey(e => e.ExternalErrorId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_ExternalCorrectiveAction_ExternalError");
         });
 
         modelBuilder.Entity<SigmaMetric>(entity =>
