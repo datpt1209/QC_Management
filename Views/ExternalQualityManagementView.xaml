@@ -6,14 +6,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignHeight="850" d:DesignWidth="1400"
-             Background="#F4F7FB">
-    <UserControl.Triggers>
-        <EventTrigger RoutedEvent="Loaded">
-            <BeginStoryboard>
-                <Storyboard/>
-            </BeginStoryboard>
-        </EventTrigger>
-    </UserControl.Triggers>
+             Background="#F4F7FB" Loaded="UserControl_Loaded">
     <Grid Margin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -82,11 +75,12 @@
             <GroupBox Grid.Column="2" Header="3. PHIẾU HÀNH ĐỘNG KHẮC PHỤC" Padding="10">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="{Binding SelectedError.ExternalResult.ExternalProgram.Name, StringFormat=Chương trình: {0}}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock Text="Chương trình ngoại kiểm" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding SelectedError.ExternalResult.ExternalProgram.Name}" Margin="0,0,0,8"/>
                         <TextBlock Text="Các phiếu đã lập" FontWeight="SemiBold"/>
                         <ListBox ItemsSource="{Binding CorrectiveActions}" SelectedItem="{Binding SelectedAction}"
                                  DisplayMemberPath="CreatedAt" Height="62" Margin="0,4,0,10"
-                                 SelectionChanged="ActionList_SelectionChanged"/>
+                                 />
                         <TextBlock Text="Nguyên nhân gốc rễ *"/>
                         <TextBox Text="{Binding RootCause, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="52" Margin="0,3,0,8"/>
                         <TextBlock Text="Khắc phục tức thời *"/>
