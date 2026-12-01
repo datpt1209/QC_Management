@@ -1,5 +1,6 @@
 /* External EQA nonconformity + corrective action
    Run once after ExternalResult and ExternalRound exist. */
+use QC_Managment
 IF OBJECT_ID(N'dbo.ExternalError', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.ExternalError
@@ -38,3 +39,10 @@ BEGIN
     );
     CREATE INDEX IX_ExternalCorrectiveAction_ExternalErrorId ON dbo.ExternalCorrectiveAction(ExternalErrorId);
 END;
+
+SELECT name
+FROM sys.tables
+WHERE name IN (
+    'ExternalError',
+    'ExternalCorrectiveAction'
+);
