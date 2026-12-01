@@ -39,7 +39,8 @@ namespace QC_Management.Views
    row["CorrectiveAction"]=action.CorrectiveActionText ?? ""; row["PreventiveAction"]=action.PreventiveAction ?? "";
    row["EffectivenessEvidence"]=action.EffectivenessEvidence ?? ""; row["ActionStatus"]=action.Status ?? "";
    row["CreatedBy"]=action.CreatedBy ?? ""; row["CreatedAt"]=action.CreatedAt.ToString("dd/MM/yyyy HH:mm");
-   row["ReviewedBy"]=action.ApprovedBy ?? ""; row["ReviewedAt"]=action.ApprovedAt?.ToString("dd/MM/yyyy HH:mm") ?? "";\n   row["ApprovalStatus"]=action.ApprovalStatus ?? ""; row["ApprovedBy"]=action.ApprovedBy ?? ""; row["ApprovedAt"]=action.ApprovedAt?.ToString("dd/MM/yyyy HH:mm") ?? ""; row["ReviewComment"]=action.ReviewComment ?? "";
+   row["ReviewedBy"]=action.ApprovedBy ?? ""; row["ReviewedAt"]=action.ApprovedAt?.ToString("dd/MM/yyyy HH:mm") ?? "";
+   row["ApprovalStatus"]=action.ApprovalStatus ?? ""; row["ApprovedBy"]=action.ApprovedBy ?? ""; row["ApprovedAt"]=action.ApprovedAt?.ToString("dd/MM/yyyy HH:mm") ?? ""; row["ReviewComment"]=action.ReviewComment ?? "";
    table.Rows.Add(row);
    _viewer.Reset();
    _viewer.LocalReport.ReportEmbeddedResource="QC_Management.Report.ExternalCorrectiveActionReport.rdlc";
