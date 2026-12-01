@@ -94,6 +94,16 @@ namespace QC_Management.ViewModels
         public ICommand ApproveActionCommand { get; }
         public ICommand RequestRevisionCommand { get; }
 
+        // Chỉ tài khoản có vai trò "Quản lý" mới được xem xét/phê duyệt.
+        public bool IsManagementUser
+        {
+            get
+            {
+                var roleName = UserManager.Instance?.CurrentUser?.RoleNavigation?.DisplayName;
+                return string.Equals(roleName?.Trim(), "Quản lý", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
         private string _reviewComment = string.Empty;
         public string ReviewComment { get => _reviewComment; set { _reviewComment = value; OnPropertyChanged(); } }
 
@@ -114,11 +124,13 @@ namespace QC_Management.ViewModels
                 _ => SelectedError != null,
                 async _ => await CloseErrorAsync());
             ApproveActionCommand = new RelayCommand<object>(
-                _ => SelectedAction != null && SelectedAction.Status == "Chờ đánh giá" &&
+                _ => IsManagementUser && SelectedAction != null &&
+                     SelectedAction.Status == "Chờ đánh giá" &&
                      SelectedAction.ApprovalStatus != "Đã phê duyệt",
                 async _ => await ReviewActionAsync(true));
             RequestRevisionCommand = new RelayCommand<object>(
-                _ => SelectedAction != null && SelectedAction.Status == "Chờ đánh giá",
+                _ => IsManagementUser && SelectedAction != null &&
+                     SelectedAction.Status == "Chờ đánh giá",
                 async _ => await ReviewActionAsync(false));
             PrintActionCommand = new RelayCommand<object>(
                 _ => SelectedError != null && SelectedAction != null,
@@ -327,6 +339,12 @@ namespace QC_Management.ViewModels
 
         private async Task ReviewActionAsync(bool approve)
         {
+            if (!IsManagementUser)
+            {
+                MessageBox.Show("Chỉ tài khoản có vai trò Quản lý mới được xem xét/phê duyệt phiếu.",
+                    "Không đủ quyền", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
             if (SelectedAction == null) return;
             var currentUser = UserManager.Instance?.CurrentUser?.DisplayName;
             if (string.IsNullOrWhiteSpace(currentUser))
