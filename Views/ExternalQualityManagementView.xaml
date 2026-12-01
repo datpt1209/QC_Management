@@ -150,7 +150,38 @@
                             <DataGridTextColumn Header="Ngày tạo" Binding="{Binding DetectedAt, StringFormat=dd/MM/yy HH:mm}" Width="112"/>
                             <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding ExternalResult.IdTestNavigation.Name}" Width="*"/>
                             <DataGridTextColumn Header="Thiết bị" Binding="{Binding ExternalResult.IdDeviceNavigation.Name}" Width="*"/>
-                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="105"/>
+                            <DataGridTemplateColumn Header="Trạng thái" Width="112">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="10" Padding="7,3" HorizontalAlignment="Left">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#FFF3D8"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Chờ xử lý">
+                                                        <Setter Property="Background" Value="#FFF3D8"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Đang xử lý">
+                                                        <Setter Property="Background" Value="#DBEAFE"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Chờ phê duyệt">
+                                                        <Setter Property="Background" Value="#F3E8FF"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Đã khắc phục">
+                                                        <Setter Property="Background" Value="#D1FAE5"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Đã đóng">
+                                                        <Setter Property="Background" Value="#E2E8F0"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="#26364A"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
