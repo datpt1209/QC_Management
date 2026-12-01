@@ -543,6 +543,7 @@ public partial class QcManagmentContext : DbContext
             entity.Property(e => e.IsDefect).HasColumnType("bit");
 
             entity.Property(e => e.EvaluatedBy).HasMaxLength(255);
+            entity.Property(e => e.RunBy).HasMaxLength(255);
             entity.Property(e => e.Notes).HasMaxLength(2000);
             // new columns
             entity.Property(e => e.Sample).HasMaxLength(200).HasColumnName("Sample");
@@ -676,6 +677,10 @@ public partial class QcManagmentContext : DbContext
             entity.Property(e => e.Status).HasMaxLength(50).IsRequired();
             entity.Property(e => e.ReviewedAt).HasColumnType("datetime2");
             entity.Property(e => e.ReviewedBy).HasMaxLength(255);
+            entity.Property(e => e.ApprovalStatus).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.ReviewComment).HasMaxLength(2000);
+            entity.Property(e => e.ApprovedBy).HasMaxLength(255);
+            entity.Property(e => e.ApprovedAt).HasColumnType("datetime2");
             entity.HasOne(e => e.ExternalError)
                 .WithMany(e => e.CorrectiveActions)
                 .HasForeignKey(e => e.ExternalErrorId)
