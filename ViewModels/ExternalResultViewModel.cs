@@ -173,6 +173,19 @@ namespace QC_Management.ViewModels
             }
         }
 
+        private string _sharedRunBy = string.Empty;
+        public string SharedRunBy
+        {
+            get => _sharedRunBy;
+            set
+            {
+                if (_sharedRunBy == value) return;
+                _sharedRunBy = value;
+                OnPropertyChanged();
+                foreach (var row in NewResults) row.Model.RunBy = _sharedRunBy;
+            }
+        }
+
         private DateTime? _sharedReceivedAt;
         public DateTime? SharedReceivedAt
         {
@@ -416,6 +429,7 @@ namespace QC_Management.ViewModels
                             IdTest = test.Id,
                             IdTestNavigation = test,
                             Sample = SharedSample,
+                            RunBy = SharedRunBy,
                             ReceivedAt = SharedReceivedAt,
                             TempResult =
                                 quantitativeMatch.Groups["res"].Value.Trim(),
@@ -1017,6 +1031,7 @@ namespace QC_Management.ViewModels
                     {
                         var model = pair.Model;
 
+                        model.RunBy = SharedRunBy;
                         model.EvaluatedBy =
                             UserManager.Instance
                                 ?.CurrentUser
