@@ -15,9 +15,13 @@ namespace QC_Management.Views
    if(error == null) throw new ArgumentNullException(nameof(error));
    if(action == null) throw new ArgumentNullException(nameof(action));
    InitializeComponent();
-   _viewer = new ReportViewer { ProcessingMode = ProcessingMode.Local, Dock = System.Windows.Forms.DockStyle.Fill };
+   _viewer = new ReportViewer {
+       ProcessingMode = ProcessingMode.Local, 
+       Dock = System.Windows.Forms.DockStyle.Fill };
    Content = new WindowsFormsHost { Child = _viewer };
-   LoadReport(error, action);
+
+            WindowState = WindowState.Maximized;
+            LoadReport(error, action);
   }
   private void LoadReport(ExternalError error, ExternalCorrectiveAction action)
   {
@@ -46,7 +50,7 @@ namespace QC_Management.Views
    _viewer.LocalReport.ReportEmbeddedResource="QC_Management.Report.ExternalCorrectiveActionReport.rdlc";
    _viewer.LocalReport.DataSources.Clear();
    _viewer.LocalReport.DataSources.Add(new ReportDataSource("DataSet1", table));
-   _viewer.SetDisplayMode(DisplayMode.PrintLayout); _viewer.ZoomMode=ZoomMode.PageWidth; _viewer.RefreshReport();
+   _viewer.SetDisplayMode(DisplayMode.PrintLayout); _viewer.ZoomMode=ZoomMode.FullPage; _viewer.RefreshReport();
   }
  }
 }

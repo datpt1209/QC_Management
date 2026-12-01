@@ -23,7 +23,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>hdRoot</rd:DefaultName>
-        <Top>7.21688cm</Top>
+        <Top>6.09505cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>18cm</Width>
@@ -58,7 +58,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlRootValue</rd:DefaultName>
-        <Top>7.91688cm</Top>
+        <Top>6.79505cm</Top>
         <Left>0.10583cm</Left>
         <Height>1.5cm</Height>
         <Width>18cm</Width>
@@ -96,7 +96,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>hdCorrective</rd:DefaultName>
-        <Top>9.41688cm</Top>
+        <Top>8.29505cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>18cm</Width>
@@ -132,7 +132,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlCorrectiveValue</rd:DefaultName>
-        <Top>10.11688cm</Top>
+        <Top>8.99505cm</Top>
         <Left>0.10583cm</Left>
         <Height>1.5cm</Height>
         <Width>18cm</Width>
@@ -170,7 +170,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>hdPreventive</rd:DefaultName>
-        <Top>11.61688cm</Top>
+        <Top>10.49505cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>18cm</Width>
@@ -206,7 +206,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlPreventiveValue</rd:DefaultName>
-        <Top>12.31688cm</Top>
+        <Top>11.19505cm</Top>
         <Left>0.10583cm</Left>
         <Height>1.08543cm</Height>
         <Width>18cm</Width>
@@ -244,7 +244,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>hdEvidence</rd:DefaultName>
-        <Top>13.40231cm</Top>
+        <Top>12.28048cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>18cm</Width>
@@ -280,7 +280,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlDescription</rd:DefaultName>
-        <Top>6.4cm</Top>
+        <Top>5.27817cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.81688cm</Height>
         <Width>18cm</Width>
@@ -318,7 +318,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>hdApproval</rd:DefaultName>
-        <Top>15.60231cm</Top>
+        <Top>14.48048cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>18cm</Width>
@@ -355,7 +355,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbStatus</rd:DefaultName>
-        <Top>16.30231cm</Top>
+        <Top>15.18048cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.72639cm</Height>
         <Width>4.5cm</Width>
@@ -391,7 +391,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlStatus</rd:DefaultName>
-        <Top>16.30231cm</Top>
+        <Top>15.18048cm</Top>
         <Left>4.60583cm</Left>
         <Height>0.72639cm</Height>
         <Width>13.5cm</Width>
@@ -428,7 +428,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbCreatedBy</rd:DefaultName>
-        <Top>17.0287cm</Top>
+        <Top>15.90687cm</Top>
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>4.22048cm</Width>
@@ -464,7 +464,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlCreatedBy</rd:DefaultName>
-        <Top>17.0287cm</Top>
+        <Top>15.90687cm</Top>
         <Left>13.32631cm</Left>
         <Height>0.7cm</Height>
         <Width>4.77952cm</Width>
@@ -501,7 +501,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbCreatedAt</rd:DefaultName>
-        <Top>17.7287cm</Top>
+        <Top>16.60687cm</Top>
         <Left>9.10583cm</Left>
         <Height>0.67959cm</Height>
         <Width>4.22048cm</Width>
@@ -537,7 +537,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlCreatedAt</rd:DefaultName>
-        <Top>17.7287cm</Top>
+        <Top>16.60687cm</Top>
         <Left>13.32631cm</Left>
         <Height>0.67959cm</Height>
         <Width>4.77952cm</Width>
@@ -574,7 +574,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbReviewedBy</rd:DefaultName>
-        <Top>17.0287cm</Top>
+        <Top>15.90687cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>4.5cm</Width>
@@ -610,7 +610,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlReviewedBy</rd:DefaultName>
-        <Top>17.0287cm</Top>
+        <Top>15.90687cm</Top>
         <Left>4.60583cm</Left>
         <Height>0.7cm</Height>
         <Width>4.5cm</Width>
@@ -647,7 +647,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbReviewedAt</rd:DefaultName>
-        <Top>17.7287cm</Top>
+        <Top>16.60687cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.67959cm</Height>
         <Width>4.5cm</Width>
@@ -683,7 +683,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlReviewedAt</rd:DefaultName>
-        <Top>17.7287cm</Top>
+        <Top>16.60687cm</Top>
         <Left>4.60583cm</Left>
         <Height>0.67959cm</Height>
         <Width>4.5cm</Width>
@@ -720,7 +720,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>txtSign1</rd:DefaultName>
-        <Top>18.58468cm</Top>
+        <Top>17.46285cm</Top>
         <Left>9.61659cm</Left>
         <Height>0.6cm</Height>
         <Width>7.74424cm</Width>
@@ -753,7 +753,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>txtSign2</rd:DefaultName>
-        <Top>18.58468cm</Top>
+        <Top>17.46285cm</Top>
         <Left>1.36159cm</Left>
         <Height>0.6cm</Height>
         <Width>7.74424cm</Width>
@@ -785,7 +785,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlEvidenceValue</rd:DefaultName>
-        <Top>14.10231cm</Top>
+        <Top>12.98048cm</Top>
         <Left>0.10583cm</Left>
         <Height>1.5cm</Height>
         <Width>18cm</Width>
@@ -822,7 +822,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbDescription</rd:DefaultName>
-        <Top>5.7cm</Top>
+        <Top>4.57817cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>18cm</Width>
@@ -832,40 +832,6 @@
             <Color>Silver</Color>
             <Style>Solid</Style>
           </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="txtTitle">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>PHIẾU HÀNH ĐỘNG KHẮC PHỤC LỖI NGOẠI KIỂM</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontSize>16pt</FontSize>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Center</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>txtTitle</rd:DefaultName>
-        <Top>0cm</Top>
-        <Left>0.03528cm</Left>
-        <Height>1cm</Height>
-        <Width>18cm</Width>
-        <ZIndex>23</ZIndex>
-        <Style>
           <VerticalAlign>Middle</VerticalAlign>
           <PaddingLeft>4pt</PaddingLeft>
           <PaddingRight>4pt</PaddingRight>
@@ -894,11 +860,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>hdInfo</rd:DefaultName>
-        <Top>1.5cm</Top>
+        <Top>0.37817cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>18cm</Width>
-        <ZIndex>24</ZIndex>
+        <ZIndex>23</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -931,11 +897,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbId</rd:DefaultName>
-        <Top>2.2cm</Top>
+        <Top>1.07817cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>25</ZIndex>
+        <ZIndex>24</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -967,11 +933,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlId</rd:DefaultName>
-        <Top>2.2cm</Top>
+        <Top>1.07817cm</Top>
         <Left>3.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>26</ZIndex>
+        <ZIndex>25</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1004,11 +970,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbDetected</rd:DefaultName>
-        <Top>5cm</Top>
+        <Top>3.87817cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>27</ZIndex>
+        <ZIndex>26</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1040,11 +1006,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlDetected</rd:DefaultName>
-        <Top>5cm</Top>
+        <Top>3.87817cm</Top>
         <Left>3.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>28</ZIndex>
+        <ZIndex>27</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1077,11 +1043,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbBy</rd:DefaultName>
-        <Top>5cm</Top>
+        <Top>3.87817cm</Top>
         <Left>6.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>29</ZIndex>
+        <ZIndex>28</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1113,11 +1079,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlBy</rd:DefaultName>
-        <Top>5cm</Top>
+        <Top>3.87817cm</Top>
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>30</ZIndex>
+        <ZIndex>29</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1150,11 +1116,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbProgram</rd:DefaultName>
-        <Top>2.9cm</Top>
+        <Top>1.77817cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>31</ZIndex>
+        <ZIndex>30</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1186,11 +1152,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlProgram</rd:DefaultName>
-        <Top>2.9cm</Top>
+        <Top>1.77817cm</Top>
         <Left>3.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>32</ZIndex>
+        <ZIndex>31</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1223,11 +1189,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbRound</rd:DefaultName>
-        <Top>2.9cm</Top>
+        <Top>1.77817cm</Top>
         <Left>6.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>33</ZIndex>
+        <ZIndex>32</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1259,11 +1225,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlRound</rd:DefaultName>
-        <Top>2.9cm</Top>
+        <Top>1.77817cm</Top>
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
-        <Width>3cm</Width>
-        <ZIndex>34</ZIndex>
+        <Width>9cm</Width>
+        <ZIndex>33</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1296,11 +1262,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbDevice</rd:DefaultName>
-        <Top>2.2cm</Top>
+        <Top>1.07817cm</Top>
         <Left>6.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>35</ZIndex>
+        <ZIndex>34</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1332,11 +1298,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlDevice</rd:DefaultName>
-        <Top>2.2cm</Top>
+        <Top>1.07817cm</Top>
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>36</ZIndex>
+        <ZIndex>35</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1369,11 +1335,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbTest</rd:DefaultName>
-        <Top>2.2cm</Top>
+        <Top>1.07817cm</Top>
         <Left>12.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>37</ZIndex>
+        <ZIndex>36</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1405,11 +1371,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlTest</rd:DefaultName>
-        <Top>2.2cm</Top>
+        <Top>1.07817cm</Top>
         <Left>15.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>38</ZIndex>
+        <ZIndex>37</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1442,11 +1408,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbSample</rd:DefaultName>
-        <Top>2.9cm</Top>
-        <Left>12.10583cm</Left>
+        <Top>2.47817cm</Top>
+        <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>39</ZIndex>
+        <ZIndex>38</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1478,11 +1444,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlSample</rd:DefaultName>
-        <Top>2.9cm</Top>
-        <Left>15.10583cm</Left>
+        <Top>2.47817cm</Top>
+        <Left>3.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>40</ZIndex>
+        <ZIndex>39</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1515,11 +1481,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbDate</rd:DefaultName>
-        <Top>3.6cm</Top>
-        <Left>0.10583cm</Left>
+        <Top>2.47817cm</Top>
+        <Left>6.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>41</ZIndex>
+        <ZIndex>40</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1551,11 +1517,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlDate</rd:DefaultName>
-        <Top>3.6cm</Top>
-        <Left>3.10583cm</Left>
+        <Top>2.47817cm</Top>
+        <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>42</ZIndex>
+        <ZIndex>41</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1588,11 +1554,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbResult</rd:DefaultName>
-        <Top>4.3cm</Top>
+        <Top>3.17817cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>43</ZIndex>
+        <ZIndex>42</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1624,11 +1590,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlResult</rd:DefaultName>
-        <Top>4.3cm</Top>
+        <Top>3.17817cm</Top>
         <Left>3.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>44</ZIndex>
+        <ZIndex>43</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1661,11 +1627,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbRef</rd:DefaultName>
-        <Top>4.3cm</Top>
+        <Top>3.17817cm</Top>
         <Left>6.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>45</ZIndex>
+        <ZIndex>44</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1697,11 +1663,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlRef</rd:DefaultName>
-        <Top>4.3cm</Top>
+        <Top>3.17817cm</Top>
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>46</ZIndex>
+        <ZIndex>45</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1734,11 +1700,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbZ</rd:DefaultName>
-        <Top>4.3cm</Top>
+        <Top>3.17817cm</Top>
         <Left>12.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>47</ZIndex>
+        <ZIndex>46</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1770,11 +1736,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlZ</rd:DefaultName>
-        <Top>4.3cm</Top>
+        <Top>3.17817cm</Top>
         <Left>15.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>48</ZIndex>
+        <ZIndex>47</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1807,11 +1773,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbEval</rd:DefaultName>
-        <Top>5cm</Top>
+        <Top>3.87817cm</Top>
         <Left>12.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>49</ZIndex>
+        <ZIndex>48</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1843,11 +1809,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlEval</rd:DefaultName>
-        <Top>5cm</Top>
+        <Top>3.87817cm</Top>
         <Left>15.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>50</ZIndex>
+        <ZIndex>49</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1880,11 +1846,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbType</rd:DefaultName>
-        <Top>3.6cm</Top>
-        <Left>6.10583cm</Left>
+        <Top>2.47817cm</Top>
+        <Left>12.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>51</ZIndex>
+        <ZIndex>50</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1916,11 +1882,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlDevice</rd:DefaultName>
-        <Top>3.6cm</Top>
-        <Left>9.10583cm</Left>
+        <Top>2.47817cm</Top>
+        <Left>15.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>52</ZIndex>
+        <ZIndex>51</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1934,30 +1900,310 @@
         </Style>
       </Textbox>
     </ReportItems>
-    <Height>20.03593cm</Height>
+    <Height>18.68126cm</Height>
     <Style />
   </Body>
-  <Width>18.17639cm</Width>
+  <Width>18.26106cm</Width>
   <Page>
     <PageHeader>
-      <Height>0.85926in</Height>
+      <Height>1.36222in</Height>
       <PrintOnFirstPage>true</PrintOnFirstPage>
       <PrintOnLastPage>true</PrintOnLastPage>
       <ReportItems>
-        <Image Name="Image2">
-          <Source>Embedded</Source>
-          <Value>LOgoBV</Value>
-          <Sizing>FitProportional</Sizing>
-          <Top>0.35854cm</Top>
-          <Left>1.0065cm</Left>
-          <Height>1.5cm</Height>
-          <Width>1.5cm</Width>
+        <Rectangle Name="Rectangle1">
+          <ReportItems>
+            <Textbox Name="Textbox29">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>BỆNH VIỆN TRIỀU AN</Value>
+                      <Style>
+                        <FontFamily>times New Roman</FontFamily>
+                        <FontSize>11pt</FontSize>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Center</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>Textbox1</rd:DefaultName>
+              <Top>0cm</Top>
+              <Left>2.83281cm</Left>
+              <Height>0.6cm</Height>
+              <Width>10.62879cm</Width>
+              <Style>
+                <Border>
+                  <Style>Solid</Style>
+                </Border>
+                <VerticalAlign>Middle</VerticalAlign>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+            <Textbox Name="Textbox165">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>PHIẾU HÀNH ĐỘNG KHẮC PHỤC LỖI NGOẠI KIỂM</Value>
+                      <Style>
+                        <FontFamily>Times New Roman</FontFamily>
+                        <FontSize>16pt</FontSize>
+                        <FontWeight>Bold</FontWeight>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Center</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>Textbox163</rd:DefaultName>
+              <Top>0.6cm</Top>
+              <Left>2.83281cm</Left>
+              <Height>1.6cm</Height>
+              <Width>10.62879cm</Width>
+              <ZIndex>1</ZIndex>
+              <Style>
+                <Border>
+                  <Style>None</Style>
+                </Border>
+                <LeftBorder>
+                  <Style>Solid</Style>
+                </LeftBorder>
+                <VerticalAlign>Middle</VerticalAlign>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+            <Textbox Name="Textbox30">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>Mã số: </Value>
+                      <Style>
+                        <FontFamily>times New Roman</FontFamily>
+                        <FontSize>11pt</FontSize>
+                      </Style>
+                    </TextRun>
+                    <TextRun>
+                      <Value>XN.BM04.QL21-24</Value>
+                      <Style>
+                        <FontStyle>Normal</FontStyle>
+                        <FontFamily>times New Roman</FontFamily>
+                        <FontSize>11pt</FontSize>
+                        <FontWeight>Bold</FontWeight>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Left</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>Textbox4</rd:DefaultName>
+              <Top>0cm</Top>
+              <Left>13.46161cm</Left>
+              <Height>0.6cm</Height>
+              <Width>4.60678cm</Width>
+              <ZIndex>2</ZIndex>
+              <Style>
+                <Border>
+                  <Style>Solid</Style>
+                </Border>
+                <VerticalAlign>Middle</VerticalAlign>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+            <Textbox Name="Textbox31">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>Phiên bản:</Value>
+                      <Style>
+                        <FontFamily>times New Roman</FontFamily>
+                        <FontSize>11pt</FontSize>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Left</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>Textbox4</rd:DefaultName>
+              <Top>0.6cm</Top>
+              <Left>13.46161cm</Left>
+              <Height>0.8cm</Height>
+              <Width>4.60678cm</Width>
+              <ZIndex>3</ZIndex>
+              <Style>
+                <Border>
+                  <Style>Solid</Style>
+                </Border>
+                <VerticalAlign>Middle</VerticalAlign>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+            <Textbox Name="Textbox33">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>Hiệu lực:</Value>
+                      <Style>
+                        <FontFamily>times New Roman</FontFamily>
+                        <FontSize>11pt</FontSize>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Left</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>Textbox4</rd:DefaultName>
+              <Top>1.4cm</Top>
+              <Left>13.46161cm</Left>
+              <Height>0.8cm</Height>
+              <Width>4.60678cm</Width>
+              <ZIndex>4</ZIndex>
+              <Style>
+                <Border>
+                  <Style>Solid</Style>
+                </Border>
+                <VerticalAlign>Middle</VerticalAlign>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+            <Textbox Name="Textbox34">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>= "Số trang: " &amp; Globals!OverallTotalPages</Value>
+                      <Style>
+                        <FontFamily>times New Roman</FontFamily>
+                        <FontSize>11pt</FontSize>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Left</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>Textbox4</rd:DefaultName>
+              <Top>2.2cm</Top>
+              <Left>13.46161cm</Left>
+              <Height>0.6cm</Height>
+              <Width>4.60678cm</Width>
+              <ZIndex>5</ZIndex>
+              <Style>
+                <Border>
+                  <Style>Solid</Style>
+                </Border>
+                <VerticalAlign>Middle</VerticalAlign>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+            <Textbox Name="Textbox166">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>="Ngày " &amp; Day(Now()) &amp; " tháng " &amp; Month(Now()) &amp; " năm " &amp; Year(Now())</Value>
+                      <Style>
+                        <FontFamily>times New Roman</FontFamily>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Center</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>Textbox164</rd:DefaultName>
+              <Top>2.2cm</Top>
+              <Left>2.83281cm</Left>
+              <Height>0.6cm</Height>
+              <Width>10.62879cm</Width>
+              <ZIndex>6</ZIndex>
+              <Style>
+                <Border>
+                  <Style>None</Style>
+                </Border>
+                <LeftBorder>
+                  <Style>Solid</Style>
+                </LeftBorder>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+            <Image Name="Image3">
+              <Source>Embedded</Source>
+              <Value>LOgoBV1</Value>
+              <Sizing>FitProportional</Sizing>
+              <Top>0.319cm</Top>
+              <Left>0.3351cm</Left>
+              <Height>1.881cm</Height>
+              <Width>2.09267cm</Width>
+              <ZIndex>7</ZIndex>
+              <Style>
+                <Border>
+                  <Style>None</Style>
+                </Border>
+              </Style>
+            </Image>
+          </ReportItems>
+          <KeepTogether>true</KeepTogether>
+          <Top>0.34572cm</Top>
+          <Left>0.03744cm</Left>
+          <Height>2.9732cm</Height>
+          <Width>18.0684cm</Width>
           <Style>
             <Border>
-              <Style>None</Style>
+              <Style>Solid</Style>
             </Border>
           </Style>
-        </Image>
+        </Rectangle>
       </ReportItems>
       <Style>
         <Border>
@@ -2107,6 +2353,14 @@
   </DataSets>
   <EmbeddedImages>
     <EmbeddedImage Name="LOgoBV">
+      <MIMEType>image/png</MIMEType>
+      <ImageData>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</ImageData>
+    </EmbeddedImage>
+    <EmbeddedImage Name="LOgoBV1">
       <MIMEType>image/png</MIMEType>
       <ImageData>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

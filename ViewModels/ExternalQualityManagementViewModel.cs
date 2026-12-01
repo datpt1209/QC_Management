@@ -273,10 +273,9 @@ namespace QC_Management.ViewModels
                 return;
             }
             if (string.IsNullOrWhiteSpace(RootCause) ||
-                string.IsNullOrWhiteSpace(ImmediateCorrection) ||
                 string.IsNullOrWhiteSpace(CorrectiveActionText))
             {
-                MessageBox.Show("Vui lòng nhập nguyên nhân, khắc phục tức thời và hành động khắc phục.",
+                MessageBox.Show("Vui lòng nhập nguyên nhân, hành động khắc phục.",
                     "Thiếu thông tin", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -344,8 +343,6 @@ namespace QC_Management.ViewModels
                     "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-
-
         private async Task ReviewActionAsync(bool approve)
         {
             if (!IsManagementUser)
@@ -370,10 +367,9 @@ namespace QC_Management.ViewModels
             }
             if (approve && (string.IsNullOrWhiteSpace(SelectedAction.EffectivenessEvidence) ||
                             string.IsNullOrWhiteSpace(SelectedAction.RootCause) ||
-                            string.IsNullOrWhiteSpace(SelectedAction.ImmediateCorrection) ||
                             string.IsNullOrWhiteSpace(SelectedAction.CorrectiveActionText)))
             {
-                MessageBox.Show("Chỉ phê duyệt khi phiếu đã có nguyên nhân, khắc phục tức thời, hành động khắc phục và bằng chứng đánh giá hiệu lực.",
+                MessageBox.Show("Chỉ phê duyệt khi phiếu đã có nguyên nhân, hành động khắc phục và bằng chứng đánh giá hiệu lực.",
                     "Thiếu thông tin", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
