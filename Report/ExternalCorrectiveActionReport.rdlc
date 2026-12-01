@@ -1971,6 +1971,42 @@
           <PaddingBottom>3pt</PaddingBottom>
         </Style>
       </Textbox>
+      <Textbox Name="vlDevice2">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs>
+          <Paragraph>
+            <TextRuns>
+              <TextRun>
+                <Value>=First(Fields!RunBy.Value, "DataSet1")</Value>
+                <Style>
+                  <FontFamily>Times New Roman</FontFamily>
+                </Style>
+              </TextRun>
+            </TextRuns>
+            <Style>
+              <TextAlign>Left</TextAlign>
+            </Style>
+          </Paragraph>
+        </Paragraphs>
+        <rd:DefaultName>vlDevice</rd:DefaultName>
+        <Top>3.6cm</Top>
+        <Left>9.10583cm</Left>
+        <Height>0.7cm</Height>
+        <Width>3cm</Width>
+        <ZIndex>54</ZIndex>
+        <Style>
+          <Border>
+            <Color>Silver</Color>
+            <Style>Solid</Style>
+          </Border>
+          <VerticalAlign>Middle</VerticalAlign>
+          <PaddingLeft>4pt</PaddingLeft>
+          <PaddingRight>4pt</PaddingRight>
+          <PaddingTop>3pt</PaddingTop>
+          <PaddingBottom>3pt</PaddingBottom>
+        </Style>
+      </Textbox>
     </ReportItems>
     <Height>21.2636cm</Height>
     <Style />
