@@ -203,7 +203,6 @@
                                   ToolTip="Chọn Đang xử lý khi đang thực hiện; chọn Chờ đánh giá khi đã hoàn tất nội dung và gửi quản lý xem xét.">
                             <ComboBoxItem Content="Đang xử lý"/>
                             <ComboBoxItem Content="Chờ đánh giá"/>
-                            <ComboBoxItem Content="Đã hoàn tất"/>
                         </ComboBox>
 
                         <WrapPanel HorizontalAlignment="Right" Margin="0,0,0,12">
