@@ -187,6 +187,7 @@
                         <ColumnDefinition Width="1.2*"/>
                         <ColumnDefinition Width="1.4*"/>
                         <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="1.2*"/>
                     </Grid.ColumnDefinitions>
 
                     <ComboBox Grid.Column="0"
@@ -215,7 +216,14 @@
                              Style="{StaticResource MaterialDesignOutlinedTextBox}"
                              materialDesign:HintAssist.Hint="Mẫu"/>
 
-                    <ComboBox Grid.Column="3"
+                    <TextBox Grid.Column="3"
+                             Margin="0,0,10,0"
+                             Text="{Binding SharedRunBy, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Người chạy mẫu"
+                             ToolTip="Họ tên kỹ thuật viên trực tiếp thực hiện chạy mẫu ngoại kiểm."/>
+
+                    <ComboBox Grid.Column="4"
                               Margin="0,0,10,0"
                               ItemsSource="{Binding Devices}"
                               SelectedItem="{Binding SelectedDevice,
@@ -225,7 +233,7 @@
                               Style="{StaticResource MaterialDesignOutlinedComboBox}"
                               materialDesign:HintAssist.Hint="Thiết bị"/>
 
-                    <DatePicker Grid.Column="4"
+                    <DatePicker Grid.Column="5"
                                 Margin="0,0,10,0"
                                 SelectedDate="{Binding SelectedDate,
                                                        Mode=TwoWay,
@@ -233,7 +241,7 @@
                                 Style="{StaticResource MaterialDesignOutlinedDatePicker}"
                                 materialDesign:HintAssist.Hint="Ngày chạy"/>
 
-                    <Border Grid.Column="5"
+                    <Border Grid.Column="6"
                             Height="50"
                             Margin="0,0,10,0"
                             Padding="2,0"
@@ -256,7 +264,7 @@
                             Style="{StaticResource MaterialDesignOutlinedTimePicker}" />
                     </Border>
 
-                    <DatePicker Grid.Column="6"
+                    <DatePicker Grid.Column="7"
                                 SelectedDate="{Binding SharedReceivedAt,
                                                        Mode=TwoWay,
                                                        UpdateSourceTrigger=PropertyChanged}"
