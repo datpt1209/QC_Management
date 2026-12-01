@@ -27,6 +27,7 @@ namespace QC_Management.ViewModels
         // Lookup collections
         public ObservableCollection<ExternalProgram> Programs { get; } = new();
         public ObservableCollection<Device> Devices { get; } = new();
+        public ObservableCollection<User> Employees { get; } = new();
 
         // Grid data uses row VMs
         public ObservableCollection<ExternalResultRow> NewResults { get; } = new();
@@ -174,15 +175,23 @@ namespace QC_Management.ViewModels
         }
 
         private string _sharedRunBy = string.Empty;
+
         public string SharedRunBy
         {
             get => _sharedRunBy;
             set
             {
-                if (_sharedRunBy == value) return;
+                if (_sharedRunBy == value)
+                    return;
+
                 _sharedRunBy = value;
                 OnPropertyChanged();
-                foreach (var row in NewResults) row.Model.RunBy = _sharedRunBy;
+
+                foreach (var row in NewResults)
+                {
+                    row.Model.RunBy = _sharedRunBy;
+                    row.Model.RunByUserId = SelectedEmployee?.Id;
+                }
             }
         }
 
@@ -324,6 +333,22 @@ namespace QC_Management.ViewModels
 
                 Devices.Clear();
                 foreach (var d in devices) Devices.Add(d);
+
+                var employees = await db.Users
+                    .AsNoTracking()
+                    .Where(user => !string.IsNullOrWhiteSpace(user.DisplayName))
+                    .OrderBy(user => user.DisplayName)
+                    .ToListAsync();
+
+                Employees.Clear();
+
+                foreach (var employee in employees)
+                    Employees.Add(employee);
+
+                var currentUserId = UserManager.Instance.CurrentUser?.Id;
+
+                SelectedEmployee = Employees.FirstOrDefault(
+                    employee => employee.Id == currentUserId);
             }
             catch (Exception ex)
             {
@@ -421,15 +446,17 @@ namespace QC_Management.ViewModels
                         {
                             ExternalProgramId = SelectedProgram.Id,
                             ExternalProgram = SelectedProgram,
-                            ExternalRoundId = SelectedRound!.Id,
+                            ExternalRoundId = SelectedRound.Id,
+                            ExternalRound = SelectedRound,
                             Batch = SelectedRound.RoundCode,
                             DateRun = DateRun,
                             IdDevice = SelectedDevice.Id,
                             IdDeviceNavigation = SelectedDevice,
                             IdTest = test.Id,
                             IdTestNavigation = test,
+                            RunByUserId = SelectedEmployee?.Id,
+                            RunBy = SelectedEmployee?.DisplayName,
                             Sample = SharedSample,
-                            RunBy = SharedRunBy,
                             ReceivedAt = SharedReceivedAt,
                             TempResult =
                                 quantitativeMatch.Groups["res"].Value.Trim(),
@@ -476,15 +503,17 @@ namespace QC_Management.ViewModels
                     {
                         ExternalProgramId = SelectedProgram.Id,
                         ExternalProgram = SelectedProgram,
-                        ExternalRoundId = SelectedRound!.Id,
+                        ExternalRoundId = SelectedRound.Id,
+                        ExternalRound = SelectedRound,
                         Batch = SelectedRound.RoundCode,
                         DateRun = DateRun,
                         IdDevice = SelectedDevice.Id,
                         IdDeviceNavigation = SelectedDevice,
                         IdTest = matchedQualitativeTest.Id,
                         IdTestNavigation = matchedQualitativeTest,
+                        RunByUserId = SelectedEmployee?.Id,
+                        RunBy = SelectedEmployee?.DisplayName,
                         Sample = SharedSample,
-                            RunBy = SharedRunBy,
                         ReceivedAt = SharedReceivedAt,
                         TempResult =
                             qualitativeMatch.Groups["result"].Value.Trim(),
@@ -770,6 +799,74 @@ namespace QC_Management.ViewModels
                 return false;
             }
 
+            if (SelectedEmployee == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn người chạy mẫu ngoại kiểm.",
+                    "Thiếu thông tin",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+            return true;
+        }
+        private bool ValidateSaveInformation()
+        {
+            if (!NewResults.Any())
+            {
+                MessageBox.Show(
+                    "Không có kết quả nào để lưu.",
+                    "Thông tin",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return false;
+            }
+
+            if (SelectedProgram == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn chương trình ngoại kiểm.",
+                    "Thiếu thông tin",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return false;
+            }
+
+            if (SelectedRound == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn đợt ngoại kiểm.",
+                    "Thiếu thông tin",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return false;
+            }
+
+            if (SelectedDevice == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn thiết bị.",
+                    "Thiếu thông tin",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return false;
+            }
+
+            if (SelectedEmployee == null)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn người chạy mẫu ngoại kiểm.",
+                    "Thiếu thông tin",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return false;
+            }
+
             return true;
         }
 
@@ -825,14 +922,14 @@ namespace QC_Management.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Load tests failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Không thể tải các bài kiểm tra: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         private void DeleteSelected()
         {
             if (SelectedResult == null) return;
-            if (MessageBox.Show("Delete selected result?", "Confirm", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (MessageBox.Show("Xóa kết quả đã chọn?", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
             NewResults.Remove(SelectedResult);
@@ -842,48 +939,8 @@ namespace QC_Management.ViewModels
         // SaveAsync unchanged (keeps evaluation before detach)...
         private async Task SaveAsync()
         {
-            if (!NewResults.Any())
-            {
-                MessageBox.Show(
-                    "No results to save.",
-                    "Info",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-
+            if (!ValidateSaveInformation())
                 return;
-            }
-
-            if (SelectedDevice == null)
-            {
-                MessageBox.Show(
-                    "Vui lòng chọn thiết bị trước khi lưu kết quả ngoại kiểm.",
-                    "Thông báo",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            if (SelectedProgram == null)
-            {
-                MessageBox.Show(
-                    "Vui lòng chọn chương trình ngoại kiểm.",
-                    "Thông báo",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-            if (SelectedRound == null)
-            {
-                MessageBox.Show(
-                    "Vui lòng chọn đợt ngoại kiểm trước khi lưu kết quả.",
-                    "Thông báo",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
             try
             {
                 var pairsToSave =
@@ -981,10 +1038,10 @@ namespace QC_Management.ViewModels
                 if (partialRows.Any())
                 {
                     MessageBox.Show(
-                        "Cannot save. The following rows are missing or invalid " +
-                        "and must be completed or cleared before saving:\n\n" +
+                        "Không thể lưu. Các hàng sau đây bị thiếu hoặc không hợp lệ " +
+                        "và phải được hoàn thành hoặc xóa trước khi lưu:\n\n" +
                         string.Join("\n", partialRows),
-                        "Error",
+                        "Lỗi",
                         MessageBoxButton.OK,
                         MessageBoxImage.Error);
 
@@ -994,8 +1051,8 @@ namespace QC_Management.ViewModels
                 if (!pairsToSave.Any())
                 {
                     MessageBox.Show(
-                        "No results to save.",
-                        "Information",
+                        "Không có kết quả nào để lưu.",
+                        "Thông tin",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
 
@@ -1003,10 +1060,12 @@ namespace QC_Management.ViewModels
                 }
                 foreach (var pair in pairsToSave)
                 {
-                    pair.Model.ExternalProgramId = SelectedProgram.Id;
+                    pair.Model.ExternalProgramId = SelectedProgram!.Id;
                     pair.Model.ExternalRoundId = SelectedRound!.Id;
-
                     pair.Model.Batch = SelectedRound.RoundCode;
+
+                    pair.Model.RunByUserId = SelectedEmployee!.Id;
+                    pair.Model.RunBy = SelectedEmployee.DisplayName;
                 }
 
                 using var db = new QcManagmentContext();
@@ -1052,9 +1111,53 @@ namespace QC_Management.ViewModels
 
                 db.ExternalResults.AddRange(models);
 
+                // Check for duplicates before saving
+                var testIds = pairsToSave
+    .Select(pair => pair.Model.IdTest)
+    .Distinct()
+    .ToList();
+
+                var duplicateTestIds = await db.ExternalResults
+    .AsNoTracking()
+    .Where(result =>
+        result.ExternalProgramId == SelectedProgram.Id &&
+        result.ExternalRoundId == SelectedRound.Id &&
+        result.IdDevice == SelectedDevice.Id &&
+        testIds.Contains(result.IdTest))
+    .Select(result => result.IdTest)
+    .ToListAsync();
+
+                if (duplicateTestIds.Any())
+                {
+                    var duplicateNames = pairsToSave
+        .Where(pair => duplicateTestIds.Contains(pair.Model.IdTest))
+        .Select(pair => pair.Row.TestName)
+        .Where(name => !string.IsNullOrWhiteSpace(name))
+        .Distinct()
+        .ToList();
+
+                    MessageBox.Show(
+                        "Các xét nghiệm sau đã tồn tại trong đợt ngoại kiểm này:\n\n" +
+                        string.Join("\n", duplicateNames),
+                        "Dữ liệu bị trùng",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
+                    return;
+                }
+
                 await db.SaveChangesAsync();
 
-                if (reportTable.Rows.Count > 0)
+                foreach (var pair in pairsToSave)
+                    NewResults.Remove(pair.Row);
+
+                var saveResult = MessageBox.Show(
+                    "Lưu kết quả ngoại kiểm thành công.",
+                    "Success",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                if (saveResult == MessageBoxResult.OK && reportTable.Rows.Count > 0)
                 {
                     var reportWindow = new ExternalResultReportWindow
                     {
@@ -1066,20 +1169,11 @@ namespace QC_Management.ViewModels
                     reportWindow.LoadReport(reportTable);
                     reportWindow.ShowDialog();
                 }
-
-                foreach (var pair in pairsToSave)
-                    NewResults.Remove(pair.Row);
-
-                MessageBox.Show(
-                    "External results saved successfully.",
-                    "Success",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Save failed: {ex.Message}",
+                    $"Lỗi: {ex.Message}",
                     "Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -1109,10 +1203,10 @@ namespace QC_Management.ViewModels
 
                 var win = new Window
                 {
-                    Title = "Manage External Programs",
+                    Title = "Quản lý Chương trình Ngoại kiểm",
                     Content = view,
-                    Width = 900,
-                    Height = 600,
+                    WindowState = WindowState.Maximized,
+                    ResizeMode = ResizeMode.CanResize,
                     WindowStartupLocation = WindowStartupLocation.CenterOwner
                 };
 
@@ -1139,7 +1233,7 @@ namespace QC_Management.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Unable to open Programs screen: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Không thể mở màn hình Chương trình Ngoại kiểm: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -1154,7 +1248,7 @@ namespace QC_Management.ViewModels
                 var dialog = new Microsoft.Win32.OpenFileDialog
                 {
                     Filter = "Excel files (*.xlsx;*.xls)|*.xlsx;*.xls",
-                    Title = "Select Excel file"
+                    Title = "Chọn tệp Excel"
                 };
 
                 if (dialog.ShowDialog() != true)
@@ -1321,7 +1415,7 @@ namespace QC_Management.ViewModels
                 }
 
                 var message =
-                    $"Imported {created} test rows from Excel.";
+                    $"Đã nhập {created} dòng kết quả từ Excel.";
 
                 var distinctUnmatchedTests = unmatchedTests
                     .Where(testName =>
@@ -1333,7 +1427,7 @@ namespace QC_Management.ViewModels
                 if (distinctUnmatchedTests.Count > 0)
                 {
                     message +=
-                        $"\nUnmatched tests: " +
+                        $"\nKhông khớp xét nghiệm: " +
                         $"{string.Join(", ", distinctUnmatchedTests)}";
 
                     var unmatchedCount = unmatchedTests
@@ -1346,7 +1440,7 @@ namespace QC_Management.ViewModels
 
                 MessageBox.Show(
                     message,
-                    "Import Excel",
+                    "Nhập Excel",
                     MessageBoxButton.OK,
                     distinctUnmatchedTests.Count > 0
                         ? MessageBoxImage.Warning
@@ -1355,8 +1449,8 @@ namespace QC_Management.ViewModels
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Import failed: {ex.Message}",
-                    "Error",
+                    $"Nhập Excel thất bại: {ex.Message}",
+                    "Lỗi",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -1460,6 +1554,35 @@ namespace QC_Management.ViewModels
                 value?.Trim() ?? string.Empty,
                 @"\s*\([^)]*\)\s*$",
                 string.Empty);
+        }
+
+        private User? _selectedEmployee;
+
+        public User? SelectedEmployee
+        {
+            get => _selectedEmployee;
+            set
+            {
+                if (_selectedEmployee?.Id == value?.Id)
+                    return;
+
+                _selectedEmployee = value;
+                OnPropertyChanged();
+
+                var displayName = value?.DisplayName ?? string.Empty;
+
+                if (_sharedRunBy != displayName)
+                {
+                    _sharedRunBy = displayName;
+                    OnPropertyChanged(nameof(SharedRunBy));
+                }
+
+                foreach (var row in NewResults)
+                {
+                    row.Model.RunByUserId = value?.Id;
+                    row.Model.RunBy = displayName;
+                }
+            }
         }
     }
 }

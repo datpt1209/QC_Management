@@ -9,7 +9,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value>II. PHÂN TÍCH NGUYÊN NHÂN GỐC RỄ</Value>
+                <Value>II. PHÂN TÍCH NGUYÊN NHÂN</Value>
                 <Style>
                   <FontFamily>Times New Roman</FontFamily>
                   <FontSize>11pt</FontSize>
@@ -25,7 +25,7 @@
         <rd:DefaultName>hdRoot</rd:DefaultName>
         <Top>7.21688cm</Top>
         <Left>0.10583cm</Left>
-        <Height>0.67959cm</Height>
+        <Height>0.7cm</Height>
         <Width>18cm</Width>
         <Style>
           <Border>
@@ -58,85 +58,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlRootValue</rd:DefaultName>
-        <Top>7.93175cm</Top>
+        <Top>7.91688cm</Top>
         <Left>0.10583cm</Left>
-        <Height>1.15cm</Height>
+        <Height>1.5cm</Height>
         <Width>18cm</Width>
         <ZIndex>1</ZIndex>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="hdImmediate">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>III. KHẮC PHỤC TỨC THỜI</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontSize>11pt</FontSize>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>hdImmediate</rd:DefaultName>
-        <Top>9.08175cm</Top>
-        <Left>0.10583cm</Left>
-        <Height>0.83078cm</Height>
-        <Width>18cm</Width>
-        <ZIndex>2</ZIndex>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="vlImmediateValue">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=First(Fields!ImmediateCorrection.Value, "DataSet1")</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>vlImmediateValue</rd:DefaultName>
-        <Top>9.91253cm</Top>
-        <Left>0.10583cm</Left>
-        <Height>1.15cm</Height>
-        <Width>18cm</Width>
-        <ZIndex>3</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -156,7 +82,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value>IV. HÀNH ĐỘNG KHẮC PHỤC</Value>
+                <Value>III. HÀNH ĐỘNG KHẮC PHỤC</Value>
                 <Style>
                   <FontFamily>Times New Roman</FontFamily>
                   <FontSize>11pt</FontSize>
@@ -170,11 +96,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>hdCorrective</rd:DefaultName>
-        <Top>11.06253cm</Top>
+        <Top>9.41688cm</Top>
         <Left>0.10583cm</Left>
-        <Height>0.76599cm</Height>
+        <Height>0.7cm</Height>
         <Width>18cm</Width>
-        <ZIndex>4</ZIndex>
+        <ZIndex>2</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -206,11 +132,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlCorrectiveValue</rd:DefaultName>
-        <Top>11.82852cm</Top>
+        <Top>10.11688cm</Top>
         <Left>0.10583cm</Left>
-        <Height>1.15cm</Height>
+        <Height>1.5cm</Height>
         <Width>18cm</Width>
-        <ZIndex>5</ZIndex>
+        <ZIndex>3</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -230,7 +156,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value>V. HÀNH ĐỘNG PHÒNG NGỪA</Value>
+                <Value>IV. HÀNH ĐỘNG PHÒNG NGỪA</Value>
                 <Style>
                   <FontFamily>Times New Roman</FontFamily>
                   <FontSize>11pt</FontSize>
@@ -244,11 +170,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>hdPreventive</rd:DefaultName>
-        <Top>12.97852cm</Top>
+        <Top>11.61688cm</Top>
         <Left>0.10583cm</Left>
-        <Height>0.67959cm</Height>
+        <Height>0.7cm</Height>
         <Width>18cm</Width>
-        <ZIndex>6</ZIndex>
+        <ZIndex>4</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -280,11 +206,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlPreventiveValue</rd:DefaultName>
-        <Top>13.69339cm</Top>
+        <Top>12.31688cm</Top>
         <Left>0.10583cm</Left>
-        <Height>1.15cm</Height>
+        <Height>1.08543cm</Height>
         <Width>18cm</Width>
-        <ZIndex>7</ZIndex>
+        <ZIndex>5</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -304,7 +230,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value>VI. ĐÁNH GIÁ HIỆU LỰC / BẰNG CHỨNG</Value>
+                <Value>V. ĐÁNH GIÁ/ BẰNG CHỨNG</Value>
                 <Style>
                   <FontFamily>Times New Roman</FontFamily>
                   <FontSize>11pt</FontSize>
@@ -318,11 +244,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>hdEvidence</rd:DefaultName>
-        <Top>14.84339cm</Top>
+        <Top>13.40231cm</Top>
         <Left>0.10583cm</Left>
-        <Height>0.58528cm</Height>
+        <Height>0.7cm</Height>
         <Width>18cm</Width>
-        <ZIndex>8</ZIndex>
+        <ZIndex>6</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -354,11 +280,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlDescription</rd:DefaultName>
-        <Top>6.31703cm</Top>
+        <Top>6.4cm</Top>
         <Left>0.10583cm</Left>
-        <Height>0.84096cm</Height>
+        <Height>0.81688cm</Height>
         <Width>18cm</Width>
-        <ZIndex>9</ZIndex>
+        <ZIndex>7</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -378,7 +304,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value>VII. THEO DÕI VÀ XÁC NHẬN</Value>
+                <Value>VI. THEO DÕI VÀ XÁC NHẬN</Value>
                 <Style>
                   <FontFamily>Times New Roman</FontFamily>
                   <FontSize>11pt</FontSize>
@@ -392,11 +318,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>hdApproval</rd:DefaultName>
-        <Top>16.54339cm</Top>
+        <Top>15.60231cm</Top>
         <Left>0.10583cm</Left>
-        <Height>0.67959cm</Height>
+        <Height>0.7cm</Height>
         <Width>18cm</Width>
-        <ZIndex>10</ZIndex>
+        <ZIndex>8</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -429,11 +355,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbStatus</rd:DefaultName>
-        <Top>17.22298cm</Top>
+        <Top>16.30231cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.72639cm</Height>
         <Width>4.5cm</Width>
-        <ZIndex>11</ZIndex>
+        <ZIndex>9</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -465,11 +391,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlStatus</rd:DefaultName>
-        <Top>17.22298cm</Top>
+        <Top>16.30231cm</Top>
         <Left>4.60583cm</Left>
         <Height>0.72639cm</Height>
         <Width>13.5cm</Width>
-        <ZIndex>12</ZIndex>
+        <ZIndex>10</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -502,11 +428,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbCreatedBy</rd:DefaultName>
-        <Top>17.97576cm</Top>
+        <Top>17.0287cm</Top>
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>4.22048cm</Width>
-        <ZIndex>13</ZIndex>
+        <ZIndex>11</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -538,11 +464,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlCreatedBy</rd:DefaultName>
-        <Top>17.94937cm</Top>
+        <Top>17.0287cm</Top>
         <Left>13.32631cm</Left>
         <Height>0.7cm</Height>
         <Width>4.77952cm</Width>
-        <ZIndex>14</ZIndex>
+        <ZIndex>12</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -575,11 +501,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbCreatedAt</rd:DefaultName>
-        <Top>18.71104cm</Top>
+        <Top>17.7287cm</Top>
         <Left>9.10583cm</Left>
         <Height>0.67959cm</Height>
         <Width>4.22048cm</Width>
-        <ZIndex>15</ZIndex>
+        <ZIndex>13</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -611,11 +537,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlCreatedAt</rd:DefaultName>
-        <Top>18.71104cm</Top>
+        <Top>17.7287cm</Top>
         <Left>13.32631cm</Left>
         <Height>0.67959cm</Height>
         <Width>4.77952cm</Width>
-        <ZIndex>16</ZIndex>
+        <ZIndex>14</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -648,11 +574,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbReviewedBy</rd:DefaultName>
-        <Top>17.94937cm</Top>
+        <Top>17.0287cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>4.5cm</Width>
-        <ZIndex>17</ZIndex>
+        <ZIndex>15</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -684,11 +610,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlReviewedBy</rd:DefaultName>
-        <Top>17.94937cm</Top>
+        <Top>17.0287cm</Top>
         <Left>4.60583cm</Left>
         <Height>0.7cm</Height>
         <Width>4.5cm</Width>
-        <ZIndex>18</ZIndex>
+        <ZIndex>16</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -721,11 +647,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>lbReviewedAt</rd:DefaultName>
-        <Top>18.71104cm</Top>
+        <Top>17.7287cm</Top>
         <Left>0.10583cm</Left>
         <Height>0.67959cm</Height>
         <Width>4.5cm</Width>
-        <ZIndex>19</ZIndex>
+        <ZIndex>17</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -757,11 +683,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlReviewedAt</rd:DefaultName>
-        <Top>18.71104cm</Top>
+        <Top>17.7287cm</Top>
         <Left>4.60583cm</Left>
         <Height>0.67959cm</Height>
         <Width>4.5cm</Width>
-        <ZIndex>20</ZIndex>
+        <ZIndex>18</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -794,11 +720,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>txtSign1</rd:DefaultName>
-        <Top>19.53174cm</Top>
-        <Left>0.32631cm</Left>
+        <Top>18.58468cm</Top>
+        <Left>9.61659cm</Left>
         <Height>0.6cm</Height>
         <Width>7.74424cm</Width>
-        <ZIndex>21</ZIndex>
+        <ZIndex>19</ZIndex>
         <Style>
           <VerticalAlign>Middle</VerticalAlign>
           <PaddingLeft>4pt</PaddingLeft>
@@ -827,11 +753,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>txtSign2</rd:DefaultName>
-        <Top>19.53174cm</Top>
-        <Left>9.32631cm</Left>
+        <Top>18.58468cm</Top>
+        <Left>1.36159cm</Left>
         <Height>0.6cm</Height>
-        <Width>8.74424cm</Width>
-        <ZIndex>22</ZIndex>
+        <Width>7.74424cm</Width>
+        <ZIndex>20</ZIndex>
         <Style>
           <VerticalAlign>Middle</VerticalAlign>
           <PaddingLeft>4pt</PaddingLeft>
@@ -859,11 +785,11 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>vlEvidenceValue</rd:DefaultName>
-        <Top>15.46395cm</Top>
+        <Top>14.10231cm</Top>
         <Left>0.10583cm</Left>
-        <Height>1.07944cm</Height>
+        <Height>1.5cm</Height>
         <Width>18cm</Width>
-        <ZIndex>23</ZIndex>
+        <ZIndex>21</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -898,9 +824,9 @@
         <rd:DefaultName>lbDescription</rd:DefaultName>
         <Top>5.7cm</Top>
         <Left>0.10583cm</Left>
-        <Height>0.61703cm</Height>
+        <Height>0.7cm</Height>
         <Width>18cm</Width>
-        <ZIndex>24</ZIndex>
+        <ZIndex>22</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -938,7 +864,7 @@
         <Left>0.03528cm</Left>
         <Height>1cm</Height>
         <Width>18cm</Width>
-        <ZIndex>25</ZIndex>
+        <ZIndex>23</ZIndex>
         <Style>
           <VerticalAlign>Middle</VerticalAlign>
           <PaddingLeft>4pt</PaddingLeft>
@@ -970,9 +896,9 @@
         <rd:DefaultName>hdInfo</rd:DefaultName>
         <Top>1.5cm</Top>
         <Left>0.10583cm</Left>
-        <Height>0.6cm</Height>
+        <Height>0.7cm</Height>
         <Width>18cm</Width>
-        <ZIndex>26</ZIndex>
+        <ZIndex>24</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1009,7 +935,7 @@
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>27</ZIndex>
+        <ZIndex>25</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1045,7 +971,7 @@
         <Left>3.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>28</ZIndex>
+        <ZIndex>26</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1082,7 +1008,7 @@
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>29</ZIndex>
+        <ZIndex>27</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1118,7 +1044,7 @@
         <Left>3.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>30</ZIndex>
+        <ZIndex>28</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1155,7 +1081,7 @@
         <Left>6.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>31</ZIndex>
+        <ZIndex>29</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1191,7 +1117,7 @@
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>32</ZIndex>
+        <ZIndex>30</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1228,7 +1154,7 @@
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>33</ZIndex>
+        <ZIndex>31</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1264,7 +1190,7 @@
         <Left>3.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>34</ZIndex>
+        <ZIndex>32</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1301,7 +1227,7 @@
         <Left>6.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>35</ZIndex>
+        <ZIndex>33</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1337,7 +1263,7 @@
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>36</ZIndex>
+        <ZIndex>34</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1374,7 +1300,7 @@
         <Left>6.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>37</ZIndex>
+        <ZIndex>35</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1410,7 +1336,7 @@
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>38</ZIndex>
+        <ZIndex>36</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1447,7 +1373,7 @@
         <Left>12.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>39</ZIndex>
+        <ZIndex>37</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1483,7 +1409,7 @@
         <Left>15.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>40</ZIndex>
+        <ZIndex>38</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1520,7 +1446,7 @@
         <Left>12.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>41</ZIndex>
+        <ZIndex>39</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1556,7 +1482,7 @@
         <Left>15.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>42</ZIndex>
+        <ZIndex>40</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1593,7 +1519,7 @@
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>43</ZIndex>
+        <ZIndex>41</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1629,7 +1555,7 @@
         <Left>3.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>44</ZIndex>
+        <ZIndex>42</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1666,7 +1592,7 @@
         <Left>0.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>45</ZIndex>
+        <ZIndex>43</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1702,7 +1628,7 @@
         <Left>3.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>46</ZIndex>
+        <ZIndex>44</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1739,7 +1665,7 @@
         <Left>6.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>47</ZIndex>
+        <ZIndex>45</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1775,7 +1701,7 @@
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>48</ZIndex>
+        <ZIndex>46</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1812,7 +1738,7 @@
         <Left>12.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>49</ZIndex>
+        <ZIndex>47</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1848,7 +1774,7 @@
         <Left>15.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>50</ZIndex>
+        <ZIndex>48</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1885,7 +1811,7 @@
         <Left>12.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>51</ZIndex>
+        <ZIndex>49</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1921,7 +1847,7 @@
         <Left>15.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>52</ZIndex>
+        <ZIndex>50</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1958,7 +1884,7 @@
         <Left>6.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>53</ZIndex>
+        <ZIndex>51</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1994,7 +1920,7 @@
         <Left>9.10583cm</Left>
         <Height>0.7cm</Height>
         <Width>3cm</Width>
-        <ZIndex>54</ZIndex>
+        <ZIndex>52</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -2008,7 +1934,7 @@
         </Style>
       </Textbox>
     </ReportItems>
-    <Height>21.2636cm</Height>
+    <Height>20.03593cm</Height>
     <Style />
   </Body>
   <Width>18.17639cm</Width>
@@ -2041,7 +1967,7 @@
     </PageHeader>
     <PageHeight>29.7cm</PageHeight>
     <PageWidth>21cm</PageWidth>
-    <LeftMargin>1cm</LeftMargin>
+    <LeftMargin>1.5cm</LeftMargin>
     <RightMargin>1cm</RightMargin>
     <TopMargin>0cm</TopMargin>
     <BottomMargin>0cm</BottomMargin>

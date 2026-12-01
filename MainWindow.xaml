@@ -202,19 +202,34 @@
 
 
                             <!-- Quản lý lỗi ngoại kiểm -->
-                        <Button Style="{StaticResource MaterialDesignIconButton}"
-                                Command="{Binding LoadExternalQualityManagementCommand}"
-                                ToolTipService.ToolTip="Quản lý lỗi ngoại kiểm"
-                                Margin="0,6">
-                            <materialDesign:PackIcon Kind="ClipboardAlertOutline" Width="24" Height="24"/>
-                        </Button>
+                            <ListViewItem MouseEnter="ListViewItem_MouseEnter">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Selected">
+                                        <i:InvokeCommandAction Command="{Binding LoadExternalQualityManagementCommand}" CommandParameter="{Binding ElementName=HomeItem}"/>
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
 
-                        <!-- Six Sigma -->
+                                <Grid Margin="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <materialDesign:PackIcon Grid.Column="0" Kind="ClipboardAlertOutline" Margin="6,0,6,0" Height="22" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="Quản lý lỗi ngoại kiểm" Style="{StaticResource font_style}" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <ListViewItem.ToolTip>
+                                    <ToolTip x:Name="externalError" Content="Quản lý lỗi ngoại kiểm" Style="{StaticResource tt_style}"/>
+                                </ListViewItem.ToolTip>
+                            </ListViewItem>
+
+                            <!-- Six Sigma -->
                             <ListViewItem MouseEnter="ListViewItem_MouseEnter">
                                 <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="Selected">
                                         <i:InvokeCommandAction
-                Command="{Binding LoadSixSigmaViewCommand}" />
+                                            Command="{Binding LoadSixSigmaViewCommand}" />
                                     </i:EventTrigger>
                                 </i:Interaction.Triggers>
 
@@ -225,24 +240,24 @@
                                     </Grid.ColumnDefinitions>
 
                                     <materialDesign:PackIcon
-            Grid.Column="0"
-            Kind="ChartBellCurveCumulative"
-            Margin="6,0,6,0"
-            Height="22"
-            Width="28"
-            VerticalAlignment="Center"/>
+                                        Grid.Column="0"
+                                        Kind="ChartBellCurveCumulative"
+                                        Margin="6,0,6,0"
+                                        Height="22"
+                                        Width="28"
+                                        VerticalAlignment="Center"/>
 
                                     <TextBlock
-            Grid.Column="1"
-            Text="Six Sigma"
-            Style="{StaticResource font_style}"
-            VerticalAlignment="Center"/>
+                                        Grid.Column="1"
+                                        Text="Six Sigma"
+                                        Style="{StaticResource font_style}"
+                                        VerticalAlignment="Center"/>
                                 </Grid>
 
                                 <ListViewItem.ToolTip>
                                     <ToolTip
-            Content="Quản lý Six Sigma"
-            Style="{StaticResource tt_style}"/>
+                                        Content="Quản lý Six Sigma"
+                                        Style="{StaticResource tt_style}"/>
                                 </ListViewItem.ToolTip>
                             </ListViewItem>
 
@@ -251,7 +266,7 @@
                                 <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="Selected">
                                         <i:InvokeCommandAction
-                Command="{Binding LoadSigmaHistoryViewCommand}"/>
+                                            Command="{Binding LoadSigmaHistoryViewCommand}"/>
                                     </i:EventTrigger>
                                 </i:Interaction.Triggers>
 
@@ -260,23 +275,22 @@
                                         <ColumnDefinition Width="36"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-
                                     <materialDesign:PackIcon Grid.Column="0"
-                                  Kind="History"
-                                  Margin="6,0,6,0"
-                                  Height="22"
-                                  Width="28"
-                                  VerticalAlignment="Center"/>
+                                                             Kind="History"
+                                                             Margin="6,0,6,0"
+                                                             Height="22"
+                                                             Width="28"
+                                                             VerticalAlignment="Center"/>
 
                                     <TextBlock Grid.Column="1"
-                   Text="Lịch sử Six Sigma"
-                   Style="{StaticResource font_style}"
-                   VerticalAlignment="Center"/>
+                                               Text="Lịch sử Six Sigma"
+                                               Style="{StaticResource font_style}"
+                                               VerticalAlignment="Center"/>
                                 </Grid>
 
                                 <ListViewItem.ToolTip>
                                     <ToolTip Content="Xem lại kết quả Six Sigma đã lưu"
-                 Style="{StaticResource tt_style}"/>
+                                             Style="{StaticResource tt_style}"/>
                                 </ListViewItem.ToolTip>
                             </ListViewItem>
                             <!-- QC Infor -->
@@ -604,21 +618,21 @@
 
                         <!-- Ngoại kiểm - Kết quả-->
                         <Button Style="{StaticResource MaterialDesignIconButton}"
-         Command="{Binding LoadExternalResultViewCommand}"
-         ToolTipService.ToolTip="Ngoại kiểm - Kết quả"
-         Margin="0,6">
+                                Command="{Binding LoadExternalResultViewCommand}"
+                                ToolTipService.ToolTip="Ngoại kiểm - Kết quả"
+                                Margin="0,6">
                             <materialDesign:PackIcon Kind="Database" Width="24" Height="24"/>
                         </Button>
 
                         <!-- Six Sigma -->
                         <Button Style="{StaticResource MaterialDesignIconButton}"
-        Command="{Binding LoadSixSigmaViewCommand}"
-        ToolTipService.ToolTip="Six Sigma"
-        Margin="0,6">
+                                Command="{Binding LoadSixSigmaViewCommand}"
+                                ToolTipService.ToolTip="Six Sigma"
+                                Margin="0,6">
                             <materialDesign:PackIcon
-        Kind="ChartBar"
-        Width="24"
-        Height="24"/>
+                                Kind="ChartBar"
+                                Width="24"
+                                Height="24"/>
                         </Button>
                         <!-- NEW: Quản lý Lỗi / Khắc phục (Incident Management) -->
                         <Button Style="{StaticResource MaterialDesignIconButton}"

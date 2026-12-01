@@ -16,25 +16,27 @@ public class ExternalResult
     public int IdTest { get; set; }
     public virtual Test IdTestNavigation { get; set; } = null!;
 
-    // User-entered values stored as strings
-    public string? TempResult { get; set; }         // user-entered result text
-    public double? ReferenceValue { get; set; } // if numeric
-    public double? SigmaP { get; set; }    // if DB is float
+    public string? TempResult { get; set; }
+    public double? ReferenceValue { get; set; }
+    public double? SigmaP { get; set; }
 
-    // Computed/persistent fields
     public double? ZScore { get; set; }
     public bool? IsDefect { get; set; }
 
-    // Who evaluated / notes
     public string? EvaluatedBy { get; set; }
-    public string? RunBy { get; set; } // Người trực tiếp chạy mẫu ngoại kiểm
+
+    // Nhân viên thực tế được chọn khi nhập kết quả
+    public int? RunByUserId { get; set; }
+    public virtual User? RunByUser { get; set; }
+
+    // Giữ lại để tương thích báo cáo và dữ liệu cũ
+    public string? RunBy { get; set; }
+
     public string? Notes { get; set; }
     public string? Evaluation { get; set; }
-
-    // Sample and dates
-    public string? Sample { get; set; }                  // "Mẫu"
-    public DateTime? ReceivedAt { get; set; }            // "Ngày nhận kết quả"
-    public DateTime? ResultSavedAt { get; set; }         // "Ngày lưu kết quả" (set on save)
+    public string? Sample { get; set; }
+    public DateTime? ReceivedAt { get; set; }
+    public DateTime? ResultSavedAt { get; set; }
     public string? ReferenceText { get; set; }
 
     /// <summary>

@@ -31,6 +31,8 @@ namespace QC_Management.Views
             };
 
             Content = host;
+
+            WindowState = WindowState.Maximized;
         }
 
         public void LoadReport(DataTable dataTable)
@@ -48,7 +50,7 @@ namespace QC_Management.Views
                 new ReportDataSource("DataSet1", dataTable));
 
             _reportViewer.SetDisplayMode(DisplayMode.PrintLayout);
-            _reportViewer.ZoomMode = ZoomMode.PageWidth;
+            _reportViewer.ZoomMode = ZoomMode.FullPage;
             _reportViewer.RefreshReport();
         }
 

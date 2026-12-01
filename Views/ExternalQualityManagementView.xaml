@@ -17,7 +17,7 @@
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="#26364A"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Margin" Value="5"/>
         </Style>
         <Style x:Key="FieldLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12"/>
@@ -45,7 +45,7 @@
             <Setter Property="CanUserAddRows" Value="False"/>
             <Setter Property="HeadersVisibility" Value="Column"/>
             <Setter Property="GridLinesVisibility" Value="Horizontal"/>
-            <Setter Property="RowHeight" Value="34"/>
+            <Setter Property="RowHeight" Value="40"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="AlternatingRowBackground" Value="#F8FAFC"/>
         </Style>
@@ -84,23 +84,23 @@
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                <DockPanel Grid.Row="0" Margin="5">
                     <TextBlock Text="1. KẾT QUẢ NGOẠI KIỂM ĐƯỢC ĐỀ XUẤT KHÔNG ĐẠT"
                                Style="{StaticResource SectionTitle}"/>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding SuggestedResults.Count, StringFormat={}{0} kết quả}"
+                    <TextBlock Margin="5" DockPanel.Dock="Right" Text="{Binding SuggestedResults.Count, StringFormat={}{0} kết quả}"
                                Foreground="#64748B" FontSize="12"/>
                 </DockPanel>
                 <DataGrid Grid.Row="1" ItemsSource="{Binding SuggestedResults}"
                           SelectedItem="{Binding SelectedSuggestedResult}" Style="{StaticResource GridStyle}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Ngày chạy" Binding="{Binding DateRun, StringFormat=dd/MM/yyyy}" Width="100"/>
+                        <DataGridTextColumn Header="Ngày chạy" Binding="{Binding DateRun, StringFormat=dd/MM/yyyy}" Width="110"/>
                         <DataGridTextColumn Header="Đợt" Binding="{Binding ExternalRound.RoundCode}" Width="105"/>
-                        <DataGridTextColumn Header="Chương trình" Binding="{Binding ExternalProgram.Name}" Width="*"/>
+                        <DataGridTextColumn Header="Chương trình" Binding="{Binding ExternalProgram.Name}" Width="200"/>
                         <DataGridTextColumn Header="Thiết bị" Binding="{Binding IdDeviceNavigation.Name}" Width="145"/>
                         <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding IdTestNavigation.Name}" Width="145"/>
-                        <DataGridTextColumn Header="Kết quả" Binding="{Binding TempResult}" Width="100"/>
+                        <DataGridTextColumn Header="Kết quả" Binding="{Binding TempResult}" Width="150"/>
                         <DataGridTextColumn Header="Z-score" Binding="{Binding ZScore}" Width="85"/>
-                        <DataGridTextColumn Header="Đánh giá" Binding="{Binding Evaluation}" Width="100"/>
+                        <DataGridTextColumn Header="Đánh giá" Binding="{Binding Evaluation}" Width="*"/>
                     </DataGrid.Columns>
                 </DataGrid>
                 <Grid Grid.Row="2" Margin="0,10,0,0">
@@ -211,10 +211,7 @@
                         <TextBox Text="{Binding RootCause, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
                                  TextWrapping="Wrap" MinHeight="54" Margin="0,0,0,8" Style="{StaticResource FieldTextBox}"
                                  ToolTip="Phân tích nguyên nhân cốt lõi dẫn đến kết quả ngoại kiểm không đạt, không chỉ mô tả hiện tượng."/>
-                        <TextBlock Text="Khắc phục tức thời *" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding ImmediateCorrection, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
-                                 TextWrapping="Wrap" MinHeight="54" Margin="0,0,0,8" Style="{StaticResource FieldTextBox}"
-                                 ToolTip="Biện pháp xử lý ngay đối với sự không phù hợp đã phát hiện."/>
+                        
                         <TextBlock Text="Hành động khắc phục *" Style="{StaticResource FieldLabel}"/>
                         <TextBox Text="{Binding CorrectiveActionText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
                                  TextWrapping="Wrap" MinHeight="54" Margin="0,0,0,8" Style="{StaticResource FieldTextBox}"

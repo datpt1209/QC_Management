@@ -543,7 +543,9 @@ public partial class QcManagmentContext : DbContext
             entity.Property(e => e.IsDefect).HasColumnType("bit");
 
             entity.Property(e => e.EvaluatedBy).HasMaxLength(255);
-            entity.Property(e => e.RunBy).HasMaxLength(255);
+            entity.Property(e => e.RunBy).HasMaxLength(255).HasColumnName("RunBy");
+            entity.Property(e => e.RunByUserId)
+                .HasColumnName("RunByUserId");
             entity.Property(e => e.Notes).HasMaxLength(2000);
             // new columns
             entity.Property(e => e.Sample).HasMaxLength(200).HasColumnName("Sample");
@@ -560,6 +562,11 @@ public partial class QcManagmentContext : DbContext
                 .HasColumnName("Evaluation")
                 .HasDefaultValueSql("('')");
 
+            entity.HasOne(result => result.RunByUser)
+                .WithMany()
+                .HasForeignKey(result => result.RunByUserId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_ExternalResult_RunByUser");
 
             // foreign keys (use consistent names)
             entity.HasOne(d => d.ExternalProgram)
