@@ -253,6 +253,12 @@ namespace QC_Management.ViewModels
         private async Task SaveActionAsync()
         {
             if (SelectedError == null) return;
+            if (ActionStatus == "Đã hoàn tất")
+            {
+                MessageBox.Show("Trạng thái Đã hoàn tất chỉ được thiết lập sau khi quản lý phê duyệt.",
+                    "Không thể lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
             if (string.IsNullOrWhiteSpace(RootCause) ||
                 string.IsNullOrWhiteSpace(ImmediateCorrection) ||
                 string.IsNullOrWhiteSpace(CorrectiveActionText))
@@ -400,6 +406,7 @@ namespace QC_Management.ViewModels
         {
             if (SelectedError == null) return;
             if (!CorrectiveActions.Any(a => a.Status == "Đã hoàn tất" &&
+                                             a.ApprovalStatus == "Đã phê duyệt" &&
                                              !string.IsNullOrWhiteSpace(a.EffectivenessEvidence)))
             {
                 MessageBox.Show("Chỉ đóng lỗi khi đã có phiếu hoàn tất và ghi nhận bằng chứng đánh giá hiệu lực.",
