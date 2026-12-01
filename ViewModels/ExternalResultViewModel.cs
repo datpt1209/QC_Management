@@ -484,6 +484,7 @@ namespace QC_Management.ViewModels
                         IdTest = matchedQualitativeTest.Id,
                         IdTestNavigation = matchedQualitativeTest,
                         Sample = SharedSample,
+                            RunBy = SharedRunBy,
                         ReceivedAt = SharedReceivedAt,
                         TempResult =
                             qualitativeMatch.Groups["result"].Value.Trim(),
@@ -814,6 +815,7 @@ namespace QC_Management.ViewModels
                         IdTest = test.Id,
                         IdTestNavigation = test,
                         Sample = SharedSample,
+                            RunBy = SharedRunBy,
                         ReceivedAt = SharedReceivedAt
                     };
 
@@ -1278,6 +1280,7 @@ namespace QC_Management.ViewModels
                         IdTest = matchedTest.Id,
                         IdTestNavigation = matchedTest,
                         Sample = SharedSample,
+                            RunBy = SharedRunBy,
                         ReceivedAt = SharedReceivedAt,
                         TempResult = resultText
                     };
