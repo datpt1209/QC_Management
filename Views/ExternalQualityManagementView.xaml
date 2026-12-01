@@ -216,6 +216,16 @@
                         </WrapPanel>
 
                         <Border Background="#F7F9FC" BorderBrush="#DCE4EE" BorderThickness="1" CornerRadius="8" Padding="12">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsManagementUser}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <StackPanel>
                                 <TextBlock Text="4. QUẢN LÝ XEM XÉT / PHÊ DUYỆT" FontWeight="Bold" FontSize="14"
                                            Foreground="#26364A" Margin="0,0,0,8"/>
