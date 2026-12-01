@@ -27,6 +27,7 @@ public class ExternalResult
 
     // Who evaluated / notes
     public string? EvaluatedBy { get; set; }
+    public string? RunBy { get; set; } // Người trực tiếp chạy mẫu ngoại kiểm
     public string? Notes { get; set; }
     public string? Evaluation { get; set; }
 
