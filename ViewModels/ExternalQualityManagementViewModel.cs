@@ -94,13 +94,14 @@ namespace QC_Management.ViewModels
         public ICommand ApproveActionCommand { get; }
         public ICommand RequestRevisionCommand { get; }
 
-        // Chỉ tài khoản có vai trò "Quản lý" mới được xem xét/phê duyệt.
+        // Tài khoản có vai trò Quản lý hoặc Admin được xem xét/phê duyệt.
         public bool IsManagementUser
         {
             get
             {
-                var roleName = UserManager.Instance?.CurrentUser?.RoleNavigation?.DisplayName;
-                return string.Equals(roleName?.Trim(), "Quản lý", StringComparison.OrdinalIgnoreCase);
+                var roleName = UserManager.Instance?.CurrentUser?.RoleNavigation?.DisplayName?.Trim();
+                return string.Equals(roleName, "Quản lý", StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(roleName, "Admin", StringComparison.OrdinalIgnoreCase);
             }
         }
 
@@ -324,7 +325,15 @@ namespace QC_Management.ViewModels
                     entity.ReviewComment = null;
                 }
 
+                // Đồng bộ trạng thái hồ sơ lỗi để hiển thị tại mục 2.
+                var errorEntity = await db.ExternalErrors.FirstAsync(e => e.Id == SelectedError.Id);
+                errorEntity.Status = entity.Status == "Chờ đánh giá"
+                    ? "Chờ phê duyệt"
+                    : "Đang xử lý";
+
                 await db.SaveChangesAsync();
+                SelectedError.Status = errorEntity.Status;
+                OnPropertyChanged(nameof(ExternalErrors));
                 MessageBox.Show("Đã lưu phiếu hành động khắc phục.", "Thông báo",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 await LoadCorrectiveActionsAsync();
@@ -341,7 +350,7 @@ namespace QC_Management.ViewModels
         {
             if (!IsManagementUser)
             {
-                MessageBox.Show("Chỉ tài khoản có vai trò Quản lý mới được xem xét/phê duyệt phiếu.",
+                MessageBox.Show("Chỉ tài khoản có vai trò Quản lý hoặc Admin mới được xem xét/phê duyệt phiếu.",
                     "Không đủ quyền", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -390,7 +399,12 @@ namespace QC_Management.ViewModels
                     entity.ApprovedAt = null;
                     entity.Status = "Đang xử lý";
                 }
+                // Đồng bộ trạng thái hồ sơ lỗi sau khi quản lý/admin xem xét.
+                var errorEntity = await db.ExternalErrors.FirstAsync(e => e.Id == entity.ExternalErrorId);
+                errorEntity.Status = approve ? "Đã khắc phục" : "Đang xử lý";
+
                 await db.SaveChangesAsync();
+                SelectedError.Status = errorEntity.Status;
                 MessageBox.Show(approve ? "Phiếu đã được phê duyệt." : "Đã chuyển phiếu về trạng thái yêu cầu bổ sung.",
                     "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
                 await LoadCorrectiveActionsAsync();
