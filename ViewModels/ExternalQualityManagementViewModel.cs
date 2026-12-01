@@ -55,6 +55,7 @@ namespace QC_Management.ViewModels
                     PreventiveAction = value.PreventiveAction ?? string.Empty;
                     EffectivenessEvidence = value.EffectivenessEvidence ?? string.Empty;
                     ActionStatus = value.Status;
+                    ReviewComment = value.ReviewComment ?? string.Empty;
                 }
             }
         }
@@ -90,6 +91,11 @@ namespace QC_Management.ViewModels
         public ICommand NewActionCommand { get; }
         public ICommand CloseErrorCommand { get; }
         public ICommand PrintActionCommand { get; }
+        public ICommand ApproveActionCommand { get; }
+        public ICommand RequestRevisionCommand { get; }
+
+        private string _reviewComment = string.Empty;
+        public string ReviewComment { get => _reviewComment; set { _reviewComment = value; OnPropertyChanged(); } }
 
         public ExternalQualityManagementViewModel()
         {
@@ -107,6 +113,13 @@ namespace QC_Management.ViewModels
             CloseErrorCommand = new RelayCommand<object>(
                 _ => SelectedError != null,
                 async _ => await CloseErrorAsync());
+            ApproveActionCommand = new RelayCommand<object>(
+                _ => SelectedAction != null && SelectedAction.Status == "Chờ đánh giá" &&
+                     SelectedAction.ApprovalStatus != "Đã phê duyệt",
+                async _ => await ReviewActionAsync(true));
+            RequestRevisionCommand = new RelayCommand<object>(
+                _ => SelectedAction != null && SelectedAction.Status == "Chờ đánh giá",
+                async _ => await ReviewActionAsync(false));
             PrintActionCommand = new RelayCommand<object>(
                 _ => SelectedError != null && SelectedAction != null,
                 _ => PrintSelectedAction());
@@ -222,6 +235,7 @@ namespace QC_Management.ViewModels
             PreventiveAction = action.PreventiveAction ?? string.Empty;
             EffectivenessEvidence = action.EffectivenessEvidence ?? string.Empty;
             ActionStatus = action.Status;
+            ReviewComment = action.ReviewComment ?? string.Empty;
         }
 
         private void ClearActionEditor()
@@ -233,6 +247,7 @@ namespace QC_Management.ViewModels
             PreventiveAction = string.Empty;
             EffectivenessEvidence = string.Empty;
             ActionStatus = "Đang xử lý";
+            ReviewComment = string.Empty;
         }
 
         private async Task SaveActionAsync()
@@ -276,10 +291,19 @@ namespace QC_Management.ViewModels
                 entity.EffectivenessEvidence = string.IsNullOrWhiteSpace(EffectivenessEvidence) ? null : EffectivenessEvidence.Trim();
                 entity.Status = ActionStatus;
 
-                if (entity.Status == "Chờ đánh giá" || entity.Status == "Đã hoàn tất")
+                if (entity.Status == "Chờ đánh giá")
                 {
-                    entity.ReviewedAt = DateTime.Now;
-                    entity.ReviewedBy = UserManager.Instance?.CurrentUser?.DisplayName;
+                    entity.ApprovalStatus = "Chờ phê duyệt";
+                    entity.ApprovedAt = null;
+                    entity.ApprovedBy = null;
+                    entity.ReviewComment = null;
+                }
+                else if (entity.Status != "Đã hoàn tất")
+                {
+                    entity.ApprovalStatus = "Chưa gửi duyệt";
+                    entity.ApprovedAt = null;
+                    entity.ApprovedBy = null;
+                    entity.ReviewComment = null;
                 }
 
                 await db.SaveChangesAsync();
@@ -294,6 +318,65 @@ namespace QC_Management.ViewModels
             }
         }
 
+
+        private async Task ReviewActionAsync(bool approve)
+        {
+            if (SelectedAction == null) return;
+            var currentUser = UserManager.Instance?.CurrentUser?.DisplayName;
+            if (string.IsNullOrWhiteSpace(currentUser))
+            {
+                MessageBox.Show("Không xác định được tài khoản đang đăng nhập.", "Không thể phê duyệt",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (string.Equals(currentUser, SelectedAction.CreatedBy, StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Người lập phiếu không được tự xem xét/phê duyệt phiếu của mình.",
+                    "Không đủ điều kiện", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (approve && (string.IsNullOrWhiteSpace(SelectedAction.EffectivenessEvidence) ||
+                            string.IsNullOrWhiteSpace(SelectedAction.RootCause) ||
+                            string.IsNullOrWhiteSpace(SelectedAction.ImmediateCorrection) ||
+                            string.IsNullOrWhiteSpace(SelectedAction.CorrectiveActionText)))
+            {
+                MessageBox.Show("Chỉ phê duyệt khi phiếu đã có nguyên nhân, khắc phục tức thời, hành động khắc phục và bằng chứng đánh giá hiệu lực.",
+                    "Thiếu thông tin", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var actionText = approve ? "phê duyệt" : "yêu cầu bổ sung";
+            if (MessageBox.Show($"Xác nhận {actionText} phiếu hành động khắc phục này?",
+                "Xem xét phiếu", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            try
+            {
+                using var db = new QcManagmentContext();
+                var entity = await db.ExternalCorrectiveActions.FirstAsync(a => a.Id == SelectedAction.Id);
+                entity.ReviewComment = string.IsNullOrWhiteSpace(ReviewComment) ? null : ReviewComment.Trim();
+                if (approve)
+                {
+                    entity.ApprovalStatus = "Đã phê duyệt";
+                    entity.ApprovedBy = currentUser;
+                    entity.ApprovedAt = DateTime.Now;
+                    entity.Status = "Đã hoàn tất";
+                }
+                else
+                {
+                    entity.ApprovalStatus = "Yêu cầu bổ sung";
+                    entity.ApprovedBy = null;
+                    entity.ApprovedAt = null;
+                    entity.Status = "Đang xử lý";
+                }
+                await db.SaveChangesAsync();
+                MessageBox.Show(approve ? "Phiếu đã được phê duyệt." : "Đã chuyển phiếu về trạng thái yêu cầu bổ sung.",
+                    "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                await LoadCorrectiveActionsAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể cập nhật trạng thái xem xét: {ex.Message}", "Lỗi",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
 
         private void PrintSelectedAction()
         {
