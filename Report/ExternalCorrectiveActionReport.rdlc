@@ -2084,6 +2084,10 @@
           <DataField>DetectedBy</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
+        <Field Name="RunBy">
+          <DataField>RunBy</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
         <Field Name="ProgramName">
           <DataField>ProgramName</DataField>
           <rd:TypeName>System.String</rd:TypeName>
