@@ -23,12 +23,12 @@ namespace QC_Management.Views
   {
    var result = error.ExternalResult;
    var table = new DataTable("ExternalCorrectiveActionDataSet");
-   string[] cols = { "Hospital","Department","ErrorId","DetectedAt","DetectedBy","ProgramName","RoundName","DeviceName","TestName","SampleBatch","DateRun","ResultValue","ReferenceValue","ZScore","Evaluation","ErrorType","ErrorDescription","RootCause","ImmediateCorrection","CorrectiveAction","PreventiveAction","EffectivenessEvidence","ActionStatus","CreatedBy","CreatedAt","ReviewedBy","ReviewedAt" };
+   string[] cols = { "Hospital","Department","ErrorId","DetectedAt","DetectedBy","RunBy","ProgramName","RoundName","DeviceName","TestName","SampleBatch","DateRun","ResultValue","ReferenceValue","ZScore","Evaluation","ErrorType","ErrorDescription","RootCause","ImmediateCorrection","CorrectiveAction","PreventiveAction","EffectivenessEvidence","ActionStatus","CreatedBy","CreatedAt","ReviewedBy","ReviewedAt","ApprovalStatus","ApprovedBy","ApprovedAt","ReviewComment" };
    foreach(var col in cols) table.Columns.Add(col, typeof(string));
    var row = table.NewRow();
    row["Hospital"]="BỆNH VIỆN TRIỀU AN"; row["Department"]="KHOA XÉT NGHIỆM";
    row["ErrorId"]=error.Id.ToString(); row["DetectedAt"]=error.DetectedAt.ToString("dd/MM/yyyy HH:mm");
-   row["DetectedBy"]=error.DetectedBy ?? ""; row["ProgramName"]=result?.ExternalProgram?.Name ?? "";
+   row["DetectedBy"]=error.DetectedBy ?? ""; row["RunBy"]=result?.RunBy ?? ""; row["ProgramName"]=result?.ExternalProgram?.Name ?? "";
    row["RoundName"]=result?.ExternalRound?.DisplayName ?? ""; row["DeviceName"]=result?.IdDeviceNavigation?.Name ?? "";
    row["TestName"]=result?.IdTestNavigation?.Name ?? ""; row["SampleBatch"]=$"{result?.Sample ?? ""} / {result?.Batch ?? ""}";
    row["DateRun"]=result?.DateRun.ToString("dd/MM/yyyy") ?? ""; row["ResultValue"]=result?.TempResult ?? "";
@@ -39,7 +39,7 @@ namespace QC_Management.Views
    row["CorrectiveAction"]=action.CorrectiveActionText ?? ""; row["PreventiveAction"]=action.PreventiveAction ?? "";
    row["EffectivenessEvidence"]=action.EffectivenessEvidence ?? ""; row["ActionStatus"]=action.Status ?? "";
    row["CreatedBy"]=action.CreatedBy ?? ""; row["CreatedAt"]=action.CreatedAt.ToString("dd/MM/yyyy HH:mm");
-   row["ReviewedBy"]=action.ReviewedBy ?? ""; row["ReviewedAt"]=action.ReviewedAt?.ToString("dd/MM/yyyy HH:mm") ?? "";
+   row["ReviewedBy"]=action.ApprovedBy ?? ""; row["ReviewedAt"]=action.ApprovedAt?.ToString("dd/MM/yyyy HH:mm") ?? "";\n   row["ApprovalStatus"]=action.ApprovalStatus ?? ""; row["ApprovedBy"]=action.ApprovedBy ?? ""; row["ApprovedAt"]=action.ApprovedAt?.ToString("dd/MM/yyyy HH:mm") ?? ""; row["ReviewComment"]=action.ReviewComment ?? "";
    table.Rows.Add(row);
    _viewer.Reset();
    _viewer.LocalReport.ReportEmbeddedResource="QC_Management.Report.ExternalCorrectiveActionReport.rdlc";
