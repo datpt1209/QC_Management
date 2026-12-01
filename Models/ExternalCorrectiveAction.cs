@@ -17,4 +17,8 @@ public class ExternalCorrectiveAction
     public string Status { get; set; } = "Đang xử lý";
     public DateTime? ReviewedAt { get; set; }
     public string? ReviewedBy { get; set; }
+    public string ApprovalStatus { get; set; } = "Chưa gửi duyệt";
+    public string? ReviewComment { get; set; }
+    public string? ApprovedBy { get; set; }
+    public DateTime? ApprovedAt { get; set; }
 }
