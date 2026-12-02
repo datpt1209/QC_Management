@@ -113,7 +113,8 @@ namespace QC_Management.ViewModels
             LoadedCommand = new RelayCommand<object>(_ => true, async _ => await LoadAllAsync());
             RefreshCommand = new RelayCommand<object>(_ => true, async _ => await LoadAllAsync());
             ConfirmCreateErrorCommand = new RelayCommand<object>(
-                _ => SelectedSuggestedResult != null,
+                _ => SelectedSuggestedResult != null &&
+                     !string.Equals(SelectedSuggestedResult.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase),
                 async _ => await ConfirmCreateErrorAsync());
             SaveActionCommand = new RelayCommand<object>(
                 _ => SelectedError != null,
@@ -182,6 +183,13 @@ namespace QC_Management.ViewModels
 
             var result = SelectedSuggestedResult;
             var testName = result.IdTestNavigation?.Name ?? "Xét nghiệm";
+            if (string.Equals(result.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Kết quả đang ở mức Xem xét. Vui lòng đánh giá, không tạo hồ sơ lỗi từ trạng thái này.",
+                    "Cần xem xét", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             var message = $"Xác nhận tạo lỗi ngoại kiểm cho {testName}?\n" +
                           $"Kết quả: {result.TempResult ?? "(trống)"}\n" +
                           $"Đánh giá: {result.Evaluation ?? "Không đạt"}";
