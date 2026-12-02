@@ -54,7 +54,7 @@
     <Grid Margin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="250"/>
+            <RowDefinition Height="320"/>
             <RowDefinition Height="12"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
@@ -85,7 +85,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <DockPanel Grid.Row="0" Margin="5">
-                    <TextBlock Text="1. KẾT QUẢ NGOẠI KIỂM ĐƯỢC ĐỀ XUẤT KHÔNG ĐẠT"
+                    <TextBlock Text="1. KẾT QUẢ NGOẠI KIỂM CẦN XỬ LÝ / XEM XÉT"
                                Style="{StaticResource SectionTitle}"/>
                     <TextBlock Margin="5" DockPanel.Dock="Right" Text="{Binding SuggestedResults.Count, StringFormat={}{0} kết quả}"
                                Foreground="#64748B" FontSize="12"/>
