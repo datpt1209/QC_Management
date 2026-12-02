@@ -421,7 +421,12 @@
                             Header="Đánh giá"
                             Binding="{Binding Evaluation}"
                             IsReadOnly="True"
-                            Width="1*"/>
+                            Width="0.9*"/>
+
+                        <DataGridTextColumn Header="Lỗi / Cảnh báo"
+                                            Binding="{Binding ErrorIndicator, Mode=OneWay}"
+                                            IsReadOnly="True"
+                                            Width="1.5*"/>
                         <DataGridTextColumn Header="Ghi chú"
                                             Binding="{Binding Notes,
                                                               Mode=TwoWay,
