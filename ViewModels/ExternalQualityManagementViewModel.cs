@@ -304,10 +304,10 @@ namespace QC_Management.ViewModels
                 result.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase);
 
             var message = isReviewResult
-                ? $"Kết quả {testName} đang ở mức Xem xét. Bạn xác nhận đây là sự không phù hợp và chuyển thành hồ sơ lỗi?\\n" +
-                  $"Kết quả: {result.TempResult ?? "(trống)"}\\nZ-score: {result.ZScore?.ToString("+0.###;-0.###;0", CultureInfo.InvariantCulture) ?? "Không có"}"
-                : $"Xác nhận tạo lỗi ngoại kiểm cho {testName}?\\n" +
-                  $"Kết quả: {result.TempResult ?? "(trống)"}\\n" +
+                ? $"Kết quả {testName} đang ở mức Xem xét. Bạn xác nhận đây là sự không phù hợp và chuyển thành hồ sơ lỗi?\n" +
+                  $"Kết quả: {result.TempResult ?? "(trống)"}\nZ-score: {result.ZScore?.ToString("+0.###;-0.###;0", CultureInfo.InvariantCulture) ?? "Không có"}"
+                : $"Xác nhận tạo lỗi ngoại kiểm cho {testName}?\n" +
+                  $"Kết quả: {result.TempResult ?? "(trống)"}\n" +
                   $"Đánh giá: {result.Evaluation ?? "Không đạt"}";
 
             if (MessageBox.Show(message, "Xác nhận tạo lỗi",
