@@ -80,6 +80,8 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged(nameof(ZScore));
                 OnPropertyChanged(nameof(Status));
                 OnPropertyChanged(nameof(ErrorIndicator));
+                OnPropertyChanged(nameof(TrendIndicator));
+                OnPropertyChanged(nameof(TrendIndicator));
             }
         }
 
@@ -157,6 +159,32 @@ namespace QC_Management.ViewModels
         /// <summary>
         /// Cảnh báo hiển thị ngay trên dòng nhập ngoại kiểm; không tự tạo hồ sơ lỗi.
         /// </summary>
+        public System.Collections.Generic.IReadOnlyList<double> PreviousZScores { get; set; } = Array.Empty<double>();
+
+        public string TrendIndicator
+        {
+            get
+            {
+                if (!Model.ZScore.HasValue) return "Chưa có Z-score";
+                var values = PreviousZScores.Concat(new[] { Model.ZScore.Value }).ToList();
+                if (values.Count >= 3)
+                {
+                    var last3 = values.Skip(values.Count - 3).Take(3).ToList();
+                    var positive = last3.Count(z => z > 2.0);
+                    var negative = last3.Count(z => z < -2.0);
+                    if (positive >= 2) return "EQA-2: lệch dương 2/3 vòng";
+                    if (negative >= 2) return "EQA-2: lệch âm 2/3 vòng";
+                }
+                if (values.Count >= 6)
+                {
+                    var last6 = values.Skip(values.Count - 6).Take(6).ToList();
+                    if (last6.All(z => z > 0)) return "EQA-3: 6 vòng z dương";
+                    if (last6.All(z => z < 0)) return "EQA-3: 6 vòng z âm";
+                }
+                return "Không có tín hiệu xu hướng";
+            }
+        }
+
         public string ErrorIndicator
         {
             get
