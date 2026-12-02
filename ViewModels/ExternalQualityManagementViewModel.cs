@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using QC_Management.Models;
 using QC_Management.Services;
 using System;
+using System.Globalization;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
