@@ -27,6 +27,7 @@ namespace QC_Management.ViewModels
             {
                 if (_selectedSuggestedResult == value) return;
                 _selectedSuggestedResult = value;
+                ReviewCloseComment = string.Empty;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(SuggestedErrorText));
                 if (value != null)
