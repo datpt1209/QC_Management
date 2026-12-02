@@ -98,6 +98,13 @@ namespace QC_Management.ViewModels
                    $"Kết quả: {result.TempResult ?? "Không có"}; giá trị ấn định: {reference}; Z-score: {zScore}.";
         }
 
+        private string _reviewCloseComment = string.Empty;
+        public string ReviewCloseComment
+        {
+            get => _reviewCloseComment;
+            set { _reviewCloseComment = value; OnPropertyChanged(); }
+        }
+
         private string _errorType = "Kết quả ngoại kiểm không đạt";
         public string ErrorType { get => _errorType; set { _errorType = value; OnPropertyChanged(); } }
 
@@ -125,6 +132,7 @@ namespace QC_Management.ViewModels
         public ICommand LoadedCommand { get; }
         public ICommand RefreshCommand { get; }
         public ICommand ConfirmCreateErrorCommand { get; }
+        public ICommand CloseReviewAsPassedCommand { get; }
         public ICommand SaveActionCommand { get; }
         public ICommand NewActionCommand { get; }
         public ICommand CloseErrorCommand { get; }
@@ -154,6 +162,10 @@ namespace QC_Management.ViewModels
                 _ => SelectedSuggestedResult != null &&
                      !string.Equals(SelectedSuggestedResult.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase),
                 async _ => await ConfirmCreateErrorAsync());
+            CloseReviewAsPassedCommand = new RelayCommand<object>(
+                _ => SelectedSuggestedResult != null &&
+                     string.Equals(SelectedSuggestedResult.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase),
+                async _ => await CloseReviewAsPassedAsync());
             SaveActionCommand = new RelayCommand<object>(
                 _ => SelectedError != null,
                 async _ => await SaveActionAsync());
@@ -211,6 +223,68 @@ namespace QC_Management.ViewModels
             catch (Exception ex)
             {
                 MessageBox.Show($"Không thể tải dữ liệu lỗi ngoại kiểm: {ex.Message}",
+                    "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task CloseReviewAsPassedAsync()
+        {
+            var result = SelectedSuggestedResult;
+            if (result == null) return;
+            if (!string.Equals(result.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Chỉ sử dụng thao tác này cho kết quả đang ở mức Xem xét.",
+                    "Không phù hợp", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(ReviewCloseComment))
+            {
+                MessageBox.Show("Bắt buộc nhập lý do/nhận xét trước khi xác nhận đạt và đóng đánh giá.",
+                    "Thiếu nhận xét", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var reviewer = UserManager.Instance?.CurrentUser?.DisplayName;
+            if (string.IsNullOrWhiteSpace(reviewer))
+            {
+                MessageBox.Show("Không xác định được tài khoản đang đăng nhập.",
+                    "Không thể đóng đánh giá", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (MessageBox.Show("Xác nhận kết quả này đạt sau khi xem xét và đóng đánh giá?\n\n" +
+                                ReviewCloseComment.Trim(), "Xác nhận đóng đánh giá",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                using var db = new QcManagmentContext();
+                var alreadyClosed = await db.ExternalResultReviews.AnyAsync(review =>
+                    review.ExternalResultId == result.Id && review.Decision == "Đã đóng - Đạt");
+                if (alreadyClosed)
+                {
+                    await LoadAllAsync();
+                    return;
+                }
+
+                db.ExternalResultReviews.Add(new ExternalResultReview
+                {
+                    ExternalResultId = result.Id,
+                    Decision = "Đã đóng - Đạt",
+                    Comment = ReviewCloseComment.Trim(),
+                    ReviewedBy = reviewer,
+                    ReviewedAt = DateTime.Now
+                });
+                await db.SaveChangesAsync();
+                ReviewCloseComment = string.Empty;
+                SelectedSuggestedResult = null;
+                MessageBox.Show("Đã lưu nhận xét và đóng đánh giá. Không tạo hồ sơ lỗi ngoại kiểm.",
+                    "Đã đóng đánh giá", MessageBoxButton.OK, MessageBoxImage.Information);
+                await LoadAllAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể đóng đánh giá: {ex.Message}",
                     "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
