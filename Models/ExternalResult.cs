@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace QC_Management.Models;
 
@@ -38,6 +39,10 @@ public class ExternalResult
     public DateTime? ReceivedAt { get; set; }
     public DateTime? ResultSavedAt { get; set; }
     public string? ReferenceText { get; set; }
+
+    // Chỉ dùng hiển thị trên màn hình quản lý, không lưu xuống CSDL.
+    [NotMapped]
+    public string? TrendWarning { get; set; }
 
     /// <summary>
     /// Evaluate ZScore / acceptance using user-supplied SigmaP or direct comparison for qualitative tests.
