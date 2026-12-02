@@ -64,6 +64,7 @@ public partial class QcManagmentContext : DbContext
     public virtual DbSet<ExternalRound> ExternalRounds { get; set; }
     public virtual DbSet<ExternalError> ExternalErrors { get; set; }
     public virtual DbSet<ExternalCorrectiveAction> ExternalCorrectiveActions { get; set; }
+    public virtual DbSet<ExternalResultReview> ExternalResultReviews { get; set; }
     public virtual DbSet<SigmaMetric> SigmaMetrics { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -648,6 +649,23 @@ public partial class QcManagmentContext : DbContext
             })
                 .IsUnique()
                 .HasDatabaseName("UQ_ExternalRound_Program_RoundCode");
+        });
+
+        modelBuilder.Entity<ExternalResultReview>(entity =>
+        {
+            entity.ToTable("ExternalResultReview");
+            entity.HasKey(e => e.Id).HasName("PK_ExternalResultReview");
+            entity.Property(e => e.Decision).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.Comment).HasMaxLength(2000).IsRequired();
+            entity.Property(e => e.ReviewedBy).HasMaxLength(255);
+            entity.Property(e => e.ReviewedAt).HasColumnType("datetime2");
+            entity.HasOne(e => e.ExternalResult)
+                .WithMany()
+                .HasForeignKey(e => e.ExternalResultId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_ExternalResultReview_ExternalResult");
+            entity.HasIndex(e => new { e.ExternalResultId, e.ReviewedAt })
+                .HasDatabaseName("IX_ExternalResultReview_ExternalResultId_ReviewedAt");
         });
 
         modelBuilder.Entity<ExternalError>(entity =>
