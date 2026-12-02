@@ -100,7 +100,11 @@
                         <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding IdTestNavigation.Name}" Width="145"/>
                         <DataGridTextColumn Header="Kết quả" Binding="{Binding TempResult}" Width="150"/>
                         <DataGridTextColumn Header="Z-score" Binding="{Binding ZScore}" Width="85"/>
-                        <DataGridTextColumn Header="Đánh giá" Binding="{Binding Evaluation}" Width="*"/>
+                        <DataGridTextColumn Header="Đánh giá" Binding="{Binding Evaluation}" Width="100"/>
+                        <DataGridTextColumn Header="Lỗi / Nội dung cần đánh giá"
+                                            Binding="{Binding DataContext.SuggestedErrorText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            Width="2*"
+                                            IsReadOnly="True"/>
                     </DataGrid.Columns>
                 </DataGrid>
                 <Grid Grid.Row="2" Margin="0,10,0,0">
