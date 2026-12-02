@@ -129,10 +129,10 @@
                                  Style="{StaticResource FieldTextBox}"
                                  ToolTip="Mô tả ngắn gọn biểu hiện hoặc thông tin bổ sung về lỗi ngoại kiểm."/>
                     </StackPanel>
-                    <Button Grid.Column="2" Content="XÁC NHẬN TẠO LỖI"
+                    <Button Grid.Column="2" Content="XÁC NHẬN / CHUYỂN THÀNH LỖI"
                             Command="{Binding ConfirmCreateErrorCommand}"
                             Style="{StaticResource ActionButton}" Background="#B42318" Foreground="White"
-                            VerticalAlignment="Bottom" ToolTip="Ghi nhận chính thức kết quả đang chọn thành hồ sơ lỗi ngoại kiểm."/>
+                            VerticalAlignment="Bottom" ToolTip="Dùng cho kết quả Không đạt hoặc kết quả Xem xét mà người phụ trách đã đánh giá và xác nhận là sự không phù hợp."/>
 
                     <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,9,10,0">
                         <TextBlock Text="Lý do / nhận xét khi xác nhận đạt và đóng đánh giá *"
