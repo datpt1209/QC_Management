@@ -79,6 +79,7 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ZScore));
                 OnPropertyChanged(nameof(Status));
+                OnPropertyChanged(nameof(ErrorIndicator));
             }
         }
 
@@ -96,6 +97,7 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ZScore));
                 OnPropertyChanged(nameof(Status));
+                OnPropertyChanged(nameof(ErrorIndicator));
             }
         }
 
@@ -147,6 +149,32 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ZScore));
                 OnPropertyChanged(nameof(Status));
+                OnPropertyChanged(nameof(ErrorIndicator));
+            }
+        }
+
+
+        /// <summary>
+        /// Cảnh báo hiển thị ngay trên dòng nhập ngoại kiểm; không tự tạo hồ sơ lỗi.
+        /// </summary>
+        public string ErrorIndicator
+        {
+            get
+            {
+                if (string.Equals(Model.Evaluation, "Không đạt", StringComparison.OrdinalIgnoreCase) ||
+                    Model.IsDefect == true)
+                {
+                    if (Model.ZScore.HasValue && Math.Abs(Model.ZScore.Value) >= 3.0)
+                        return $"Không đạt – |z| = {Math.Abs(Model.ZScore.Value):0.###} (≥ 3)";
+                    return "Không đạt – cần đề nghị tạo lỗi";
+                }
+
+                if (string.Equals(Model.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase))
+                    return Model.ZScore.HasValue
+                        ? $"Xem xét – |z| = {Math.Abs(Model.ZScore.Value):0.###} (> 2)"
+                        : "Xem xét – cần đánh giá";
+
+                return "—";
             }
         }
 
