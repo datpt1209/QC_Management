@@ -25,7 +25,8 @@ public sealed class ExternalErrorSuggestionService
             .Include(r => r.ExternalRound)
             .Include(r => r.ExternalProgram)
             .Where(r => r.IsDefect == true ||
-                        r.Evaluation == "Không đạt")
+                        r.Evaluation == "Không đạt" ||
+                        r.Evaluation == "Xem xét")
             .Where(r => !db.ExternalErrors.Any(e =>
                 e.ExternalResultId == r.Id));
 
