@@ -19,6 +19,7 @@ using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using UglyToad.PdfPig;
 using QC_Management.Views;
+using QC_Management.Services;
 
 namespace QC_Management.ViewModels
 {
@@ -1147,6 +1148,23 @@ namespace QC_Management.ViewModels
                 }
 
                 await db.SaveChangesAsync();
+
+                // Kiểm tra các luật ngoại kiểm dựa trên các vòng đã lưu trước đó.
+                IReadOnlyList<string> eqaRuleAlerts =
+                    await ExternalQualityRuleChecker.EvaluateSavedResultsAsync(db, models);
+
+
+
+                if (eqaRuleAlerts.Count > 0)
+                {
+                    MessageBox.Show(
+                        "Phát hiện tín hiệu theo dõi ngoại kiểm qua các vòng:\n\n" +
+                        string.Join("\n", eqaRuleAlerts) +
+                        "\n\nVui lòng xem xét nguyên nhân và ghi nhận hành động phù hợp.",
+                        "Cảnh báo luật ngoại kiểm",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
 
                 foreach (var pair in pairsToSave)
                     NewResults.Remove(pair.Row);
