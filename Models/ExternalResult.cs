@@ -79,13 +79,13 @@ public class ExternalResult
 
                 var absoluteZScore = Math.Abs(zScore);
 
-                Evaluation = absoluteZScore > 3
+                Evaluation = absoluteZScore >= 3
                     ? "Không đạt"
                     : absoluteZScore > 2
                         ? "Xem xét"
                         : "Đạt";
 
-                IsDefect = absoluteZScore > 3;
+                IsDefect = absoluteZScore >= 3;
             }
 
             return;
