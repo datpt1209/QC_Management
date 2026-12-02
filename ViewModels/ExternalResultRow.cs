@@ -162,6 +162,8 @@ namespace QC_Management.ViewModels
         /// </summary>
         public System.Collections.Generic.IReadOnlyList<double> PreviousZScores { get; set; } = Array.Empty<double>();
 
+        public void RefreshTrendIndicator() => OnPropertyChanged(nameof(TrendIndicator));
+
         public string TrendIndicator
         {
             get
