@@ -28,7 +28,9 @@ public sealed class ExternalErrorSuggestionService
                         r.Evaluation == "Không đạt" ||
                         r.Evaluation == "Xem xét")
             .Where(r => !db.ExternalErrors.Any(e =>
-                e.ExternalResultId == r.Id));
+                e.ExternalResultId == r.Id))
+            .Where(r => !db.ExternalResultReviews.Any(review =>
+                review.ExternalResultId == r.Id && review.Decision == "Đã đóng - Đạt"));
 
         if (externalRoundId.HasValue)
             query = query.Where(r => r.ExternalRoundId == externalRoundId.Value);
