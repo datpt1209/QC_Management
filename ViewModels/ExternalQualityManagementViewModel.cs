@@ -22,7 +22,24 @@ namespace QC_Management.ViewModels
         public ExternalResult? SelectedSuggestedResult
         {
             get => _selectedSuggestedResult;
-            set { _selectedSuggestedResult = value; OnPropertyChanged(); }
+            set
+            {
+                if (_selectedSuggestedResult == value) return;
+                _selectedSuggestedResult = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SuggestedErrorText));
+                if (value != null)
+                {
+                    ErrorType = value.Evaluation == "Không đạt"
+                        ? "Kết quả ngoại kiểm không đạt"
+                        : "Kết quả ngoại kiểm cần xem xét";
+                    ErrorDescription = BuildSuggestedErrorDescription(value);
+                }
+                else
+                {
+                    ErrorDescription = string.Empty;
+                }
+            }
         }
 
         private ExternalError? _selectedError;
@@ -58,6 +75,26 @@ namespace QC_Management.ViewModels
                     ReviewComment = value.ReviewComment ?? string.Empty;
                 }
             }
+        }
+
+
+        public string SuggestedErrorText =>
+            SelectedSuggestedResult == null ? string.Empty :
+            BuildSuggestedErrorDescription(SelectedSuggestedResult);
+
+        private static string BuildSuggestedErrorDescription(ExternalResult result)
+        {
+            var test = result.IdTestNavigation?.Name ?? "Chưa xác định xét nghiệm";
+            var device = result.IdDeviceNavigation?.Name ?? "Chưa xác định thiết bị";
+            var program = result.ExternalProgram?.Name ?? "Chưa xác định chương trình";
+            var round = result.ExternalRound?.RoundCode ?? result.Batch ?? "Chưa xác định đợt";
+            var evaluation = result.Evaluation ?? (result.IsDefect == true ? "Không đạt" : "Cần xem xét");
+            var zScore = result.ZScore.HasValue ? result.ZScore.Value.ToString("+0.###;-0.###;0", CultureInfo.InvariantCulture) : "Không áp dụng";
+            var reference = result.ReferenceValue.HasValue
+                ? result.ReferenceValue.Value.ToString(CultureInfo.InvariantCulture)
+                : result.ReferenceText ?? "Không có";
+            return $"{evaluation}: {test}, thiết bị {device}, chương trình {program}, đợt {round}. " +
+                   $"Kết quả: {result.TempResult ?? "Không có"}; giá trị ấn định: {reference}; Z-score: {zScore}.";
         }
 
         private string _errorType = "Kết quả ngoại kiểm không đạt";
@@ -201,8 +238,11 @@ namespace QC_Management.ViewModels
             try
             {
                 var user = UserManager.Instance?.CurrentUser?.DisplayName;
+                var description = string.IsNullOrWhiteSpace(ErrorDescription)
+                    ? BuildSuggestedErrorDescription(result)
+                    : ErrorDescription.Trim();
                 var created = await _suggestionService.ConfirmCreateErrorAsync(
-                    result.Id, user, ErrorType, ErrorDescription);
+                    result.Id, user, ErrorType, description);
 
                 MessageBox.Show(created
                     ? "Đã tạo hồ sơ lỗi ngoại kiểm."
