@@ -82,7 +82,6 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged(nameof(Status));
                 OnPropertyChanged(nameof(ErrorIndicator));
                 OnPropertyChanged(nameof(TrendIndicator));
-                OnPropertyChanged(nameof(TrendIndicator));
             }
         }
 
@@ -101,6 +100,7 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged(nameof(ZScore));
                 OnPropertyChanged(nameof(Status));
                 OnPropertyChanged(nameof(ErrorIndicator));
+                OnPropertyChanged(nameof(TrendIndicator));
             }
         }
 
@@ -153,6 +153,7 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged(nameof(ZScore));
                 OnPropertyChanged(nameof(Status));
                 OnPropertyChanged(nameof(ErrorIndicator));
+                OnPropertyChanged(nameof(TrendIndicator));
             }
         }
 
