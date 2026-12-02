@@ -570,6 +570,8 @@ namespace QC_Management.ViewModels
                         message += " ...";
                 }
 
+                LoadPreviousTrendScores();
+
                 MessageBox.Show(
                     message,
                     "Nhập PDF",
@@ -887,6 +889,51 @@ namespace QC_Management.ViewModels
                 .ToList();
         }
 
+        private void LoadPreviousTrendScores()
+        {
+            if (SelectedProgram == null || SelectedRound == null || SelectedDevice == null || NewResults.Count == 0)
+                return;
+
+            try
+            {
+                using var db = new QcManagmentContext();
+                var testIds = NewResults.Select(row => row.Model.IdTest).Distinct().ToList();
+                var query = db.ExternalResults.AsNoTracking()
+                    .Include(result => result.ExternalRound)
+                    .Where(result => result.ExternalProgramId == SelectedProgram.Id &&
+                                     result.IdDevice == SelectedDevice.Id &&
+                                     testIds.Contains(result.IdTest) &&
+                                     result.ZScore.HasValue &&
+                                     result.ExternalRoundId.HasValue &&
+                                     result.ExternalRoundId != SelectedRound.Id);
+
+                var history = query.ToList()
+                    .Where(result => SelectedRound.RoundDate.HasValue &&
+                                     (result.ExternalRound?.RoundDate ?? result.DateRun.Date) < SelectedRound.RoundDate.Value)
+                    .GroupBy(result => new { result.IdTest, result.ExternalRoundId })
+                    .Select(group => group.OrderByDescending(result => result.ResultSavedAt ?? result.DateRun).First())
+                    .GroupBy(result => result.IdTest)
+                    .ToDictionary(group => group.Key,
+                        group => (System.Collections.Generic.IReadOnlyList<double>)group
+                            .OrderBy(result => result.ExternalRound?.RoundDate ?? result.DateRun)
+                            .Select(result => result.ZScore!.Value)
+                            .ToList());
+
+                foreach (var row in NewResults)
+                {
+                    row.PreviousZScores = history.TryGetValue(row.Model.IdTest, out var scores)
+                        ? scores
+                        : Array.Empty<double>();
+                    row.RefreshTrendIndicator();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không tải được lịch sử xu hướng ngoại kiểm: {ex.Message}",
+                    "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
         // Build one row for each test on the selected device
         private void LoadTestsForDevice()
         {
@@ -920,6 +967,8 @@ namespace QC_Management.ViewModels
                     var row = new ExternalResultRow(model);
                     NewResults.Add(row);
                 }
+
+                LoadPreviousTrendScores();
             }
             catch (Exception ex)
             {
@@ -1455,6 +1504,8 @@ namespace QC_Management.ViewModels
                     if (unmatchedCount > 20)
                         message += " ...";
                 }
+
+                LoadPreviousTrendScores();
 
                 MessageBox.Show(
                     message,
