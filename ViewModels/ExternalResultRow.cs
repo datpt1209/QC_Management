@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Linq;
 using QC_Management.Models;
 
 namespace QC_Management.ViewModels
