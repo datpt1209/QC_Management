@@ -95,8 +95,13 @@ namespace QC_Management.ViewModels
             var reference = result.ReferenceValue.HasValue
                 ? result.ReferenceValue.Value.ToString(CultureInfo.InvariantCulture)
                 : result.ReferenceText ?? "Không có";
-            return $"{evaluation}: {test}, thiết bị {device}, chương trình {program}, đợt {round}. " +
-                   $"Kết quả: {result.TempResult ?? "Không có"}; giá trị ấn định: {reference}; Z-score: {zScore}.";
+            var description = $"{evaluation}: {test}, thiết bị {device}, chương trình {program}, đợt {round}. " +
+                              $"Kết quả: {result.TempResult ?? "Không có"}; giá trị ấn định: {reference}; Z-score: {zScore}.";
+
+            if (!string.IsNullOrWhiteSpace(result.TrendWarning))
+                description += $" CẢNH BÁO XU HƯỚNG: {result.TrendWarning}.";
+
+            return description;
         }
 
         private string _reviewCloseComment = string.Empty;
@@ -160,8 +165,7 @@ namespace QC_Management.ViewModels
             LoadedCommand = new RelayCommand<object>(_ => true, async _ => await LoadAllAsync());
             RefreshCommand = new RelayCommand<object>(_ => true, async _ => await LoadAllAsync());
             ConfirmCreateErrorCommand = new RelayCommand<object>(
-                _ => SelectedSuggestedResult != null &&
-                     !string.Equals(SelectedSuggestedResult.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase),
+                _ => SelectedSuggestedResult != null,
                 async _ => await ConfirmCreateErrorAsync());
             CloseReviewAsPassedCommand = new RelayCommand<object>(
                 _ => SelectedSuggestedResult != null &&
@@ -296,16 +300,15 @@ namespace QC_Management.ViewModels
 
             var result = SelectedSuggestedResult;
             var testName = result.IdTestNavigation?.Name ?? "Xét nghiệm";
-            if (string.Equals(result.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase))
-            {
-                MessageBox.Show("Kết quả đang ở mức Xem xét. Vui lòng đánh giá, không tạo hồ sơ lỗi từ trạng thái này.",
-                    "Cần xem xét", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
+            var isReviewResult = string.Equals(
+                result.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase);
 
-            var message = $"Xác nhận tạo lỗi ngoại kiểm cho {testName}?\n" +
-                          $"Kết quả: {result.TempResult ?? "(trống)"}\n" +
-                          $"Đánh giá: {result.Evaluation ?? "Không đạt"}";
+            var message = isReviewResult
+                ? $"Kết quả {testName} đang ở mức Xem xét. Bạn xác nhận đây là sự không phù hợp và chuyển thành hồ sơ lỗi?\\n" +
+                  $"Kết quả: {result.TempResult ?? "(trống)"}\\nZ-score: {result.ZScore?.ToString("+0.###;-0.###;0", CultureInfo.InvariantCulture) ?? "Không có"}"
+                : $"Xác nhận tạo lỗi ngoại kiểm cho {testName}?\\n" +
+                  $"Kết quả: {result.TempResult ?? "(trống)"}\\n" +
+                  $"Đánh giá: {result.Evaluation ?? "Không đạt"}";
 
             if (MessageBox.Show(message, "Xác nhận tạo lỗi",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
