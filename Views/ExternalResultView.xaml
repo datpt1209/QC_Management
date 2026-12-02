@@ -427,6 +427,11 @@
                                             Binding="{Binding ErrorIndicator, Mode=OneWay}"
                                             IsReadOnly="True"
                                             Width="1.5*"/>
+
+                        <DataGridTextColumn Header="Cảnh báo xu hướng"
+                                            Binding="{Binding TrendIndicator, Mode=OneWay}"
+                                            IsReadOnly="True"
+                                            Width="1.7*"/>
                         <DataGridTextColumn Header="Ghi chú"
                                             Binding="{Binding Notes,
                                                               Mode=TwoWay,
