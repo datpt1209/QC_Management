@@ -75,6 +75,12 @@
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
+        
+        <Style x:Key="ReviewCellTextStyle" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="2"/>
+        </Style>
 
         <Style x:Key="ReviewResultCellStyle"
                TargetType="DataGridCell">
@@ -183,7 +189,7 @@
                         <ColumnDefinition Width="1.35*"/>
                         <ColumnDefinition Width="1.35*"/>
                         <ColumnDefinition Width="1.7*"/>
-                        <ColumnDefinition Width="1.15*"/>
+                        <ColumnDefinition Width="1.35*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
@@ -223,13 +229,16 @@
                               materialDesign:HintAssist.Hint="Xét nghiệm"
                               ToolTip="Xét nghiệm"/>
 
-                    <TextBox Grid.Column="3"
-                             Margin="3 "
-                             Padding="10,0"
-                             Text="{Binding BatchFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             materialDesign:HintAssist.Hint="Đợt / Batch"
-                             ToolTip="Nhập đợt cần tìm"/>
+                    <ComboBox Grid.Column="3"
+                              Margin="3"
+                              ItemsSource="{Binding Rounds}"
+                              SelectedItem="{Binding SelectedRound, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              DisplayMemberPath="DisplayName"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              materialDesign:HintAssist.Hint="Đợt ngoại kiểm"
+                              ToolTip="Chọn đợt ngoại kiểm cần tra cứu">
+                        
+                    </ComboBox>
                     
                     <StackPanel
                         Margin="3"
@@ -376,6 +385,16 @@
                                 <StaticResource ResourceKey="ReviewResultCellStyle"/>
                             </DataGridTextColumn.CellStyle>
                         </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Lỗi"
+                                            Binding="{Binding ErrorIndicator}"
+                                            Width="1.5*"
+                                            ElementStyle="{StaticResource ReviewCellTextStyle}"/>
+
+                        <DataGridTextColumn Header="Xu hướng"
+                                            Binding="{Binding TrendIndicator}"
+                                            Width="1.7*"
+                                            ElementStyle="{StaticResource ReviewCellTextStyle}"/>
 
                         <DataGridTextColumn Header="Ghi chú"
                                             Binding="{Binding Notes}"
