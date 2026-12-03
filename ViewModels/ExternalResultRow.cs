@@ -89,12 +89,28 @@ namespace QC_Management.ViewModels
         private static bool TryParseLocalizedNumber(string? value, out double number)
         {
             number = 0;
-            if (string.IsNullOrWhiteSpace(value)) return false;
-            if (double.TryParse(value.Trim(), NumberStyles.Float | NumberStyles.AllowThousands,
-                    CultureInfo.CurrentCulture, out number)) return true;
-            if (double.TryParse(value.Trim(), NumberStyles.Float | NumberStyles.AllowThousands,
-                    CultureInfo.InvariantCulture, out number)) return true;
-            return double.TryParse(value.Trim().Replace(',', '.'), NumberStyles.Float,
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+
+            var text = value.Trim();
+            var comma = text.LastIndexOf(',');
+            var dot = text.LastIndexOf('.');
+
+            // Khi có cả hai dấu, dấu xuất hiện sau cùng được xem là dấu thập phân.
+            if (comma >= 0 && dot >= 0)
+            {
+                var decimalSeparator = comma > dot ? ',' : '.';
+                var thousandsSeparator = decimalSeparator == ',' ? '.' : ',';
+                text = text.Replace(thousandsSeparator.ToString(), string.Empty)
+                           .Replace(decimalSeparator, '.');
+            }
+            else if (comma >= 0)
+            {
+                text = text.Replace(',', '.');
+            }
+
+            // Parse invariant sau khi chuẩn hóa để dấu chấm không bị hiểu nhầm là phân cách hàng nghìn.
+            return double.TryParse(text, NumberStyles.Float,
                 CultureInfo.InvariantCulture, out number);
         }
 
