@@ -410,7 +410,14 @@
                                                               Mode=TwoWay,
                                                               UpdateSourceTrigger=PropertyChanged,
                                                               TargetNullValue=''}"
-                                            Width="0.7*"/>
+                                            Width="0.7*">
+                            <DataGridTextColumn.EditingElementStyle>
+                                <Style TargetType="TextBox">
+                                    <Setter Property="Language" Value="vi-VN"/>
+                                    <Setter Property="InputMethod.IsInputMethodEnabled" Value="True"/>
+                                </Style>
+                            </DataGridTextColumn.EditingElementStyle>
+                        </DataGridTextColumn>
 
                         <DataGridTextColumn Header="Z-score"
                                             Binding="{Binding ZScore}"
