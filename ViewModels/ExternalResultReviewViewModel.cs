@@ -35,7 +35,7 @@ namespace QC_Management.ViewModels
 
                 _selectedProgram = value;
                 OnPropertyChanged();
-                SelectedRound = null;
+                SelectedRound = Rounds.FirstOrDefault(round => round.Id == 0);
             }
         }
 
@@ -165,8 +165,10 @@ namespace QC_Management.ViewModels
                     Devices.Add(device);
 
                 Rounds.Clear();
+                Rounds.Add(new ExternalRound { Id = 0, RoundCode = "Tất cả các đợt" });
                 foreach (var round in rounds)
                     Rounds.Add(round);
+                SelectedRound = Rounds[0];
 
                 Tests.Clear();
                 SelectedTest = null;
@@ -220,7 +222,7 @@ namespace QC_Management.ViewModels
                         result.IdTest == SelectedTest.Id);
                 }
 
-                if (SelectedRound != null)
+                if (SelectedRound != null && SelectedRound.Id > 0)
                 {
                     query = query.Where(result => result.ExternalRoundId == SelectedRound.Id);
                 }
