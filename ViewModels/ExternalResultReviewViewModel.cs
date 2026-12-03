@@ -18,6 +18,7 @@ namespace QC_Management.ViewModels
         public ObservableCollection<ExternalProgram> Programs { get; } = new();
         public ObservableCollection<Device> Devices { get; } = new();
         public ObservableCollection<Test> Tests { get; } = new();
+        public ObservableCollection<ExternalRound> Rounds { get; } = new();
         public ObservableCollection<ExternalResultRow> Results { get; } = new();
 
         private ExternalResultRow _selectedRow;
@@ -34,6 +35,7 @@ namespace QC_Management.ViewModels
 
                 _selectedProgram = value;
                 OnPropertyChanged();
+                SelectedRound = null;
             }
         }
 
@@ -51,6 +53,18 @@ namespace QC_Management.ViewModels
 
                 SelectedTest = null;
                 _ = LoadTestsForDeviceAsync(value?.Id);
+            }
+        }
+
+        private ExternalRound _selectedRound;
+        public ExternalRound SelectedRound
+        {
+            get => _selectedRound;
+            set
+            {
+                if (_selectedRound == value) return;
+                _selectedRound = value;
+                OnPropertyChanged();
             }
         }
 
@@ -133,6 +147,13 @@ namespace QC_Management.ViewModels
                     .OrderBy(device => device.Name)
                     .ToListAsync();
 
+                var rounds = await db.ExternalRounds
+                    .AsNoTracking()
+                    .Include(round => round.ExternalProgram)
+                    .OrderByDescending(round => round.RoundDate)
+                    .ThenByDescending(round => round.Id)
+                    .ToListAsync();
+
                 Programs.Clear();
 
                 foreach (var program in programs)
@@ -142,6 +163,10 @@ namespace QC_Management.ViewModels
 
                 foreach (var device in devices)
                     Devices.Add(device);
+
+                Rounds.Clear();
+                foreach (var round in rounds)
+                    Rounds.Add(round);
 
                 Tests.Clear();
                 SelectedTest = null;
@@ -173,6 +198,7 @@ namespace QC_Management.ViewModels
                         .ThenInclude(test => test.IdUnitTableNavigation)
                     .Include(result => result.IdDeviceNavigation)
                     .Include(result => result.ExternalProgram)
+                    .Include(result => result.ExternalRound)
                     .AsQueryable();
 
                 if (SelectedProgram != null)
@@ -194,15 +220,9 @@ namespace QC_Management.ViewModels
                         result.IdTest == SelectedTest.Id);
                 }
 
-                var batch = BatchFilter?.Trim();
-
-                if (!string.IsNullOrWhiteSpace(batch))
+                if (SelectedRound != null)
                 {
-                    query = query.Where(result =>
-                        result.Batch != null &&
-                        EF.Functions.Like(
-                            result.Batch,
-                            $"%{batch}%"));
+                    query = query.Where(result => result.ExternalRoundId == SelectedRound.Id);
                 }
 
                 var list = await query
@@ -214,6 +234,49 @@ namespace QC_Management.ViewModels
                 var rows = list
                     .Select(result => new ExternalResultRow(result))
                     .ToList();
+
+                // Nạp lịch sử Z-score theo cùng chương trình + xét nghiệm + thiết bị
+                // để cột Xu hướng phản ánh các vòng ngoại kiểm trước đó.
+                var resultIds = list.Select(r => r.Id).ToHashSet();
+                var programIds = list.Select(r => r.ExternalProgramId).Distinct().ToList();
+                var testIds = list.Select(r => r.IdTest).Distinct().ToList();
+                var deviceIds = list.Where(r => r.IdDevice.HasValue)
+                    .Select(r => r.IdDevice!.Value).Distinct().ToList();
+
+                if (list.Count > 0 && deviceIds.Count > 0)
+                {
+                    var history = await db.ExternalResults.AsNoTracking()
+                        .Include(r => r.ExternalRound)
+                        .Where(r => r.ZScore.HasValue &&
+                                    r.ExternalRoundId.HasValue &&
+                                    r.IdDevice.HasValue &&
+                                    programIds.Contains(r.ExternalProgramId) &&
+                                    testIds.Contains(r.IdTest) &&
+                                    deviceIds.Contains(r.IdDevice.Value))
+                        .ToListAsync();
+
+                    foreach (var row in rows)
+                    {
+                        var current = row.Model;
+                        if (!current.IdDevice.HasValue || !current.ExternalRoundId.HasValue)
+                            continue;
+
+                        var currentDate = current.ExternalRound?.RoundDate ?? current.DateRun;
+                        row.PreviousZScores = history
+                            .Where(h => h.ExternalProgramId == current.ExternalProgramId &&
+                                        h.IdTest == current.IdTest &&
+                                        h.IdDevice == current.IdDevice &&
+                                        h.ExternalRoundId != current.ExternalRoundId &&
+                                        (h.ExternalRound?.RoundDate ?? h.DateRun) < currentDate)
+                            .GroupBy(h => h.ExternalRoundId)
+                            .Select(g => g.OrderByDescending(h => h.ResultSavedAt ?? h.DateRun)
+                                          .ThenByDescending(h => h.Id).First())
+                            .OrderBy(h => h.ExternalRound?.RoundDate ?? h.DateRun)
+                            .Select(h => h.ZScore!.Value)
+                            .ToList();
+                        row.RefreshTrendIndicator();
+                    }
+                }
 
                 UpdateCollectionOnUiThread(Results, rows);
 
@@ -298,11 +361,11 @@ namespace QC_Management.ViewModels
                 if (dlg.ShowDialog() != true) return;
 
                 var sb = new StringBuilder();
-                sb.AppendLine("Date,Batch,Program,Device,Test,Result,Reference,Sigma,ZScore,Notes");
+                sb.AppendLine("Date,Batch,Program,Device,Test,Result,Reference,Sigma,ZScore,Evaluation,Error,Trend,Notes");
 
                 foreach (var r in Results)
                 {
-                    var line = $"{r.DateRun:O},\"{Escape(r.Batch)}\",\"{Escape(r.ExternalProgramName)}\",\"{Escape(r.DeviceName)}\",\"{Escape(r.TestName)}\",\"{Escape(r.TempResult)}\",\"{Escape(r.ReferenceValue)}\",\"{Escape(r.SigmaP)}\",\"{Escape(r.ZScore?.ToString() ?? "")}\",\"{Escape(r.Notes)}\"";
+                    var line = $"{r.DateRun:O},\"{Escape(r.Batch)}\",\"{Escape(r.ExternalProgramName)}\",\"{Escape(r.DeviceName)}\",\"{Escape(r.TestName)}\",\"{Escape(r.TempResult)}\",\"{Escape(r.ReferenceValue)}\",\"{Escape(r.SigmaP)}\",\"{Escape(r.ZScore?.ToString() ?? "")}\",\"{Escape(r.Evaluation)}\",\"{Escape(r.ErrorIndicator)}\",\"{Escape(r.TrendIndicator)}\",\"{Escape(r.Notes)}\"";
                     sb.AppendLine(line);
                 }
 
