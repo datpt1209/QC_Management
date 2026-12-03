@@ -245,6 +245,9 @@ namespace QC_Management.ViewModels
             }
         }
 
+        /// <summary>Trạng thái xử lý; không làm thay đổi kết quả đánh giá ngoại kiểm ban đầu.</summary>
+        public string ProcessingStatus { get; set; } = "Chưa xem";
+
         public string DeviceName => Model.IdDeviceNavigation?.Name;
         public string TestName => Model.IdTestNavigation?.Name;
 
