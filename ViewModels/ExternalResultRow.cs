@@ -62,11 +62,11 @@ namespace QC_Management.ViewModels
         // defensive getters to avoid runtime cast issues
         public string? SigmaP
         {
-            get => Model.SigmaP?.ToString(CultureInfo.InvariantCulture);
+            get => Model.SigmaP?.ToString(CultureInfo.CurrentCulture);
             set
             {
                 // parse user input back to numeric stored in model
-                if (double.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
+                if (TryParseLocalizedNumber(value, out var d))
                 {
                     if (Model.SigmaP == d) return;
                     Model.SigmaP = d;
@@ -85,6 +85,18 @@ namespace QC_Management.ViewModels
             }
         }
 
+
+        private static bool TryParseLocalizedNumber(string? value, out double number)
+        {
+            number = 0;
+            if (string.IsNullOrWhiteSpace(value)) return false;
+            if (double.TryParse(value.Trim(), NumberStyles.Float | NumberStyles.AllowThousands,
+                    CultureInfo.CurrentCulture, out number)) return true;
+            if (double.TryParse(value.Trim(), NumberStyles.Float | NumberStyles.AllowThousands,
+                    CultureInfo.InvariantCulture, out number)) return true;
+            return double.TryParse(value.Trim().Replace(',', '.'), NumberStyles.Float,
+                CultureInfo.InvariantCulture, out number);
+        }
 
         // Editable string result - user types here.
         public string? TempResult
@@ -171,21 +183,20 @@ namespace QC_Management.ViewModels
             {
                 if (!Model.ZScore.HasValue) return "Chưa có Z-score";
                 var values = PreviousZScores.Concat(new[] { Model.ZScore.Value }).ToList();
-                if (values.Count >= 3)
-                {
-                    var last3 = values.Skip(values.Count - 3).Take(3).ToList();
-                    var positive = last3.Count(z => z > 2.0);
-                    var negative = last3.Count(z => z < -2.0);
-                    if (positive >= 2) return "EQA-2: lệch dương 2/3 vòng";
-                    if (negative >= 2) return "EQA-2: lệch âm 2/3 vòng";
-                }
+                var warnings = new System.Collections.Generic.List<string>();
                 if (values.Count >= 6)
                 {
-                    var last6 = values.Skip(values.Count - 6).Take(6).ToList();
-                    if (last6.All(z => z > 0)) return "EQA-3: 6 vòng z dương";
-                    if (last6.All(z => z < 0)) return "EQA-3: 6 vòng z âm";
+                    var last6 = values.Skip(values.Count - 6).ToList();
+                    if (last6.All(z => z > 0)) warnings.Add("EQA-3: 6 vòng liên tiếp z dương");
+                    else if (last6.All(z => z < 0)) warnings.Add("EQA-3: 6 vòng liên tiếp z âm");
                 }
-                return "Không có tín hiệu xu hướng";
+                if (values.Count >= 3)
+                {
+                    var last3 = values.Skip(values.Count - 3).ToList();
+                    if (last3.Count(z => z > 2.0) >= 2) warnings.Add("EQA-2: lệch dương 2/3 vòng");
+                    else if (last3.Count(z => z < -2.0) >= 2) warnings.Add("EQA-2: lệch âm 2/3 vòng");
+                }
+                return warnings.Count > 0 ? string.Join("; ", warnings) : "Không có tín hiệu xu hướng";
             }
         }
 
