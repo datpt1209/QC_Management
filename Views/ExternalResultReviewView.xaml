@@ -242,7 +242,7 @@
                     
                     <StackPanel
                         Margin="3"
-                        Grid.Column="5"
+                        Grid.Column="4"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
 
@@ -385,6 +385,11 @@
                                 <StaticResource ResourceKey="ReviewResultCellStyle"/>
                             </DataGridTextColumn.CellStyle>
                         </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Trạng thái xử lý"
+                                            Binding="{Binding ProcessingStatus}"
+                                            Width="1.35*"
+                                            ElementStyle="{StaticResource ReviewCellTextStyle}"/>
 
                         <DataGridTextColumn Header="Lỗi"
                                             Binding="{Binding ErrorIndicator}"
