@@ -403,7 +403,14 @@
                                                               Mode=TwoWay,
                                                               UpdateSourceTrigger=PropertyChanged,
                                                               TargetNullValue=''}"
-                                            Width="1*"/>
+                                            Width="1*">
+                            <DataGridTextColumn.EditingElementStyle>
+                                <Style TargetType="TextBox">
+                                    <Setter Property="Language" Value="vi-VN"/>
+                                    <Setter Property="InputMethod.IsInputMethodEnabled" Value="True"/>
+                                </Style>
+                            </DataGridTextColumn.EditingElementStyle>
+                        </DataGridTextColumn>
 
                         <DataGridTextColumn Header="σp"
                                             Binding="{Binding SigmaP,
