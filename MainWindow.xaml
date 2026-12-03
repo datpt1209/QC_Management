@@ -204,7 +204,49 @@
                                     <ToolTip x:Name="ViewReuslt" Content="Xem kết quả" Style="{StaticResource tt_style}"/>
                                 </ListViewItem.ToolTip>
                             </ListViewItem>
-                            <ListViewItem IsHitTestVisible="False" Focusable="False" Padding="8,12,8,4">
+                            <ListViewItem Visibility="{Binding Visibility1}" MouseEnter="ListViewItem_MouseEnter">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Selected">
+                                        <i:InvokeCommandAction Command="{Binding LoadQC_InformationViewCommand}" CommandParameter="{Binding ElementName=HomeItem}"/>
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+
+                                <Grid Margin="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <materialDesign:PackIcon Grid.Column="0" Kind="AlphaQBox" Height="22" Width="28" Margin="6,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="Thông tin QC" Style="{StaticResource font_style}" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <ListViewItem.ToolTip>
+                                    <ToolTip x:Name="tt_qcInfor" Content="Thông tin QC" Style="{StaticResource tt_style}"/>
+                                </ListViewItem.ToolTip>
+                            </ListViewItem>
+<ListViewItem Visibility="{Binding Visibility1}" MouseEnter="ListViewItem_MouseEnter">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Selected">
+                                        <i:InvokeCommandAction Command="{Binding LoadCALViewCommand}" CommandParameter="{Binding ElementName=HomeItem}"/>
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+
+                                <Grid Margin="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <materialDesign:PackIcon Grid.Column="0" Kind="AlphaCBox" Height="22" Width="28" Margin="6,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="Thông tin Cal" Style="{StaticResource font_style}" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <ListViewItem.ToolTip>
+                                    <ToolTip x:Name="Cal_range" Content="Thông tin Cal" Style="{StaticResource tt_style}"/>
+                                </ListViewItem.ToolTip>
+                            </ListViewItem>
+<ListViewItem IsHitTestVisible="False" Focusable="False" Padding="8,12,8,4">
                                 <TextBlock Text="NGOẠI KIỂM (EQA)" FontSize="11" FontWeight="Bold"
                                            Foreground="#64748B" Margin="8,0,0,0"/>
                             </ListViewItem>
@@ -372,50 +414,10 @@
                                 </ListViewItem.ToolTip>
                             </ListViewItem>
                             <!-- QC Infor -->
-                            <ListViewItem Visibility="{Binding Visibility1}" MouseEnter="ListViewItem_MouseEnter">
-                                <i:Interaction.Triggers>
-                                    <i:EventTrigger EventName="Selected">
-                                        <i:InvokeCommandAction Command="{Binding LoadQC_InformationViewCommand}" CommandParameter="{Binding ElementName=HomeItem}"/>
-                                    </i:EventTrigger>
-                                </i:Interaction.Triggers>
-
-                                <Grid Margin="6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="36"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <materialDesign:PackIcon Grid.Column="0" Kind="AlphaQBox" Height="22" Width="28" Margin="6,0,6,0" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="1" Text="Thông tin QC" Style="{StaticResource font_style}" VerticalAlignment="Center"/>
-                                </Grid>
-
-                                <ListViewItem.ToolTip>
-                                    <ToolTip x:Name="tt_qcInfor" Content="Thông tin QC" Style="{StaticResource tt_style}"/>
-                                </ListViewItem.ToolTip>
-                            </ListViewItem>
+                            
 
                             <!-- CAL -->
-                            <ListViewItem Visibility="{Binding Visibility1}" MouseEnter="ListViewItem_MouseEnter">
-                                <i:Interaction.Triggers>
-                                    <i:EventTrigger EventName="Selected">
-                                        <i:InvokeCommandAction Command="{Binding LoadCALViewCommand}" CommandParameter="{Binding ElementName=HomeItem}"/>
-                                    </i:EventTrigger>
-                                </i:Interaction.Triggers>
-
-                                <Grid Margin="6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="36"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <materialDesign:PackIcon Grid.Column="0" Kind="AlphaCBox" Height="22" Width="28" Margin="6,0,6,0" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="1" Text="Thông tin Cal" Style="{StaticResource font_style}" VerticalAlignment="Center"/>
-                                </Grid>
-
-                                <ListViewItem.ToolTip>
-                                    <ToolTip x:Name="Cal_range" Content="Thông tin Cal" Style="{StaticResource tt_style}"/>
-                                </ListViewItem.ToolTip>
-                            </ListViewItem>
+                            
                             <!-- add this ListViewItem near the other menu items (e.g. after "Xem kết quả") -->
                             
 
@@ -1118,7 +1120,19 @@
                             <materialDesign:PackIcon Kind="CardSearchOutline" Width="24" Height="24"/>
                         </Button>
 
-                        <Border Height="1" Width="34" Background="#CBD5E1" Margin="0,8"/>
+                                                <Button Style="{StaticResource MaterialDesignIconButton}"
+                                Command="{Binding LoadQC_InformationViewCommand}"
+                                ToolTipService.ToolTip="Thông tin QC" Margin="0,6"
+                                Visibility="{Binding Visibility1}">
+                            <materialDesign:PackIcon Kind="AlphaQBox" Width="24" Height="24"/>
+                        </Button>
+                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                Command="{Binding LoadCALViewCommand}"
+                                ToolTipService.ToolTip="Thông tin Calib" Margin="0,6"
+                                Visibility="{Binding Visibility1}">
+                            <materialDesign:PackIcon Kind="AlphaCBox" Width="24" Height="24"/>
+                        </Button>
+<Border Height="1" Width="34" Background="#CBD5E1" Margin="0,8"/>
                         <TextBlock Text="EQA" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
                         <!-- Ngoại kiểm - Kết quả-->
                         <Button Style="{StaticResource MaterialDesignIconButton}"
