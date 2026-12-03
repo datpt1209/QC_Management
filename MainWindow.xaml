@@ -1120,18 +1120,8 @@
                             <materialDesign:PackIcon Kind="CardSearchOutline" Width="24" Height="24"/>
                         </Button>
 
-                                                <Button Style="{StaticResource MaterialDesignIconButton}"
-                                Command="{Binding LoadQC_InformationViewCommand}"
-                                ToolTipService.ToolTip="Thông tin QC" Margin="0,6"
-                                Visibility="{Binding Visibility1}">
-                            <materialDesign:PackIcon Kind="AlphaQBox" Width="24" Height="24"/>
-                        </Button>
-                        <Button Style="{StaticResource MaterialDesignIconButton}"
-                                Command="{Binding LoadCALViewCommand}"
-                                ToolTipService.ToolTip="Thông tin Calib" Margin="0,6"
-                                Visibility="{Binding Visibility1}">
-                            <materialDesign:PackIcon Kind="AlphaCBox" Width="24" Height="24"/>
-                        </Button>
+                                                
+                        
 <Border Height="1" Width="34" Background="#CBD5E1" Margin="0,8"/>
                         <TextBlock Text="EQA" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
                         <!-- Ngoại kiểm - Kết quả-->
