@@ -208,6 +208,26 @@
                                 <TextBlock Text="NGOẠI KIỂM (EQA)" FontSize="11" FontWeight="Bold"
                                            Foreground="#64748B" Margin="8,0,0,0"/>
                             </ListViewItem>
+                            <ListViewItem MouseEnter="ListViewItem_MouseEnter">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Selected">
+                                        <i:InvokeCommandAction Command="{Binding LoadExternalResultViewCommand}"/>
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                                <Grid Margin="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon Grid.Column="0" Kind="Database" Margin="6,0,6,0"
+                                                             Height="22" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="Nhập kết quả ngoại kiểm"
+                                               Style="{StaticResource font_style}" VerticalAlignment="Center"/>
+                                </Grid>
+                                <ListViewItem.ToolTip>
+                                    <ToolTip Content="Nhập kết quả ngoại kiểm" Style="{StaticResource tt_style}"/>
+                                </ListViewItem.ToolTip>
+                            </ListViewItem>
 
 
 <ListViewItem MouseEnter="ListViewItem_MouseEnter">
