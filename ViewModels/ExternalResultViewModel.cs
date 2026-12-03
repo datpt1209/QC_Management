@@ -907,9 +907,10 @@ namespace QC_Management.ViewModels
                                      result.ExternalRoundId.HasValue &&
                                      result.ExternalRoundId != SelectedRound.Id);
 
+                var currentRoundDate = SelectedRound.RoundDate ?? DateRun.Date;
                 var history = query.ToList()
-                    .Where(result => SelectedRound.RoundDate.HasValue &&
-                                     (result.ExternalRound?.RoundDate ?? result.DateRun.Date) < SelectedRound.RoundDate.Value)
+                    .Where(result =>
+                        (result.ExternalRound?.RoundDate ?? result.DateRun.Date) < currentRoundDate)
                     .GroupBy(result => new { result.IdTest, result.ExternalRoundId })
                     .Select(group => group.OrderByDescending(result => result.ResultSavedAt ?? result.DateRun).First())
                     .GroupBy(result => result.IdTest)
