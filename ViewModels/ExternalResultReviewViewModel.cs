@@ -237,7 +237,6 @@ namespace QC_Management.ViewModels
 
                 // Nạp lịch sử Z-score theo cùng chương trình + xét nghiệm + thiết bị
                 // để cột Xu hướng phản ánh các vòng ngoại kiểm trước đó.
-                var resultIds = list.Select(r => r.Id).ToHashSet();
                 var programIds = list.Select(r => r.ExternalProgramId).Distinct().ToList();
                 var testIds = list.Select(r => r.IdTest).Distinct().ToList();
                 var deviceIds = list.Where(r => r.IdDevice.HasValue)
@@ -275,6 +274,30 @@ namespace QC_Management.ViewModels
                             .Select(h => h.ZScore!.Value)
                             .ToList();
                         row.RefreshTrendIndicator();
+                    }
+                }
+
+                // Gắn trạng thái xử lý độc lập với Evaluation gốc.
+                var loadedIds = list.Select(r => r.Id).ToList();
+                if (loadedIds.Count > 0)
+                {
+                    var reviews = await db.ExternalResultReviews.AsNoTracking()
+                        .Where(review => loadedIds.Contains(review.ExternalResultId))
+                        .OrderByDescending(review => review.ReviewedAt)
+                        .ToListAsync();
+                    var errors = await db.ExternalErrors.AsNoTracking()
+                        .Where(error => loadedIds.Contains(error.ExternalResultId))
+                        .ToListAsync();
+
+                    foreach (var row in rows)
+                    {
+                        var review = reviews.FirstOrDefault(item => item.ExternalResultId == row.Id);
+                        var error = errors.FirstOrDefault(item => item.ExternalResultId == row.Id);
+                        row.ProcessingStatus = error != null
+                            ? error.Status ?? "Đã xác nhận lỗi"
+                            : review != null
+                                ? "Đã xem – chấp nhận"
+                                : "Chưa xem";
                     }
                 }
 
