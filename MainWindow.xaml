@@ -578,9 +578,32 @@
                             <materialDesign:PackIcon Kind="CardSearchOutline" Width="24" Height="24"/>
                         </Button>
 
-                                                
-                        
-<Border Height="1" Width="34" Background="#CBD5E1" Margin="0,8"/>
+                        <!-- NEW: Quản lý Lỗi / Khắc phục (Incident Management) -->
+                        <Button Style="{StaticResource MaterialDesignIconButton}"
+              Command="{Binding LoadIncidentManagementViewCommand}"
+              ToolTipService.ToolTip="Quản lý Lỗi/Khắc phục"
+              Margin="0,6">
+                            <materialDesign:PackIcon Kind="AlertCircleOutline" Width="24" Height="24"/>
+                        </Button>
+                        <!-- QC Info -->
+                        <Button Style="{StaticResource MaterialDesignIconButton}"
+         Command="{Binding LoadQC_InformationViewCommand}"
+         ToolTipService.ToolTip="Thông tin QC"
+         Margin="0,6"
+         Visibility="{Binding Visibility1}">
+                            <materialDesign:PackIcon Kind="AlphaQBox" Width="24" Height="24"/>
+                        </Button>
+
+                        <!-- CAL Info -->
+                        <Button Style="{StaticResource MaterialDesignIconButton}"
+         Command="{Binding LoadCALViewCommand}"
+         ToolTipService.ToolTip="Thông tin Calib"
+         Margin="0,6"
+         Visibility="{Binding Visibility1}">
+                            <materialDesign:PackIcon Kind="AlphaCBox" Width="24" Height="24"/>
+                        </Button>
+
+                        <Border Height="1" Width="34" Background="#CBD5E1" Margin="0,8"/>
                         <TextBlock Text="EQA" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
                         <!-- Ngoại kiểm - Kết quả-->
                         <Button Style="{StaticResource MaterialDesignIconButton}"
@@ -590,59 +613,24 @@
                             <materialDesign:PackIcon Kind="Database" Width="24" Height="24"/>
                         </Button>
 
+                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                Command="{Binding LoadExternalQualityManagementCommand}"
+                                ToolTipService.ToolTip="Quản lý lỗi Ngoại kiểm" Margin="0,6">
+                            <materialDesign:PackIcon Kind="ClipboardAlertOutline" Width="24" Height="24"/>
+                        </Button>
  
                         <Button Style="{StaticResource MaterialDesignIconButton}"
                                 Command="{Binding LoadExternalReviewCommand}"
                                 ToolTipService.ToolTip="Review Ngoại kiểm" Margin="0,6">
                             <materialDesign:PackIcon Kind="ChartBar" Width="24" Height="24"/>
                         </Button>
-                        <Button Style="{StaticResource MaterialDesignIconButton}"
-                                Command="{Binding LoadExternalResultChartCommand}"
-                                ToolTipService.ToolTip="Biểu đồ Ngoại kiểm" Margin="0,6">
-                            <materialDesign:PackIcon Kind="ChartLine" Width="24" Height="24"/>
-                        </Button>
-                        <Button Style="{StaticResource MaterialDesignIconButton}"
-                                Command="{Binding LoadExternalQualityManagementCommand}"
-                                ToolTipService.ToolTip="Quản lý lỗi Ngoại kiểm" Margin="0,6">
-                            <materialDesign:PackIcon Kind="ClipboardAlertOutline" Width="24" Height="24"/>
-                        </Button>
+                       
 
                         <Border Height="1" Width="34" Background="#CBD5E1" Margin="0,8"/>
-                        <!-- Six Sigma -->
-                        <Button Style="{StaticResource MaterialDesignIconButton}"
-                                Command="{Binding LoadSixSigmaViewCommand}"
-                                ToolTipService.ToolTip="Six Sigma"
-                                Margin="0,6">
-                            <materialDesign:PackIcon
-                                Kind="ChartBar"
-                                Width="24"
-                                Height="24"/>
-                        </Button>
-                        <!-- NEW: Quản lý Lỗi / Khắc phục (Incident Management) -->
-                        <Button Style="{StaticResource MaterialDesignIconButton}"
-                                Command="{Binding LoadIncidentManagementViewCommand}"
-                                ToolTipService.ToolTip="Quản lý Lỗi/Khắc phục"
-                                Margin="0,6">
-                            <materialDesign:PackIcon Kind="AlertCircleOutline" Width="24" Height="24"/>
-                        </Button>
+                      
+                  
 
-                        <!-- QC Info -->
-                        <Button Style="{StaticResource MaterialDesignIconButton}"
-                                Command="{Binding LoadQC_InformationViewCommand}"
-                                ToolTipService.ToolTip="Thông tin QC"
-                                Margin="0,6"
-                                Visibility="{Binding Visibility1}">
-                            <materialDesign:PackIcon Kind="AlphaQBox" Width="24" Height="24"/>
-                        </Button>
-
-                        <!-- CAL Info -->
-                        <Button Style="{StaticResource MaterialDesignIconButton}"
-                                Command="{Binding LoadCALViewCommand}"
-                                ToolTipService.ToolTip="Thông tin Calib"
-                                Margin="0,6"
-                                Visibility="{Binding Visibility1}">
-                            <materialDesign:PackIcon Kind="AlphaCBox" Width="24" Height="24"/>
-                        </Button>
+                       
                     </StackPanel>
                 </StackPanel>
             </materialDesign:Card>
