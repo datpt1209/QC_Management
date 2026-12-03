@@ -10,6 +10,10 @@ namespace QC_Management.ViewModels
     {
         public ExternalResult Model { get; }
 
+        // Giữ nguyên chuỗi đang gõ để không làm mất dấu thập phân ở trạng thái trung gian (ví dụ: "12,").
+        private string? _sigmaPInput;
+        private string? _referenceValueInput;
+
         public ExternalResultRow(ExternalResult model)
         {
             Model = model ?? throw new ArgumentNullException(nameof(model));
@@ -58,24 +62,20 @@ namespace QC_Management.ViewModels
         // Read-only: Result saved date (set by VM on save)
         public DateTime? ResultSavedAt => Model.ResultSavedAt;
 
-        // SigmaP stored as string (user input)
-        // defensive getters to avoid runtime cast issues
+        // SigmaP dùng chuỗi nhập riêng để giữ được dấu . hoặc , trong lúc người dùng đang gõ.
         public string? SigmaP
         {
-            get => Model.SigmaP?.ToString(CultureInfo.CurrentCulture);
+            get => _sigmaPInput ?? Model.SigmaP?.ToString(CultureInfo.CurrentCulture);
             set
             {
-                // parse user input back to numeric stored in model
-                if (TryParseLocalizedNumber(value, out var d))
-                {
-                    if (Model.SigmaP == d) return;
-                    Model.SigmaP = d;
-                }
-                else
-                {
-                    if (Model.SigmaP == null && string.IsNullOrWhiteSpace(value)) return;
+                if (_sigmaPInput == value) return;
+                _sigmaPInput = value;
+
+                if (string.IsNullOrWhiteSpace(value))
                     Model.SigmaP = null;
-                }
+                else if (TryParseLocalizedNumber(value, out var parsed))
+                    Model.SigmaP = parsed;
+
                 Model.ApplyReferenceEvaluation();
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ZScore));
@@ -145,7 +145,7 @@ namespace QC_Management.ViewModels
         {
             get => UsesReferenceText
                 ? Model.ReferenceText
-                : Model.ReferenceValue?.ToString(CultureInfo.InvariantCulture);
+                : _referenceValueInput ?? Model.ReferenceValue?.ToString(CultureInfo.CurrentCulture);
 
             set
             {
@@ -158,21 +158,15 @@ namespace QC_Management.ViewModels
                 }
                 else
                 {
-                    if (double.TryParse(
-                            value,
-                            NumberStyles.Any,
-                            CultureInfo.InvariantCulture,
-                            out var numericValue))
-                    {
-                        if (Model.ReferenceValue == numericValue)
-                            return;
+                    if (_referenceValueInput == value)
+                        return;
 
-                        Model.ReferenceValue = numericValue;
-                    }
-                    else
-                    {
+                    _referenceValueInput = value;
+
+                    if (string.IsNullOrWhiteSpace(value))
                         Model.ReferenceValue = null;
-                    }
+                    else if (TryParseLocalizedNumber(value, out var numericValue))
+                        Model.ReferenceValue = numericValue;
                 }
 
                 Model.ApplyReferenceEvaluation();
