@@ -2,6 +2,8 @@
 using QC_Management.Models;
 using QC_Management.Views;
 using System;
+using System.Collections.Generic;
+using System.Data;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -106,6 +108,7 @@ namespace QC_Management.ViewModels
         public ICommand LoadedCommand { get; }
         public ICommand ExportCsvCommand { get; }
         public ICommand ViewReportCommand { get; }
+        public ICommand ViewProcessingReportCommand { get; }
 
         public ExternalResultReviewViewModel()
         {
@@ -116,6 +119,9 @@ namespace QC_Management.ViewModels
             ViewReportCommand = new RelayCommand<object>(
     _ => Results.Any(),
     _ => ViewReport());
+            ViewProcessingReportCommand = new RelayCommand<object>(
+                _ => Results.Any(),
+                _ => ViewProcessingReport());
 
             // Do NOT load at ctor time; load when view is ready (LoadedCommand)
         }
@@ -539,5 +545,127 @@ namespace QC_Management.ViewModels
                     MessageBoxImage.Error);
             }
         }
+
+        /// <summary>
+        /// Báo cáo theo dõi xử lý: giữ nguyên đánh giá ngoại kiểm gốc và
+        /// bổ sung trạng thái/nhận xét từ hồ sơ xem xét hoặc hồ sơ lỗi.
+        /// </summary>
+        private void ViewProcessingReport()
+        {
+            if (!Results.Any())
+            {
+                MessageBox.Show("Không có dữ liệu để lập báo cáo theo dõi xử lý.",
+                    "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            try
+            {
+                using var db = new QcManagmentContext();
+                var reportResults = Results.Select(row => row.Model).ToList();
+                var resultIds = reportResults.Select(result => result.Id).ToList();
+
+                var reviews = db.ExternalResultReviews.AsNoTracking()
+                    .Where(review => resultIds.Contains(review.ExternalResultId))
+                    .OrderByDescending(review => review.ReviewedAt)
+                    .ToList();
+
+                var errors = db.ExternalErrors.AsNoTracking()
+                    .Where(error => resultIds.Contains(error.ExternalResultId))
+                    .ToList();
+
+                var errorIds = errors.Select(error => error.Id).ToList();
+                var actions = errorIds.Count == 0
+                    ? new List<ExternalCorrectiveAction>()
+                    : db.ExternalCorrectiveActions.AsNoTracking()
+                        .Where(action => errorIds.Contains(action.ExternalErrorId))
+                        .OrderByDescending(action => action.CreatedAt)
+                        .ToList();
+
+                var processingStates = new Dictionary<int, string>();
+                foreach (var result in reportResults)
+                {
+                    var evaluation = result.Evaluation ?? string.Empty;
+                    if (string.Equals(evaluation, "Đạt", StringComparison.OrdinalIgnoreCase))
+                    {
+                        processingStates[result.Id] = "Không cần xử lý";
+                        continue;
+                    }
+
+                    var error = errors.FirstOrDefault(item => item.ExternalResultId == result.Id);
+                    if (error != null)
+                    {
+                        var action = actions.FirstOrDefault(item => item.ExternalErrorId == error.Id);
+                        var lines = new List<string>
+                        {
+                            $"Hồ sơ lỗi: {error.Status}"
+                        };
+
+                        if (action == null)
+                        {
+                            lines.Add("Chưa lập phiếu hành động khắc phục");
+                        }
+                        else
+                        {
+                            lines.Add($"Phiếu khắc phục: {action.Status}");
+                            if (!string.IsNullOrWhiteSpace(action.RootCause))
+                                lines.Add($"Nguyên nhân: {action.RootCause}");
+                            if (!string.IsNullOrWhiteSpace(action.ImmediateCorrection))
+                                lines.Add($"Xử lý tức thời: {action.ImmediateCorrection}");
+                            if (!string.IsNullOrWhiteSpace(action.CorrectiveActionText))
+                                lines.Add($"Khắc phục: {action.CorrectiveActionText}");
+                            if (!string.IsNullOrWhiteSpace(action.PreventiveAction))
+                                lines.Add($"Phòng ngừa: {action.PreventiveAction}");
+                            if (!string.IsNullOrWhiteSpace(action.EffectivenessEvidence))
+                                lines.Add($"Hiệu lực: {action.EffectivenessEvidence}");
+                        }
+
+                        processingStates[result.Id] = string.Join(Environment.NewLine, lines);
+                        continue;
+                    }
+
+                    var review = reviews.FirstOrDefault(item => item.ExternalResultId == result.Id);
+                    if (review != null)
+                    {
+                        processingStates[result.Id] =
+                            $"Đã đóng đánh giá – {review.Decision}{Environment.NewLine}" +
+                            $"Nhận xét: {review.Comment}{Environment.NewLine}" +
+                            $"Người xác nhận: {review.ReviewedBy ?? "Chưa ghi nhận"} – " +
+                            $"{review.ReviewedAt:dd/MM/yyyy HH:mm}";
+                    }
+                    else
+                    {
+                        processingStates[result.Id] = "Chưa xử lý";
+                    }
+                }
+
+                var programName = SelectedProgram?.Name
+                    ?? reportResults.Select(result => result.ExternalProgram?.Name)
+                        .FirstOrDefault(name => !string.IsNullOrWhiteSpace(name))
+                    ?? string.Empty;
+                var deviceName = SelectedDevice?.Name ?? "Tất cả thiết bị";
+                var batch = SelectedRound != null && SelectedRound.Id > 0
+                    ? SelectedRound.RoundCode
+                    : "Tất cả các đợt";
+
+                var reportTable = ExternalResultReportWindow.CreateReportTable(
+                    reportResults, programName, deviceName, batch, processingStates);
+
+                var reportWindow = new ExternalResultReportWindow
+                {
+                    Owner = Application.Current.Windows
+                        .OfType<Window>()
+                        .FirstOrDefault(window => window.IsActive)
+                };
+                reportWindow.LoadReport(reportTable);
+                reportWindow.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể lập báo cáo theo dõi xử lý: {ex.Message}",
+                    "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
     }
 }
