@@ -144,4 +144,5 @@
     <local1:ResultTypeToVisibilityConverter x:Key="ResultTypeToVisibilityConverter" />
     <local1:SelectedTypeToBackgroundConverter x:Key="SelectedTypeToBackgroundConverter"/>
 
+    <DataTemplate DataType="{x:Type viewmodel:ExternalDashboardViewModel}"><views:ExternalDashboardView/></DataTemplate>
 </ResourceDictionary>
