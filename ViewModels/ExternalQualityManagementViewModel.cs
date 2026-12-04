@@ -66,6 +66,7 @@ namespace QC_Management.ViewModels
                 if (_selectedAction == value) return;
                 _selectedAction = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(CanAssessEffectiveness));
                 if (value != null)
                 {
                     RootCause = value.RootCause ?? string.Empty;
@@ -136,6 +137,9 @@ namespace QC_Management.ViewModels
         public ICommand PrintActionCommand { get; }
         public ICommand ApproveActionCommand { get; }
         public ICommand RequestRevisionCommand { get; }
+        public ICommand ConfirmEffectiveCommand { get; }
+        public ICommand ConfirmIneffectiveCommand { get; }
+        public bool CanAssessEffectiveness => IsManagementUser && SelectedAction?.ApprovalStatus == "Đã phê duyệt" && SelectedAction.Status == "Chờ đánh giá hiệu lực";
 
         // Tài khoản có vai trò Quản lý hoặc Admin được xem xét/phê duyệt.
         public bool IsManagementUser
@@ -166,7 +170,7 @@ namespace QC_Management.ViewModels
                 _ => SelectedError != null,
                 async _ => await SaveActionAsync());
             NewActionCommand = new RelayCommand<object>(
-                _ => SelectedError != null,
+                _ => SelectedError != null && SelectedError.Status != "Đã đóng" && !CorrectiveActions.Any(a => a.Status == "Chờ đánh giá hiệu lực"),
                 _ => ClearActionEditor());
             CloseErrorCommand = new RelayCommand<object>(
                 _ => SelectedError != null,
@@ -180,6 +184,8 @@ namespace QC_Management.ViewModels
                 _ => IsManagementUser && SelectedAction != null &&
                      SelectedAction.Status == "Chờ đánh giá",
                 async _ => await ReviewActionAsync(false));
+            ConfirmEffectiveCommand = new RelayCommand<object>(_ => CanAssessEffectiveness, async _ => await AssessEffectivenessAsync(true));
+            ConfirmIneffectiveCommand = new RelayCommand<object>(_ => CanAssessEffectiveness, async _ => await AssessEffectivenessAsync(false));
             PrintActionCommand = new RelayCommand<object>(
                 _ => SelectedError != null && SelectedAction != null,
                 _ => PrintSelectedAction());
@@ -388,9 +394,9 @@ namespace QC_Management.ViewModels
         private async Task SaveActionAsync()
         {
             if (SelectedError == null) return;
-            if (ActionStatus == "Đã hoàn tất")
+            if (SelectedError.Status == "Đã đóng" || SelectedAction?.ApprovalStatus == "Đã phê duyệt" || (ActionStatus != "Đang xử lý" && ActionStatus != "Chờ đánh giá"))
             {
-                MessageBox.Show("Trạng thái Đã hoàn tất chỉ được thiết lập sau khi quản lý phê duyệt.",
+                MessageBox.Show("Không thể sửa phiếu đã phê duyệt hoặc hồ sơ đã đóng.",
                     "Không thể lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -487,11 +493,10 @@ namespace QC_Management.ViewModels
                     "Không đủ điều kiện", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            if (approve && (string.IsNullOrWhiteSpace(SelectedAction.EffectivenessEvidence) ||
-                            string.IsNullOrWhiteSpace(SelectedAction.RootCause) ||
+            if (approve && (string.IsNullOrWhiteSpace(SelectedAction.RootCause) ||
                             string.IsNullOrWhiteSpace(SelectedAction.CorrectiveActionText)))
             {
-                MessageBox.Show("Chỉ phê duyệt khi phiếu đã có nguyên nhân, hành động khắc phục và bằng chứng đánh giá hiệu lực.",
+                MessageBox.Show("Chỉ phê duyệt khi phiếu đã có nguyên nhân và hành động khắc phục.",
                     "Thiếu thông tin", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -502,13 +507,17 @@ namespace QC_Management.ViewModels
             {
                 using var db = new QcManagmentContext();
                 var entity = await db.ExternalCorrectiveActions.FirstAsync(a => a.Id == SelectedAction.Id);
+                if (entity.Status != "Chờ đánh giá" || entity.ApprovalStatus == "Đã phê duyệt")
+                    throw new InvalidOperationException("Phiếu không còn chờ phê duyệt.");
+                if (!approve && string.IsNullOrWhiteSpace(ReviewComment))
+                    throw new InvalidOperationException("Cần nhập lý do yêu cầu bổ sung.");
                 entity.ReviewComment = string.IsNullOrWhiteSpace(ReviewComment) ? null : ReviewComment.Trim();
                 if (approve)
                 {
                     entity.ApprovalStatus = "Đã phê duyệt";
                     entity.ApprovedBy = currentUser;
                     entity.ApprovedAt = DateTime.Now;
-                    entity.Status = "Đã hoàn tất";
+                    entity.Status = "Chờ đánh giá hiệu lực";
                 }
                 else
                 {
@@ -519,7 +528,7 @@ namespace QC_Management.ViewModels
                 }
                 // Đồng bộ trạng thái hồ sơ lỗi sau khi quản lý/admin xem xét.
                 var errorEntity = await db.ExternalErrors.FirstAsync(e => e.Id == entity.ExternalErrorId);
-                errorEntity.Status = approve ? "Đã khắc phục" : "Đang xử lý";
+                errorEntity.Status = approve ? "Chờ đánh giá hiệu lực" : "Đang xử lý";
 
                 await db.SaveChangesAsync();
                 SelectedError.Status = errorEntity.Status;
@@ -532,6 +541,43 @@ namespace QC_Management.ViewModels
                 MessageBox.Show($"Không thể cập nhật trạng thái xem xét: {ex.Message}", "Lỗi",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private async Task AssessEffectivenessAsync(bool effective)
+        {
+            if (!CanAssessEffectiveness || SelectedAction == null || SelectedError == null) return;
+            var actionId = SelectedAction.Id;
+            var user = UserManager.Instance?.CurrentUser?.DisplayName;
+            var evidence = EffectivenessEvidence?.Trim();
+            if (string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(evidence) ||
+                string.Equals(user, SelectedAction.CreatedBy, StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Cần người đánh giá độc lập và bằng chứng đánh giá hiệu lực.");
+                return;
+            }
+            if (evidence.Length > 2000) { MessageBox.Show("Bằng chứng tối đa 2000 ký tự."); return; }
+            if (MessageBox.Show(effective ? "Xác nhận hành động có hiệu lực?" : "Xác nhận không hiệu lực và yêu cầu lập phiếu mới?",
+                "Đánh giá hiệu lực", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            try
+            {
+                using var db = new QcManagmentContext();
+                var entity = await db.ExternalCorrectiveActions.FirstAsync(a => a.Id == actionId);
+                var error = await db.ExternalErrors.FirstAsync(e => e.Id == entity.ExternalErrorId);
+                if (entity.Status != "Chờ đánh giá hiệu lực" || entity.ApprovalStatus != "Đã phê duyệt" || error.Status == "Đã đóng")
+                    throw new InvalidOperationException("Phiếu không còn chờ đánh giá hiệu lực.");
+                entity.EffectivenessEvidence = evidence;
+                entity.ReviewedBy = user;
+                entity.ReviewedAt = DateTime.Now;
+                entity.Status = effective ? "Đã hoàn tất" : "Không hiệu lực";
+                error.Status = effective ? "Đã khắc phục" : "Đang xử lý";
+                await db.SaveChangesAsync();
+                if (SelectedError?.Id == error.Id)
+                {
+                    SelectedError.Status = error.Status;
+                    await LoadCorrectiveActionsAsync();
+                }
+            }
+            catch (Exception ex) { MessageBox.Show("Không thể đánh giá hiệu lực: " + ex.Message); }
         }
 
         private void PrintSelectedAction()
@@ -555,7 +601,8 @@ namespace QC_Management.ViewModels
         private async Task CloseErrorAsync()
         {
             if (SelectedError == null) return;
-            if (!CorrectiveActions.Any(a => a.Status == "Đã hoàn tất" &&
+            if (!IsManagementUser || SelectedError.Status != "Đã khắc phục" || !CorrectiveActions.Any(a => a.Status == "Đã hoàn tất" &&
+                                             a.ReviewedAt.HasValue && !string.IsNullOrWhiteSpace(a.ReviewedBy) &&
                                              a.ApprovalStatus == "Đã phê duyệt" &&
                                              !string.IsNullOrWhiteSpace(a.EffectivenessEvidence)))
             {
@@ -572,6 +619,8 @@ namespace QC_Management.ViewModels
             {
                 using var db = new QcManagmentContext();
                 var entity = await db.ExternalErrors.FirstAsync(e => e.Id == SelectedError.Id);
+                if (entity.Status != "Đã khắc phục" || !await db.ExternalCorrectiveActions.AnyAsync(a => a.ExternalErrorId == entity.Id && a.Status == "Đã hoàn tất" && a.ApprovalStatus == "Đã phê duyệt" && a.ReviewedAt != null && a.ReviewedBy != null && a.EffectivenessEvidence != null))
+                    throw new InvalidOperationException("Chưa có đánh giá hiệu lực hợp lệ.");
                 entity.Status = "Đã đóng";
                 await db.SaveChangesAsync();
                 await LoadAllAsync();
