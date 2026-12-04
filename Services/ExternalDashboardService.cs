@@ -47,7 +47,7 @@ namespace QC_Management.Services
                     Details = related.Any() ? string.Join("\n\n", related.Select(e =>
                         $"Lỗi #{e.Id}: {e.Description}\n{e.Status}\n" +
                         string.Join("\n", e.CorrectiveActions.OrderByDescending(a => a.Id).Select(a =>
-                            $"Phiếu {a.Id:D4} – {a.ApprovalStatus}\nNguyên nhân: {a.RootCause}\nKhắc phục: {a.CorrectiveActionText}\nBằng chứng: {a.EffectivenessEvidence}"))))
+                            $"Phiếu {a.ActionNumber} – {a.ApprovalStatus}\nNguyên nhân: {a.RootCause}\nKhắc phục: {a.CorrectiveActionText}\nBằng chứng: {a.EffectivenessEvidence}"))))
                         : review == null ? "" : $"{review.Decision}: {review.Comment}"
                 };
             }).ToList();
