@@ -66,9 +66,9 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" Height="70" CornerRadius="10" Background="#FF1F2937" Padding="10" Margin="5">
+        <Border Grid.Row="0" MinHeight="44" CornerRadius="8" Background="#FF1F2937" Padding="6" Margin="4">
             <DockPanel>
-                <TextBlock Text="Quản lý lỗi" Foreground="White" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left" />
+                <TextBlock Text="Quản lý lỗi" Foreground="White" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right" >
                     <!-- Status badges must be ContentControl because StatusBadge targets ContentControl -->
                     <ContentControl Style="{StaticResource StatusBadge}" Content="{Binding SelectedInternalError.Status}" Margin="5,0,5,0"/>
@@ -87,39 +87,32 @@
         </Border>
 
         <!-- Filters -->
-        <Border Grid.Row="1" CornerRadius="8" Background="#FFFFFFFF" Padding="10" Margin="5" BorderBrush="#FFDDE6F2" BorderThickness="1" >
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="3*"/>
-                    <ColumnDefinition Width="2*"/>
-                    <ColumnDefinition Width="2*"/>
-                    <ColumnDefinition Width="2*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+        <Border Grid.Row="1" CornerRadius="8" Background="#FFFFFFFF" Padding="6" Margin="4" BorderBrush="#FFDDE6F2" BorderThickness="1" >
+            <WrapPanel>
 
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="0" >
-                    <TextBlock Text="Thiết bị:" VerticalAlignment="Center" Margin="5"/>
-                    <ComboBox Width="300" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" >
+                    <TextBlock Text="Thiết bị:" VerticalAlignment="Center" Margin="3"/>
+                    <ComboBox Width="155" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name"/>
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="1" >
-                    <TextBlock Text="Từ ngày" VerticalAlignment="Center" Margin="5"/>
-                    <DatePicker SelectedDate="{Binding SelectedStartDate}" Width="160"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" >
+                    <TextBlock Text="Từ ngày" VerticalAlignment="Center" Margin="3"/>
+                    <DatePicker SelectedDate="{Binding SelectedStartDate}" Width="125"/>
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="2" >
-                    <TextBlock Text="Đến ngày" VerticalAlignment="Center" Margin="5"/>
-                    <DatePicker SelectedDate="{Binding SelectedEndDate}" Width="160"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" >
+                    <TextBlock Text="Đến ngày" VerticalAlignment="Center" Margin="3"/>
+                    <DatePicker SelectedDate="{Binding SelectedEndDate}" Width="125"/>
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="3" >
-                    <Button Margin="5" Content="Lọc" Width="100" Background="#1976D2" Foreground="White" Command="{Binding FilterInternalErrorsCommand}" />
-                    <Button Margin="5" Content="Bỏ lọc" Width="100" Background="#D32F2F" Foreground="White" Command="{Binding ClearFiltersCommand}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" >
+                    <Button Margin="3" Content="Lọc" Width="70" Background="#1976D2" Foreground="White" Command="{Binding FilterInternalErrorsCommand}" />
+                    <Button Margin="3" Content="Bỏ lọc" Width="70" Background="#D32F2F" Foreground="White" Command="{Binding ClearFiltersCommand}" />
                 </StackPanel>
 
                 <!-- corrective action button moved to filters area for visibility -->
-                <StackPanel Orientation="Horizontal" Grid.Column="4" VerticalAlignment="Center" Margin="12,0,0,0">
-                    <Button Margin="5" Content="Khắc phục" Width="120" Command="{Binding OpenCorrectiveActionCommand}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+                    <Button Margin="3" Content="Khắc phục" Width="100" Command="{Binding OpenCorrectiveActionCommand}">
                         <Button.Style>
                             <Style TargetType="Button">
                                 <Setter Property="Background" Value="#FFEFEFEF"/>
@@ -158,11 +151,11 @@
                         </Button.Style>
                     </Button>
                 </StackPanel>
-            </Grid>
+            </WrapPanel>
         </Border>
 
         <!-- Data grid in card -->
-        <Border Grid.Row="2" CornerRadius="12" Margin="5" Background="#FFF" Padding="6" BorderBrush="#FFE0E6EE" BorderThickness="1" >
+        <Border Grid.Row="2" CornerRadius="12" Margin="5" Background="#FFF" Padding="3" BorderBrush="#FFE0E6EE" BorderThickness="1" >
             <Border.Effect>
                 <DropShadowEffect ShadowDepth="4" Opacity="0.25" BlurRadius="10"/>
             </Border.Effect>
@@ -172,6 +165,8 @@
                       IsReadOnly="True"
                       SelectedItem="{Binding SelectedInternalError}"
                       RowDetailsVisibilityMode="VisibleWhenSelected"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
                       EnableRowVirtualization="True"
                       VirtualizingPanel.IsVirtualizing="True"
                       VirtualizingPanel.VirtualizationMode="Recycling"
