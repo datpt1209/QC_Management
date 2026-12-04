@@ -1199,15 +1199,26 @@ namespace QC_Management.ViewModels
 
                 await db.SaveChangesAsync();
 
-                // Lưu ảnh chụp dữ liệu báo cáo tại thời điểm phát hành.
-                ExternalReportSnapshotService.Save(
-                    db,
-                    reportTable,
-                    "Kết quả ngoại kiểm",
-                    SelectedProgram.Name,
-                    SelectedRound.RoundCode,
-                    SelectedDevice.Name,
-                    UserManager.Instance?.CurrentUser?.DisplayName);
+                // Lưu ảnh chụp báo cáo độc lập; lỗi lưu snapshot không làm mất kết quả đã lưu.
+                try
+                {
+                    ExternalReportSnapshotService.Save(
+                        db,
+                        reportTable,
+                        "Kết quả ngoại kiểm",
+                        SelectedProgram.Name,
+                        SelectedRound.RoundCode,
+                        SelectedDevice.Name,
+                        UserManager.Instance?.CurrentUser?.DisplayName);
+                }
+                catch (Exception snapshotException)
+                {
+                    MessageBox.Show(
+                        $"Kết quả đã lưu nhưng chưa lưu được lịch sử báo cáo: {snapshotException.Message}",
+                        "Cảnh báo lưu báo cáo",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
 
                 // Kiểm tra các luật ngoại kiểm dựa trên các vòng đã lưu trước đó.
                 IReadOnlyList<string> eqaRuleAlerts =
