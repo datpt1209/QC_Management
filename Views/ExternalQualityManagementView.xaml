@@ -189,9 +189,6 @@
                                                     <DataTrigger Binding="{Binding Status}" Value="Chờ phê duyệt">
                                                         <Setter Property="Background" Value="#F3E8FF"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Status}" Value="Chờ đánh giá hiệu lực">
-                                                        <Setter Property="Background" Value="#FFF3D8"/>
-                                                    </DataTrigger>
                                                     <DataTrigger Binding="{Binding Status}" Value="Đã khắc phục">
                                                         <Setter Property="Background" Value="#D1FAE5"/>
                                                     </DataTrigger>
@@ -240,9 +237,9 @@
                             </StackPanel>
                         </Border>
 
-                        <TextBlock Text="Các phiếu đã lập" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="Các phiếu đã lập (số phiếu)" Style="{StaticResource FieldLabel}"/>
                         <ListBox ItemsSource="{Binding CorrectiveActions}" SelectedItem="{Binding SelectedAction}"
-                                 DisplayMemberPath="CreatedAt" Height="62" Margin="0,2,0,10"
+                                 DisplayMemberPath="Id" Height="62" Margin="0,2,0,10"
                                  ToolTip="Chọn phiếu đã lập để xem, chỉnh sửa hoặc thực hiện xem xét."/>
                         
                         <TextBlock Text="Nguyên nhân gốc rễ *" Style="{StaticResource FieldLabel}"/>
@@ -258,19 +255,14 @@
                         <TextBox Text="{Binding PreventiveAction, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
                                  TextWrapping="Wrap" MinHeight="48" Margin="0,0,0,8" Style="{StaticResource FieldTextBox}"
                                  ToolTip="Biện pháp phòng ngừa nguy cơ xảy ra sự không phù hợp tương tự."/>
-                        <TextBlock Text="Bằng chứng đánh giá hiệu lực" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding EffectivenessEvidence, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
-                                 TextWrapping="Wrap" MinHeight="48" Margin="0,0,0,8" Style="{StaticResource FieldTextBox}"
-                                 ToolTip="Ghi nhận bằng chứng cho thấy hành động khắc phục có hiệu lực, ví dụ kết quả ngoại kiểm kỳ tiếp theo hoặc hồ sơ theo dõi."/>
+
                         <TextBlock Text="Trạng thái phiếu" Style="{StaticResource FieldLabel}"/>
                         <ComboBox SelectedValue="{Binding ActionStatus, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Content"
                                   Padding="8" Margin="0,0,0,10"
                                   ToolTip="Chọn Đang xử lý khi đang thực hiện; chọn Chờ đánh giá khi đã hoàn tất nội dung và gửi quản lý xem xét.">
                             <ComboBoxItem Content="Đang xử lý"/>
                             <ComboBoxItem Content="Chờ đánh giá"/>
-                            <ComboBoxItem Content="Chờ đánh giá hiệu lực" IsEnabled="False"/>
                             <ComboBoxItem Content="Đã hoàn tất" IsEnabled="False"/>
-                            <ComboBoxItem Content="Không hiệu lực" IsEnabled="False"/>
                         </ComboBox>
 
                         <WrapPanel HorizontalAlignment="Right" Margin="0,0,0,12">
@@ -312,21 +304,6 @@
                                     <Button Content="Phê duyệt" Command="{Binding ApproveActionCommand}"
                                             Style="{StaticResource ActionButton}" Background="#16804A" Foreground="White"
                                             ToolTip="Quản lý xác nhận phê duyệt độc lập. Người lập phiếu không được tự phê duyệt."/>
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
-                        <Border Background="#F7F9FC" BorderBrush="#DCE4EE" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,10,0,0">
-                            <StackPanel>
-                                <TextBlock Text="5. ĐÁNH GIÁ HIỆU LỰC" FontWeight="Bold" FontSize="14" Foreground="#26364A"/>
-                                <TextBlock Text="{Binding SelectedAction.Status}" FontWeight="SemiBold" Margin="0,5,0,0"/>
-                                <TextBlock Text="{Binding SelectedAction.ApprovedBy, StringFormat='Người phê duyệt: {0}'}"/>
-                                <TextBlock Text="{Binding SelectedAction.ApprovedAt, StringFormat='Ngày phê duyệt: {0:dd/MM/yyyy HH:mm}'}"/>
-                                <TextBlock Text="{Binding SelectedAction.ReviewedBy, StringFormat='Người đánh giá: {0}'}"/>
-                                <TextBlock Text="{Binding SelectedAction.ReviewedAt, StringFormat='Ngày đánh giá: {0:dd/MM/yyyy HH:mm}'}"/>
-                                <TextBlock Text="Nhập bằng chứng đánh giá hiệu lực ở ô phía trên trước khi xác nhận. Nếu không hiệu lực, lập phiếu khắc phục mới." TextWrapping="Wrap" Margin="0,8,0,0"/>
-                                <WrapPanel HorizontalAlignment="Right" Margin="0,8,0,0">
-                                    <Button Content="Không hiệu lực" Command="{Binding ConfirmIneffectiveCommand}" Style="{StaticResource ActionButton}" Background="#B42318" Foreground="White"/>
-                                    <Button Content="Có hiệu lực" Command="{Binding ConfirmEffectiveCommand}" Style="{StaticResource ActionButton}" Background="#16804A" Foreground="White"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
