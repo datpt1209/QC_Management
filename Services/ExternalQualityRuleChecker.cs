@@ -77,10 +77,16 @@ namespace QC_Management.Services
                         var last3 = rounds.Skip(index - 2).Take(3).ToList();
                         int highPositive = last3.Count(x => x.ZScore!.Value > 2.0);
                         int highNegative = last3.Count(x => x.ZScore!.Value < -2.0);
-                        if (highPositive >= 2 || highNegative >= 2)
+                        // Chỉ phát cảnh báo tại đợt hiện tại nếu chính kết quả hiện tại
+                        // vẫn vượt ngưỡng cùng phía. Khi kết quả đảo chiều hoặc trở về
+                        // trong giới hạn, không lặp lại tín hiệu của các đợt trước.
+                        if (z > 2.0 && highPositive >= 2)
                         {
-                            string side = highPositive >= 2 ? "lệch dương" : "lệch âm";
-                            alerts.Add($"{testName} – {deviceName} – {roundName}: EQA-2, ít nhất 2/3 vòng có z vượt ±2 cùng phía ({side}).");
+                            alerts.Add($"{testName} – {deviceName} – {roundName}: EQA-2, lệch dương 2/3 vòng (kết quả hiện tại vẫn vượt +2).");
+                        }
+                        else if (z < -2.0 && highNegative >= 2)
+                        {
+                            alerts.Add($"{testName} – {deviceName} – {roundName}: EQA-2, lệch âm 2/3 vòng (kết quả hiện tại vẫn dưới -2).");
                         }
                     }
 
