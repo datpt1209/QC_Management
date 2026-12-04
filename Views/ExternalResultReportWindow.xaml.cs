@@ -111,12 +111,15 @@ namespace QC_Management.Views
                     ?? string.Empty;
                 row["Evaluation"] = result.Evaluation ?? string.Empty;
                 row["Notes"] = result.Notes ?? string.Empty;
-                row["ProcessingStatus"] =
+                var processingText =
                     processingStates != null && processingStates.TryGetValue(result.Id, out var processingStatus)
                         ? processingStatus
                         : string.Equals(result.Evaluation, "Đạt", StringComparison.OrdinalIgnoreCase)
                             ? "Không cần xử lý"
                             : "Chưa xử lý";
+                row["ProcessingStatus"] = string.IsNullOrWhiteSpace(result.Notes)
+                    ? processingText
+                    : $"{processingText}{Environment.NewLine}Ghi chú: {result.Notes}";
 
                 table.Rows.Add(row);
             }
