@@ -325,6 +325,13 @@
                                 Background="#E8F1FF"
                                 Foreground="#2365B2"
                                 Margin="0"/>
+                        <Button Content="Lịch sử báo cáo"
+                                Width="135"
+                                Command="{Binding ViewReportArchiveCommand}"
+                                Style="{StaticResource ReviewButtonStyle}"
+                                Background="#EEF0F4"
+                                Foreground="#39465A"
+                                Margin="8,0,0,0"/>
                     </StackPanel>
                 </Grid>
 
