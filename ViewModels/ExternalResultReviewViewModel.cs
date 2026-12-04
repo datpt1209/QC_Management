@@ -505,6 +505,7 @@ namespace QC_Management.ViewModels
 
             try
             {
+                using var db = new QcManagmentContext();
                 var reportResults = Results
                     .Select(row => row.Model)
                     .Where(result => result.IdDevice == SelectedDevice.Id)
