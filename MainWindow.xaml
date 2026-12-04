@@ -53,9 +53,36 @@
             <Border Background="{StaticResource QC.Navy}">
                 <Border.Style><Style TargetType="Border"><Setter Property="Width" Value="232"/><Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=MenuToggleButton}" Value="False"><Setter Property="Width" Value="64"/></DataTrigger></Style.Triggers></Style></Border.Style>
                 <DockPanel>
-                    <ToggleButton x:Name="MenuToggleButton" DockPanel.Dock="Top" IsChecked="True" Height="36" Margin="8" Content="☰" Foreground="White" Background="#315B8B" ToolTip="Thu gọn / mở rộng menu"/>
+                    <ToggleButton x:Name="MenuToggleButton" DockPanel.Dock="Top" IsChecked="False"
+                                  Height="40" Margin="8" Foreground="White" Background="#315B8B"
+                                  ToolTip="Thu gọn / mở rộng menu" AutomationProperties.Name="Thu gọn hoặc mở rộng menu">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border x:Name="MenuSurface" Background="{TemplateBinding Background}" CornerRadius="6">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="MenuSurface" Property="Background" Value="#426B99"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                        <materialDesign:PackIcon Kind="Menu" Width="24" Height="24" Foreground="White"/>
+                    </ToggleButton>
                     <ListView x:Name="LV" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource NavItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionMode="Single">
-                    <ListViewItem IsEnabled="False" Focusable="False" IsHitTestVisible="False"><TextBlock Text="NỘI KIỂM" Style="{StaticResource NavGroup}"/></ListViewItem>
+                    <ListViewItem IsEnabled="False" Focusable="False" IsHitTestVisible="False">
+                        <ListViewItem.Style>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource NavItem}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked, ElementName=MenuToggleButton}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListViewItem.Style>
+                        <TextBlock Text="NỘI KIỂM" Style="{StaticResource NavGroup}"/>
+                    </ListViewItem>
 <ListViewItem  Tag="Biểu đồ nội kiểm" ToolTip="Biểu đồ nội kiểm">
                     <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadHomePageCommand}"/></i:EventTrigger></i:Interaction.Triggers>
                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -98,7 +125,18 @@
                         <TextBlock Grid.Column="1" Text="Thông tin hiệu chuẩn" Style="{StaticResource NavLabel}"/>
                     </Grid>
                 </ListViewItem>
-<ListViewItem IsEnabled="False" Focusable="False" IsHitTestVisible="False"><TextBlock Text="NGOẠI KIỂM" Style="{StaticResource NavGroup}"/></ListViewItem>
+<ListViewItem IsEnabled="False" Focusable="False" IsHitTestVisible="False">
+                        <ListViewItem.Style>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource NavItem}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked, ElementName=MenuToggleButton}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListViewItem.Style>
+                        <TextBlock Text="NGOẠI KIỂM" Style="{StaticResource NavGroup}"/>
+                    </ListViewItem>
 <ListViewItem  Tag="Nhập kết quả ngoại kiểm" ToolTip="Nhập kết quả ngoại kiểm">
                     <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadExternalResultViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -120,7 +158,18 @@
                         <TextBlock Grid.Column="1" Text="Quản lý lỗi ngoại kiểm" Style="{StaticResource NavLabel}"/>
                     </Grid>
                 </ListViewItem>
-<ListViewItem IsEnabled="False" Focusable="False" IsHitTestVisible="False"><TextBlock Text="ĐÁNH GIÁ CHẤT LƯỢNG" Style="{StaticResource NavGroup}"/></ListViewItem>
+<ListViewItem IsEnabled="False" Focusable="False" IsHitTestVisible="False">
+                        <ListViewItem.Style>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource NavItem}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked, ElementName=MenuToggleButton}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListViewItem.Style>
+                        <TextBlock Text="ĐÁNH GIÁ CHẤT LƯỢNG" Style="{StaticResource NavGroup}"/>
+                    </ListViewItem>
 <ListViewItem  Tag="Six Sigma" ToolTip="Six Sigma">
                     <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadSixSigmaViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -135,7 +184,18 @@
                         <TextBlock Grid.Column="1" Text="Lịch sử Six Sigma" Style="{StaticResource NavLabel}"/>
                     </Grid>
                 </ListViewItem>
-<ListViewItem IsEnabled="False" Focusable="False" IsHitTestVisible="False"><TextBlock Text="HỆ THỐNG" Style="{StaticResource NavGroup}"/></ListViewItem>
+<ListViewItem IsEnabled="False" Focusable="False" IsHitTestVisible="False">
+                        <ListViewItem.Style>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource NavItem}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked, ElementName=MenuToggleButton}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListViewItem.Style>
+                        <TextBlock Text="HỆ THỐNG" Style="{StaticResource NavGroup}"/>
+                    </ListViewItem>
 <ListViewItem Visibility="{Binding Visibility1}" Tag="Xét nghiệm" ToolTip="Xét nghiệm">
                     <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadTestViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
