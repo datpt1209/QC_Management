@@ -138,7 +138,7 @@
                            FontWeight="Bold"
                            Foreground="#1F2D3D"/>
 
-                <TextBlock Text="Tra cứu kết quả theo chương trình, thiết bị, xét nghiệm và đợt ngoại kiểm"
+                <TextBlock Text="Tra cứu kết quả theo chương trình, xét nghiệm và đợt ngoại kiểm"
                            Margin="0,5,0,0"
                            FontSize="13"
                            Foreground="#718096"/>
@@ -340,16 +340,6 @@
                                                               StringFormat={}{0:dd/MM/yyyy HH:mm}}"
                                             Width="145"/>
 
-                        <DataGridTextColumn Header="Chương trình"
-                                            Binding="{Binding ExternalProgramName,
-                                                              Mode=OneWay}"
-                                            Width="170"/>
-
-                        <DataGridTextColumn Header="Thiết bị"
-                                            Binding="{Binding DeviceName,
-                                                              Mode=OneWay}"
-                                            Width="150"/>
-
                         <DataGridTextColumn Header="Xét nghiệm"
                                             Binding="{Binding TestName,
                                                               Mode=OneWay}"
@@ -388,17 +378,17 @@
 
                         <DataGridTextColumn Header="Trạng thái xử lý"
                                             Binding="{Binding ProcessingStatus}"
-                                            Width="1.35*"
+                                            Width="1.8*"
                                             ElementStyle="{StaticResource ReviewCellTextStyle}"/>
 
                         <DataGridTextColumn Header="Lỗi"
                                             Binding="{Binding ErrorIndicator}"
-                                            Width="1.5*"
+                                            Width="2*"
                                             ElementStyle="{StaticResource ReviewCellTextStyle}"/>
 
                         <DataGridTextColumn Header="Xu hướng"
                                             Binding="{Binding TrendIndicator}"
-                                            Width="1.7*"
+                                            Width="2*"
                                             ElementStyle="{StaticResource ReviewCellTextStyle}"/>
 
                         <DataGridTextColumn Header="Ghi chú"
