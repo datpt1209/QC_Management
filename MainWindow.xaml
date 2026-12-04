@@ -137,6 +137,13 @@
                         </ListViewItem.Style>
                         <TextBlock Text="NGOẠI KIỂM" Style="{StaticResource NavGroup}"/>
                     </ListViewItem>
+<ListViewItem Tag="Dashboard ngoại kiểm" ToolTip="Dashboard ngoại kiểm">
+                    <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadExternalResultChartCommand}"/></i:EventTrigger></i:Interaction.Triggers>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <materialDesign:PackIcon Kind="ChartBar" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="Dashboard ngoại kiểm" Style="{StaticResource NavLabel}"/>
+                    </Grid>
+                </ListViewItem>
 <ListViewItem  Tag="Nhập kết quả ngoại kiểm" ToolTip="Nhập kết quả ngoại kiểm">
                     <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadExternalResultViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
