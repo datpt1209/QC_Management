@@ -5,7 +5,32 @@
  Background="{StaticResource QC.Canvas}" FontFamily="Segoe UI" FontSize="13">
  <UserControl.Resources>
   <Style x:Key="Panel" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="7"/><Setter Property="Padding" Value="8"/><Setter Property="Margin" Value="3"/><Setter Property="BorderBrush" Value="#DCE4EE"/><Setter Property="BorderThickness" Value="1"/></Style>
-  <Style x:Key="Filter" TargetType="ComboBox"><Setter Property="Margin" Value="4,0"/><Setter Property="MinHeight" Value="34"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style x:Key="Filter" TargetType="ComboBox">
+   <Setter Property="Height" Value="34"/><Setter Property="Padding" Value="9,0"/>
+   <Setter Property="Foreground" Value="#26364A"/><Setter Property="Background" Value="White"/>
+   <Setter Property="BorderBrush" Value="#CBD5E1"/><Setter Property="FontSize" Value="13"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+    <Grid>
+     <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6"/>
+     <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent" Padding="0,0,10,0"><Path Data="M 0 0 L 4 4 L 8 0" Stroke="#64748B" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Center"/></Border></ControlTemplate></ToggleButton.Template>
+     </ToggleButton>
+     <ContentPresenter Margin="10,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+     <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+      <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="3" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320">
+       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter/></ScrollViewer>
+      </Border>
+     </Popup>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#93C5FD"/></Trigger>
+     <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#2563EB"/></Trigger>
+     <Trigger Property="IsDropDownOpen" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#2563EB"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value="0.5"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
  </UserControl.Resources>
  <i:Interaction.Triggers><i:EventTrigger EventName="Loaded"><i:InvokeCommandAction Command="{Binding LoadedCommand}"/></i:EventTrigger></i:Interaction.Triggers>
  <Grid Margin="6">
@@ -14,10 +39,16 @@
    <StackPanel>
     <TextBlock Text="TỔNG QUAN NGOẠI KIỂM · EQA" FontSize="18" FontWeight="SemiBold" Foreground="#172B4D" Margin="0,0,0,5"/>
     <WrapPanel>
-     <TextBlock Text="Chương trình" VerticalAlignment="Center"/>
-     <ComboBox Style="{StaticResource Filter}" Width="210" ItemsSource="{Binding Programs}" SelectedItem="{Binding SelectedProgram}" DisplayMemberPath="Name"/>
-     <TextBlock Text="Thiết bị" VerticalAlignment="Center"/>
-     <ComboBox Style="{StaticResource Filter}" Width="150" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name"/>
+     <StackPanel Margin="0,0,8,4" Width="235">
+      <TextBlock Text="CHƯƠNG TRÌNH" FontSize="10" FontWeight="SemiBold" Foreground="#64748B" Margin="1,0,0,3"/>
+      <ComboBox Style="{StaticResource Filter}" ItemsSource="{Binding Programs}" SelectedItem="{Binding SelectedProgram}" ToolTip="{Binding SelectedProgram.Name}">
+       <ComboBox.ItemTemplate><DataTemplate><TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Year, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Name, Mode=OneWay}"/></TextBlock></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+     </StackPanel>
+     <StackPanel Margin="0,0,8,4" Width="160">
+      <TextBlock Text="THIẾT BỊ" FontSize="10" FontWeight="SemiBold" Foreground="#64748B" Margin="1,0,0,3"/>
+      <ComboBox Style="{StaticResource Filter}" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name" ToolTip="{Binding SelectedDevice.Name}"/>
+     </StackPanel>
      <TextBlock Text="Từ" VerticalAlignment="Center"/>
      <DatePicker SelectedDate="{Binding FromDate}" Width="125" Margin="4,0" VerticalAlignment="Center" Language="vi-VN"/>
      <TextBlock Text="Đến" VerticalAlignment="Center"/>
