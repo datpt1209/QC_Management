@@ -312,12 +312,18 @@
                                 Background="#EAF7EE"
                                 Foreground="#237A45"/>
 
-                        <Button Content="Xem báo cáo"
-                                Width="120"
+                        <Button Content="Báo cáo kết quả"
+                                Width="130"
                                 Command="{Binding ViewReportCommand}"
                                 Style="{StaticResource ReviewButtonStyle}"
                                 Background="#FFF5E6"
-                                Foreground="#A45B00"
+                                Foreground="#A45B00"/>
+                        <Button Content="Báo cáo xử lý"
+                                Width="130"
+                                Command="{Binding ViewProcessingReportCommand}"
+                                Style="{StaticResource ReviewButtonStyle}"
+                                Background="#E8F1FF"
+                                Foreground="#2365B2"
                                 Margin="0"/>
                     </StackPanel>
                 </Grid>
