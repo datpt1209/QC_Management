@@ -1,0 +1,60 @@
+<Window x:Class="QC_Management.Views.ExternalReportArchiveWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Lịch sử báo cáo ngoại kiểm"
+        Height="620" Width="1100"
+        WindowStartupLocation="CenterOwner"
+        Background="#F4F6F9">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,14">
+            <TextBlock Text="LỊCH SỬ BÁO CÁO NGOẠI KIỂM"
+                       FontSize="20" FontWeight="Bold"
+                       Foreground="#26364A"/>
+            <TextBlock Text="Danh sách các bản báo cáo đã được lưu tại thời điểm lập."
+                       Margin="0,5,0,0" Foreground="#718096"/>
+        </StackPanel>
+
+        <DataGrid x:Name="SnapshotGrid"
+                  Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  CanUserAddRows="False"
+                  Background="White"
+                  BorderBrush="#DCE2EA"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Mã báo cáo" Binding="{Binding Id}" Width="90"/>
+                <DataGridTextColumn Header="Loại báo cáo" Binding="{Binding ReportType}" Width="2*"/>
+                <DataGridTextColumn Header="Chương trình" Binding="{Binding ProgramName}" Width="2*"/>
+                <DataGridTextColumn Header="Đợt" Binding="{Binding RoundName}" Width="*"/>
+                <DataGridTextColumn Header="Thiết bị" Binding="{Binding DeviceName}" Width="2*"/>
+                <DataGridTextColumn Header="Số xét nghiệm" Binding="{Binding RowCount}" Width="100"/>
+                <DataGridTextColumn Header="Thời điểm lập" Binding="{Binding CreatedAt, StringFormat=dd/MM/yyyy HH:mm}" Width="150"/>
+                <DataGridTextColumn Header="Người lập" Binding="{Binding CreatedBy}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <DockPanel Grid.Row="2" Margin="0,14,0,0">
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center"
+                       Foreground="#718096"/>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button Content="Làm mới" Width="100" Margin="0,0,8,0"
+                        Padding="10,6" Click="Refresh_Click"/>
+                <Button Content="Mở báo cáo đã lưu" Width="170"
+                        Padding="10,6" Background="#2365B2"
+                        Foreground="White" Click="OpenSelected_Click"/>
+                <Button Content="Đóng" Width="90" Margin="8,0,0,0"
+                        Padding="10,6" Click="Close_Click"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>
