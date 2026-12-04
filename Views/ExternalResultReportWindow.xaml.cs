@@ -58,7 +58,8 @@ namespace QC_Management.Views
             IEnumerable<ExternalResult> results,
             string programName,
             string deviceName,
-            string batch)
+            string batch,
+            IReadOnlyDictionary<int, string>? processingStates = null)
         {
             ArgumentNullException.ThrowIfNull(results);
 
@@ -110,9 +111,12 @@ namespace QC_Management.Views
                     ?? string.Empty;
                 row["Evaluation"] = result.Evaluation ?? string.Empty;
                 row["Notes"] = result.Notes ?? string.Empty;
-                row["ProcessingStatus"] = string.Equals(result.Evaluation, "Đạt", StringComparison.OrdinalIgnoreCase)
-                    ? "Không cần xử lý"
-                    : "Chưa xử lý";
+                row["ProcessingStatus"] =
+                    processingStates != null && processingStates.TryGetValue(result.Id, out var processingStatus)
+                        ? processingStatus
+                        : string.Equals(result.Evaluation, "Đạt", StringComparison.OrdinalIgnoreCase)
+                            ? "Không cần xử lý"
+                            : "Chưa xử lý";
 
                 table.Rows.Add(row);
             }
