@@ -39,7 +39,38 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
+        <Style x:Key="GridSelectionRowStyle" TargetType="DataGridRow">
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#CFE3FF"/>
+                    <Setter Property="Foreground" Value="#123B70"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="GridSelectionCellStyle" TargetType="DataGridCell">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}" Padding="4,0">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#CFE3FF"/>
+                    <Setter Property="Foreground" Value="#123B70"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="GridStyle" TargetType="DataGrid">
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="RowStyle" Value="{StaticResource GridSelectionRowStyle}"/>
+            <Setter Property="CellStyle" Value="{StaticResource GridSelectionCellStyle}"/>
             <Setter Property="AutoGenerateColumns" Value="False"/>
             <Setter Property="IsReadOnly" Value="True"/>
             <Setter Property="CanUserAddRows" Value="False"/>
@@ -154,16 +185,16 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <TextBlock Text="2. HỒ SƠ LỖI ĐÃ XÁC NHẬN" Style="{StaticResource SectionTitle}"/>
-                    <DataGrid Grid.Row="1" ItemsSource="{Binding ExternalErrors}" SelectedItem="{Binding SelectedError}"
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding ExternalErrors}" SelectedItem="{Binding SelectedError}" RowHeight="40"
                               Style="{StaticResource GridStyle}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Ngày tạo" Binding="{Binding DetectedAt, StringFormat=dd/MM/yy HH:mm}" Width="105"/>
                             <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding ExternalResult.IdTestNavigation.Name}" Width="*"/>
                             <DataGridTextColumn Header="Thiết bị" Binding="{Binding ExternalResult.IdDeviceNavigation.Name}" Width="*"/>
-                            <DataGridTemplateColumn Header="Trạng thái" Width="125">
+                            <DataGridTemplateColumn Header="Trạng thái" Width="132">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border CornerRadius="10" Padding="7,3" HorizontalAlignment="Left">
+                                    <Border CornerRadius="9" Padding="6,3" HorizontalAlignment="Left" VerticalAlignment="Center">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Background" Value="#FFF3D8"/>
@@ -186,7 +217,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" TextWrapping="NoWrap"
                                                    Foreground="#26364A"/>
                                     </Border>
                                 </DataTemplate>
