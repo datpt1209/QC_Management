@@ -40,12 +40,27 @@
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style x:Key="GridSelectionRowStyle" TargetType="DataGridRow">
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#CFE3FF"/>
-                    <Setter Property="Foreground" Value="#123B70"/>
-                </Trigger>
-            </Style.Triggers>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#26364A"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridRow">
+                        <Border x:Name="RowBackground" Background="{TemplateBinding Background}"
+                                BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" SnapsToDevicePixels="True">
+                            <DataGridCellsPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="AlternationIndex" Value="1">
+                                <Setter TargetName="RowBackground" Property="Background" Value="#F8FAFC"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowBackground" Property="Background" Value="#CFE3FF"/>
+                                <Setter Property="Foreground" Value="#123B70"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="GridSelectionCellStyle" TargetType="DataGridCell">
             <Setter Property="Background" Value="Transparent"/>
@@ -53,18 +68,18 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
-                        <Border Background="{TemplateBinding Background}" Padding="4,0">
+                        <Border x:Name="CellBackground" Background="Transparent" Padding="4,0">
                             <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                <Setter TargetName="CellBackground" Property="Background" Value="#CFE3FF"/>
+                                <Setter Property="Foreground" Value="#123B70"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#CFE3FF"/>
-                    <Setter Property="Foreground" Value="#123B70"/>
-                </Trigger>
-            </Style.Triggers>
         </Style>
         <Style x:Key="GridStyle" TargetType="DataGrid">
             <Setter Property="SelectionUnit" Value="FullRow"/>
@@ -79,6 +94,7 @@
             <Setter Property="RowHeight" Value="32"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="AlternatingRowBackground" Value="#F8FAFC"/>
+            <Setter Property="AlternationCount" Value="2"/>
         </Style>
     </UserControl.Resources>
 
