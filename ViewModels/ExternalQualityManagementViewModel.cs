@@ -32,9 +32,9 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged(nameof(SuggestedErrorText));
                 if (value != null)
                 {
-                    ErrorType = value.Evaluation == "Không đạt"
+                    ErrorType = value.Evaluation == "Không đạt" || value.IsDefect == true
                         ? "Kết quả ngoại kiểm không đạt"
-                        : "Kết quả ngoại kiểm cần xem xét";
+                        : !string.IsNullOrWhiteSpace(value.TrendWarning) ? "Cảnh báo xu hướng ngoại kiểm" : "Kết quả ngoại kiểm cần xem xét";
                     ErrorDescription = BuildSuggestedErrorDescription(value);
                 }
                 else
@@ -84,16 +84,8 @@ namespace QC_Management.ViewModels
             SelectedSuggestedResult == null ? string.Empty :
             BuildSuggestedErrorDescription(SelectedSuggestedResult);
 
-        private static string BuildSuggestedErrorDescription(ExternalResult result)
-        {
-            var description = result.Evaluation == "Không đạt" || result.IsDefect == true
-                ? "Kết quả ngoại kiểm không đạt."
-                : "Kết quả ngoại kiểm cần xem xét.";
-            if (!string.IsNullOrWhiteSpace(result.TrendWarning))
-                description += " " + result.TrendWarning.Trim();
-            
-            return description;
-        }
+        private static string BuildSuggestedErrorDescription(ExternalResult result) =>
+            ExternalErrorSuggestionService.BuildDescription(result);
 
         private string _reviewCloseComment = string.Empty;
         public string ReviewCloseComment
