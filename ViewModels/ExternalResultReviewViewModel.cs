@@ -330,16 +330,30 @@ namespace QC_Management.ViewModels
                     var errors = await db.ExternalErrors.AsNoTracking()
                         .Where(error => loadedIds.Contains(error.ExternalResultId))
                         .ToListAsync();
+                    var errorIds = errors.Select(error => error.Id).ToList();
+                    var actions = errorIds.Count == 0
+                        ? new System.Collections.Generic.List<ExternalCorrectiveAction>()
+                        : await db.ExternalCorrectiveActions.AsNoTracking()
+                            .Where(action => errorIds.Contains(action.ExternalErrorId))
+                            .OrderByDescending(action => action.CreatedAt)
+                            .ToListAsync();
 
                     foreach (var row in rows)
                     {
                         var review = reviews.FirstOrDefault(item => item.ExternalResultId == row.Id);
                         var error = errors.FirstOrDefault(item => item.ExternalResultId == row.Id);
-                        row.ProcessingStatus = error != null
-                            ? error.Status ?? "Đã xác nhận lỗi"
-                            : review != null
-                                ? "Đã xem – chấp nhận"
-                                : "Chưa xem";
+                        var action = error == null
+                            ? null
+                            : actions.FirstOrDefault(item => item.ExternalErrorId == error.Id);
+
+                        row.ProcessingStatus =
+                            string.Equals(row.Evaluation, "Đạt", StringComparison.OrdinalIgnoreCase)
+                                ? "Không cần xử lý"
+                                : error != null
+                                    ? action?.Status ?? error.Status ?? "Chờ xử lý"
+                                    : review != null
+                                        ? "Đã đóng đánh giá"
+                                        : "Chưa xử lý";
                     }
                 }
 
