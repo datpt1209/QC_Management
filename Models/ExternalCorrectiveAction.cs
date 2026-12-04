@@ -5,6 +5,8 @@ namespace QC_Management.Models;
 public class ExternalCorrectiveAction
 {
     public int Id { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public string ActionNumber => Id.ToString("D4", System.Globalization.CultureInfo.InvariantCulture);
     public int ExternalErrorId { get; set; }
     public virtual ExternalError ExternalError { get; set; } = null!;
     public DateTime CreatedAt { get; set; } = DateTime.Now;
