@@ -86,21 +86,12 @@ namespace QC_Management.ViewModels
 
         private static string BuildSuggestedErrorDescription(ExternalResult result)
         {
-            var test = result.IdTestNavigation?.Name ?? "Chưa xác định xét nghiệm";
-            var device = result.IdDeviceNavigation?.Name ?? "Chưa xác định thiết bị";
-            var program = result.ExternalProgram?.Name ?? "Chưa xác định chương trình";
-            var round = result.ExternalRound?.RoundCode ?? result.Batch ?? "Chưa xác định đợt";
-            var evaluation = result.Evaluation ?? (result.IsDefect == true ? "Không đạt" : "Cần xem xét");
-            var zScore = result.ZScore.HasValue ? result.ZScore.Value.ToString("+0.###;-0.###;0", CultureInfo.InvariantCulture) : "Không áp dụng";
-            var reference = result.ReferenceValue.HasValue
-                ? result.ReferenceValue.Value.ToString(CultureInfo.InvariantCulture)
-                : result.ReferenceText ?? "Không có";
-            var description = $"{evaluation}: {test}, thiết bị {device}, chương trình {program}, đợt {round}. " +
-                              $"Kết quả: {result.TempResult ?? "Không có"}; giá trị ấn định: {reference}; Z-score: {zScore}.";
-
+            var description = result.Evaluation == "Không đạt" || result.IsDefect == true
+                ? "Kết quả ngoại kiểm không đạt."
+                : "Kết quả ngoại kiểm cần xem xét.";
             if (!string.IsNullOrWhiteSpace(result.TrendWarning))
-                description += $" CẢNH BÁO XU HƯỚNG: {result.TrendWarning}.";
-
+                description += " " + result.TrendWarning.Trim();
+            
             return description;
         }
 
@@ -213,12 +204,13 @@ namespace QC_Management.ViewModels
                     .Take(500)
                     .ToListAsync();
 
+                var selectedErrorId = SelectedError?.Id;
                 ExternalErrors.Clear();
                 foreach (var error in errors) ExternalErrors.Add(error);
 
-                if (SelectedError != null)
+                if (selectedErrorId.HasValue)
                 {
-                    SelectedError = ExternalErrors.FirstOrDefault(e => e.Id == SelectedError.Id);
+                    SelectedError = ExternalErrors.FirstOrDefault(e => e.Id == selectedErrorId.Value);
                 }
                 else if (ExternalErrors.Count > 0)
                 {
@@ -344,17 +336,20 @@ namespace QC_Management.ViewModels
             SelectedAction = null;
             ClearActionEditor();
 
-            if (SelectedError == null) return;
+            var errorId = SelectedError?.Id;
+            if (!errorId.HasValue) return;
 
             try
             {
                 using var db = new QcManagmentContext();
                 var actions = await db.ExternalCorrectiveActions
                     .AsNoTracking()
-                    .Where(a => a.ExternalErrorId == SelectedError.Id)
+                    .Where(a => a.ExternalErrorId == errorId.Value)
                     .OrderByDescending(a => a.CreatedAt)
                     .ToListAsync();
 
+                if (SelectedError?.Id != errorId) return;
+                CorrectiveActions.Clear();
                 foreach (var action in actions) CorrectiveActions.Add(action);
                 if (CorrectiveActions.Count > 0)
                     LoadActionEditor(CorrectiveActions[0]);
