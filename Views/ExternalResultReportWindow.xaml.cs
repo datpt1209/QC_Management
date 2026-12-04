@@ -78,6 +78,7 @@ namespace QC_Management.Views
             table.Columns.Add("ZScore", typeof(string));
             table.Columns.Add("Evaluation", typeof(string));
             table.Columns.Add("Notes", typeof(string));
+            table.Columns.Add("ProcessingStatus", typeof(string));
 
             foreach (var result in results)
             {
@@ -109,6 +110,9 @@ namespace QC_Management.Views
                     ?? string.Empty;
                 row["Evaluation"] = result.Evaluation ?? string.Empty;
                 row["Notes"] = result.Notes ?? string.Empty;
+                row["ProcessingStatus"] = string.Equals(result.Evaluation, "Đạt", StringComparison.OrdinalIgnoreCase)
+                    ? "Không cần xử lý"
+                    : "Chưa xử lý";
 
                 table.Rows.Add(row);
             }
