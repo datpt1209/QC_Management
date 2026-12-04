@@ -96,6 +96,7 @@ namespace QC_Management.ViewModels
             // Initialize ExternalProgram command to open the ExternalProgramViewModel
             LoadExternalProgramViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ExternalProgramViewModel()));
             LoadExternalResultViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ExternalResultViewModel()));
+            LoadExternalResultChartCommand = new RelayCommand<object>(p => true, p => LoadView(new ExternalDashboardViewModel()));
             LoadExternalReviewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ExternalResultReviewViewModel()));
             LoadExternalQualityManagementCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ExternalQualityManagementViewModel()));
             LoadSixSigmaViewCommand = new RelayCommand<object>(
