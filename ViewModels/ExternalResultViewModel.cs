@@ -1199,6 +1199,16 @@ namespace QC_Management.ViewModels
 
                 await db.SaveChangesAsync();
 
+                // Lưu ảnh chụp dữ liệu báo cáo tại thời điểm phát hành.
+                ExternalReportSnapshotService.Save(
+                    db,
+                    reportTable,
+                    "Kết quả ngoại kiểm",
+                    SelectedProgram.Name,
+                    SelectedRound.RoundCode,
+                    SelectedDevice.Name,
+                    UserManager.Instance?.CurrentUser?.DisplayName);
+
                 // Kiểm tra các luật ngoại kiểm dựa trên các vòng đã lưu trước đó.
                 IReadOnlyList<string> eqaRuleAlerts =
                     await ExternalQualityRuleChecker.EvaluateSavedResultsAsync(db, models);
