@@ -22,6 +22,19 @@
              x:Name="HomeView" d:DesignHeight="600" d:DesignWidth="800">
 
     <UserControl.Resources>
+        <Style x:Key="HomeFilterFrame" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="6,0"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="#93C5FD"/></Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#2563EB"/></Trigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="HomePrintButton" TargetType="Button" BasedOn="{StaticResource QC.Button}">
             <Setter Property="Height" Value="34"/>
             <Setter Property="Padding" Value="10,4"/>
@@ -88,48 +101,48 @@
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="3,2">
                     <TextBlock Text="Thiết bị" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,6,0"/>
-                    <ComboBox                         Margin="2"
+                    <Border Style="{StaticResource HomeFilterFrame}"><ComboBox                         Margin="0"
                         ItemsSource="{Binding DeviceList}"
                         DisplayMemberPath="Name"
                         SelectedItem="{Binding SelectedDevice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         materialDesign:ComboBoxAssist.MaxLength="2"
                         
-                        Style="{x:Null}"
-                        IsEditable="True" VerticalAlignment="Center" Width="132" MinHeight="34" Padding="5,2">
+                        Style="{StaticResource MaterialDesignComboBox}" BorderThickness="0" Background="Transparent" Foreground="#172B4D"
+                        IsEditable="True" VerticalAlignment="Center" Width="132" MinHeight="32" Padding="2,0">
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectionChanged">
                                 <i:InvokeCommandAction Command="{Binding DeviceSelectionChangedCommand}"/>
                             </i:EventTrigger>
                         </i:Interaction.Triggers>
-                    </ComboBox></StackPanel>
+                    </ComboBox></Border></StackPanel>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="3,2"><TextBlock Text="Từ" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,5,0"/><DatePicker
-                        Margin="2"
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="3,2"><TextBlock Text="Từ" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,5,0"/><Border Style="{StaticResource HomeFilterFrame}"><DatePicker
+                        Margin="0"
                         SelectedDate="{Binding StartDate}"
                         
                         materialDesign:TextFieldAssist.HasClearButton="True"
-                        Style="{x:Null}"
-                        Width="126" MinHeight="34" VerticalAlignment="Center" SelectedDateFormat="Short" Language="vi-VN">
+                        Style="{StaticResource MaterialDesignDatePicker}" BorderThickness="0" Background="Transparent" Foreground="#172B4D"
+                        Width="126" MinHeight="32" VerticalAlignment="Center" SelectedDateFormat="Short" Language="vi-VN">
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectedDateChanged">
                                 <i:InvokeCommandAction Command="{Binding DateSelectionChangedCommand}"/>
                             </i:EventTrigger>
                         </i:Interaction.Triggers>
-                    </DatePicker></StackPanel>
+                    </DatePicker></Border></StackPanel>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="3,2"><TextBlock Text="Đến" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,5,0"/><DatePicker
-                        Margin="2"
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="3,2"><TextBlock Text="Đến" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,5,0"/><Border Style="{StaticResource HomeFilterFrame}"><DatePicker
+                        Margin="0"
                         SelectedDate="{Binding EndDate}"
                         
                         materialDesign:TextFieldAssist.HasClearButton="True"
-                        Style="{x:Null}"
-                        Width="126" MinHeight="34" VerticalAlignment="Center" SelectedDateFormat="Short" Language="vi-VN">
+                        Style="{StaticResource MaterialDesignDatePicker}" BorderThickness="0" Background="Transparent" Foreground="#172B4D"
+                        Width="126" MinHeight="32" VerticalAlignment="Center" SelectedDateFormat="Short" Language="vi-VN">
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectedDateChanged">
                                 <i:InvokeCommandAction Command="{Binding DateSelectionChangedCommand}"/>
                             </i:EventTrigger>
                         </i:Interaction.Triggers>
-                    </DatePicker></StackPanel>
+                    </DatePicker></Border></StackPanel>
 
                     <Border Background="#F1F5F9" BorderBrush="#DCE4EE" BorderThickness="1" CornerRadius="6" VerticalAlignment="Center" Margin="6,2" Padding="2">
                     <ListBox
