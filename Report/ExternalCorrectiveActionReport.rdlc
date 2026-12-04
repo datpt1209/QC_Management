@@ -846,7 +846,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value>I. THÔNG TIN LỖI NGOẠI KIỂM</Value>
+                <Value>="I. THÔNG TIN LỖI NGOẠI KIỂM — Số phiếu: " &amp; First(Fields!ActionNumber.Value, "DataSet1")</Value>
                 <Style>
                   <FontFamily>Times New Roman</FontFamily>
                   <FontSize>11pt</FontSize>
@@ -2242,6 +2242,10 @@
         </Field>
         <Field Name="Department">
           <DataField>Department</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="ActionNumber">
+          <DataField>ActionNumber</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
         <Field Name="ErrorId">
