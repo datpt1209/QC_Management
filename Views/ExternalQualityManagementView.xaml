@@ -43,7 +43,8 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style x:Key="GridSelectionRowStyle" TargetType="DataGridRow" OverridesDefaultStyle="True">
+        <Style x:Key="GridSelectionRowStyle" TargetType="DataGridRow">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Background" Value="White"/>
             <Setter Property="Foreground" Value="#26364A"/>
             <Setter Property="Template">
@@ -66,7 +67,8 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="GridSelectionCellStyle" TargetType="DataGridCell" OverridesDefaultStyle="True">
+        <Style x:Key="GridSelectionCellStyle" TargetType="DataGridCell">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Template">
@@ -85,7 +87,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="GridSelectionTextStyle" TargetType="TextBlock" OverridesDefaultStyle="True">
+        <Style x:Key="GridSelectionTextStyle" TargetType="TextBlock">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="#26364A"/>
