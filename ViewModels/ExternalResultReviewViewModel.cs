@@ -669,7 +669,7 @@ namespace QC_Management.ViewModels
                     }
                     else
                     {
-                        processingStates[result.Id] = string.Equals(evaluation, "Đạt", StringComparison.OrdinalIgnoreCase) ? "Không cần xử lý" : "Chưa xử lý";
+                        processingStates[result.Id] = string.Equals(evaluation, "Đạt", StringComparison.OrdinalIgnoreCase) ? string.Empty : "Chưa xử lý";
                     }
                 }
 
