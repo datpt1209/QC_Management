@@ -110,6 +110,7 @@ namespace QC_Management.ViewModels
         public ICommand ExportCsvCommand { get; }
         public ICommand ViewReportCommand { get; }
         public ICommand ViewProcessingReportCommand { get; }
+        public ICommand ViewReportArchiveCommand { get; }
 
         public ExternalResultReviewViewModel()
         {
@@ -123,6 +124,9 @@ namespace QC_Management.ViewModels
             ViewProcessingReportCommand = new RelayCommand<object>(
                 _ => Results.Any(),
                 _ => ViewProcessingReport());
+            ViewReportArchiveCommand = new RelayCommand<object>(
+                _ => true,
+                _ => OpenReportArchive());
 
             // Do NOT load at ctor time; load when view is ready (LoadedCommand)
         }
@@ -485,6 +489,25 @@ namespace QC_Management.ViewModels
                 });
             }
         }
+        private void OpenReportArchive()
+        {
+            try
+            {
+                var window = new ExternalReportArchiveWindow
+                {
+                    Owner = Application.Current.Windows
+                        .OfType<Window>()
+                        .FirstOrDefault(item => item.IsActive)
+                };
+                window.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể mở lịch sử báo cáo: {ex.Message}",
+                    "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void ViewReport()
         {
             if (SelectedDevice == null)
