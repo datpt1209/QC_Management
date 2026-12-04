@@ -67,43 +67,52 @@ namespace QC_Management.Services
                     string roundName = current.ExternalRound?.RoundCode
                         ?? $"Đợt ID {current.ExternalRoundId}";
 
-                    if (Math.Abs(z) >= 3.0)
-                    {
-                        alerts.Add($"{testName} – {deviceName} – {roundName}: EQA-1, |z| ≥ 3 (tín hiệu hành động).");
-                    }
-
-                    if (index >= 2)
-                    {
-                        var last3 = rounds.Skip(index - 2).Take(3).ToList();
-                        int highPositive = last3.Count(x => x.ZScore!.Value > 2.0);
-                        int highNegative = last3.Count(x => x.ZScore!.Value < -2.0);
-                        // Chỉ phát cảnh báo tại đợt hiện tại nếu chính kết quả hiện tại
-                        // vẫn vượt ngưỡng cùng phía. Khi kết quả đảo chiều hoặc trở về
-                        // trong giới hạn, không lặp lại tín hiệu của các đợt trước.
-                        if (z > 2.0 && highPositive >= 2)
-                        {
-                            alerts.Add($"{testName} – {deviceName} – {roundName}: EQA-2, lệch dương 2/3 vòng (kết quả hiện tại vẫn vượt +2).");
-                        }
-                        else if (z < -2.0 && highNegative >= 2)
-                        {
-                            alerts.Add($"{testName} – {deviceName} – {roundName}: EQA-2, lệch âm 2/3 vòng (kết quả hiện tại vẫn dưới -2).");
-                        }
-                    }
-
-                    if (index >= 5)
-                    {
-                        var last6 = rounds.Skip(index - 5).Take(6).ToList();
-                        bool allPositive = last6.All(x => x.ZScore!.Value > 0);
-                        bool allNegative = last6.All(x => x.ZScore!.Value < 0);
-                        if (allPositive || allNegative)
-                        {
-                            string side = allPositive ? "dương" : "âm";
-                            alerts.Add($"{testName} – {deviceName} – {roundName}: EQA-3, 6 vòng liên tiếp có z cùng dấu ({side}).");
-                        }
-                    }
+                    foreach (var warning in EvaluatePoint(rounds.Select(x => x.ZScore!.Value).ToList(), index))
+                        alerts.Add($"{testName} – {deviceName} – {roundName}: {warning}");
                 }
             }
 
+            return alerts;
+        }
+        public static IReadOnlyList<string> EvaluatePoint(IReadOnlyList<double> scores, int index)
+        {
+            var alerts = new List<string>();
+            if (index < 0 || index >= scores.Count) return alerts;
+            double z = scores[index];
+            if (Math.Abs(z) >= 3.0)
+            {
+                alerts.Add($"EQA-1, |z| ≥ 3 (tín hiệu hành động).");
+            }
+
+            if (index >= 2)
+            {
+                var last3 = scores.Skip(index - 2).Take(3).ToList();
+                int highPositive = last3.Count(x => x > 2.0);
+                int highNegative = last3.Count(x => x < -2.0);
+                // Chỉ phát cảnh báo tại đợt hiện tại nếu chính kết quả hiện tại
+                // vẫn vượt ngưỡng cùng phía. Khi kết quả đảo chiều hoặc trở về
+                // trong giới hạn, không lặp lại tín hiệu của các đợt trước.
+                if (z > 2.0 && highPositive >= 2)
+                {
+                    alerts.Add($"EQA-2, lệch dương 2/3 vòng (kết quả hiện tại vẫn vượt +2).");
+                }
+                else if (z < -2.0 && highNegative >= 2)
+                {
+                    alerts.Add($"EQA-2, lệch âm 2/3 vòng (kết quả hiện tại vẫn dưới -2).");
+                }
+            }
+
+            if (index >= 5)
+            {
+                var last6 = scores.Skip(index - 5).Take(6).ToList();
+                bool allPositive = last6.All(x => x > 0);
+                bool allNegative = last6.All(x => x < 0);
+                if (allPositive || allNegative)
+                {
+                    string side = allPositive ? "dương" : "âm";
+                    alerts.Add($"EQA-3, 6 vòng liên tiếp có z cùng dấu ({side}).");
+                }
+            }
             return alerts;
         }
     }
