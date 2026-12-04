@@ -9,7 +9,7 @@ BEGIN
         DeviceName NVARCHAR(200) NULL,
         CreatedAt DATETIME2 NOT NULL,
         CreatedBy NVARCHAR(255) NULL,
-        RowCount INT NOT NULL,
+        [RowCount] INT NOT NULL,
         DataJson NVARCHAR(MAX) NOT NULL
     );
 
