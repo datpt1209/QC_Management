@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using QC_Management.Models;
 using QC_Management.Views;
+using QC_Management.Services;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -540,11 +541,21 @@ namespace QC_Management.ViewModels
                         SelectedDevice.Name,
                         batch);
 
+                var snapshot = ExternalReportSnapshotService.Save(
+                    db,
+                    reportTable,
+                    "Kết quả ngoại kiểm",
+                    programName,
+                    batch,
+                    SelectedDevice?.Name,
+                    UserManager.Instance?.CurrentUser?.DisplayName);
+
                 var reportWindow = new ExternalResultReportWindow
                 {
                     Owner = Application.Current.Windows
                         .OfType<Window>()
-                        .FirstOrDefault(window => window.IsActive)
+                        .FirstOrDefault(window => window.IsActive),
+                    Title = $"Báo cáo kết quả ngoại kiểm – Mã lưu: {snapshot.Id}"
                 };
 
                 reportWindow.LoadReport(reportTable);
@@ -665,11 +676,21 @@ namespace QC_Management.ViewModels
                 var reportTable = ExternalResultReportWindow.CreateReportTable(
                     reportResults, programName, deviceName, batch, processingStates);
 
+                var snapshot = ExternalReportSnapshotService.Save(
+                    db,
+                    reportTable,
+                    "Theo dõi xử lý ngoại kiểm",
+                    programName,
+                    batch,
+                    deviceName,
+                    UserManager.Instance?.CurrentUser?.DisplayName);
+
                 var reportWindow = new ExternalResultReportWindow
                 {
                     Owner = Application.Current.Windows
                         .OfType<Window>()
-                        .FirstOrDefault(window => window.IsActive)
+                        .FirstOrDefault(window => window.IsActive),
+                    Title = $"Báo cáo theo dõi xử lý ngoại kiểm – Mã lưu: {snapshot.Id}"
                 };
                 reportWindow.LoadReport(reportTable);
                 reportWindow.ShowDialog();
