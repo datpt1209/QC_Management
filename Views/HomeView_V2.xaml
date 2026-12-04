@@ -21,6 +21,48 @@
              DataContext="{StaticResource HomeViewVM_V2}"
              x:Name="HomeView" d:DesignHeight="600" d:DesignWidth="800">
 
+    <UserControl.Resources>
+        <Style x:Key="HomePrintButton" TargetType="Button" BasedOn="{StaticResource QC.Button}">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Foreground" Value="#334155"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#EFF6FF"/><Setter TargetName="Surface" Property="BorderBrush" Value="#93C5FD"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="#DBEAFE"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.45"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="HomeModeItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Segment" Background="Transparent" CornerRadius="4" Padding="10,5" MinHeight="30" Margin="1">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Segment" Property="Background" Value="#E2E8F0"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Segment" Property="Background" Value="#2563EB"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding LoadedCommand}" />
@@ -39,74 +81,76 @@
 
         <!-- TOOLBAR -->
         <Grid Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="0">
-            <Border Style="{StaticResource QC.Card}" Margin="0,0,0,10">
+            <Border Style="{StaticResource QC.Card}" Margin="0,0,0,8" Padding="8,6">
                 <StackPanel>
-                    <TextBlock Text="THEO DÕI NỘI KIỂM" Style="{StaticResource QC.Title}"/>
-                    <TextBlock Text="Biểu đồ Levey–Jennings • Theo dõi chất lượng xét nghiệm" Foreground="{StaticResource QC.Muted}" Margin="0,2,0,6"/>
+                    <TextBlock Text="Theo dõi nội kiểm · Levey–Jennings" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="3,0,0,3"/>
                 <WrapPanel>
 
-                    <ComboBox
-                        Margin="5"
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="3,2">
+                    <TextBlock Text="Thiết bị" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,6,0"/>
+                    <ComboBox                         Margin="2"
                         ItemsSource="{Binding DeviceList}"
                         DisplayMemberPath="Name"
                         SelectedItem="{Binding SelectedDevice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         materialDesign:ComboBoxAssist.MaxLength="2"
-                        materialDesign:HintAssist.Hint="Thiết bị"
-                        Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                        IsEditable="True" VerticalAlignment="Center" Width="170" MinHeight="56">
+                        
+                        Style="{x:Null}"
+                        IsEditable="True" VerticalAlignment="Center" Width="132" MinHeight="34" Padding="5,2">
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectionChanged">
                                 <i:InvokeCommandAction Command="{Binding DeviceSelectionChangedCommand}"/>
                             </i:EventTrigger>
                         </i:Interaction.Triggers>
-                    </ComboBox>
+                    </ComboBox></StackPanel>
 
-                    <DatePicker
-                        Margin="5"
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="3,2"><TextBlock Text="Từ" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,5,0"/><DatePicker
+                        Margin="2"
                         SelectedDate="{Binding StartDate}"
-                        materialDesign:HintAssist.Hint="Ngày bắt đầu"
+                        
                         materialDesign:TextFieldAssist.HasClearButton="True"
-                        Style="{StaticResource MaterialDesignOutlinedDatePicker}"
-                        Width="165" MinHeight="56">
+                        Style="{x:Null}"
+                        Width="126" MinHeight="34" VerticalAlignment="Center" SelectedDateFormat="Short" Language="vi-VN">
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectedDateChanged">
                                 <i:InvokeCommandAction Command="{Binding DateSelectionChangedCommand}"/>
                             </i:EventTrigger>
                         </i:Interaction.Triggers>
-                    </DatePicker>
+                    </DatePicker></StackPanel>
 
-                    <DatePicker
-                        Margin="5"
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="3,2"><TextBlock Text="Đến" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,5,0"/><DatePicker
+                        Margin="2"
                         SelectedDate="{Binding EndDate}"
-                        materialDesign:HintAssist.Hint="Ngày kết thúc"
+                        
                         materialDesign:TextFieldAssist.HasClearButton="True"
-                        Style="{StaticResource MaterialDesignOutlinedDatePicker}"
-                        Width="165" MinHeight="56">
+                        Style="{x:Null}"
+                        Width="126" MinHeight="34" VerticalAlignment="Center" SelectedDateFormat="Short" Language="vi-VN">
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectedDateChanged">
                                 <i:InvokeCommandAction Command="{Binding DateSelectionChangedCommand}"/>
                             </i:EventTrigger>
                         </i:Interaction.Triggers>
-                    </DatePicker>
+                    </DatePicker></StackPanel>
 
+                    <Border Background="#F1F5F9" BorderBrush="#DCE4EE" BorderThickness="1" CornerRadius="6" VerticalAlignment="Center" Margin="6,2" Padding="2">
                     <ListBox
-                        Margin="5"
+                        Margin="2"
                         VerticalAlignment="Center"
                         x:Name="RadioButtonGroupChoiceChipAccentOutline"
                         SelectedItem="{Binding SelectedFilterOptions, UpdateSourceTrigger=PropertyChanged}"
                         ItemsSource="{Binding FilterOptions}"
                         SelectionMode="Single"
-                        Style="{StaticResource MaterialDesignChoiceChipPrimaryListBox}">
+                        Style="{x:Null}" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource HomeModeItem}">
+                        <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectionChanged">
                                 <i:InvokeCommandAction Command="{Binding SeenChartTypeSelectionChangedCommand}"/>
                             </i:EventTrigger>
                         </i:Interaction.Triggers>
-                    </ListBox>
+                    </ListBox></Border>
 
-                    <Button Style="{StaticResource QC.Button}" VerticalAlignment="Center" Command="{Binding PrintCommand}"      Content="In QC"       Margin="5" Width="100"/>
-                    <Button Style="{StaticResource QC.Button}" VerticalAlignment="Center" Command="{Binding PrintChartCommand}" Content="In Biểu đồ"  Margin="5" Width="100"/>
-                    <Button Style="{StaticResource QC.Button}" VerticalAlignment="Center" Command="{Binding PrintCalibCommand}" Content="In Calib"    Margin="5" Width="100"/>
+                    <Button Style="{StaticResource HomePrintButton}" VerticalAlignment="Center" Command="{Binding PrintCommand}" Margin="3,2" ToolTip="In QC"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Printer" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="In QC" VerticalAlignment="Center"/></StackPanel></Button>
+                    <Button Style="{StaticResource HomePrintButton}" VerticalAlignment="Center" Command="{Binding PrintChartCommand}" Margin="3,2" ToolTip="In Biểu đồ"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Printer" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="In Biểu đồ" VerticalAlignment="Center"/></StackPanel></Button>
+                    <Button Style="{StaticResource HomePrintButton}" VerticalAlignment="Center" Command="{Binding PrintCalibCommand}" Margin="3,2" ToolTip="In Calib"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Printer" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="In Calib" VerticalAlignment="Center"/></StackPanel></Button>
                 </WrapPanel>
                 </StackPanel>
             </Border>
