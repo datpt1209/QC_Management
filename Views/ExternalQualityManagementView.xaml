@@ -298,7 +298,7 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock TextWrapping="Wrap">
-                                        <Run Text="{Binding Id, Mode=OneWay, StringFormat='Phiếu số {0:D4}'}"/>
+                                        <Run Text="{Binding ActionNumber, Mode=OneWay, StringFormat='Phiếu số {0}'}"/>
                                         <Run Text=" – "/><Run Text="{Binding ApprovalStatus, Mode=OneWay}"/>
                                     </TextBlock>
                                 </DataTemplate>
