@@ -565,21 +565,33 @@ namespace QC_Management.ViewModels
                         SelectedDevice.Name,
                         batch);
 
-                var snapshot = ExternalReportSnapshotService.Save(
-                    db,
-                    reportTable,
-                    "Kết quả ngoại kiểm",
-                    programName,
-                    batch,
-                    SelectedDevice?.Name,
-                    UserManager.Instance?.CurrentUser?.DisplayName);
+                ExternalReportSnapshot? snapshot = null;
+                try
+                {
+                    snapshot = ExternalReportSnapshotService.Save(
+                        db,
+                        reportTable,
+                        "Kết quả ngoại kiểm",
+                        programName,
+                        batch,
+                        SelectedDevice?.Name,
+                        UserManager.Instance?.CurrentUser?.DisplayName);
+                }
+                catch (Exception snapshotException)
+                {
+                    MessageBox.Show(
+                        $"Không lưu được lịch sử báo cáo: {snapshotException.Message}",
+                        "Cảnh báo",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
 
                 var reportWindow = new ExternalResultReportWindow
                 {
                     Owner = Application.Current.Windows
                         .OfType<Window>()
                         .FirstOrDefault(window => window.IsActive),
-                    Title = $"Báo cáo kết quả ngoại kiểm – Mã lưu: {snapshot.Id}"
+                    Title = snapshot == null ? "Báo cáo kết quả ngoại kiểm" : $"Báo cáo kết quả ngoại kiểm – Mã lưu: {snapshot.Id}"
                 };
 
                 reportWindow.LoadReport(reportTable);
@@ -700,21 +712,33 @@ namespace QC_Management.ViewModels
                 var reportTable = ExternalResultReportWindow.CreateReportTable(
                     reportResults, programName, deviceName, batch, processingStates);
 
-                var snapshot = ExternalReportSnapshotService.Save(
-                    db,
-                    reportTable,
-                    "Theo dõi xử lý ngoại kiểm",
-                    programName,
-                    batch,
-                    deviceName,
-                    UserManager.Instance?.CurrentUser?.DisplayName);
+                ExternalReportSnapshot? snapshot = null;
+                try
+                {
+                    snapshot = ExternalReportSnapshotService.Save(
+                        db,
+                        reportTable,
+                        "Theo dõi xử lý ngoại kiểm",
+                        programName,
+                        batch,
+                        deviceName,
+                        UserManager.Instance?.CurrentUser?.DisplayName);
+                }
+                catch (Exception snapshotException)
+                {
+                    MessageBox.Show(
+                        $"Không lưu được lịch sử báo cáo: {snapshotException.Message}",
+                        "Cảnh báo",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
 
                 var reportWindow = new ExternalResultReportWindow
                 {
                     Owner = Application.Current.Windows
                         .OfType<Window>()
                         .FirstOrDefault(window => window.IsActive),
-                    Title = $"Báo cáo theo dõi xử lý ngoại kiểm – Mã lưu: {snapshot.Id}"
+                    Title = snapshot == null ? "Báo cáo theo dõi xử lý ngoại kiểm" : $"Báo cáo theo dõi xử lý ngoại kiểm – Mã lưu: {snapshot.Id}"
                 };
                 reportWindow.LoadReport(reportTable);
                 reportWindow.ShowDialog();
