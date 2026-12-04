@@ -15,7 +15,7 @@
             <Setter Property="BorderBrush" Value="#E1E7EF"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="12"/>
+            <Setter Property="Padding" Value="7"/>
         </Style>
         <Style x:Key="SectionTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14"/>
@@ -27,17 +27,17 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="#526174"/>
-            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
         </Style>
         <Style x:Key="FieldTextBox" TargetType="TextBox">
-            <Setter Property="Padding" Value="9,7"/>
+            <Setter Property="Padding" Value="4,2"/>
             <Setter Property="BorderBrush" Value="#CBD5E1"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="#FFFFFF"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style x:Key="ActionButton" TargetType="Button">
-            <Setter Property="Padding" Value="13,7"/>
+            <Setter Property="Padding" Value="8,3"/>
             <Setter Property="Margin" Value="4,0,0,0"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -114,20 +114,20 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="12">
+    <Grid Margin="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Grid.Row="0" Margin="0,0,0,14">
+        <Grid Grid.Row="0" Margin="0,0,0,6">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="QUẢN LÝ LỖI NGOẠI KIỂM" FontSize="22" FontWeight="Bold" Foreground="#24364B"/>
+                <TextBlock Text="QUẢN LÝ LỖI NGOẠI KIỂM" FontSize="18" FontWeight="Bold" Foreground="#24364B"/>
                 <TextBlock Text="Xác nhận lỗi • Lập hành động khắc phục • Xem xét và phê duyệt"
                            Foreground="#718096" Margin="0,4,0,0"/>
             </StackPanel>
@@ -145,9 +145,9 @@
             </Grid.ColumnDefinitions>
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="60*" MinHeight="300"/>
+                    <RowDefinition Height="65*" MinHeight="260"/>
                     <RowDefinition Height="8"/>
-                    <RowDefinition Height="40*" MinHeight="100"/>
+                    <RowDefinition Height="35*" MinHeight="100"/>
                 </Grid.RowDefinitions>
         <!-- Suggestions / confirmation -->
         <Border Grid.Row="0" Style="{StaticResource CardStyle}">
@@ -161,7 +161,7 @@
                     <TextBlock Text="1. KẾT QUẢ CẦN XỬ LÝ / XEM XÉT" Style="{StaticResource SectionTitle}" TextWrapping="Wrap"/>
                     <TextBlock Text="{Binding SuggestedResults.Count, StringFormat={}{0} kết quả}" Foreground="#64748B" FontSize="12" Margin="5,0,0,0"/>
                 </StackPanel>
-                <DataGrid Grid.Row="1" ItemsSource="{Binding SuggestedResults}"
+                <DataGrid Grid.Row="1" MinHeight="80" ItemsSource="{Binding SuggestedResults}"
                           SelectedItem="{Binding SelectedSuggestedResult, Mode=TwoWay}" Style="{StaticResource GridStyle}">
                     <DataGrid.Columns>
                         <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Xét nghiệm" Binding="{Binding IdTestNavigation.Name}" Width="105"/>
@@ -175,7 +175,7 @@
                         <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Cảnh báo xu hướng" Binding="{Binding TrendWarning}" Width="180"/>
                     </DataGrid.Columns>
                 </DataGrid>
-                <Grid Grid.Row="2" Margin="0,10,0,0">
+                <Grid Grid.Row="2" Margin="0,4,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -188,23 +188,23 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,6,0">
                         <TextBlock Text="Loại lỗi" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding ErrorType, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBox}" TextWrapping="Wrap" Height="48" VerticalScrollBarVisibility="Auto"/>
+                        <TextBox Text="{Binding ErrorType, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBox}" TextWrapping="Wrap" Height="32" VerticalScrollBarVisibility="Auto"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="6,0,0,0">
                         <TextBlock Text="Mô tả lỗi (không bắt buộc)" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
-                        <TextBox Text="{Binding ErrorDescription, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBox}" TextWrapping="Wrap" Height="48" VerticalScrollBarVisibility="Auto"/>
+                        <TextBox Text="{Binding ErrorDescription, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBox}" TextWrapping="Wrap" Height="32" VerticalScrollBarVisibility="Auto"/>
                     </StackPanel>
                     <Button Grid.Row="1" Grid.ColumnSpan="2" Content="XÁC NHẬN / CHUYỂN THÀNH LỖI"
                             Command="{Binding ConfirmCreateErrorCommand}" Style="{StaticResource ActionButton}"
-                            Background="#B42318" Foreground="White" Margin="0,6,0,0"/>
-                    <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0">
+                            Background="#B42318" Foreground="White" Margin="0,3,0,0"/>
+                    <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,3,0,0">
                         <TextBlock Text="Lý do / nhận xét khi xác nhận đạt *" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
                         <TextBox Text="{Binding ReviewCloseComment, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldTextBox}"
-                                 Height="44" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
+                                 Height="32" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
                     </StackPanel>
                     <Button Grid.Row="3" Grid.ColumnSpan="2" Content="XÁC NHẬN ĐẠT – ĐÓNG ĐÁNH GIÁ"
                             Command="{Binding CloseReviewAsPassedCommand}" Style="{StaticResource ActionButton}"
-                            Background="#16804A" Foreground="White" Margin="0,6,0,0"/>
+                            Background="#16804A" Foreground="White" Margin="0,3,0,0"/>
                 </Grid>
             </Grid>
         </Border>
@@ -268,7 +268,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
                         <TextBlock Text="3. PHIẾU HÀNH ĐỘNG KHẮC PHỤC" Style="{StaticResource SectionTitle}"/>
-                        <Border Background="#F5F8FC" CornerRadius="7" Padding="10" Margin="0,0,0,10">
+                        <Border Background="#F5F8FC" CornerRadius="7" Padding="6" Margin="0,0,0,5">
                             <StackPanel>
                                 <TextBlock Text="Thông tin hồ sơ đang chọn" FontWeight="SemiBold" Foreground="#34445A"/>
                                 <TextBlock FontSize="16" FontWeight="Bold" Margin="0,5,0,4">
@@ -293,7 +293,7 @@
 
                         <TextBlock Text="Các phiếu đã lập (số phiếu)" Style="{StaticResource FieldLabel}"/>
                         <ListBox ItemsSource="{Binding CorrectiveActions}" SelectedItem="{Binding SelectedAction}"
-                                 Height="54" Margin="0,2,0,10"
+                                 Height="44" Margin="0,2,0,5"
                                  ToolTip="Chọn phiếu đã lập để xem, chỉnh sửa hoặc thực hiện xem xét.">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
@@ -307,21 +307,26 @@
                         
                         <TextBlock Text="Nguyên nhân gốc rễ *" Style="{StaticResource FieldLabel}"/>
                         <TextBox Text="{Binding RootCause, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
-                                 TextWrapping="Wrap" MinHeight="76" Margin="0,0,0,8" Style="{StaticResource FieldTextBox}"
+                                 TextWrapping="Wrap" Height="44" VerticalScrollBarVisibility="Auto" Margin="0,0,0,4" Style="{StaticResource FieldTextBox}"
                                  ToolTip="Phân tích nguyên nhân cốt lõi dẫn đến kết quả ngoại kiểm không đạt, không chỉ mô tả hiện tượng."/>
                         
                         <TextBlock Text="Hành động khắc phục *" Style="{StaticResource FieldLabel}"/>
                         <TextBox Text="{Binding CorrectiveActionText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
-                                 TextWrapping="Wrap" MinHeight="54" Margin="0,0,0,8" Style="{StaticResource FieldTextBox}"
+                                 TextWrapping="Wrap" Height="44" VerticalScrollBarVisibility="Auto" Margin="0,0,0,4" Style="{StaticResource FieldTextBox}"
                                  ToolTip="Hành động loại bỏ nguyên nhân để ngăn sự không phù hợp tái diễn."/>
                         <TextBlock Text="Hành động phòng ngừa" Style="{StaticResource FieldLabel}"/>
                         <TextBox Text="{Binding PreventiveAction, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
-                                 TextWrapping="Wrap" MinHeight="64" Margin="0,0,0,8" Style="{StaticResource FieldTextBox}"
+                                 TextWrapping="Wrap" Height="40" VerticalScrollBarVisibility="Auto" Margin="0,0,0,4" Style="{StaticResource FieldTextBox}"
                                  ToolTip="Biện pháp phòng ngừa nguy cơ xảy ra sự không phù hợp tương tự."/>
+
+                        <TextBlock Text="Bằng chứng đánh giá / kết quả sau khắc phục" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                        <TextBox Text="{Binding EffectivenessEvidence, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                                 TextWrapping="Wrap" Height="44" VerticalScrollBarVisibility="Auto" Margin="0,0,0,4"
+                                 Style="{StaticResource FieldTextBox}" ToolTip="Ghi nhận kết quả kiểm tra, tài liệu hoặc bằng chứng sau khắc phục để quản lý xem xét."/>
 
                         <TextBlock Text="Trạng thái phiếu" Style="{StaticResource FieldLabel}"/>
                         <ComboBox SelectedValue="{Binding ActionStatus, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Content"
-                                  Padding="8" Margin="0,0,0,10"
+                                  Padding="4,2" Margin="0,0,0,5"
                                   ToolTip="Chọn Đang xử lý khi đang thực hiện; chọn Chờ đánh giá khi đã hoàn tất nội dung và gửi quản lý xem xét.">
                             <ComboBoxItem Content="Đang xử lý"/>
                             <ComboBoxItem Content="Chờ đánh giá"/>
@@ -339,7 +344,7 @@
                                     Background="#EAF7EE" Foreground="#237A45"/>
                         </WrapPanel>
 
-                        <Border Background="#F7F9FC" BorderBrush="#DCE4EE" BorderThickness="1" CornerRadius="8" Padding="12">
+                        <Border Background="#F7F9FC" BorderBrush="#DCE4EE" BorderThickness="1" CornerRadius="8" Padding="6">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -352,13 +357,13 @@
                             </Border.Style>
                             <StackPanel>
                                 <TextBlock Text="QUẢN LÝ XEM XÉT / PHÊ DUYỆT" FontWeight="Bold" FontSize="14"
-                                           Foreground="#26364A" Margin="0,0,0,8"/>
+                                           Foreground="#26364A" Margin="0,0,0,4"/>
                                 <TextBlock Text="{Binding SelectedAction.ApprovalStatus, TargetNullValue='Chưa gửi duyệt'}"
-                                           FontWeight="SemiBold" Foreground="#A45B00" Margin="0,0,0,8"
+                                           FontWeight="SemiBold" Foreground="#A45B00" Margin="0,0,0,4"
                                            ToolTip="Trạng thái phê duyệt độc lập với trạng thái thực hiện hành động khắc phục."/>
                                 <TextBlock Text="Ý kiến xem xét" Style="{StaticResource FieldLabel}"/>
                                 <TextBox Text="{Binding ReviewComment, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
-                                         TextWrapping="Wrap" MinHeight="48" Style="{StaticResource FieldTextBox}"
+                                         TextWrapping="Wrap" Height="40" VerticalScrollBarVisibility="Auto" Style="{StaticResource FieldTextBox}"
                                          ToolTip="Quản lý ghi nhận ý kiến khi phê duyệt hoặc yêu cầu bổ sung/chỉnh sửa."/>
                                 <WrapPanel HorizontalAlignment="Right" Margin="0,10,0,0">
                                     <Button Content="Yêu cầu bổ sung" Command="{Binding RequestRevisionCommand}"
