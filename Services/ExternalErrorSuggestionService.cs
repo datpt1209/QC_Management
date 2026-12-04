@@ -24,9 +24,6 @@ public sealed class ExternalErrorSuggestionService
             .Include(r => r.IdDeviceNavigation)
             .Include(r => r.ExternalRound)
             .Include(r => r.ExternalProgram)
-            .Where(r => r.IsDefect == true ||
-                        r.Evaluation == "Không đạt" ||
-                        r.Evaluation == "Xem xét")
             .Where(r => !db.ExternalErrors.Any(e =>
                 e.ExternalResultId == r.Id))
             .Where(r => !db.ExternalResultReviews.Any(review =>
@@ -39,71 +36,53 @@ public sealed class ExternalErrorSuggestionService
             .OrderByDescending(r => r.DateRun)
             .ToListAsync();
 
-        // Nạp lịch sử theo cùng chương trình + xét nghiệm + thiết bị để mô tả
-        // xu hướng ngay trong danh sách kết quả cần xử lý.
+        // Include passing results with longitudinal warnings, using the shared rule checker.
         var programIds = results.Select(r => r.ExternalProgramId).Distinct().ToList();
-        var testIds = results.Select(r => r.IdTest).Distinct().ToList();
-        var deviceIds = results.Where(r => r.IdDevice.HasValue)
-            .Select(r => r.IdDevice!.Value).Distinct().ToList();
-
-        if (results.Count > 0 && deviceIds.Count > 0)
+        var history = await db.ExternalResults.AsNoTracking().Include(r => r.ExternalRound)
+            .Where(r => programIds.Contains(r.ExternalProgramId) && r.ZScore.HasValue &&
+                r.ExternalRoundId.HasValue && r.IdDevice.HasValue).ToListAsync();
+        var groups = history.GroupBy(r => (r.ExternalProgramId, r.IdTest, r.IdDevice))
+            .ToDictionary(g => g.Key, g => g.GroupBy(r => r.ExternalRoundId)
+                .Select(h => h.OrderByDescending(r => r.ResultSavedAt ?? r.DateRun).ThenByDescending(r => r.Id).First())
+                .OrderBy(r => r.ExternalRound?.RoundDate ?? r.DateRun).ThenBy(r => r.ExternalRoundId).ToList());
+        foreach (var result in results)
         {
-            var history = await db.ExternalResults
-                .AsNoTracking()
-                .Include(r => r.ExternalRound)
-                .Where(r => r.ZScore.HasValue &&
-                            r.ExternalRoundId.HasValue &&
-                            r.IdDevice.HasValue &&
-                            programIds.Contains(r.ExternalProgramId) &&
-                            testIds.Contains(r.IdTest) &&
-                            deviceIds.Contains(r.IdDevice.Value))
-                .ToListAsync();
-
-            foreach (var result in results)
+            if (!result.ZScore.HasValue) continue;
+            var scores = new List<double>();
+            if (result.ExternalRoundId.HasValue && result.IdDevice.HasValue &&
+                groups.TryGetValue((result.ExternalProgramId, result.IdTest, result.IdDevice), out var rounds))
             {
-                if (!result.IdDevice.HasValue || !result.ExternalRoundId.HasValue)
-                    continue;
-
-                var currentRoundDate = result.ExternalRound?.RoundDate;
-                var previous = history
-                    .Where(h => h.ExternalProgramId == result.ExternalProgramId &&
-                                h.IdTest == result.IdTest &&
-                                h.IdDevice == result.IdDevice &&
-                                h.ExternalRoundId != result.ExternalRoundId &&
-                                (!currentRoundDate.HasValue ||
-                                 (h.ExternalRound?.RoundDate ?? h.DateRun) < currentRoundDate.Value))
-                    .GroupBy(h => h.ExternalRoundId)
-                    .Select(g => g.OrderByDescending(h => h.ResultSavedAt ?? h.DateRun)
-                                  .ThenByDescending(h => h.Id).First())
-                    .OrderBy(h => h.ExternalRound?.RoundDate ?? h.DateRun)
-                    .Select(h => h.ZScore!.Value)
-                    .ToList();
-
-                var values = previous.Concat(result.ZScore.HasValue
-                    ? new[] { result.ZScore.Value }
-                    : Array.Empty<double>()).ToList();
-
-                if (values.Count >= 3)
-                {
-                    var last3 = values.TakeLast(3).ToList();
-                    if (last3.Count(z => z > 2.0) >= 2)
-                        result.TrendWarning = "EQA-2: lệch dương 2/3 vòng liên tiếp";
-                    else if (last3.Count(z => z < -2.0) >= 2)
-                        result.TrendWarning = "EQA-2: lệch âm 2/3 vòng liên tiếp";
-                }
-
-                if (string.IsNullOrWhiteSpace(result.TrendWarning) && values.Count >= 6)
-                {
-                    var last6 = values.TakeLast(6).ToList();
-                    if (last6.All(z => z > 0))
-                        result.TrendWarning = "EQA-3: 6 vòng liên tiếp lệch dương";
-                    else if (last6.All(z => z < 0))
-                        result.TrendWarning = "EQA-3: 6 vòng liên tiếp lệch âm";
-                }
+                var date = result.ExternalRound?.RoundDate ?? result.DateRun;
+                scores.AddRange(rounds.Where(h => h.ExternalRoundId != result.ExternalRoundId &&
+                    ((h.ExternalRound?.RoundDate ?? h.DateRun) < date ||
+                    ((h.ExternalRound?.RoundDate ?? h.DateRun) == date && h.ExternalRoundId < result.ExternalRoundId)))
+                    .Select(h => h.ZScore!.Value));
             }
+            scores.Add(result.ZScore.Value);
+            result.TrendWarning = string.Join("; ", ExternalQualityRuleChecker.EvaluatePoint(scores, scores.Count - 1));
         }
+        results = results.Where(IsSuggestion).ToList();
 
         return results;
+    }
+
+    public static bool IsSuggestion(ExternalResult r) =>
+        r.IsDefect == true || r.Evaluation == "Không đạt" || r.Evaluation == "Xem xét" ||
+        !string.IsNullOrWhiteSpace(r.TrendWarning);
+
+    public static string BuildDescription(ExternalResult r)
+    {
+        var parts = new List<string>();
+        if (r.ZScore is double z && Math.Abs(z) >= 3)
+            parts.Add($"Z-score = {z:+0.###;-0.###;0}, đạt hoặc vượt giới hạn hành động (±3).");
+        else if (r.ZScore is double v && Math.Abs(v) > 2)
+            parts.Add($"Z-score = {v:+0.###;-0.###;0}, vượt giới hạn cảnh báo (±2).");
+        else if (r.IsDefect == true || r.Evaluation == "Không đạt")
+            parts.Add(!string.IsNullOrWhiteSpace(r.ReferenceText) ? "Kết quả không phù hợp với giá trị ấn định." : "Kết quả ngoại kiểm không đạt.");
+        else if (r.Evaluation == "Xem xét")
+            parts.Add("Kết quả ngoại kiểm cần xem xét.");
+        if (!string.IsNullOrWhiteSpace(r.TrendWarning)) parts.Add(r.TrendWarning.Trim());
+        return string.Join(" ", parts);
     }
 
     /// <summary>
@@ -118,22 +97,12 @@ public sealed class ExternalErrorSuggestionService
     {
         await using var db = new QcManagmentContext();
 
-        var result = await db.ExternalResults
-            .AsNoTracking()
-            .FirstOrDefaultAsync(r => r.Id == externalResultId);
-
+        var result = (await GetSuggestedResultsAsync()).FirstOrDefault(r => r.Id == externalResultId);
         if (result == null)
-            throw new InvalidOperationException("Không tìm thấy kết quả ngoại kiểm.");
-
-        var isReviewResult = string.Equals(
-            result.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase);
-
-        if (result.IsDefect != true &&
-            !string.Equals(result.Evaluation, "Không đạt",
-                StringComparison.OrdinalIgnoreCase) &&
-            !isReviewResult)
-            throw new InvalidOperationException(
-                "Chỉ có thể tạo hồ sơ lỗi từ kết quả Không đạt hoặc kết quả Xem xét đã được người dùng xác nhận là lỗi.");
+        {
+            if (await db.ExternalErrors.AnyAsync(e => e.ExternalResultId == externalResultId)) return false;
+            throw new InvalidOperationException("Kết quả không còn thuộc danh sách cần xử lý hoặc xem xét.");
+        }
 
         var exists = await db.ExternalErrors
             .AnyAsync(e => e.ExternalResultId == externalResultId);
@@ -147,7 +116,7 @@ public sealed class ExternalErrorSuggestionService
             DetectedAt = DateTime.Now,
             DetectedBy = confirmedBy,
             ErrorType = errorType,
-            Description = description,
+            Description = string.IsNullOrWhiteSpace(description) ? BuildDescription(result) : description,
             Status = "Chờ xử lý",
             CreatedAt = DateTime.Now
         });
