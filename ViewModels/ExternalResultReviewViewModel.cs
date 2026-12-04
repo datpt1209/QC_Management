@@ -647,12 +647,6 @@ namespace QC_Management.ViewModels
                 foreach (var result in reportResults)
                 {
                     var evaluation = result.Evaluation ?? string.Empty;
-                    if (string.Equals(evaluation, "Đạt", StringComparison.OrdinalIgnoreCase))
-                    {
-                        processingStates[result.Id] = "Không cần xử lý";
-                        continue;
-                    }
-
                     var error = errors.FirstOrDefault(item => item.ExternalResultId == result.Id);
                     if (error != null)
                     {
@@ -663,7 +657,7 @@ namespace QC_Management.ViewModels
                             lines.Add("Chưa lập phiếu");
                         else
                             foreach (var action in relatedActions)
-                                lines.Add($"Phiếu số {action.Id:D4} – {action.ApprovalStatus}");
+                                lines.Add($"Phiếu số {action.ActionNumber} – {action.ApprovalStatus}");
                         processingStates[result.Id] = string.Join(Environment.NewLine, lines);
                         continue;
                     }
@@ -675,7 +669,7 @@ namespace QC_Management.ViewModels
                     }
                     else
                     {
-                        processingStates[result.Id] = "Chưa xử lý";
+                        processingStates[result.Id] = string.Equals(evaluation, "Đạt", StringComparison.OrdinalIgnoreCase) ? "Không cần xử lý" : "Chưa xử lý";
                     }
                 }
 
