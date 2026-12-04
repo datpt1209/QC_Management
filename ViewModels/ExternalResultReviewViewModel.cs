@@ -35,7 +35,8 @@ namespace QC_Management.ViewModels
 
                 _selectedProgram = value;
                 OnPropertyChanged();
-                SelectedRound = Rounds.FirstOrDefault(round => round.Id == 0);
+                SelectedRound = null;
+                _ = LoadRoundsForProgramAsync(value?.Id);
             }
         }
 
@@ -147,13 +148,6 @@ namespace QC_Management.ViewModels
                     .OrderBy(device => device.Name)
                     .ToListAsync();
 
-                var rounds = await db.ExternalRounds
-                    .AsNoTracking()
-                    .Include(round => round.ExternalProgram)
-                    .OrderByDescending(round => round.RoundDate)
-                    .ThenByDescending(round => round.Id)
-                    .ToListAsync();
-
                 Programs.Clear();
 
                 foreach (var program in programs)
@@ -165,22 +159,62 @@ namespace QC_Management.ViewModels
                     Devices.Add(device);
 
                 Rounds.Clear();
-                Rounds.Add(new ExternalRound { Id = 0, RoundCode = "Tất cả các đợt" });
-                foreach (var round in rounds)
-                    Rounds.Add(round);
-                SelectedRound = Rounds[0];
+                SelectedRound = null;
 
                 Tests.Clear();
                 SelectedTest = null;
 
                 await LoadTestsForDeviceAsync(
                     SelectedDevice?.Id);
+
+                if (SelectedProgram != null)
+                    await LoadRoundsForProgramAsync(SelectedProgram.Id);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
                     $"Load lookups failed:\n{ex}",
                     "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+        private async Task LoadRoundsForProgramAsync(int? programId)
+        {
+            try
+            {
+                Rounds.Clear();
+                SelectedRound = null;
+
+                if (!programId.HasValue)
+                    return;
+
+                using var db = new QcManagmentContext();
+                var rounds = await db.ExternalRounds
+                    .AsNoTracking()
+                    .Where(round => round.ExternalProgramId == programId.Value)
+                    .OrderByDescending(round => round.RoundDate)
+                    .ThenByDescending(round => round.Id)
+                    .ToListAsync();
+
+                Rounds.Add(new ExternalRound
+                {
+                    Id = 0,
+                    ExternalProgramId = programId.Value,
+                    RoundCode = "Tất cả các đợt"
+                });
+
+                foreach (var round in rounds)
+                    Rounds.Add(round);
+
+                SelectedRound = Rounds.FirstOrDefault();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Không thể tải danh sách đợt của chương trình: {ex.Message}",
+                    "Lỗi",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
