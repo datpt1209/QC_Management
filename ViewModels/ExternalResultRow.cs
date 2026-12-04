@@ -203,8 +203,13 @@ namespace QC_Management.ViewModels
                 if (values.Count >= 3)
                 {
                     var last3 = values.Skip(values.Count - 3).ToList();
-                    if (last3.Count(z => z > 2.0) >= 2) warnings.Add("EQA-2: lệch dương 2/3 vòng");
-                    else if (last3.Count(z => z < -2.0) >= 2) warnings.Add("EQA-2: lệch âm 2/3 vòng");
+                    // Chỉ hiển thị tín hiệu EQA-2 khi kết quả của đợt hiện tại
+                    // vẫn vượt ngưỡng cùng phía với ít nhất một kết quả trong 2 đợt gần nhất.
+                    // Nếu đợt hiện tại đã đảo chiều/không còn vượt ngưỡng thì đóng tín hiệu cũ.
+                    if (last3.Last() > 2.0 && last3.Count(z => z > 2.0) >= 2)
+                        warnings.Add("EQA-2: lệch dương 2/3 vòng");
+                    else if (last3.Last() < -2.0 && last3.Count(z => z < -2.0) >= 2)
+                        warnings.Add("EQA-2: lệch âm 2/3 vòng");
                 }
                 return warnings.Count > 0 ? string.Join("; ", warnings) : "Không có tín hiệu xu hướng";
             }
