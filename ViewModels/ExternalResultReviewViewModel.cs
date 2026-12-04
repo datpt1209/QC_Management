@@ -656,31 +656,14 @@ namespace QC_Management.ViewModels
                     var error = errors.FirstOrDefault(item => item.ExternalResultId == result.Id);
                     if (error != null)
                     {
-                        var action = actions.FirstOrDefault(item => item.ExternalErrorId == error.Id);
-                        var lines = new List<string>
-                        {
-                            $"Hồ sơ lỗi: {error.Status}"
-                        };
-
-                        if (action == null)
-                        {
-                            lines.Add("Chưa lập phiếu hành động khắc phục");
-                        }
+                        var relatedActions = actions.Where(item => item.ExternalErrorId == error.Id)
+                            .OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id).ToList();
+                        var lines = new List<string> { error.Status == "Đã đóng" ? "Đã khắc phục – Đã đóng" : error.Status };
+                        if (relatedActions.Count == 0)
+                            lines.Add("Chưa lập phiếu");
                         else
-                        {
-                            lines.Add($"Phiếu khắc phục: {action.Status}");
-                            if (!string.IsNullOrWhiteSpace(action.RootCause))
-                                lines.Add($"Nguyên nhân: {action.RootCause}");
-                            if (!string.IsNullOrWhiteSpace(action.ImmediateCorrection))
-                                lines.Add($"Xử lý tức thời: {action.ImmediateCorrection}");
-                            if (!string.IsNullOrWhiteSpace(action.CorrectiveActionText))
-                                lines.Add($"Khắc phục: {action.CorrectiveActionText}");
-                            if (!string.IsNullOrWhiteSpace(action.PreventiveAction))
-                                lines.Add($"Phòng ngừa: {action.PreventiveAction}");
-                            if (!string.IsNullOrWhiteSpace(action.EffectivenessEvidence))
-                                lines.Add($"Hiệu lực: {action.EffectivenessEvidence}");
-                        }
-
+                            foreach (var action in relatedActions)
+                                lines.Add($"Phiếu số {action.Id:D4} – {action.ApprovalStatus}");
                         processingStates[result.Id] = string.Join(Environment.NewLine, lines);
                         continue;
                     }
@@ -688,11 +671,7 @@ namespace QC_Management.ViewModels
                     var review = reviews.FirstOrDefault(item => item.ExternalResultId == result.Id);
                     if (review != null)
                     {
-                        processingStates[result.Id] =
-                            $"Đã đóng đánh giá – {review.Decision}{Environment.NewLine}" +
-                            $"Nhận xét: {review.Comment}{Environment.NewLine}" +
-                            $"Người xác nhận: {review.ReviewedBy ?? "Chưa ghi nhận"} – " +
-                            $"{review.ReviewedAt:dd/MM/yyyy HH:mm}";
+                        processingStates[result.Id] = review.Decision;
                     }
                     else
                     {
