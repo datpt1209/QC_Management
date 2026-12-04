@@ -102,7 +102,7 @@
                         <DataGridTextColumn Header="Z-score" Binding="{Binding ZScore}" Width="85"/>
                         <DataGridTextColumn Header="Đánh giá" Binding="{Binding Evaluation}" Width="100"/>
                         <DataGridTextColumn Header="Lỗi / Nội dung cần đánh giá"
-                                            Binding="{Binding DataContext.SuggestedErrorText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            Binding="{Binding TrendWarning}"
                                             Width="2*"
                                             IsReadOnly="True"/>
                     </DataGrid.Columns>
@@ -217,10 +217,23 @@
                         <Border Background="#F5F8FC" CornerRadius="7" Padding="10" Margin="0,0,0,10">
                             <StackPanel>
                                 <TextBlock Text="Thông tin hồ sơ đang chọn" FontWeight="SemiBold" Foreground="#34445A"/>
-                                <TextBlock Text="{Binding SelectedError.ExternalResult.ExternalProgram.Name}" Margin="0,4,0,0"
-                                           ToolTip="Chương trình ngoại kiểm của kết quả đang xử lý."/>
-                                <TextBlock Text="{Binding SelectedError.ExternalResult.IdTestNavigation.Name}" Foreground="#64748B"
-                                           ToolTip="Xét nghiệm ngoại kiểm đang được ghi nhận lỗi."/>
+                                <TextBlock FontSize="16" FontWeight="Bold" Margin="0,5,0,4">
+                                    <Run Text="{Binding SelectedError.ExternalResult.IdDeviceNavigation.Name, Mode=OneWay}"/>
+                                    <Run Text=" – "/>
+                                    <Run Text="{Binding SelectedError.ExternalResult.IdTestNavigation.Name, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock Text="{Binding SelectedError.ErrorType}" FontWeight="SemiBold" Foreground="#B42318" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SelectedError.Description}" TextWrapping="Wrap" Margin="0,4,0,4"/>
+                                <TextBlock TextWrapping="Wrap" Foreground="#64748B">
+                                    <Run Text="Chương trình: "/><Run Text="{Binding SelectedError.ExternalResult.ExternalProgram.Name, Mode=OneWay}"/>
+                                    <Run Text=" | Đợt: "/><Run Text="{Binding SelectedError.ExternalResult.ExternalRound.RoundCode, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap">
+                                    <Run Text="Kết quả: "/><Run Text="{Binding SelectedError.ExternalResult.TempResult, Mode=OneWay}"/>
+                                    <Run Text=" | Z-score: "/><Run Text="{Binding SelectedError.ExternalResult.ZScore, Mode=OneWay}"/>
+                                    <Run Text=" | Đánh giá: "/><Run Text="{Binding SelectedError.ExternalResult.Evaluation, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock Text="{Binding SelectedError.Status}" FontWeight="SemiBold" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
 
