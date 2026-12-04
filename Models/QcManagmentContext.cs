@@ -66,6 +66,7 @@ public partial class QcManagmentContext : DbContext
     public virtual DbSet<ExternalCorrectiveAction> ExternalCorrectiveActions { get; set; }
     public virtual DbSet<ExternalResultReview> ExternalResultReviews { get; set; }
     public virtual DbSet<SigmaMetric> SigmaMetrics { get; set; }
+    public virtual DbSet<ExternalReportSnapshot> ExternalReportSnapshots { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -711,6 +712,21 @@ public partial class QcManagmentContext : DbContext
                 .HasForeignKey(e => e.ExternalErrorId)
                 .OnDelete(DeleteBehavior.Cascade)
                 .HasConstraintName("FK_ExternalCorrectiveAction_ExternalError");
+        });
+
+        modelBuilder.Entity<ExternalReportSnapshot>(entity =>
+        {
+            entity.ToTable("ExternalReportSnapshot");
+            entity.HasKey(e => e.Id).HasName("PK_ExternalReportSnapshot");
+            entity.Property(e => e.ReportType).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.ProgramName).HasMaxLength(250);
+            entity.Property(e => e.RoundName).HasMaxLength(200);
+            entity.Property(e => e.DeviceName).HasMaxLength(200);
+            entity.Property(e => e.CreatedAt).HasColumnType("datetime2");
+            entity.Property(e => e.CreatedBy).HasMaxLength(255);
+            entity.Property(e => e.DataJson).HasColumnType("nvarchar(max)").IsRequired();
+            entity.HasIndex(e => e.CreatedAt).HasDatabaseName("IX_ExternalReportSnapshot_CreatedAt");
+            entity.HasIndex(e => e.ReportType).HasDatabaseName("IX_ExternalReportSnapshot_ReportType");
         });
 
         modelBuilder.Entity<SigmaMetric>(entity =>
