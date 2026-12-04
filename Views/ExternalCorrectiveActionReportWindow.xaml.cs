@@ -27,10 +27,11 @@ namespace QC_Management.Views
   {
    var result = error.ExternalResult;
    var table = new DataTable("ExternalCorrectiveActionDataSet");
-   string[] cols = { "Hospital","Department","ErrorId","DetectedAt","DetectedBy","RunBy","ProgramName","RoundName","DeviceName","TestName","SampleBatch","DateRun","ResultValue","ReferenceValue","ZScore","Evaluation","ErrorType","ErrorDescription","RootCause","ImmediateCorrection","CorrectiveAction","PreventiveAction","EffectivenessEvidence","ActionStatus","CreatedBy","CreatedAt","ReviewedBy","ReviewedAt","ApprovalStatus","ApprovedBy","ApprovedAt","ReviewComment" };
+   string[] cols = { "Hospital","Department","ActionNumber","ErrorId","DetectedAt","DetectedBy","RunBy","ProgramName","RoundName","DeviceName","TestName","SampleBatch","DateRun","ResultValue","ReferenceValue","ZScore","Evaluation","ErrorType","ErrorDescription","RootCause","ImmediateCorrection","CorrectiveAction","PreventiveAction","EffectivenessEvidence","ActionStatus","CreatedBy","CreatedAt","ReviewedBy","ReviewedAt","ApprovalStatus","ApprovedBy","ApprovedAt","ReviewComment" };
    foreach(var col in cols) table.Columns.Add(col, typeof(string));
    var row = table.NewRow();
    row["Hospital"]="BỆNH VIỆN TRIỀU AN"; row["Department"]="KHOA XÉT NGHIỆM";
+   row["ActionNumber"]=action.ActionNumber;
    row["ErrorId"]=error.Id.ToString(); row["DetectedAt"]=error.DetectedAt.ToString("dd/MM/yyyy HH:mm");
    row["DetectedBy"]=error.DetectedBy ?? ""; row["RunBy"]=result?.RunBy ?? ""; row["ProgramName"]=result?.ExternalProgram?.Name ?? "";
    row["RoundName"]=result?.ExternalRound?.DisplayName ?? ""; row["DeviceName"]=result?.IdDeviceNavigation?.Name ?? "";
