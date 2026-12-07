@@ -47,12 +47,12 @@
         <Border Grid.Row="0" Style="{StaticResource QC.Card}" Padding="12,9" Margin="0,0,0,8">
 <StackPanel><TextBlock Text="Xem kết quả nội kiểm và hiệu chuẩn" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/>
 <WrapPanel Margin="0,8,0,0">
-<Button Style="{StaticResource QC.Button}" Content="In báo cáo" Command="{Binding PrintCommand}" Margin="0,0,6,0"/>
-<Button Style="{StaticResource QC.Button}" Content="Thêm" Command="{Binding AddCommand}" Margin="0,0,6,0"/>
-<Button Style="{StaticResource EditToggleButtonStyle}" Content="Sửa" Command="{Binding EnableEditCommand}" Margin="0,0,6,0"/>
-<Button Style="{StaticResource QC.Button}" Content="Cập nhật" Command="{Binding EditCommand}" IsEnabled="{Binding IsEditing}" Margin="0,0,6,0"/>
-<Button Style="{StaticResource QC.Button}" Content="Hủy" Command="{Binding CancelEditCommand}" IsEnabled="{Binding IsEditing}" Margin="0,0,6,0"/>
-<Button Style="{StaticResource QC.Button}" Content="Xóa" Command="{Binding DeleteCommand}" Background="#B91C1C"/>
+<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="In báo cáo" Command="{Binding PrintCommand}" Margin="0,0,6,0"/>
+<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Thêm" Command="{Binding AddCommand}" Margin="0,0,6,0"/>
+<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource EditToggleButtonStyle}" Content="Sửa" Command="{Binding EnableEditCommand}" Margin="0,0,6,0"/>
+<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Cập nhật" Command="{Binding EditCommand}" IsEnabled="{Binding IsEditing}" Margin="0,0,6,0"/>
+<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Hủy" Command="{Binding CancelEditCommand}" IsEnabled="{Binding IsEditing}" Margin="0,0,6,0"/>
+<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Xóa" Command="{Binding DeleteCommand}" Background="#B91C1C"/>
 <TextBlock VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="Chế độ xem"/><Setter Property="Foreground" Value="#64748B"/><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Text" Value="Đang chỉnh sửa"/><Setter Property="Foreground" Value="#B45309"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
 </WrapPanel></StackPanel></Border>
 
@@ -124,8 +124,8 @@
                           IsEditable="True" VerticalAlignment="Top"  
                           /></StackPanel>
 
-                <Button Style="{StaticResource QC.Button}" Content="Lọc" Command="{Binding ViewCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"/>
-                <Button Style="{StaticResource QC.Button}" Content="Bỏ lọc" Command="{Binding LoadedCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"/>
+                <Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Lọc" Command="{Binding ViewCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"/>
+                <Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Bỏ lọc" Command="{Binding LoadedCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"/>
             </WrapPanel>
         </Border>
 
@@ -135,12 +135,12 @@
             <Grid>
                 <!-- QC Results grid card -->
                 <Border Visibility="{Binding Visibility1}" Padding="0">
-                <DataGrid ColumnHeaderHeight="36" MinRowHeight="34" HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding ResultViewCollection}"
+                <DataGrid FontSize="12" ColumnHeaderHeight="36" MinRowHeight="34" HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding ResultViewCollection}"
                   AutoGenerateColumns="False"
                   IsReadOnly="{Binding IsGridReadOnly}"
                   SelectedItem="{Binding SelectedItem, Mode=OneWayToSource}"
                   CanUserAddRows="False"
-                  CanUserResizeColumns="True"
+                  CanUserResizeColumns="False"
                   CanUserReorderColumns="False"
                   CanUserResizeRows="False"
                   ColumnWidth="*"
@@ -168,13 +168,13 @@
 
                         <DataGrid.Resources>
                             <DataTemplate x:Key="WrappedHeaderTemplate">
-                                <TextBlock Text="{Binding}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" TextAlignment="Center"
-                                           Margin="4,2" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" FontSize="11" TextAlignment="Center"
+                                           Margin="0" FontWeight="SemiBold" />
                             </DataTemplate>
                             <Style TargetType="DataGridColumnHeader">
                                 <Setter Property="Background" Value="#FFF3F6F9"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter Property="Padding" Value="4"/>
+                                <Setter Property="Padding" Value="2"/>
                                 <Setter Property="ContentTemplate" Value="{StaticResource WrappedHeaderTemplate}"/>
                                 <Setter Property="HorizontalContentAlignment" Value="Center"/>
                                 <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -183,7 +183,7 @@
                         </DataGrid.Resources>
 
                         <DataGrid.Columns>
-                            <DataGridTextColumn Width="130" MinWidth="130" Header="Xét nghiệm" CanUserResize="True" Binding="{Binding IdTestNavigation.Name ,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True">
+                            <DataGridTextColumn Width="1.35*" MinWidth="0" Header="Xét nghiệm" CanUserResize="False" Binding="{Binding IdTestNavigation.Name ,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -191,7 +191,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="100" MinWidth="100" Header="LOT QC" CanUserResize="True" Binding="{Binding IdControlDetailNavigation.Lot,UpdateSourceTrigger=PropertyChanged }" IsReadOnly="True">
+                            <DataGridTextColumn Width="0.9*" MinWidth="0" Header="LOT QC" CanUserResize="False" Binding="{Binding IdControlDetailNavigation.Lot,UpdateSourceTrigger=PropertyChanged }" IsReadOnly="True">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -200,7 +200,7 @@
                             </DataGridTextColumn>
 
                             <!-- New Index column -->
-                            <DataGridTextColumn Width="70" MinWidth="70" Header="Lần QC" CanUserResize="True" Binding="{Binding IndexQc}" IsReadOnly="True">
+                            <DataGridTextColumn Width="0.55*" MinWidth="0" Header="Lần QC" CanUserResize="False" Binding="{Binding IndexQc}" IsReadOnly="True">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextAlignment" Value="Center"/>
@@ -209,7 +209,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTemplateColumn Width="105" MinWidth="105" Header="Định tính" CanUserSort="False" CanUserResize="True">
+                            <DataGridTemplateColumn Width="0.85*" MinWidth="0" Header="Định tính" CanUserSort="False" CanUserResize="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBox Text="{Binding IdControlDetailNavigation.QualitativeMean,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent">
@@ -230,7 +230,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Width="85" MinWidth="85" Header="Mean" CanUserSort="False" CanUserResize="True">
+                            <DataGridTemplateColumn Width="0.65*" MinWidth="0" Header="Mean" CanUserSort="False" CanUserResize="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBox Text="{Binding IdControlDetailNavigation.CurMean ,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent">
@@ -251,7 +251,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Width="75" MinWidth="75" Header="SD" CanUserSort="False" CanUserResize="True">
+                            <DataGridTemplateColumn Width="0.55*" MinWidth="0" Header="SD" CanUserSort="False" CanUserResize="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBox Text="{Binding IdControlDetailNavigation.CurSd,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent">
@@ -272,7 +272,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Width="100" MinWidth="100" Header="Kết quả" CanUserSort="False" CanUserResize="True">
+                            <DataGridTemplateColumn Width="0.95*" MinWidth="0" Header="Kết quả" CanUserSort="False" CanUserResize="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBox Text="{Binding TempResult, UpdateSourceTrigger=PropertyChanged}"
@@ -302,7 +302,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTextColumn Width="140" MinWidth="140" Header="Người TH" CanUserResize="True" IsReadOnly="True" Binding="{Binding IdUserNavigation.DisplayName,UpdateSourceTrigger=PropertyChanged}">
+                            <DataGridTextColumn Width="1.35*" MinWidth="0" Header="Người TH" CanUserResize="False" IsReadOnly="True" Binding="{Binding IdUserNavigation.DisplayName,UpdateSourceTrigger=PropertyChanged}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -310,7 +310,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="110" MinWidth="110" Header="Ngày TH" CanUserResize="True" IsReadOnly="True" Binding="{Binding DateRun.Date,UpdateSourceTrigger=PropertyChanged, StringFormat=dd/MM/yyyy}">
+                            <DataGridTextColumn Width="1.05*" MinWidth="0" Header="Ngày" CanUserResize="False" IsReadOnly="True" Binding="{Binding DateRun.Date,UpdateSourceTrigger=PropertyChanged, StringFormat=dd/MM/yyyy}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -318,7 +318,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="90" MinWidth="90" Header="Giờ TH" CanUserResize="True" IsReadOnly="True" Binding="{Binding Time, Converter={StaticResource TimeSpanConverter}}">
+                            <DataGridTextColumn Width="0.8*" MinWidth="0" Header="Giờ" CanUserResize="False" IsReadOnly="True" Binding="{Binding Time, Converter={StaticResource TimeSpanConverter}}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -327,7 +327,7 @@
                             </DataGridTextColumn>
 
                             <!-- NEW: three checkboxes for reagent/cal change flags -->
-                            <DataGridCheckBoxColumn Width="90" MinWidth="90" Header="Thay TT" CanUserResize="True" Binding="{Binding IsReagentReplaced, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                            <DataGridCheckBoxColumn Width="0.65*" MinWidth="0" Header="Thay TT" CanUserResize="False" Binding="{Binding IsReagentReplaced, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                 <DataGridCheckBoxColumn.ElementStyle>
                                     <Style TargetType="CheckBox">
                                         <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -348,7 +348,7 @@
                                 </DataGridCheckBoxColumn.EditingElementStyle>
                             </DataGridCheckBoxColumn>
 
-                            <DataGridCheckBoxColumn Width="90" MinWidth="90" Header="LOT TT" CanUserResize="True" Binding="{Binding IsReagentLotChanged, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                            <DataGridCheckBoxColumn Width="0.65*" MinWidth="0" Header="LOT TT" CanUserResize="False" Binding="{Binding IsReagentLotChanged, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                 <DataGridCheckBoxColumn.ElementStyle>
                                     <Style TargetType="CheckBox">
                                         <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -368,7 +368,7 @@
                                     </Style>
                                 </DataGridCheckBoxColumn.EditingElementStyle>
                             </DataGridCheckBoxColumn>
-                            <DataGridCheckBoxColumn Width="90" MinWidth="90" Header="LOT Cal" CanUserResize="True" Binding="{Binding IsCalLotChanged, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                            <DataGridCheckBoxColumn Width="0.65*" MinWidth="0" Header="LOT Cal" CanUserResize="False" Binding="{Binding IsCalLotChanged, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                 <DataGridCheckBoxColumn.ElementStyle>
                                     <Style TargetType="CheckBox">
                                         <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -390,7 +390,7 @@
                             </DataGridCheckBoxColumn>
 
 
-                            <DataGridTextColumn Width="140" MinWidth="140" Header="Ghi chú" CanUserResize="True" Binding="{Binding Comment,UpdateSourceTrigger=PropertyChanged}">
+                            <DataGridTextColumn Width="1.3*" MinWidth="0" Header="Ghi chú" CanUserResize="False" Binding="{Binding Comment,UpdateSourceTrigger=PropertyChanged}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -398,7 +398,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="120" MinWidth="120" Header="Lỗi Westgard" CanUserResize="True" Binding="{Binding WestgardRule,UpdateSourceTrigger=PropertyChanged}">
+                            <DataGridTextColumn Width="1.25*" MinWidth="0" Header="Westgard" CanUserResize="False" Binding="{Binding WestgardRule,UpdateSourceTrigger=PropertyChanged}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -407,7 +407,7 @@
                             </DataGridTextColumn>
 
                             <!-- New Exclude column -->
-                            <DataGridCheckBoxColumn Width="75" MinWidth="75" Header="Loại trừ" CanUserResize="True" Binding="{Binding IsExclude, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                            <DataGridCheckBoxColumn Width="0.65*" MinWidth="0" Header="Loại trừ" CanUserResize="False" Binding="{Binding IsExclude, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                 <DataGridCheckBoxColumn.ElementStyle>
                                     <Style TargetType="CheckBox">
                                         <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -429,7 +429,7 @@
                             </DataGridCheckBoxColumn>
 
                             <!-- Combined Actions column: status icon + delete -->
-                            <DataGridTemplateColumn Width="85" MinWidth="85" Header="Thao tác" CanUserResize="True">
+                            <DataGridTemplateColumn Width="0.65*" MinWidth="0" Header="Xóa" CanUserResize="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" >
@@ -477,12 +477,12 @@
 
                 <!-- Calib Results card -->
                 <Border Visibility="{Binding Visibility2}" Padding="0">
-                    <DataGrid ColumnHeaderHeight="36" MinRowHeight="34" HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding CalList}"
+                    <DataGrid FontSize="12" ColumnHeaderHeight="36" MinRowHeight="34" HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding CalList}"
                   AutoGenerateColumns="False"
                   IsReadOnly="False"
                   SelectedItem="{Binding SelectedCalResult, Mode=OneWayToSource}"
                   CanUserAddRows="False"
-                  CanUserResizeColumns="True"
+                  CanUserResizeColumns="False"
                   CanUserReorderColumns="False"
                   CanUserResizeRows="False"
                   ColumnWidth="*"
@@ -493,7 +493,7 @@
                   HorizontalGridLinesBrush="#E2E8F0"
                   VerticalGridLinesBrush="Transparent">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Width="130" MinWidth="130" Header="Xét nghiệm" CanUserResize="True" Binding="{Binding IdTestNavigation.Name ,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True">
+                            <DataGridTextColumn Width="1.35*" MinWidth="0" Header="Xét nghiệm" CanUserResize="False" Binding="{Binding IdTestNavigation.Name ,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -501,7 +501,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="100" MinWidth="100" Header="LOT QC" CanUserResize="True" Binding="{Binding IdCalDetailNavigation.IdCalInforNavigation.CalLot,UpdateSourceTrigger=PropertyChanged }" IsReadOnly="True">
+                            <DataGridTextColumn Width="0.9*" MinWidth="0" Header="LOT QC" CanUserResize="False" Binding="{Binding IdCalDetailNavigation.IdCalInforNavigation.CalLot,UpdateSourceTrigger=PropertyChanged }" IsReadOnly="True">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -509,7 +509,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="80" MinWidth="80" Header="Level" CanUserResize="True" Binding="{Binding Level,UpdateSourceTrigger=PropertyChanged }" IsReadOnly="True">
+                            <DataGridTextColumn Width="0.65*" MinWidth="0" Header="Level" CanUserResize="False" Binding="{Binding Level,UpdateSourceTrigger=PropertyChanged }" IsReadOnly="True">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -517,7 +517,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="85" MinWidth="85" Header="Min" CanUserResize="True" Binding="{Binding IdCalDetailNavigation.MinValue,UpdateSourceTrigger=PropertyChanged }" IsReadOnly="True">
+                            <DataGridTextColumn Width="0.8*" MinWidth="0" Header="Min" CanUserResize="False" Binding="{Binding IdCalDetailNavigation.MinValue,UpdateSourceTrigger=PropertyChanged }" IsReadOnly="True">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -525,7 +525,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="85" MinWidth="85" Header="Max" CanUserResize="True" Binding="{Binding IdCalDetailNavigation.MaxValue,UpdateSourceTrigger=PropertyChanged }" IsReadOnly="True">
+                            <DataGridTextColumn Width="0.8*" MinWidth="0" Header="Max" CanUserResize="False" Binding="{Binding IdCalDetailNavigation.MaxValue,UpdateSourceTrigger=PropertyChanged }" IsReadOnly="True">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -533,7 +533,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="100" MinWidth="100" Header="Kết quả" CanUserResize="True" IsReadOnly="False" Binding="{Binding Result, Converter= {StaticResource TextCoverter}}">
+                            <DataGridTextColumn Width="0.95*" MinWidth="0" Header="Kết quả" CanUserResize="False" IsReadOnly="False" Binding="{Binding Result, Converter= {StaticResource TextCoverter}}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="{x:Type TextBlock}">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -551,7 +551,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="140" MinWidth="140" Header="Người TH" CanUserResize="True" IsReadOnly="True" Binding="{Binding IdUserNavigation.DisplayName,UpdateSourceTrigger=PropertyChanged}">
+                            <DataGridTextColumn Width="1.35*" MinWidth="0" Header="Người TH" CanUserResize="False" IsReadOnly="True" Binding="{Binding IdUserNavigation.DisplayName,UpdateSourceTrigger=PropertyChanged}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -559,7 +559,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="110" MinWidth="110" Header="Ngày TH" CanUserResize="True" IsReadOnly="True" Binding="{Binding DateRun.Date,UpdateSourceTrigger=PropertyChanged, StringFormat=dd/MM/yyyy}">
+                            <DataGridTextColumn Width="1.05*" MinWidth="0" Header="Ngày" CanUserResize="False" IsReadOnly="True" Binding="{Binding DateRun.Date,UpdateSourceTrigger=PropertyChanged, StringFormat=dd/MM/yyyy}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -567,7 +567,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="90" MinWidth="90" Header="Giờ TH" CanUserResize="True" IsReadOnly="True" Binding="{Binding Time, Converter={StaticResource TimeSpanConverter}}">
+                            <DataGridTextColumn Width="0.8*" MinWidth="0" Header="Giờ" CanUserResize="False" IsReadOnly="True" Binding="{Binding Time, Converter={StaticResource TimeSpanConverter}}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -575,7 +575,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Width="140" MinWidth="140" Header="Ghi chú" CanUserResize="True" Binding="{Binding Comment,UpdateSourceTrigger=PropertyChanged}">
+                            <DataGridTextColumn Width="1.3*" MinWidth="0" Header="Ghi chú" CanUserResize="False" Binding="{Binding Comment,UpdateSourceTrigger=PropertyChanged}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -583,7 +583,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTemplateColumn Width="85" MinWidth="85" Header="Thao tác" CanUserResize="True">
+                            <DataGridTemplateColumn Width="0.65*" MinWidth="0" Header="Xóa" CanUserResize="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button 
