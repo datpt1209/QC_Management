@@ -49,11 +49,9 @@ namespace QC_Management.Views
                 return;
             double available = ChartAreaGrid.ActualHeight;
             if (available <= 0) return;
-            int count = 0;
-            foreach (var grid in new[] { Chart1Grid, Chart2Grid, Chart3Grid, Chart4Grid })
-                if (grid.Visibility == Visibility.Visible) count++;
-            if (count == 0) return;
-            double height = Math.Max(140, Math.Min(1200, Math.Floor(available / count - 30)));
+            // Always reserve three equal chart rows, independent of the QC level count.
+            // Four levels use the same row height and scroll vertically.
+            double height = Math.Max(1, Math.Floor(available / 3.0 - 30));
             if (Math.Abs(vm.ChartHeight - height) >= 1) vm.ChartHeight = height;
         }
         //private void HomeView_SizeChanged(object sender, System.Windows.SizeChangedEventArgs e)
