@@ -22,7 +22,7 @@ namespace QC_Management.ViewModels
         public ObservableCollection<Device> Devices { get; } = new();
 
         private InternalError? _selectedInternalError;
-        public InternalError? SelectedInternalError { get => _selectedInternalError; set { _selectedInternalError = value; OnPropertyChanged(); SelectedCorrectiveAction = value?.CorrectiveActions.OrderByDescending(c => c.Id).FirstOrDefault(); OnPropertyChanged(nameof(SelectedActions)); } }
+        public InternalError? SelectedInternalError { get => _selectedInternalError; set { _selectedInternalError = value; OnPropertyChanged(); OnPropertyChanged(nameof(SelectedActions)); SelectedCorrectiveAction = value?.CorrectiveActions.OrderByDescending(c => c.Id).FirstOrDefault(); } }
         public IEnumerable<CorrectiveAction> SelectedActions => SelectedInternalError == null ? Enumerable.Empty<CorrectiveAction>() : SelectedInternalError.CorrectiveActions.OrderByDescending(c => c.Id);
         public string TestFilter { get; set; } = "";
         public string LevelFilter { get; set; } = "";
@@ -58,6 +58,7 @@ namespace QC_Management.ViewModels
                     c.EffectivenessEvidence = Evidence;
                     if (operation == "submit")
                     {
+                        if (await db.CorrectiveActions.AnyAsync(x => x.InternalErrorId == errorId && x.Id != id && x.ApprovalStatus == "Chờ phê duyệt")) { MessageBox.Show("Hồ sơ đã có phiếu chờ duyệt."); return; }
                         if (string.IsNullOrWhiteSpace(e.Cause) || string.IsNullOrWhiteSpace(c.ActionDescription) || !c.ActionCompletedAt.HasValue)
                         { MessageBox.Show("Cần nguyên nhân, hành động và kết quả khắc phục hoàn thành trước khi gửi duyệt."); return; }
                         c.SubmittedAt = DateTime.Now; c.SubmittedBy = user; c.ApprovalStatus = "Chờ phê duyệt"; e.Status = "Chờ phê duyệt";
@@ -499,7 +500,7 @@ namespace QC_Management.ViewModels
 
                 int internalErrorId = caEntity.InternalErrorId;
 
-                if (caEntity.ApprovalStatus != "Chưa gửi duyệt" && caEntity.ApprovalStatus != "Yêu cầu bổ sung")
+                if (caEntity.InternalError?.IsResolved == true || await db.CorrectiveActions.AnyAsync(x => x.InternalErrorId == caEntity.InternalErrorId && x.ApprovalStatus == "Chờ phê duyệt") || (caEntity.ApprovalStatus != "Chưa gửi duyệt" && caEntity.ApprovalStatus != "Yêu cầu bổ sung"))
                 {
                     MessageBox.Show("Không thể xóa phiếu đã gửi duyệt hoặc hoàn thành.");
                     return;
