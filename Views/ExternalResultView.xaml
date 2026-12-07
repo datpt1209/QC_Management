@@ -290,41 +290,41 @@
                 <WrapPanel Grid.Column="0"
                            VerticalAlignment="Center">
 
-                    <Button Content="Load xét nghiệm"
+                    <Button ToolTip="Load xét nghiệm" Style="{StaticResource QC.ActionButton}"
                             Command="{Binding LoadTestsCommand}"
-                            Style="{StaticResource ActionButtonStyle}"
-                            Background="#2F80ED"
-                            Foreground="White"/>
+                           
+                           
+                           ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FormatListBulleted" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Load xét nghiệm" VerticalAlignment="Center"/></StackPanel></Button>
 
-                    <Button Content="Lưu tất cả"
+                    <Button ToolTip="Lưu tất cả" Foreground="#166534" Style="{StaticResource QC.ActionButton}"
                             Command="{Binding SaveCommand}"
-                            Style="{StaticResource ActionButtonStyle}"
-                            Background="#27AE60"
-                            Foreground="White"/>
+                           
+                           
+                           ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ContentSave" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Lưu tất cả" VerticalAlignment="Center"/></StackPanel></Button>
 
-                    <Button Content="Xóa dòng"
+                    <Button ToolTip="Xóa dòng" Foreground="#B91C1C" Style="{StaticResource QC.ActionButton}"
                             Command="{Binding DeleteCommand}"
-                            Style="{StaticResource ActionButtonStyle}"
-                            Background="#FFF1F1"
-                            Foreground="#C62828"/>
+                           
+                           
+                           ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Xóa dòng" VerticalAlignment="Center"/></StackPanel></Button>
 
-                    <Button Content="Làm mới"
+                    <Button ToolTip="Làm mới" Style="{StaticResource QC.ActionButton}"
                             Command="{Binding RefreshCommand}"
-                            Style="{StaticResource ActionButtonStyle}"
-                            Background="#F1F5F9"
-                            Foreground="#334155"/>
+                           
+                           
+                           ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Làm mới" VerticalAlignment="Center"/></StackPanel></Button>
 
-                    <Button Content="Nhập Excel"
+                    <Button ToolTip="Nhập Excel" Style="{StaticResource QC.ActionButton}"
                             Command="{Binding ImportExcelCommand}"
-                            Style="{StaticResource ActionButtonStyle}"
-                            Background="#EAF7EE"
-                            Foreground="#237A45"/>
+                           
+                           
+                           ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FileExcel" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Nhập Excel" VerticalAlignment="Center"/></StackPanel></Button>
 
-                    <Button Content="Nhập PDF"
+                    <Button ToolTip="Nhập PDF" Style="{StaticResource QC.ActionButton}"
                             Command="{Binding ImportPdfCommand}"
-                            Style="{StaticResource ActionButtonStyle}"
-                            Background="#FFF5E6"
-                            Foreground="#A45B00"/>
+                           
+                           
+                           ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FileDocument" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Nhập PDF" VerticalAlignment="Center"/></StackPanel></Button>
                 </WrapPanel>
 
                 <!-- Link thao tác phụ bên phải -->
