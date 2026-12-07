@@ -896,7 +896,7 @@
                     </Style>
                   </TextRun>
                   <TextRun>
-                    <Value>=Fields!Outcome.Value &amp; vbCrLf &amp; "Trạng thái: " &amp; Fields!ApprovalStatus.Value &amp; IIf(Len(Fields!EffectivenessEvidence.Value) &gt; 0, vbCrLf &amp; "Bằng chứng: " &amp; Fields!EffectivenessEvidence.Value, "") &amp; IIf(Len(Fields!ReviewComment.Value) &gt; 0, vbCrLf &amp; "Nhận xét: " &amp; Fields!ReviewComment.Value, "")</Value>
+                    <Value>=Fields!Outcome.Value &amp; vbCrLf &amp; "Trạng thái: " &amp; Fields!ApprovalStatus.Value &amp; IIf(Len(Fields!ReviewComment.Value) &gt; 0, vbCrLf &amp; "Nhận xét: " &amp; Fields!ReviewComment.Value, "")</Value>
                     <Style>
                       <FontFamily>times New Roman</FontFamily>
                       <FontSize>12pt</FontSize>
