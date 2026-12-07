@@ -36,6 +36,12 @@ namespace QC_Management.Views
                 // Build DataSet1 (dtCorrectAction) - fields must match RDLC DataSet1 field names
                 var dtCorrectAction = new DataTable("DataSet1");
                 dtCorrectAction.Columns.Add("InternalErrorId", typeof(string));
+                dtCorrectAction.Columns.Add("ActionNumber", typeof(string));
+                dtCorrectAction.Columns.Add("ApprovalStatus", typeof(string));
+                dtCorrectAction.Columns.Add("ApprovedBy", typeof(string));
+                dtCorrectAction.Columns.Add("ApprovedAtText", typeof(string));
+                dtCorrectAction.Columns.Add("ReviewComment", typeof(string));
+                dtCorrectAction.Columns.Add("EffectivenessEvidence", typeof(string));
                 dtCorrectAction.Columns.Add("ResolvingResultId", typeof(string));
                 dtCorrectAction.Columns.Add("ActionDescription", typeof(string));
                 dtCorrectAction.Columns.Add("ActionOwner", typeof(string));
@@ -86,6 +92,12 @@ namespace QC_Management.Views
                 {
                     var row = dtCorrectAction.NewRow();
                     row["InternalErrorId"] = ca.InternalErrorId.ToString();
+                    row["ActionNumber"] = ca.ActionNumber;
+                    row["ApprovalStatus"] = ca.ApprovalStatus ?? "";
+                    row["ApprovedBy"] = ca.ApprovalStatus == "Đã phê duyệt" ? ca.ApprovedBy ?? "" : "";
+                    row["ApprovedAtText"] = ca.ApprovalStatus == "Đã phê duyệt" ? ca.ApprovedAt?.ToString("dd/MM/yyyy HH:mm") ?? "" : "";
+                    row["ReviewComment"] = ca.ReviewComment ?? "";
+                    row["EffectivenessEvidence"] = ca.EffectivenessEvidence ?? "";
                     row["ResolvingResultId"] = ca.ResolvingResultId?.ToString() ?? string.Empty;
                     row["ActionDescription"] = ca.ActionDescription ?? string.Empty;
                     row["ActionOwner"] = ca.ActionOwner ?? string.Empty;
