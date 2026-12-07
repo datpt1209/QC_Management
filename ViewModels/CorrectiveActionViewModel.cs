@@ -1257,6 +1257,7 @@ namespace QC_Management.ViewModels
 
                 using (var db = new QcManagmentContext())
                 {
+                    using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
                     var internalError = await db.InternalErrors.FirstOrDefaultAsync(e => e.Id == SelectedExistingIncident.Id);
                     if (internalError == null)
                     {
@@ -1264,6 +1265,11 @@ namespace QC_Management.ViewModels
                         return;
                     }
 
+                    if (internalError.IsResolved)
+                    {
+                        MessageBox.Show("Hồ sơ đã hoàn thành, không thể thay đổi.");
+                        return;
+                    }
                     // update WestgardDescription as before
                     internalError.WestgardDescription = string.IsNullOrWhiteSpace(internalError.WestgardDescription) ? LeveyJenningsError : internalError.WestgardDescription;
 
@@ -1293,6 +1299,11 @@ namespace QC_Management.ViewModels
                             return;
                         }
 
+                        if (caEntity.InternalErrorId != internalError.Id || (caEntity.ApprovalStatus != "Chưa gửi duyệt" && caEntity.ApprovalStatus != "Yêu cầu bổ sung"))
+                        {
+                            MessageBox.Show("Phiếu không còn ở trạng thái cho phép chỉnh sửa.");
+                            return;
+                        }
                         // update fields
                         caEntity.InternalErrorId = internalError.Id;
                         caEntity.ResolvingResultId = SelectedResolvingResult?.Id ?? _resolvingResultId;
@@ -1309,7 +1320,7 @@ namespace QC_Management.ViewModels
 
                         // Ensure CreatedAt reflects the internal error timestamp (per request)
                         caEntity.CreatedAt = internalError.CreatedAt;
-                        caEntity.CreatedBy = Reporter;
+                        // Preserve original author.
 
                         db.CorrectiveActions.Update(caEntity);
                         savedCaId = caEntity.Id;
@@ -1333,7 +1344,7 @@ namespace QC_Management.ViewModels
                             Outcome = caCompleted ? "Hoàn thành" : "Chưa hoàn thành",
                             // CreatedAt: use the internal error's CreatedAt so CA matches the error timestamp
                             CreatedAt = internalError.CreatedAt,
-                            CreatedBy = Reporter,
+                            CreatedBy = QC_Management.Services.UserManager.Instance?.CurrentUser?.DisplayName ?? Reporter,
                             PreventiveAction = !string.IsNullOrWhiteSpace(PreventiveAction) ? PreventiveAction : null
                         };
 
@@ -1349,17 +1360,18 @@ namespace QC_Management.ViewModels
                         if (erroneous != null)
                         {
                             // Set to true when CA completed, otherwise keep flagged as not-corrected (false).
-                            erroneous.IsCorrected = caCompleted ? (bool?)true : (bool?)false;
+                            erroneous.IsCorrected = false;
                             db.Results.Update(erroneous);
                         }
                     }
 
                     // Reflect internal error resolved status based on whether CA was completed.
-                    internalError.IsResolved = caCompleted;
-                    internalError.Status = caCompleted ? "Hoàn thành" : "Đang chờ";
+                    internalError.IsResolved = false;
+                    internalError.Status = "Đang xử lý";
                     db.InternalErrors.Update(internalError);
 
                     await db.SaveChangesAsync();
+                    await tx.CommitAsync();
                 } // dispose DB
 
                 // If we saved/updated a corrective action, ask user then load it with navigation properties and show report.
