@@ -28,11 +28,11 @@
    <Setter Property="Height" Value="Auto"/><Setter Property="MinHeight" Value="28"/><Setter Property="Padding" Value="7,4"/><Setter Property="Margin" Value="0,0,4,4"/><Setter Property="FontSize" Value="12"/>
   </Style>
  </Window.Resources>
- <Grid Margin="14">
+ <Grid Margin="10">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <Border Style="{StaticResource QC.Card}" Padding="14,10" Margin="0,0,0,10">
+  <Border Style="{StaticResource QC.Card}" Padding="10,6" Margin="0,0,0,6">
    <StackPanel>
-    <TextBlock Text="Phiếu hành động khắc phục" FontSize="21" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/>
+    <TextBlock Text="Phiếu hành động khắc phục" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/>
     <TextBlock Text="NỘI KIỂM  /  Ghi nhận nguyên nhân, xử lý và kết quả QC" Foreground="#64748B" Margin="0,4,0,0" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>
@@ -40,30 +40,25 @@
    <Grid Margin="0,0,4,0">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <Grid.ColumnDefinitions><ColumnDefinition Width="55*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="45*"/></Grid.ColumnDefinitions>
-     <Border Style="{StaticResource QC.Card}" Padding="12" Margin="0,0,0,10">
+     <Border Style="{StaticResource QC.Card}" Padding="9" Margin="0,0,0,6">
       <StackPanel>
-       <TextBlock Style="{StaticResource SectionHeading}" Text="01 · Thông tin sự cố"/>
-       <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
-        <StackPanel>
-         <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Ngày lập"/><DatePicker SelectedDate="{Binding Date, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignDatePicker}" MinHeight="34" materialDesign:TextFieldAssist.HasClearButton="True"/></StackPanel>
-         <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Thiết bị"/><TextBox IsReadOnly="True" Background="#F8FAFC" Text="{Binding DeviceName, Mode=OneWay}" ToolTip="{Binding DeviceName, Mode=OneWay}"/></StackPanel>
-         <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="LOT QC"/><TextBox IsReadOnly="True" Background="#F8FAFC" Text="{Binding SelectedExistingIncident.Lot, Mode=OneWay, TargetNullValue=''}" ToolTip="{Binding SelectedExistingIncident.Lot, Mode=OneWay, TargetNullValue=''}"/></StackPanel>
-        </StackPanel>
-        <StackPanel Grid.Column="2">
-         <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Người lập"/><TextBox IsReadOnly="True" Background="#F8FAFC" Text="{Binding Reporter, Mode=OneWay}" ToolTip="{Binding Reporter, Mode=OneWay}"/></StackPanel>
-         <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Xét nghiệm"/><TextBox IsReadOnly="True" Background="#F8FAFC" Text="{Binding TestName, Mode=OneWay}" ToolTip="{Binding TestName, Mode=OneWay}"/></StackPanel>
-         <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Kết quả QC lỗi"/><TextBox IsReadOnly="True" Background="#F8FAFC" Text="{Binding SelectedExistingIncident.ErroneousResult.TempResult, Mode=OneWay, TargetNullValue=''}" ToolTip="{Binding SelectedExistingIncident.ErroneousResult.TempResult, Mode=OneWay, TargetNullValue=''}"/></StackPanel>
-        </StackPanel>
-       </Grid>
-       <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Khoảng chấp nhận"/><TextBox IsReadOnly="True" Background="#F8FAFC" Text="{Binding SelectedExistingIncidentRange, Mode=OneWay}" ToolTip="{Binding SelectedExistingIncidentRange, Mode=OneWay}"/></StackPanel>
-       <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Mô tả lỗi Westgard"/><TextBox IsReadOnly="True" Background="#FFF7ED" Foreground="#9A3412" Text="{Binding SelectedExistingIncident.WestgardDescription, Mode=OneWay}" TextWrapping="Wrap" MinHeight="44" MaxHeight="90" VerticalScrollBarVisibility="Auto"/></StackPanel>
+       <TextBlock Style="{StaticResource SectionHeading}" Text="01 · Thông tin sự cố" Margin="0,0,0,5"/>
+       <UniformGrid Columns="4" Rows="2">
+        <StackPanel Margin="0,0,8,3"><TextBlock Text="Ngày lập" Foreground="#64748B" FontSize="11"/><DatePicker SelectedDate="{Binding Date, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignDatePicker}" MinHeight="24" FontSize="12"/></StackPanel>
+        <StackPanel Margin="0,0,8,0"><TextBlock Text="Người lập" Foreground="#64748B" FontSize="11"/><TextBlock Text="{Binding Reporter, Mode=OneWay}" ToolTip="{Binding Reporter, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+        <StackPanel Margin="0,0,8,0"><TextBlock Text="Thiết bị" Foreground="#64748B" FontSize="11"/><TextBlock Text="{Binding DeviceName, Mode=OneWay}" ToolTip="{Binding DeviceName, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+        <StackPanel Margin="0,0,8,0"><TextBlock Text="Xét nghiệm" Foreground="#64748B" FontSize="11"/><TextBlock Text="{Binding TestName, Mode=OneWay}" ToolTip="{Binding TestName, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+        <StackPanel Margin="0,0,8,0"><TextBlock Text="LOT QC" Foreground="#64748B" FontSize="11"/><TextBlock Text="{Binding SelectedExistingIncident.Lot, Mode=OneWay}" ToolTip="{Binding SelectedExistingIncident.Lot, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+        <StackPanel Margin="0,0,8,0"><TextBlock Text="Kết quả lỗi" Foreground="#64748B" FontSize="11"/><TextBlock Text="{Binding SelectedExistingIncident.ErroneousResult.TempResult, Mode=OneWay}" ToolTip="{Binding SelectedExistingIncident.ErroneousResult.TempResult, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+        <StackPanel Margin="0,0,8,0"><TextBlock Text="Khoảng chấp nhận" Foreground="#64748B" FontSize="11"/><TextBlock Text="{Binding SelectedExistingIncidentRange, Mode=OneWay}" ToolTip="{Binding SelectedExistingIncidentRange, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+        <StackPanel Margin="0,0,0,3"><TextBlock Text="Westgard" Foreground="#64748B" FontSize="11"/><TextBlock Text="{Binding SelectedExistingIncident.WestgardDescription, Mode=OneWay}" ToolTip="{Binding SelectedExistingIncident.WestgardDescription, Mode=OneWay}" Foreground="#9A3412" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel>
+       </UniformGrid>
       </StackPanel>
      </Border>
-     <Border Grid.Column="2" Style="{StaticResource QC.Card}" Padding="12" Margin="0,0,0,10">
+     <Border Grid.Column="2" Style="{StaticResource QC.Card}" Padding="9" Margin="0,0,0,6">
       <StackPanel>
-       <TextBlock Style="{StaticResource SectionHeading}" Text="02 · Kết quả QC sau khắc phục"/>
-       <TextBlock Style="{StaticResource FieldLabel}" Text="Chọn kết quả QC"/>
-       <ComboBox ItemsSource="{Binding ResolvingResults}" SelectedItem="{Binding SelectedResolvingResult}" 
+       <TextBlock Style="{StaticResource SectionHeading}" Text="02 · Kết quả QC sau khắc phục" Margin="0,0,0,5"/>
+       <ComboBox ItemsSource="{Binding ResolvingResults}" SelectedItem="{Binding SelectedResolvingResult}" MinHeight="28" Padding="4,2" 
                                                   >
                                             <ComboBox.ItemTemplate>
                                                 <DataTemplate>
@@ -78,10 +73,11 @@
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>
                                         </ComboBox>
-       <TextBlock Text="{Binding CorrectiveResultStatus}"
+       <DockPanel Margin="0,4,0,0" LastChildFill="True">
+       <TextBlock DockPanel.Dock="Right" Text="{Binding CorrectiveResultStatus}"
                                                FontWeight="SemiBold" 
                                                HorizontalAlignment="Right"
-                                               Margin="2,4,0,6">
+                                               Margin="6,0,0,0">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="Gray"/>
@@ -97,7 +93,8 @@
                                         </TextBlock.Style>
                                     </TextBlock>
        <CheckBox IsChecked="{Binding MarkResolved}" Content="Xác nhận QC sau khắc phục đạt" IsEnabled="{Binding IsCorrectiveResultInRange, FallbackValue=False, TargetNullValue=False}" />
-       <TextBlock Text="Xác nhận đạt chỉ ghi nhận kết quả xử lý, không đóng hồ sơ lỗi." Foreground="#64748B" TextWrapping="Wrap" Margin="0,6,0,0"/>
+       </DockPanel>
+       <TextBlock Text="QC đạt không đồng nghĩa với đóng hồ sơ lỗi." Foreground="#64748B" TextWrapping="Wrap" Margin="0,3,0,0"/>
       </StackPanel>
      </Border>
     <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource QC.Card}" Padding="14" VerticalAlignment="Top">
@@ -163,7 +160,7 @@
     </Border>
    </Grid>
   </ScrollViewer>
-  <Border Grid.Row="2" Style="{StaticResource QC.Card}" Padding="12,10" Margin="0,10,0,0">
+  <Border Grid.Row="2" Style="{StaticResource QC.Card}" Padding="10,6" Margin="0,6,0,0">
    <DockPanel LastChildFill="True">
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
      <Button Style="{StaticResource QC.ActionButton}" Command="{Binding CancelCommand}" MinWidth="86" Margin="0,0,8,0" Content="Hủy"/>
