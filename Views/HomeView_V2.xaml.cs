@@ -29,54 +29,32 @@ namespace QC_Management.Views
         {
             UpdateChartHeights();
         }
+        private bool _layoutPending;
+        private void ChartArea_SizeChanged(object sender, SizeChangedEventArgs e) => QueueChartLayout();
+        private void ChartVisibility_Changed(object sender, DependencyPropertyChangedEventArgs e) => QueueChartLayout();
+        private void QueueChartLayout()
+        {
+            if (_layoutPending || !IsLoaded) return;
+            _layoutPending = true;
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+            {
+                _layoutPending = false;
+                UpdateChartHeights();
+            }));
+        }
         private void UpdateChartHeights()
         {
-            try
-            {
-                // Đo chiều cao thực tế của vùng chứa chart
-                double available = ChartAreaGrid.ActualHeight;
-
-                if (available <= 0)
-                    return;
-
-                // Overhead mỗi chart row (tính từ trong ra ngoài):
-                //   - Card outer Margin top+bottom : 5 + 5  = 10 px  (Margin="5")
-                //   - Card border/padding          : ~2 px
-                //   - ScrollViewer horizontal bar  : ~18 px (luôn hiển thị khi nội dung rộng)
-                //   ─────────────────────────────────────────
-                //   Tổng overhead mỗi chart        : ~30 px
-                const double overheadPerChart = 30;
-
-                // Chia đều cho 3 chart, trừ overhead
-                double perChart = Math.Floor((available / 3.0) - overheadPerChart);
-
-                // Giới hạn min/max hợp lý
-                double min = 140;
-                double max = 1200;
-                double final = Math.Max(min, Math.Min(max, perChart));
-
-                // Ghi vào ViewModel nếu có property ChartHeight
-                if (DataContext != null)
-                {
-                    var vm = DataContext;
-                    var prop = vm.GetType().GetProperty("ChartHeight");
-                    if (prop != null && prop.CanWrite)
-                    {
-                        prop.SetValue(vm, final);
-                        return;
-                    }
-                }
-
-                // Fallback: set trực tiếp lên Grid của từng chart
-                Chart1Grid.Height = final + overheadPerChart;
-                Chart2Grid.Height = final + overheadPerChart;
-                Chart3Grid.Height = final + overheadPerChart;
-                Chart4Grid.Height = final + overheadPerChart;
-            }
-            catch
-            {
-                // Bỏ qua lỗi layout tạm thời khi control chưa render xong
-            }
+            if (ChartAreaGrid == null || Chart1Grid == null || Chart2Grid == null ||
+                Chart3Grid == null || Chart4Grid == null || DataContext is not HomeViewModel_V2 vm)
+                return;
+            double available = ChartAreaGrid.ActualHeight;
+            if (available <= 0) return;
+            int count = 0;
+            foreach (var grid in new[] { Chart1Grid, Chart2Grid, Chart3Grid, Chart4Grid })
+                if (grid.Visibility == Visibility.Visible) count++;
+            if (count == 0) return;
+            double height = Math.Max(140, Math.Min(1200, Math.Floor(available / count - 30)));
+            if (Math.Abs(vm.ChartHeight - height) >= 1) vm.ChartHeight = height;
         }
         //private void HomeView_SizeChanged(object sender, System.Windows.SizeChangedEventArgs e)
         //{
