@@ -19,7 +19,7 @@
     <UserControl.Resources>
         <SolidColorBrush x:Key="RowEvenBrush" Color="#FFF7F7F8"/>
         <SolidColorBrush x:Key="RowOddBrush" Color="White"/>
-        <Style x:Key="EditToggleButtonStyle" TargetType="Button" BasedOn="{StaticResource QC.Button}">
+        <Style x:Key="EditToggleButtonStyle" TargetType="Button" BasedOn="{StaticResource QC.ActionButton}">
             <Setter Property="IsEnabled" Value="True"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsEditing}" Value="True">
@@ -47,12 +47,12 @@
         <Border Grid.Row="0" Style="{StaticResource QC.Card}" Padding="12,9" Margin="0,0,0,8">
 <StackPanel><TextBlock Text="Xem kết quả nội kiểm và hiệu chuẩn" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/>
 <WrapPanel Margin="0,8,0,0">
-<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="In báo cáo" Command="{Binding PrintCommand}" Margin="0,0,6,0"/>
-<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Thêm" Command="{Binding AddCommand}" Margin="0,0,6,0"/>
-<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource EditToggleButtonStyle}" Content="Sửa" Command="{Binding EnableEditCommand}" Margin="0,0,6,0"/>
-<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Cập nhật" Command="{Binding EditCommand}" IsEnabled="{Binding IsEditing}" Margin="0,0,6,0"/>
-<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Hủy" Command="{Binding CancelEditCommand}" IsEnabled="{Binding IsEditing}" Margin="0,0,6,0"/>
-<Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Xóa" Command="{Binding DeleteCommand}" Background="#B91C1C"/>
+<Button ToolTip="In báo cáo" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding PrintCommand}" Margin="0,0,6,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Printer" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="In báo cáo" VerticalAlignment="Center"/></StackPanel></Button>
+<Button ToolTip="Thêm" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding AddCommand}" Margin="0,0,6,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Thêm" VerticalAlignment="Center"/></StackPanel></Button>
+<Button ToolTip="Sửa" Width="112" Style="{StaticResource EditToggleButtonStyle}" Command="{Binding EnableEditCommand}" Margin="0,0,6,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Sửa" VerticalAlignment="Center"/></StackPanel></Button>
+<Button ToolTip="Cập nhật" Foreground="#166534" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding EditCommand}" IsEnabled="{Binding IsEditing}" Margin="0,0,6,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ContentSave" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Cập nhật" VerticalAlignment="Center"/></StackPanel></Button>
+<Button ToolTip="Hủy" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding CancelEditCommand}" IsEnabled="{Binding IsEditing}" Margin="0,0,6,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Close" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Hủy" VerticalAlignment="Center"/></StackPanel></Button>
+<Button ToolTip="Xóa" Foreground="#B91C1C" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding DeleteCommand}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Xóa" VerticalAlignment="Center"/></StackPanel></Button>
 <TextBlock VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="Chế độ xem"/><Setter Property="Foreground" Value="#64748B"/><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Text" Value="Đang chỉnh sửa"/><Setter Property="Foreground" Value="#B45309"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
 </WrapPanel></StackPanel></Border>
 
@@ -124,8 +124,8 @@
                           IsEditable="True" VerticalAlignment="Top"  
                           /></StackPanel>
 
-                <Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Lọc" Command="{Binding ViewCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"/>
-                <Button Width="108" Height="36" Padding="4,0" Style="{StaticResource QC.Button}" Content="Bỏ lọc" Command="{Binding LoadedCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"/>
+                <Button ToolTip="Lọc" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding ViewCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Filter" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Lọc" VerticalAlignment="Center"/></StackPanel></Button>
+                <Button ToolTip="Bỏ lọc" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding LoadedCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FilterRemove" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Bỏ lọc" VerticalAlignment="Center"/></StackPanel></Button>
             </WrapPanel>
         </Border>
 
