@@ -25,6 +25,10 @@ namespace QC_Management.Models
         public int? ResolvingResultId { get; set; }
         public Result? ResolvingResult { get; set; }
 
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        public string ResolvingResultDisplay => ResolvingResult?.Result1?.ToString("0.###")
+            ?? (string.IsNullOrWhiteSpace(ResolvingResult?.TempResult) ? "Chưa có kết quả" : ResolvingResult.TempResult);
+
         public string? ActionDescription { get; set; }
         public string? ActionOwner { get; set; }
         public DateTime? ActionCompletedAt { get; set; }
