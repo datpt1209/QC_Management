@@ -896,7 +896,7 @@
                     </Style>
                   </TextRun>
                   <TextRun>
-                    <Value>=Fields!Outcome.Value</Value>
+                    <Value>=Fields!Outcome.Value &amp; vbCrLf &amp; "Trạng thái: " &amp; Fields!ApprovalStatus.Value &amp; IIf(Len(Fields!EffectivenessEvidence.Value) &gt; 0, vbCrLf &amp; "Bằng chứng: " &amp; Fields!EffectivenessEvidence.Value, "") &amp; IIf(Len(Fields!ReviewComment.Value) &gt; 0, vbCrLf &amp; "Nhận xét: " &amp; Fields!ReviewComment.Value, "")</Value>
                     <Style>
                       <FontFamily>times New Roman</FontFamily>
                       <FontSize>12pt</FontSize>
@@ -978,7 +978,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value>Người xem xét</Value>
+                <Value>="Người phê duyệt" &amp; vbCrLf &amp; First(Fields!ApprovedBy.Value, "DataSet1")</Value>
                 <Style>
                   <FontFamily>times New Roman</FontFamily>
                   <FontSize>12pt</FontSize>
@@ -1013,7 +1013,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value>Ngày ...... / ........ / 20......</Value>
+                <Value>=First(Fields!ApprovedAtText.Value, "DataSet1")</Value>
                 <Style>
                   <FontStyle>Italic</FontStyle>
                   <FontFamily>times New Roman</FontFamily>
@@ -1049,7 +1049,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value>1. Mô tả nội dung</Value>
+                <Value>="1. Mô tả nội dung — Số phiếu: " &amp; First(Fields!ActionNumber.Value, "DataSet1")</Value>
                 <Style>
                   <FontFamily>times New Roman</FontFamily>
                   <FontSize>12pt</FontSize>
@@ -1361,7 +1361,12 @@
           <DataField>Unit</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
-      </Fields>
+      <Field Name="ActionNumber"><DataField>ActionNumber</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+<Field Name="ApprovalStatus"><DataField>ApprovalStatus</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+<Field Name="ApprovedBy"><DataField>ApprovedBy</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+<Field Name="ApprovedAtText"><DataField>ApprovedAtText</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+<Field Name="ReviewComment"><DataField>ReviewComment</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+<Field Name="EffectivenessEvidence"><DataField>EffectivenessEvidence</DataField><rd:TypeName>System.String</rd:TypeName></Field></Fields>
       <rd:DataSetInfo>
         <rd:DataSetName>dsResult</rd:DataSetName>
         <rd:SchemaPath>D:\project\QC_Managment\QC_Management\dsResult.xsd</rd:SchemaPath>
