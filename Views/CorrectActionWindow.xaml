@@ -2,7 +2,7 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
- Title="Phiếu khắc phục nội kiểm" Width="1080" Height="680" MinWidth="760" MinHeight="420"
+ Title="Phiếu khắc phục nội kiểm" Width="1180" Height="790" MinWidth="760" MinHeight="420"
  MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
  MaxWidth="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Width}"
  WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
@@ -24,6 +24,9 @@
    <Setter Property="Foreground" Value="{StaticResource QC.Navy}"/><Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="FontSize" Value="15"/><Setter Property="Margin" Value="0,0,0,12"/>
   </Style>
+  <Style x:Key="ChoiceButton" TargetType="Button" BasedOn="{StaticResource QC.ActionButton}">
+   <Setter Property="Height" Value="Auto"/><Setter Property="MinHeight" Value="28"/><Setter Property="Padding" Value="7,4"/><Setter Property="Margin" Value="0,0,4,4"/><Setter Property="FontSize" Value="12"/>
+  </Style>
  </Window.Resources>
  <Grid Margin="14">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -35,8 +38,8 @@
   </Border>
   <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <Grid Margin="0,0,4,0">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="42*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="58*"/></Grid.ColumnDefinitions>
-    <StackPanel>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="55*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="45*"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource QC.Card}" Padding="12" Margin="0,0,0,10">
       <StackPanel>
        <TextBlock Style="{StaticResource SectionHeading}" Text="01 · Thông tin sự cố"/>
@@ -56,7 +59,7 @@
        <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Mô tả lỗi Westgard"/><TextBox IsReadOnly="True" Background="#FFF7ED" Foreground="#9A3412" Text="{Binding SelectedExistingIncident.WestgardDescription, Mode=OneWay}" TextWrapping="Wrap" MinHeight="44" MaxHeight="90" VerticalScrollBarVisibility="Auto"/></StackPanel>
       </StackPanel>
      </Border>
-     <Border Style="{StaticResource QC.Card}" Padding="12">
+     <Border Grid.Column="2" Style="{StaticResource QC.Card}" Padding="12" Margin="0,0,0,10">
       <StackPanel>
        <TextBlock Style="{StaticResource SectionHeading}" Text="02 · Kết quả QC sau khắc phục"/>
        <TextBlock Style="{StaticResource FieldLabel}" Text="Chọn kết quả QC"/>
@@ -97,24 +100,61 @@
        <TextBlock Text="Xác nhận đạt chỉ ghi nhận kết quả xử lý, không đóng hồ sơ lỗi." Foreground="#64748B" TextWrapping="Wrap" Margin="0,6,0,0"/>
       </StackPanel>
      </Border>
-    </StackPanel>
-    <Border Grid.Column="2" Style="{StaticResource QC.Card}" Padding="14" VerticalAlignment="Top">
+    <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource QC.Card}" Padding="14" VerticalAlignment="Top">
      <StackPanel>
       <TextBlock Style="{StaticResource SectionHeading}" Text="03 · Nguyên nhân và biện pháp xử lý"/>
-      <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
-       <StackPanel><StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Nhóm nguyên nhân"/><ComboBox ItemsSource="{Binding CauseCategoryOptions}" SelectedItem="{Binding SelectedCauseCategory}"/></StackPanel></StackPanel>
-       <StackPanel Grid.Column="2"><StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Nguyên nhân chi tiết"/><ComboBox ItemsSource="{Binding CauseDetailOptions}" SelectedItem="{Binding SelectedCauseDetail}"/></StackPanel></StackPanel>
-      </Grid>
-      <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Ghi chú nguyên nhân"/><TextBox Text="{Binding ErrorReason, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="72" VerticalContentAlignment="Top"/></StackPanel>
-      <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Margin="0,4,0,12"/>
-      <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <TextBlock Text="Bấm các lựa chọn để tự điền nội dung. Có thể chọn nhiều mục hoặc chỉnh sửa nội dung bên dưới." Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
        <StackPanel>
-        <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Hành động khắc phục"/><ComboBox ItemsSource="{Binding CorrectiveActionOptions}" SelectedItem="{Binding SelectedAction}"/></StackPanel>
-        <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Nội dung khắc phục"/><TextBox Text="{Binding CorrectiveAction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="72" VerticalContentAlignment="Top"/></StackPanel>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Nhóm nguyên nhân"/>
+        <ListBox ItemsSource="{Binding CauseCategoryOptions}" SelectedItem="{Binding SelectedCauseCategory, Mode=TwoWay}" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,6">
+         <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+         <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+          <Setter Property="Margin" Value="0,0,4,4"/><Setter Property="Padding" Value="7,5"/><Setter Property="Foreground" Value="#334155"/>
+          <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+           <Border x:Name="Chip" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="5" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+           <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Chip" Property="Background" Value="#DBEAFE"/><Setter TargetName="Chip" Property="BorderBrush" Value="#2563EB"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="#2563EB"/></Trigger></ControlTemplate.Triggers>
+          </ControlTemplate></Setter.Value></Setter>
+         </Style></ListBox.ItemContainerStyle>
+        </ListBox>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Nguyên nhân chi tiết"/>
+        <ItemsControl ItemsSource="{Binding CauseDetailOptions}" Margin="0,0,0,6">
+ <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+ <ItemsControl.ItemTemplate><DataTemplate>
+  <Button Style="{StaticResource ChoiceButton}" Tag="Cause" Click="QuickChoice_Click" ToolTip="{Binding}">
+   <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="230"/>
+  </Button>
+ </DataTemplate></ItemsControl.ItemTemplate>
+</ItemsControl>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Nội dung nguyên nhân"/>
+        <TextBox Text="{Binding ErrorReason, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="78" VerticalContentAlignment="Top"/>
        </StackPanel>
        <StackPanel Grid.Column="2">
-        <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Hành động phòng ngừa"/><ComboBox ItemsSource="{Binding ActionOptions}" SelectedItem="{Binding SelectedPreventiveAction}"/></StackPanel>
-        <StackPanel Margin="0,0,0,8"><TextBlock Style="{StaticResource FieldLabel}" Text="Nội dung phòng ngừa"/><TextBox Text="{Binding PreventiveAction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="72" VerticalContentAlignment="Top"/></StackPanel>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Hành động khắc phục"/>
+        <ItemsControl ItemsSource="{Binding CorrectiveActionOptions}" Margin="0,0,0,6">
+ <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+ <ItemsControl.ItemTemplate><DataTemplate>
+  <Button Style="{StaticResource ChoiceButton}" Tag="Corrective" Click="QuickChoice_Click" ToolTip="{Binding}">
+   <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="230"/>
+  </Button>
+ </DataTemplate></ItemsControl.ItemTemplate>
+</ItemsControl>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Nội dung khắc phục"/>
+        <TextBox Text="{Binding CorrectiveAction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="78" VerticalContentAlignment="Top"/>
+       </StackPanel>
+       <StackPanel Grid.Column="4">
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Hành động phòng ngừa"/>
+        <ItemsControl ItemsSource="{Binding ActionOptions}" Margin="0,0,0,6">
+ <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+ <ItemsControl.ItemTemplate><DataTemplate>
+  <Button Style="{StaticResource ChoiceButton}" Tag="Preventive" Click="QuickChoice_Click" ToolTip="{Binding}">
+   <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="230"/>
+  </Button>
+ </DataTemplate></ItemsControl.ItemTemplate>
+</ItemsControl>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Nội dung phòng ngừa"/>
+        <TextBox Text="{Binding PreventiveAction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="78" VerticalContentAlignment="Top"/>
        </StackPanel>
       </Grid>
      </StackPanel>
