@@ -7,7 +7,7 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:conv="clr-namespace:QC_Management.Converters"
-             DataContext="{StaticResource IncidentManagementVM}"
+             Background="{StaticResource QC.Canvas}" FontFamily="Segoe UI" FontSize="12" DataContext="{StaticResource IncidentManagementVM}"
              d:DesignHeight="600" d:DesignWidth="1200">
     <UserControl.Resources>
        <conv:CorrectiveActionsToSummaryConverter x:Key="ActionsSummaryConverter"/>
@@ -58,7 +58,7 @@
         </i:EventTrigger>
     </i:Interaction.Triggers>
 
-    <Grid >
+    <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>  <!-- Header -->
             <RowDefinition Height="Auto"/>  <!-- Filters -->
@@ -66,101 +66,19 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" MinHeight="44" CornerRadius="8" Background="#FF1F2937" Padding="6" Margin="4">
-            <DockPanel>
-                <TextBlock Text="Quản lý lỗi" Foreground="White" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right" >
-                    <!-- Status badges must be ContentControl because StatusBadge targets ContentControl -->
-                    <ContentControl Style="{StaticResource StatusBadge}" Content="{Binding SelectedInternalError.Status}" Margin="5,0,5,0"/>
-                    <Button Margin="5,0,5,0" Content="Tải lại" Width="90" Command="{Binding ReloadInternalErrorsCommand}" Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"/>
-                    <Button Margin="5,0,5,0" Content="Sửa" Width="90" Command="{Binding EditInternalErrorCommand}"
-                            Visibility="{Binding IsManagement, Converter={StaticResource BoolToVis}}" />
-                    <!-- Delete button added -->
-                    <Button Margin="5,0,5,0" Content="Xóa" Width="90" Command="{Binding DeleteInternalErrorCommand}" Background="#D32F2F" Foreground="White"
-                            Visibility="{Binding IsManagement, Converter={StaticResource BoolToVis}}" />
-                    <Button Margin="5,0,5,0" Content="Thêm" Width="110" Command="{Binding AddInternalErrorCommand}"
-                            Background="#6B46C1" Foreground="White" FontWeight="SemiBold"
-                            Visibility="{Binding IsManagement, Converter={StaticResource BoolToVis}}" />
-                    <Button Margin="5,0,5,0" Content="In" Width="90" Command="{Binding PrintInternalErrorsCommand}" />
-                </StackPanel>
-            </DockPanel>
-        </Border>
+        <Border Grid.Row="0" Style="{StaticResource QC.Card}" Padding="10,8" Margin="0,0,0,8"><StackPanel><TextBlock Text="Quản lý lỗi nội kiểm" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/><WrapPanel Margin="0,8,0,0"><Button Style="{StaticResource QC.ActionButton}" Width="105" Margin="3,0" Command="{Binding ReloadInternalErrorsCommand}" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Tải lại" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Width="105" Margin="3,0" Command="{Binding AddInternalErrorCommand}" Visibility="{Binding IsManagement, Converter={StaticResource BoolToVis}}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Thêm" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Width="105" Margin="3,0" Command="{Binding EditInternalErrorCommand}" Visibility="{Binding IsManagement, Converter={StaticResource BoolToVis}}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Sửa" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Width="105" Margin="3,0" Command="{Binding DeleteInternalErrorCommand}" Visibility="{Binding IsManagement, Converter={StaticResource BoolToVis}}" Foreground="#B91C1C"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Xóa" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Width="105" Margin="3,0" Command="{Binding PrintInternalErrorsCommand}" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Printer" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="In báo cáo" VerticalAlignment="Center"/></StackPanel></Button><ContentControl Style="{StaticResource StatusBadge}" Content="{Binding SelectedInternalError.Status}" Margin="10,0,0,0"/></WrapPanel></StackPanel></Border>
 
         <!-- Filters -->
-        <Border Grid.Row="1" CornerRadius="8" Background="#FFFFFFFF" Padding="6" Margin="4" BorderBrush="#FFDDE6F2" BorderThickness="1" >
-            <WrapPanel>
+        <Border Grid.Row="1" Style="{StaticResource QC.Card}" Padding="10,8" Margin="0,0,0,8"><WrapPanel>
+<StackPanel Width="220" Margin="0,0,10,4"><TextBlock Text="Thiết bị" Foreground="#475569" FontWeight="SemiBold" Margin="0,0,0,4"/><ComboBox MinHeight="40" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name" Style="{StaticResource MaterialDesignOutlinedComboBox}"/></StackPanel>
+<StackPanel Width="160" Margin="0,0,10,4"><TextBlock Text="Từ ngày" Foreground="#475569" FontWeight="SemiBold" Margin="0,0,0,4"/><DatePicker MinHeight="40" SelectedDate="{Binding SelectedStartDate}" Style="{StaticResource MaterialDesignOutlinedDatePicker}"/></StackPanel>
+<StackPanel Width="160" Margin="0,0,10,4"><TextBlock Text="Đến ngày" Foreground="#475569" FontWeight="SemiBold" Margin="0,0,0,4"/><DatePicker MinHeight="40" SelectedDate="{Binding SelectedEndDate}" Style="{StaticResource MaterialDesignOutlinedDatePicker}"/></StackPanel>
+<StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,4"><Button Style="{StaticResource QC.ActionButton}" Width="105" Margin="3,0" Command="{Binding FilterInternalErrorsCommand}" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Filter" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Lọc" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Width="105" Margin="3,0" Command="{Binding ClearFiltersCommand}" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FilterRemove" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Bỏ lọc" VerticalAlignment="Center"/></StackPanel></Button>
+<Button Width="120" Margin="3,0" Command="{Binding OpenCorrectiveActionCommand}" Foreground="#166534"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource QC.ActionButton}"><Setter Property="IsEnabled" Value="False"/><Style.Triggers><DataTrigger Binding="{Binding SelectedInternalError.IsResolved}" Value="False"><Setter Property="IsEnabled" Value="True"/></DataTrigger></Style.Triggers></Style></Button.Style><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Khắc phục"/></StackPanel></Button></StackPanel></WrapPanel></Border>
+<!-- Data grid in card -->
+        <Border Grid.Row="2" Style="{StaticResource QC.Card}" Padding="0">
 
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" >
-                    <TextBlock Text="Thiết bị:" VerticalAlignment="Center" Margin="3"/>
-                    <ComboBox Width="155" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name"/>
-                </StackPanel>
-
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" >
-                    <TextBlock Text="Từ ngày" VerticalAlignment="Center" Margin="3"/>
-                    <DatePicker SelectedDate="{Binding SelectedStartDate}" Width="125"/>
-                </StackPanel>
-
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" >
-                    <TextBlock Text="Đến ngày" VerticalAlignment="Center" Margin="3"/>
-                    <DatePicker SelectedDate="{Binding SelectedEndDate}" Width="125"/>
-                </StackPanel>
-
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" >
-                    <Button Margin="3" Content="Lọc" Width="70" Background="#1976D2" Foreground="White" Command="{Binding FilterInternalErrorsCommand}" />
-                    <Button Margin="3" Content="Bỏ lọc" Width="70" Background="#D32F2F" Foreground="White" Command="{Binding ClearFiltersCommand}" />
-                </StackPanel>
-
-                <!-- corrective action button moved to filters area for visibility -->
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
-                    <Button Margin="3" Content="Khắc phục" Width="100" Command="{Binding OpenCorrectiveActionCommand}">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Background" Value="#FFEFEFEF"/>
-                                <Setter Property="Foreground" Value="Black"/>
-                                <Setter Property="FontWeight" Value="Normal"/>
-                                <Setter Property="Opacity" Value="0.9"/>
-                                <Setter Property="BorderBrush" Value="#FFBDBDBD"/>
-                                <Setter Property="BorderThickness" Value="1"/>
-                                <Setter Property="Padding" Value="8,4"/>
-                                <!-- More rounded corner template (increased CornerRadius) -->
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}"
-                                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                                    CornerRadius="20"
-                                                    Padding="{TemplateBinding Padding}">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                                <Setter Property="IsEnabled" Value="False"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding SelectedInternalError.IsResolved}" Value="False">
-                                        <Setter Property="Background" Value="Gold"/>
-                                        <Setter Property="Foreground" Value="Black"/>
-                                        <Setter Property="FontWeight" Value="SemiBold"/>
-                                        <Setter Property="Opacity" Value="1"/>
-                                        <Setter Property="IsEnabled" Value="True"/>
-                                        <Setter Property="BorderBrush" Value="#FFB8860B"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                </StackPanel>
-            </WrapPanel>
-        </Border>
-
-        <!-- Data grid in card -->
-        <Border Grid.Row="2" CornerRadius="12" Margin="5" Background="#FFF" Padding="3" BorderBrush="#FFE0E6EE" BorderThickness="1" >
-            <Border.Effect>
-                <DropShadowEffect ShadowDepth="4" Opacity="0.25" BlurRadius="10"/>
-            </Border.Effect>
-
-            <DataGrid ItemsSource="{Binding InternalErrors}"
+            <DataGrid ColumnHeaderHeight="36" MinRowHeight="40" FontSize="12" BorderThickness="0" ItemsSource="{Binding InternalErrors}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       SelectedItem="{Binding SelectedInternalError}"
@@ -172,7 +90,7 @@
                       VirtualizingPanel.VirtualizationMode="Recycling"
                       VirtualizingPanel.IsContainerVirtualizable="True"
                       AlternationCount="2"
-                      GridLinesVisibility="None"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
                       HeadersVisibility="Column"
                       CanUserResizeRows="False"
                       CanUserResizeColumns="True"
@@ -181,26 +99,26 @@
                       AlternatingRowBackground="{StaticResource RowEvenBrush}"
                       LoadingRow="DataGrid_LoadingRow"
                       UnloadingRow="DataGrid_UnloadingRow">
-                <DataGrid.Resources>
+                <DataGrid.Resources><SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#CFE3FF"/><SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#CFE3FF"/><SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#123B70"/><SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#123B70"/>
                     <Style TargetType="DataGridColumnHeader">
                         <Setter Property="Background" Value="#FFF3F6F9"/>
                         <Setter Property="FontWeight" Value="SemiBold"/>
-                        <Setter Property="Padding" Value="8"/>
+                        <Setter Property="Padding" Value="3"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/></DataTemplate></Setter.Value></Setter>
                     </Style>
                 </DataGrid.Resources>
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="STT" Binding="{Binding RowNumber}" Width="60">
+                    <DataGridTextColumn Header="STT" Binding="{Binding RowNumber}" Width="0.45*">
                     
                     </DataGridTextColumn>
 
-                    <DataGridTextColumn Header="CreatedAt" Binding="{Binding CreatedAt, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="150"/>
-                    <DataGridTextColumn Header="CreatedBy" Binding="{Binding CreatedBy}" Width="150"/>
-                    <DataGridTextColumn Header="Test" Binding="{Binding Test.Name}" Width="*"/>
-                    <DataGridTextColumn Header="Device" Binding="{Binding Device.Name}" Width="*"/>
+                    <DataGridTextColumn Header="Ngày ghi nhận" Binding="{Binding CreatedAt, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="1.45*"/>
+                    <DataGridTextColumn Header="Người ghi nhận" Binding="{Binding CreatedBy}" Width="1.2*"/>
+                    <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Test.Name}" Width="1*"/>
+                    <DataGridTextColumn Header="Thiết bị" Binding="{Binding Device.Name}" Width="1*"/>
                     <!-- Added Level column (shows ErroneousResult's level name when available) -->
-                    <DataGridTextColumn Header="Level" Binding="{Binding ErroneousResult.IdLevelNavigation.Name}" Width="150"/>
-                    <DataGridTextColumn Header="Westgard" Binding="{Binding WestgardDescription}" Width="2*" >
+                    <DataGridTextColumn Header="Level" Binding="{Binding ErroneousResult.IdLevelNavigation.Name}" Width="0.7*"/>
+                    <DataGridTextColumn Header="Westgard" Binding="{Binding WestgardDescription}" Width="1.5*" >
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="TextWrapping" Value="Wrap"/>
@@ -208,7 +126,7 @@
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
 
-                    <DataGridTextColumn Header="Cause" Binding="{Binding Cause}" Width="2*">
+                    <DataGridTextColumn Header="Nguyên nhân" Binding="{Binding Cause}" Width="1.7*">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="TextWrapping" Value="Wrap"/>
@@ -216,7 +134,7 @@
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
 
-                    <DataGridTextColumn Header="Hành động (tóm tắt)" Binding="{Binding CorrectiveActions, Converter={StaticResource ActionsSummaryConverter}}" Width="2*">
+                    <DataGridTextColumn Header="Khắc phục" Binding="{Binding CorrectiveActions, Converter={StaticResource ActionsSummaryConverter}}" Width="1.8*">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="TextWrapping" Value="Wrap"/>
@@ -225,7 +143,7 @@
                     </DataGridTextColumn>
 
                     <!-- Status badge -->
-                    <DataGridTemplateColumn Header="Status" Width="110">
+                    <DataGridTemplateColumn Header="Trạng thái" Width="1.15*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <ContentControl Style="{StaticResource StatusBadge}" Content="{Binding Status}" />
@@ -239,7 +157,7 @@
                 <DataGrid.RowDetailsTemplate>
                     <DataTemplate>
                         <!-- darker background for corrective action list -->
-                        <Border Background="#FFEBF6FF" CornerRadius="6" Padding="10" Margin="6">
+                        <Border Background="#EFF6FF" CornerRadius="6" Padding="10" Margin="6">
                             <StackPanel>
                                 <DockPanel>
                                     <TextBlock Text="Danh sách hành động khắc phục" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="#FF1F4E79" DockPanel.Dock="Left"/>
@@ -251,11 +169,11 @@
                                         <DataTemplate>
                                             <Grid Margin="0,6">
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="150"/>
-                                                    <ColumnDefinition Width="120"/>
+                                                    <ColumnDefinition Width="1.4*"/>
+                                                    <ColumnDefinition Width="1.2*"/>
                                                     <ColumnDefinition Width="3*"/>
                                                     <ColumnDefinition Width="2*"/>
-                                                    <ColumnDefinition Width="120"/>
+                                                    <ColumnDefinition Width="1.1*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <!-- column for Print icon -->
                                                     <ColumnDefinition Width="Auto"/>
@@ -270,48 +188,45 @@
                                                 <TextBlock Grid.Column="4" Text="{Binding Outcome}"/>
                                                 <!-- Print icon button (uses MaterialDesign PackIcon) -->
                                                 <Button Grid.Column="5"
-                                                        Style="{StaticResource MaterialDesignToolButton}"
+                                                        Style="{StaticResource QC.ActionButton}"
                                                         MinWidth="0"
-                                                        Width="34" Height="28"
-                                                        Padding="6"
+                                                        Width="30" Height="30"
+                                                        Padding="3"
                                                         Margin="6,0,0,0"
-                                                        Background="Transparent"
-                                                        BorderThickness="0"
+                                                        
                                                         Command="{Binding DataContext.PrintCorrectiveActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
                                                         ToolTip="In phiếu"
                                                         VerticalAlignment="Center" HorizontalAlignment="Right">
-                                                    <materialDesign:PackIcon Kind="Printer" Width="18" Height="18" Foreground="#6B46C1" />
+                                                    <materialDesign:PackIcon Kind="Printer" Width="15" Height="15" Foreground="#6B46C1" />
                                                 </Button>
                                                 <!-- Edit icon button (opens CorrectActionWindow for this corrective action) -->
                                                 <Button Grid.Column="6"
-                                                        Style="{StaticResource MaterialDesignToolButton}"
+                                                        Style="{StaticResource QC.ActionButton}"
                                                         MinWidth="0"
-                                                        Width="34" Height="28"
-                                                        Padding="6"
+                                                        Width="30" Height="30"
+                                                        Padding="3"
                                                         Margin="6,0,0,0"
-                                                        Background="Transparent"
-                                                        BorderThickness="0"
+                                                        
                                                         Command="{Binding DataContext.EditCorrectiveActionItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
                                                         ToolTip="Sửa phiếu"
                                                         VerticalAlignment="Center" HorizontalAlignment="Right">
-                                                    <materialDesign:PackIcon Kind="Pencil" Width="18" Height="18" Foreground="#1976D2" />
+                                                    <materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" Foreground="#1976D2" />
                                                 </Button>
                                                 <!-- Delete icon button (per-row) -->
                                                 <Button Grid.Column="7"
-                                                        Style="{StaticResource MaterialDesignToolButton}"
+                                                        Style="{StaticResource QC.ActionButton}"
                                                         MinWidth="0"
-                                                        Width="34" Height="28"
-                                                        Padding="6"
+                                                        Width="30" Height="30"
+                                                        Padding="3"
                                                         Margin="6,0,0,0"
-                                                        Background="Transparent"
-                                                        BorderThickness="0"
+                                                        
                                                         Command="{Binding DataContext.DeleteCorrectiveActionItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
                                                         ToolTip="Xóa phiếu"
                                                         VerticalAlignment="Center" HorizontalAlignment="Right">
-                                                    <materialDesign:PackIcon Kind="Delete" Width="18" Height="18" Foreground="#D32F2F" />
+                                                    <materialDesign:PackIcon Kind="Delete" Width="15" Height="15" Foreground="#D32F2F" />
                                                 </Button>
                                             </Grid>
                                         </DataTemplate>
