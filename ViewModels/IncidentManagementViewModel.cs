@@ -496,12 +496,13 @@ namespace QC_Management.ViewModels
 
                 int internalErrorId = caEntity.InternalErrorId;
 
-                if (caEntity.InternalError?.IsResolved == true || await db.CorrectiveActions.AnyAsync(x => x.InternalErrorId == caEntity.InternalErrorId && x.ApprovalStatus == "Chờ phê duyệt") || (caEntity.ApprovalStatus != "Chưa gửi duyệt" && caEntity.ApprovalStatus != "Yêu cầu bổ sung"))
+                if (caEntity.ApprovalStatus != "Chưa gửi duyệt" && caEntity.ApprovalStatus != "Yêu cầu bổ sung")
                 {
                     MessageBox.Show("Không thể xóa phiếu đã gửi duyệt hoặc hoàn thành.");
                     return;
                 }
                 // Remove the corrective action
+                await using var transaction = await db.Database.BeginTransactionAsync();
                 db.CorrectiveActions.Remove(caEntity);
                 await db.SaveChangesAsync();
 
@@ -518,7 +519,7 @@ namespace QC_Management.ViewModels
                 if (ie != null)
                 {
                     ie.IsResolved = anyCompleted;
-                    ie.Status = anyCompleted ? "Hoàn thành" : remainingCAs.Any() ? "Đang xử lý" : "Đang chờ";
+                    ie.Status = anyCompleted ? "Hoàn thành" : remainingCAs.Any(x => x.ApprovalStatus == "Chờ phê duyệt") ? "Chờ phê duyệt" : remainingCAs.Any(x => x.ApprovalStatus == "Yêu cầu bổ sung") ? "Yêu cầu bổ sung" : remainingCAs.Any() ? "Đang xử lý" : "Đang chờ";
                     db.InternalErrors.Update(ie);
 
                     // Also update Erroneous Result.IsCorrected accordingly (if ErroneousResult exists)
@@ -527,7 +528,7 @@ namespace QC_Management.ViewModels
                         var res = await db.Results.FindAsync(ie.ErroneousResultId.Value);
                         if (res != null)
                         {
-                            res.IsCorrected = anyCompleted;
+                            res.IsCorrected = anyCompleted && !await db.InternalErrors.AnyAsync(x => x.ErroneousResultId == ie.ErroneousResultId && x.Id != ie.Id && !x.IsResolved);
                             db.Results.Update(res);
                         }
                     }
@@ -535,13 +536,14 @@ namespace QC_Management.ViewModels
                     await db.SaveChangesAsync();
                 }
 
+                await transaction.CommitAsync();
+
                 // Reload UI collections to ensure full synchronization
                 await LoadInternalErrorsAsync();
                 await LoadCorrectiveActionsAsync();
 
-                // Clear selection(s)
-                SelectedCorrectiveAction = null;
-                SelectedInternalError = null;
+                // Keep the affected error selected when it still matches the filter.
+                SelectedInternalError = InternalErrors.FirstOrDefault(x => x.Id == internalErrorId);
             }
             catch (Exception ex)
             {
