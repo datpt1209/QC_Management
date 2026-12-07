@@ -99,6 +99,22 @@ namespace QC_Management.Views
                 Canvas.SetLeft(dot, X(i) - size / 2); Canvas.SetTop(dot, Y(z) - size / 2); Plot.Children.Add(dot);
             }
         }
+        private void Report_Click(object sender, RoutedEventArgs e)
+        {
+            if (_vm == null || _vm.Busy || _vm.Total == 0)
+            {
+                MessageBox.Show("Hãy tải dữ liệu ngoại kiểm trước khi lập báo cáo.");
+                return;
+            }
+            try
+            {
+                Draw();
+                bool heat = HeatMode.IsChecked == true;
+                string mode = heat ? "Heatmap" : BiasMode.IsChecked == true ? "Bias (%)" : "Z-score";
+                ExternalDashboardReportWindow.Open(_vm, mode, heat ? (FrameworkElement)HeatGrid : Plot, PlotLegend.Text);
+            }
+            catch (Exception ex) { MessageBox.Show("Không thể lập báo cáo: " + ex.Message); }
+        }
         private void DrawHeatmap()
         {
             HeatGrid.Children.Clear();
