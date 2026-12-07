@@ -173,7 +173,7 @@ namespace QC_Management.ViewModels
             await LoadCorrectiveActionsAsync();
 
             // After loading corrective actions, synchronize any completed corrective actions to mark internal errors resolved.
-            await SyncResolvedInternalErrorsAsync();
+            // Completion is now controlled by approval.
         }
 
         private async Task LoadDevicesAsync()
@@ -293,6 +293,11 @@ namespace QC_Management.ViewModels
                     .Include(i => i.CorrectiveActions)
                     .FirstOrDefaultAsync(i => i.Id == id);
 
+                if (ie != null && (ie.IsResolved || ie.CorrectiveActions.Any(c => c.ApprovalStatus != "Chưa gửi duyệt" && c.ApprovalStatus != "Yêu cầu bổ sung")))
+                {
+                    MessageBox.Show("Không thể xóa hồ sơ đã gửi duyệt hoặc hoàn thành.");
+                    return;
+                }
                 if (ie == null)
                 {
                     MessageBox.Show("Internal error not found in database.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -384,9 +389,11 @@ namespace QC_Management.ViewModels
             try
             {
                 using var db = new QcManagmentContext();
-                db.CorrectiveActions.Remove(new CorrectiveAction { Id = SelectedCorrectiveAction.Id });
-                await db.SaveChangesAsync();
-                CorrectiveActions.Remove(SelectedCorrectiveAction);
+                var entity = await db.CorrectiveActions.FindAsync(SelectedCorrectiveAction.Id);
+                if (entity == null || entity.ApprovalStatus != "Chưa gửi duyệt") return;
+                await DeleteCorrectiveActionItemAsync(entity);
+                return;
+
             }
             catch (Exception ex)
             {
@@ -415,6 +422,11 @@ namespace QC_Management.ViewModels
 
                 int internalErrorId = caEntity.InternalErrorId;
 
+                if (caEntity.ApprovalStatus != "Chưa gửi duyệt" && caEntity.ApprovalStatus != "Yêu cầu bổ sung")
+                {
+                    MessageBox.Show("Không thể xóa phiếu đã gửi duyệt hoặc hoàn thành.");
+                    return;
+                }
                 // Remove the corrective action
                 db.CorrectiveActions.Remove(caEntity);
                 await db.SaveChangesAsync();
@@ -426,13 +438,13 @@ namespace QC_Management.ViewModels
                     .ToListAsync();
 
                 // Decide new InternalError state:
-                bool anyCompleted = remainingCAs.Any(x => x.ActionCompletedAt != null);
+                bool anyCompleted = remainingCAs.Any(x => x.ApprovalStatus == "Đã phê duyệt" || x.ApprovalStatus == "Hoàn thành theo quy trình cũ");
 
                 var ie = await db.InternalErrors.FindAsync(internalErrorId);
                 if (ie != null)
                 {
                     ie.IsResolved = anyCompleted;
-                    ie.Status = anyCompleted ? "Hoàn thành" : "Đang chờ";
+                    ie.Status = anyCompleted ? "Hoàn thành" : remainingCAs.Any() ? "Đang xử lý" : "Đang chờ";
                     db.InternalErrors.Update(ie);
 
                     // Also update Erroneous Result.IsCorrected accordingly (if ErroneousResult exists)
@@ -441,7 +453,7 @@ namespace QC_Management.ViewModels
                         var res = await db.Results.FindAsync(ie.ErroneousResultId.Value);
                         if (res != null)
                         {
-                            res.IsCorrected = anyCompleted ? (bool?)true : null;
+                            res.IsCorrected = anyCompleted;
                             db.Results.Update(res);
                         }
                     }
@@ -675,45 +687,6 @@ namespace QC_Management.ViewModels
 
         // New: set InternalError.IsResolved = true and Status = "Hoàn thành"
         // for internal errors that have at least one completed CorrectiveAction (ActionCompletedAt != null).
-        private async Task SyncResolvedInternalErrorsAsync()
-        {
-            try
-            {
-                using var db = new QcManagmentContext();
-
-                // Find internal error IDs referenced by corrective actions that have a completion timestamp.
-                // InternalErrorId is non-nullable int, so just select it when ActionCompletedAt is set.
-                var completedInternalErrorIds = await db.CorrectiveActions
-                    .AsNoTracking()
-                    .Where(c => c.ActionCompletedAt != null)
-                    .Select(c => c.InternalErrorId)
-                    .Distinct()
-                    .ToListAsync();
-
-                if (!completedInternalErrorIds.Any()) return;
-
-                // Load internal errors that are not yet marked resolved (IsResolved == false)
-                var toUpdate = await db.InternalErrors
-                    .Where(i => completedInternalErrorIds.Contains(i.Id) && !i.IsResolved)
-                    .ToListAsync();
-
-                if (!toUpdate.Any()) return;
-
-                foreach (var ie in toUpdate)
-                {
-                    ie.IsResolved = true;
-                    ie.Status = "Hoàn thành";
-                }
-
-                await db.SaveChangesAsync();
-            }
-            catch (Exception ex)
-            {
-                // non-fatal: log / notify
-                MessageBox.Show($"Sync resolved errors failed: {ex.Message}", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
-        }
-
         // New: open corrective action window for the selected internal error and refresh lists after save.
         private async Task OpenCorrectiveActionAsync()
         {
@@ -800,7 +773,7 @@ namespace QC_Management.ViewModels
                         if (success)
                         {
                             // First synchronize DB resolved flags based on corrective actions
-                            await SyncResolvedInternalErrorsAsync();
+                            // Completion is now controlled by approval.
 
                             // Then reload in UI thread
                             await LoadInternalErrorsAsync();
@@ -932,7 +905,7 @@ namespace QC_Management.ViewModels
                         // If corrective action saved, refresh lists to show updated state.
                         if (success)
                         {
-                            await SyncResolvedInternalErrorsAsync();
+                            // Completion is now controlled by approval.
                             await LoadInternalErrorsAsync();
                             await LoadCorrectiveActionsAsync();
                         }
