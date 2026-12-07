@@ -1287,7 +1287,7 @@ namespace QC_Management.ViewModels
 
                     // decide whether corrective action is considered completed:
                     // MarkResolved may be set by UI, or IsCorrectiveResultInRange may be true from evaluation.
-                    bool caCompleted = MarkResolved || (IsCorrectiveResultInRange == true);
+                    bool caCompleted = MarkResolved && IsCorrectiveResultInRange == true && SelectedResolvingResult != null;
 
                     if (_editingCorrectiveActionId.HasValue)
                     {
@@ -1315,7 +1315,7 @@ namespace QC_Management.ViewModels
 
                         // Only set ActionCompletedAt when corrective action is considered completed.
                         caEntity.ActionCompletedAt = caCompleted ? (SelectedResolvingResult?.DateRun ?? (DateTime?)DateTime.Now) : null;
-                        caEntity.Outcome = caCompleted ? "Hoàn thành" : "Chưa hoàn thành";
+                        caEntity.Outcome = caCompleted ? "Đạt" : "Chưa xác nhận đạt";
                         caEntity.PreventiveAction = !string.IsNullOrWhiteSpace(PreventiveAction) ? PreventiveAction : caEntity.PreventiveAction;
 
                         // Ensure CreatedAt reflects the internal error timestamp (per request)
@@ -1341,7 +1341,7 @@ namespace QC_Management.ViewModels
                             ActionOwner = SelectedResolvingResult?.IdUserNavigation?.DisplayName ?? Reporter,
                             // Only set ActionCompletedAt when corrective action is considered completed.
                             ActionCompletedAt = caCompleted ? (SelectedResolvingResult?.DateRun ?? (DateTime?)DateTime.Now) : null,
-                            Outcome = caCompleted ? "Hoàn thành" : "Chưa hoàn thành",
+                            Outcome = caCompleted ? "Đạt" : "Chưa xác nhận đạt",
                             // CreatedAt: use the internal error's CreatedAt so CA matches the error timestamp
                             CreatedAt = internalError.CreatedAt,
                             CreatedBy = UserManager.Instance?.CurrentUser?.DisplayName ?? Reporter,
@@ -1359,13 +1359,13 @@ namespace QC_Management.ViewModels
                         var erroneous = await db.Results.FirstOrDefaultAsync(r => r.Id == internalError.ErroneousResultId.Value);
                         if (erroneous != null)
                         {
-                            // Set to true when CA completed, otherwise keep flagged as not-corrected (false).
+                            // Keep QC unresolved until management approval.
                             erroneous.IsCorrected = false;
                             db.Results.Update(erroneous);
                         }
                     }
 
-                    // Reflect internal error resolved status based on whether CA was completed.
+                    // Saving a corrective action never closes an incident; approval is required.
                     internalError.IsResolved = false;
                     internalError.Status = "Đang xử lý";
                     db.InternalErrors.Update(internalError);
