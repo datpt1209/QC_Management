@@ -21,42 +21,56 @@ namespace QC_Management.ViewModels
         // New: resolving results (post-error results) to choose from
         public ObservableCollection<Result> ResolvingResults { get; } = new();
 
-        public ObservableCollection<string> ActionOptions { get; } = new()
-            {
-                "Rửa/ làm sạch",
-                "Đổi LOT",
-                "Hiệu chuẩn lại",
-                "Đào tạo nhân viên",
-                "Khác"
-            };
+        private static readonly string[] CorrectivePresets = { "Chuẩn bị lại mẫu QC", "Thay mẫu QC mới", "Thay thuốc thử", "Thực hiện lại hiệu chuẩn", "Thực hiện lại nội kiểm", "Vệ sinh thiết bị", "Bảo trì thiết bị", "Kiểm tra/thay thế linh kiện", "Điều chỉnh thông số thiết lập", "Cập nhật Mean/SD đã xác minh", "Khắc phục điều kiện môi trường", "Khác" };
+        private static readonly string[] PreventivePresets = { "Nhắc nhở tuân thủ quy trình", "Đào tạo lại nhân viên", "Tăng cường kiểm tra hạn sử dụng", "Kiểm soát điều kiện bảo quản", "Kiểm tra LOT trước khi sử dụng", "Kiểm soát thời hạn hiệu chuẩn", "Tăng cường vệ sinh và bảo trì", "Kiểm tra thông số thiết lập QC", "Tăng cường theo dõi môi trường", "Theo dõi xu hướng QC", "Rà soát/cập nhật quy trình", "Khác" };
 
-        public ObservableCollection<string> CorrectiveActionOptions { get; } = new ObservableCollection<string>
-            {
-                "Rửa máy",
-                "Đổi LOT",
-                "Hiệu chuẩn lại",
-                "Thực hiện lại QC",
-                "Bảo trì thiết bị",
-                "Cập nhật Range mới",
-                "Thay thế phụ tùng",
-                "Cài đặt lại phần mềm",
-                "Đào tạo nhân viên",
-                "Thay đổi quy trình",
-                "Kiểm tra chất lượng LOT",
-                "Khác"
-            };
+        public ObservableCollection<string> ActionOptions { get; } = new(PreventivePresets);
+        public ObservableCollection<string> CorrectiveActionOptions { get; } = new(CorrectivePresets);
 
-        // Cause categories + details (you can extend this dictionary)
         private readonly Dictionary<string, List<string>> _causeDetails = new()
+        {
+            { "Thao tác", new List<string> { "Nhầm vị trí hoặc Level QC", "Chuẩn bị mẫu không đúng", "Thao tác không đúng quy trình", "Nhập sai thông số QC" } },
+            { "Vật liệu QC", new List<string> { "Hết hạn sử dụng", "Bảo quản không đúng", "Hoàn nguyên không đúng", "Vật liệu QC không ổn định", "Thay đổi LOT QC" } },
+            { "Thuốc thử", new List<string> { "Hết hạn sử dụng", "Hết thời hạn sử dụng trên máy", "Thuốc thử không ổn định", "Thuốc thử không đủ", "Thay đổi LOT thuốc thử" } },
+            { "Hiệu chuẩn", new List<string> { "Hiệu chuẩn không đạt", "Hiệu chuẩn hết hiệu lực", "Vật liệu hiệu chuẩn không đạt", "Sai thông số hiệu chuẩn" } },
+            { "Thiết bị", new List<string> { "Thiết bị nhiễm bẩn", "Hệ thống hút mẫu/thuốc thử bất thường", "Linh kiện hoạt động không ổn định", "Bảo trì chưa phù hợp" } },
+            { "Thiết lập QC", new List<string> { "Mean/SD chưa phù hợp", "Sai khoảng chấp nhận", "Sai thiết lập LOT/Level" } },
+            { "Môi trường và khác", new List<string> { "Nhiệt độ/độ ẩm không phù hợp", "Chất lượng nước không đạt", "Nguồn điện không ổn định", "Chưa xác định được nguyên nhân", "Nguyên nhân khác" } },
+        };
+
+        private static readonly Dictionary<string, (string[] Corrective, string[] Preventive)> SuggestedActions = new()
+        {
+            { "Thao tác", (new[] { "Chuẩn bị lại mẫu QC", "Thực hiện lại nội kiểm", "Điều chỉnh thông số thiết lập" }, new[] { "Nhắc nhở tuân thủ quy trình", "Đào tạo lại nhân viên", "Kiểm tra thông số thiết lập QC" }) },
+            { "Vật liệu QC", (new[] { "Chuẩn bị lại mẫu QC", "Thay mẫu QC mới", "Thực hiện lại nội kiểm" }, new[] { "Tăng cường kiểm tra hạn sử dụng", "Kiểm soát điều kiện bảo quản", "Kiểm tra LOT trước khi sử dụng" }) },
+            { "Thuốc thử", (new[] { "Thay thuốc thử", "Thực hiện lại nội kiểm" }, new[] { "Tăng cường kiểm tra hạn sử dụng", "Kiểm soát điều kiện bảo quản", "Kiểm tra LOT trước khi sử dụng" }) },
+            { "Hiệu chuẩn", (new[] { "Thực hiện lại hiệu chuẩn", "Thực hiện lại nội kiểm" }, new[] { "Kiểm soát thời hạn hiệu chuẩn", "Tăng cường kiểm tra hạn sử dụng", "Kiểm tra LOT trước khi sử dụng" }) },
+            { "Thiết bị", (new[] { "Vệ sinh thiết bị", "Bảo trì thiết bị", "Kiểm tra/thay thế linh kiện", "Thực hiện lại nội kiểm" }, new[] { "Tăng cường vệ sinh và bảo trì", "Theo dõi xu hướng QC" }) },
+            { "Thiết lập QC", (new[] { "Điều chỉnh thông số thiết lập", "Cập nhật Mean/SD đã xác minh", "Thực hiện lại nội kiểm" }, new[] { "Kiểm tra thông số thiết lập QC", "Kiểm tra LOT trước khi sử dụng", "Theo dõi xu hướng QC" }) },
+            { "Môi trường và khác", (new[] { "Khắc phục điều kiện môi trường" }, new[] { "Tăng cường theo dõi môi trường", "Theo dõi xu hướng QC", "Rà soát/cập nhật quy trình" }) },
+        };
+
+        private void RefreshSuggestedActions()
+        {
+            var corrective = Array.Empty<string>();
+            var preventive = Array.Empty<string>();
+            if (SelectedCauseCategory != null && SuggestedActions.TryGetValue(SelectedCauseCategory, out var suggestions))
             {
-                { "Thao tác", new List<string> { "Nhầm vị trí QC", "Nhầm nồng độ QC", "Không theo quy trình" } },
-                { "Thuốc thử / hóa chất", new List<string> { "Hết date", "Hết hạn Onboard", "Biến tính", "Còn ít", "Đổi LOT thuốc thử" } },
-                { "Mẫu QC", new List<string> { "Hòa nguyên không đúng", "Đổi LOT chưa cập nhật Range", "Hết Date","Mẫu QC còn ít" } },
-                { "Mẫu Calib", new List<string> {"Hoàn nguyên không đúng","Đổi LOT", "Hết Date", "Hết hạn Calib", "Mẫu Calib bị hư" } },
-                { "Thiết bị", new List<string> { "Bảo trì/Bảo dưỡng không đúng hạn", "Lỗi phần cứng", "Cần bảo trì" } },
-                { "Điều kiện môi trường", new List<string> { "Nhiệt độ/ độ ẩm không đạt", "Lỗi lọc nữa" } },
-                { "Khác", new List<string> { "Khác" } }
-            };
+                corrective = suggestions.Corrective;
+                preventive = suggestions.Preventive;
+            }
+            ReorderOptions(CorrectiveActionOptions, CorrectivePresets, corrective);
+            ReorderOptions(ActionOptions, PreventivePresets, preventive);
+        }
+
+        private static void ReorderOptions(ObservableCollection<string> options, string[] all, string[] preferred)
+        {
+            var ordered = preferred.Concat(all).Distinct(StringComparer.Ordinal).ToArray();
+            for (int i = 0; i < ordered.Length; i++)
+            {
+                int current = options.IndexOf(ordered[i]);
+                if (current >= 0 && current != i) options.Move(current, i);
+            }
+        }
 
         // Category combo
         public ObservableCollection<string> CauseCategoryOptions { get; } = new ObservableCollection<string>();
@@ -86,17 +100,9 @@ namespace QC_Management.ViewModels
                     foreach (var d in details) CauseDetailOptions.Add(d);
                 }
 
-                // reset selected detail without triggering append
-                _suppressCauseDetailAppend = true;
-                SelectedCauseDetail = CauseDetailOptions.FirstOrDefault();
-                _suppressCauseDetailAppend = false;
-
-                // If this change was performed by the user (not suppressed),
-                // ensure a new line header "Category:" exists in ErrorReason.
-                if (!_suppressCauseDetailAppend && !string.IsNullOrWhiteSpace(_selectedCauseCategory))
-                {
-                    ErrorReason = EnsureCategoryHeader(ErrorReason, _selectedCauseCategory);
-                }
+                // Browsing categories must not record an unconfirmed cause.
+                SelectedCauseDetail = null;
+                RefreshSuggestedActions();
             }
         }
 
@@ -258,7 +264,7 @@ namespace QC_Management.ViewModels
                         ErrorReason = string.Empty;
                         _suppressCauseDetailAppend = true;
                         SelectedCauseCategory = _causeDetails.Keys.FirstOrDefault();
-                        SelectedCauseDetail = CauseDetailOptions.FirstOrDefault();
+                        SelectedCauseDetail = null;
                         _suppressCauseDetailAppend = false;
                     }
 
@@ -267,7 +273,7 @@ namespace QC_Management.ViewModels
                     CorrectiveAction = latestCa?.ActionDescription ?? string.Empty;
                     PreventiveAction = latestCa?.PreventiveAction ?? string.Empty;
 
-                    SelectedAction = ActionOptions.Contains(CorrectiveAction) ? CorrectiveAction : "Khác";
+                    SelectedAction = CorrectiveActionOptions.Contains(CorrectiveAction) ? CorrectiveAction : "Khác";
 
                     // set SelectedPreventiveAction programmatically without triggering append
                     _suppressPreventiveAppend = true;
@@ -933,7 +939,7 @@ namespace QC_Management.ViewModels
             if (IsCorrectiveResultInRange == true)
                 MarkResolved = true;
 
-            SelectedAction = ActionOptions.Contains(CorrectiveAction) ? CorrectiveAction : "Khác";
+            SelectedAction = CorrectiveActionOptions.Contains(CorrectiveAction) ? CorrectiveAction : "Khác";
 
             SaveCommand = new RelayCommand<object>(p => true, async p => await SaveAsync());
 
@@ -1013,7 +1019,7 @@ namespace QC_Management.ViewModels
                     // populate corrective/preventive action fields from corrective action entity
                     CorrectiveAction = ca.ActionDescription ?? string.Empty;
                     PreventiveAction = ca.PreventiveAction ?? string.Empty;
-                    SelectedAction = ActionOptions.Contains(CorrectiveAction) ? CorrectiveAction : "Khác";
+                    SelectedAction = CorrectiveActionOptions.Contains(CorrectiveAction) ? CorrectiveAction : "Khác";
 
                     // mark resolved state based on ActionCompletedAt
                     MarkResolved = ca.ActionCompletedAt.HasValue;
@@ -1274,9 +1280,7 @@ namespace QC_Management.ViewModels
                     internalError.WestgardDescription = string.IsNullOrWhiteSpace(internalError.WestgardDescription) ? LeveyJenningsError : internalError.WestgardDescription;
 
                     // determine cause to save: prefer manual ErrorReason, else selected detail/category
-                    var causeToSave = !string.IsNullOrWhiteSpace(ErrorReason)
-                        ? ErrorReason
-                        : (!string.IsNullOrWhiteSpace(SelectedCauseDetail) ? $"{SelectedCauseCategory}: {SelectedCauseDetail}" : SelectedCauseCategory);
+                    var causeToSave = !string.IsNullOrWhiteSpace(ErrorReason) ? ErrorReason : null;
 
                     internalError.Cause = causeToSave ?? internalError.Cause;
 
