@@ -29,11 +29,9 @@ namespace QC_Management.ViewModels
         public string StatusFilter { get; set; } = "Tất cả";
         public string[] StatusOptions { get; } = { "Tất cả", "Đang chờ", "Đang xử lý", "Chờ phê duyệt", "Yêu cầu bổ sung", "Hoàn thành" };
         public string ReviewComment { get; set; } = "";
-        public string Evidence { get; set; } = "";
         public ICommand SubmitCommand { get; }
         public ICommand ApproveCommand { get; }
         public ICommand ReviseCommand { get; }
-        public ICommand SaveEvidenceCommand { get; }
         private bool _reviewBusy;
         private bool CanManage => UserManager.Instance?.CurrentUser?.RoleNavigation?.DisplayName?.Trim() is "Quản lý" or "Admin";
         private async Task ReviewAsync(string operation)
@@ -52,10 +50,9 @@ namespace QC_Management.ViewModels
                 if (c?.InternalError == null || c.InternalError.IsResolved) return;
                 var e = c.InternalError;
                 bool draft = c.ApprovalStatus == "Chưa gửi duyệt" || c.ApprovalStatus == "Yêu cầu bổ sung";
-                if (operation == "save" || operation == "submit")
+                if (operation == "submit")
                 {
                     if (!draft) { MessageBox.Show("Phiếu không còn được chỉnh sửa."); return; }
-                    c.EffectivenessEvidence = Evidence;
                     if (operation == "submit")
                     {
                         if (await db.CorrectiveActions.AnyAsync(x => x.InternalErrorId == errorId && x.Id != id && x.ApprovalStatus == "Chờ phê duyệt")) { MessageBox.Show("Hồ sơ đã có phiếu chờ duyệt."); return; }
@@ -93,7 +90,7 @@ namespace QC_Management.ViewModels
         }
 
         private CorrectiveAction? _selectedCorrectiveAction;
-        public CorrectiveAction? SelectedCorrectiveAction { get => _selectedCorrectiveAction; set { _selectedCorrectiveAction = value; ReviewComment = value?.ReviewComment ?? ""; Evidence = value?.EffectivenessEvidence ?? ""; OnPropertyChanged(); OnPropertyChanged(nameof(ReviewComment)); OnPropertyChanged(nameof(Evidence)); } }
+        public CorrectiveAction? SelectedCorrectiveAction { get => _selectedCorrectiveAction; set { _selectedCorrectiveAction = value; ReviewComment = value?.ReviewComment ?? ""; OnPropertyChanged(); OnPropertyChanged(nameof(ReviewComment)); } }
 
         private Device? _selectedDevice;
         public Device? SelectedDevice
@@ -186,7 +183,6 @@ namespace QC_Management.ViewModels
             SubmitCommand = new RelayCommand<object>(p => SelectedCorrectiveAction != null, async p => await ReviewAsync("submit"));
             ApproveCommand = new RelayCommand<object>(p => CanManage && SelectedCorrectiveAction != null, async p => await ReviewAsync("approve"));
             ReviseCommand = new RelayCommand<object>(p => CanManage && SelectedCorrectiveAction != null, async p => await ReviewAsync("revise"));
-            SaveEvidenceCommand = new RelayCommand<object>(p => SelectedCorrectiveAction != null, async p => await ReviewAsync("save"));
             ReloadInternalErrorsCommand = new RelayCommand<object>(p => true, async p => await LoadInternalErrorsAsync());
             AddInternalErrorCommand = new RelayCommand<object>(p => true, p => MessageBox.Show("Add InternalError - implement UI"));
             EditInternalErrorCommand = new RelayCommand<object>(p => SelectedInternalError != null, p => MessageBox.Show("Edit InternalError - implement UI"));
