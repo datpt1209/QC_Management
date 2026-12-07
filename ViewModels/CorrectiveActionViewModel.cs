@@ -1265,7 +1265,7 @@ namespace QC_Management.ViewModels
                         return;
                     }
 
-                    if (internalError.IsResolved)
+                    if (internalError.IsResolved || await db.CorrectiveActions.AnyAsync(c => c.InternalErrorId == internalError.Id && c.ApprovalStatus == "Chờ phê duyệt"))
                     {
                         MessageBox.Show("Hồ sơ đã hoàn thành, không thể thay đổi.");
                         return;
@@ -1344,7 +1344,7 @@ namespace QC_Management.ViewModels
                             Outcome = caCompleted ? "Hoàn thành" : "Chưa hoàn thành",
                             // CreatedAt: use the internal error's CreatedAt so CA matches the error timestamp
                             CreatedAt = internalError.CreatedAt,
-                            CreatedBy = QC_Management.Services.UserManager.Instance?.CurrentUser?.DisplayName ?? Reporter,
+                            CreatedBy = UserManager.Instance?.CurrentUser?.DisplayName ?? Reporter,
                             PreventiveAction = !string.IsNullOrWhiteSpace(PreventiveAction) ? PreventiveAction : null
                         };
 
