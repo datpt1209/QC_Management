@@ -103,7 +103,7 @@
     <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource QC.Card}" Padding="14" VerticalAlignment="Top">
      <StackPanel>
       <TextBlock Style="{StaticResource SectionHeading}" Text="03 · Nguyên nhân và biện pháp xử lý"/>
-      <TextBlock Text="Bấm các lựa chọn để tự điền nội dung. Có thể chọn nhiều mục hoặc chỉnh sửa nội dung bên dưới." Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <TextBlock Text="Chọn nhóm nguyên nhân để ưu tiên các hành động liên quan. Chỉ bấm những mục thực tế đã thực hiện; có thể chỉnh sửa nội dung bên dưới." Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,10"/>
       <Grid>
        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
        <StackPanel>
@@ -132,6 +132,7 @@
        </StackPanel>
        <StackPanel Grid.Column="2">
         <TextBlock Style="{StaticResource FieldLabel}" Text="Hành động khắc phục"/>
+        <TextBlock Text="Gợi ý phù hợp xếp trước" Foreground="#64748B" FontSize="12" Margin="0,0,0,5"/>
         <ItemsControl ItemsSource="{Binding CorrectiveActionOptions}" Margin="0,0,0,6">
  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
  <ItemsControl.ItemTemplate><DataTemplate>
@@ -145,6 +146,7 @@
        </StackPanel>
        <StackPanel Grid.Column="4">
         <TextBlock Style="{StaticResource FieldLabel}" Text="Hành động phòng ngừa"/>
+        <TextBlock Text="Gợi ý phù hợp xếp trước" Foreground="#64748B" FontSize="12" Margin="0,0,0,5"/>
         <ItemsControl ItemsSource="{Binding ActionOptions}" Margin="0,0,0,6">
  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
  <ItemsControl.ItemTemplate><DataTemplate>
