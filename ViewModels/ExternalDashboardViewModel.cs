@@ -23,6 +23,7 @@ namespace QC_Management.ViewModels
         public List<ExternalDashboardRow> Points { get; private set; } = new();
         public IReadOnlyList<ExternalDashboardRow> AllRows => _rows;
         public List<ExternalDashboardRow> BiasPoints { get; private set; } = new();
+        public string LoadedScope { get; private set; } = "";
         public int Total => _rows.Count;
         public string PassRate => Total == 0 ? "—" : $"{100.0 * _rows.Count(x => x.Evaluation == "Đạt") / Total:0.0}%";
         public int ReviewCount => _rows.Count(x => x.Evaluation == "Xem xét");
@@ -68,7 +69,10 @@ namespace QC_Management.ViewModels
             try
             {
                 var from = FromDate?.Date; var to = ToDate?.Date;
-                var all = await ExternalDashboardService.LoadAsync(SelectedProgram.Id, SelectedDevice.Id);
+                var program = SelectedProgram;
+                var device = SelectedDevice;
+                var all = await ExternalDashboardService.LoadAsync(program.Id, device.Id);
+                LoadedScope = $"{program.Year} · {program.Name} | {device.Name} | Từ {from?.ToString("dd/MM/yyyy") ?? "đầu kỳ"} đến {to?.ToString("dd/MM/yyyy") ?? "cuối kỳ"}";
                 _rows = all.Where(x => (!from.HasValue || x.Date.Date >= from.Value) && (!to.HasValue || x.Date.Date <= to.Value)).ToList();
                 var previousId = SelectedTest?.Id;
                 Tests = _rows.Select(x => x.Result.IdTestNavigation).Where(x => x != null).GroupBy(x => x.Id).Select(g => g.First()).OrderBy(x => x.Name).ToList();
