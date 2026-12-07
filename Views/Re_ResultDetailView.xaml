@@ -7,24 +7,10 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
-        WindowState="Maximized"
+        WindowState="Maximized" Background="{StaticResource QC.Canvas}" FontFamily="Segoe UI" FontSize="13"
         Title="Danh sách kết quả QC" Height="450" Width="800">
 
-    <Window.Resources>
-        <DataTemplate x:Key="WrappedHeaderTemplate">
-            <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center" Margin="4,2" FontWeight="SemiBold"/>
-        </DataTemplate>
-
-        <!-- Apply header wrapping to all DataGridColumnHeader in this window -->
-        <Style TargetType="DataGridColumnHeader">
-            <Setter Property="ContentTemplate" Value="{StaticResource WrappedHeaderTemplate}"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Padding" Value="8"/>
-            <Setter Property="Background" Value="#FFF3F6F9"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-    </Window.Resources>
+    <Window.Resources><Style TargetType="DataGridColumnHeader"><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Background" Value="#F1F5F9"/><Setter Property="Foreground" Value="#334155"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="4"/><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/></DataTemplate></Setter.Value></Setter></Style></Window.Resources>
 
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
@@ -33,82 +19,50 @@
         </i:EventTrigger>
     </i:Interaction.Triggers>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="auto"></RowDefinition>
-            <RowDefinition></RowDefinition>
-        </Grid.RowDefinitions>
-        <Grid Grid.Row="0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*"></ColumnDefinition>
-                <ColumnDefinition ></ColumnDefinition>
-            </Grid.ColumnDefinitions>
-            <Grid Grid.Column="0">
-                <materialDesign:Card Margin="5">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBox 
-                            Margin="5"
-                            Width="150"
+    <Grid Margin="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+<Border Style="{StaticResource QC.Card}" Padding="14" Margin="0,0,0,10"><StackPanel><TextBlock Text="Chi tiết QC tự động" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/><TextBlock Text="Kiểm tra thông tin và kết quả trước khi lưu" Foreground="#64748B" Margin="0,4,0,12"/><WrapPanel><StackPanel Width="220" Margin="0,0,12,6"><TextBlock Text="Thiết bị" Foreground="#475569" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/><TextBox MinHeight="40" 
+                            
+                            
                             VerticalAlignment="Center" 
-                            materialDesign:HintAssist.Hint="Thiết bị:"
+                            
                             Text="{Binding DeviceName, UpdateSourceTrigger=PropertyChanged}"
                             AcceptsReturn="True"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                            TextWrapping="Wrap" Height="50"/>
-
-                        <TextBox 
-                            Margin="5"
+                            TextWrapping="Wrap" /></StackPanel>
+<StackPanel Width="145" Margin="0,0,12,6"><TextBlock Text="Level" Foreground="#475569" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/><TextBox MinHeight="40" 
+                            
                             VerticalAlignment="Center" 
-                            materialDesign:HintAssist.Hint="Level"
+                            
                             Text="{Binding LevelName, UpdateSourceTrigger=PropertyChanged}"
                             AcceptsReturn="True"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                            TextWrapping="Wrap" Width="150" Height="50"/>
-                        <DatePicker 
-                            Margin="5"
+                            TextWrapping="Wrap"  /></StackPanel>
+<StackPanel Width="165" Margin="0,0,12,6"><TextBlock Text="Ngày thực hiện" Foreground="#475569" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/><DatePicker MinHeight="40" 
+                            
                             SelectedDate="{Binding Date, UpdateSourceTrigger=PropertyChanged}"
-                            materialDesign:HintAssist.Hint="Ngày"
+                            
                             materialDesign:TextFieldAssist.HasClearButton="True" 
-                            Style="{StaticResource MaterialDesignOutlinedDatePicker}" Width="128" Height="50" />
-
-                        <materialDesign:TimePicker  
-                            Width="140"
-                            Margin="5"
+                            Style="{StaticResource MaterialDesignOutlinedDatePicker}"   /></StackPanel>
+<StackPanel Width="165" Margin="0,0,12,6"><TextBlock Text="Giờ thực hiện" Foreground="#475569" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/><materialDesign:TimePicker MinHeight="40"  
+                            
+                            
                             SelectedTime="{Binding TimeAsDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            materialDesign:HintAssist.HelperText="Helper text"
-                            materialDesign:HintAssist.Hint="Pick Time"
+                            
+                            
                             Is24Hours="True"
                             Style="{StaticResource MaterialDesignOutlinedTimePicker}" >
-                        </materialDesign:TimePicker>
-                        <!-- NEW: Users ComboBox -->
-                        <ComboBox
-                            Margin="5"
+                        </materialDesign:TimePicker></StackPanel>
+<StackPanel Width="220" Margin="0,0,12,6"><TextBlock Text="Người thực hiện" Foreground="#475569" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/><ComboBox MinHeight="40"
+                            
                             ItemsSource="{Binding UserList}"
                             DisplayMemberPath="DisplayName"
                             SelectedItem="{Binding SelectedUser, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                             IsEnabled="{Binding IsUserSelectionEnabled}"
-                            materialDesign:HintAssist.Hint="Người thực hiện"
+                            
                             Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                            Width="150" Height="50"
-                            ToolTip="{Binding SelectedUser.RoleNavigation.DisplayName}" />
-
-                    </StackPanel>
-                </materialDesign:Card>
-            </Grid>
-
-            <Grid Grid.Column="1">
-                <materialDesign:Card  Margin="5">
-                    <StackPanel Orientation="Horizontal">
-                        <Button Command="{Binding SaveCommand}" Content="Lưu" Margin="5" Width="100"/>
-                        <Button Command="{Binding CancelCommand}" Content="Hủy" Margin="5" Width="100"/>
-                        <Button Command="{Binding DeleteCommand}" Content="Xóa" Margin="5" Width="100"/>
-                    </StackPanel>
-                </materialDesign:Card>
-            </Grid>
-        </Grid>
-
-        <Grid Grid.Row="1">
-            <DataGrid Name="input"
+                             
+                            ToolTip="{Binding SelectedUser.RoleNavigation.DisplayName}" /></StackPanel></WrapPanel></StackPanel></Border>
+<Border Grid.Row="1" Style="{StaticResource QC.Card}" Padding="0"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><TextBlock Text="Danh sách kết quả QC" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="12,10"/><DataGrid Grid.Row="1" Name="input" ColumnHeaderHeight="36" MinRowHeight="34" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" RowBackground="White" Background="White" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Auto"
                       ItemsSource="{Binding ResutlViewList}"
                       AutoGenerateColumns="False"
                       SelectedItem="{Binding SelectedItem, Mode=OneWayToSource}"
@@ -117,14 +71,14 @@
                       > <!-- enable auto height for wrapped header -->
                 <DataGrid.Columns >
                     <!-- columns unchanged -->
-                    <DataGridTextColumn Header="Xét nghiệm" 
+                    <DataGridTextColumn Width="2*" MinWidth="130" Header="Xét nghiệm" 
                                         CanUserSort="False"
                                         Binding="{Binding TestName}" IsReadOnly="True" />
-                    <DataGridTextColumn Header="LOT QC"
+                    <DataGridTextColumn Width="120" MinWidth="70" Header="LOT QC"
                                         Binding="{Binding LOT }"
                                         CanUserSort="False" IsReadOnly="True" />
 
-                    <DataGridTemplateColumn Header="Qualitative"
+                    <DataGridTemplateColumn Width="110" MinWidth="70" Header="Định tính"
                                             CanUserSort="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
@@ -145,7 +99,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="Mean" CanUserSort="False">
+                    <DataGridTemplateColumn Width="90" MinWidth="70" Header="Mean" CanUserSort="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBox Text="{Binding MeanApp}">
@@ -165,7 +119,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="SD" CanUserSort="False">
+                    <DataGridTemplateColumn Width="80" MinWidth="70" Header="SD" CanUserSort="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBox Text="{Binding SdApp}">
@@ -186,19 +140,19 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <DataGridTextColumn Header="Kết quả"
+                    <DataGridTextColumn Width="120" MinWidth="70" Header="Kết quả"
                                         CanUserSort="False" IsReadOnly="False" Binding="{Binding TempResult}">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="{x:Type TextBlock}">
-                                <Setter Property="Foreground" Value="Green" />
+                                <Setter Property="Foreground" Value="#166534" />
                                 <Setter Property="FontSize" Value="14"/>
                                 <Setter Property="FontWeight" Value="Bold"/>
                                 <Setter Property="HorizontalAlignment" Value="Center"/>
                                 <!--Màu mặc định-->
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding isOutRange}" Value="True">
-                                        <Setter Property="Foreground" Value="Red" />
-                                        <Setter Property="Background" Value="Yellow" />
+                                        <Setter Property="Foreground" Value="#B91C1C" />
+                                        <Setter Property="Background" Value="#FEF3C7" />
                                         <!--Thay đổi màu nền nếu ngoài 3 SD-->
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -214,13 +168,13 @@
                     </DataGridTextColumn>
 
                     <!-- New Westgard column -->
-                    <DataGridTextColumn Header="Westgard" CanUserSort="False" IsReadOnly="True" Binding="{Binding WestgardRule}" Width="*">
+                    <DataGridTextColumn Width="140" MinWidth="70" Header="Westgard" CanUserSort="False" IsReadOnly="True" Binding="{Binding WestgardRule}">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="TextWrapping" Value="Wrap"/>
                                 <Setter Property="VerticalAlignment" Value="Center"/>
                                 <!-- default color when rule exists -->
-                                <Setter Property="Foreground" Value="Red"/>
+                                <Setter Property="Foreground" Value="#B91C1C"/>
                                 <Setter Property="ToolTip" Value="{Binding WestgardRule}"/>
                                 <Style.Triggers>
                                     <!-- treat null/empty as no-rule -> show normal color (black) -->
@@ -233,7 +187,7 @@
                     </DataGridTextColumn>
 
                     <!-- NEW: checkbox columns for changes -->
-                    <DataGridTemplateColumn Header="Thay thuốc thử mới" CanUserSort="False" Width="140">
+                    <DataGridTemplateColumn Width="140" MinWidth="70" Header="Thay thuốc thử mới" CanUserSort="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding IsReagentReplaced, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -241,7 +195,7 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <DataGridTemplateColumn Header="Thay LOT thuốc thử" CanUserSort="False" Width="140">
+                    <DataGridTemplateColumn Width="140" MinWidth="70" Header="Thay LOT thuốc thử" CanUserSort="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding IsReagentLotChanged, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -249,19 +203,16 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <DataGridTemplateColumn Header="Thay LOT cal" CanUserSort="False" Width="120">
+                    <DataGridTemplateColumn Width="120" MinWidth="70" Header="Thay LOT cal" CanUserSort="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding IsCalLotChanged, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="Ghi chú" 
-                                        Width="*" 
+                    <DataGridTextColumn Width="2*" MinWidth="130" Header="Ghi chú" 
+                                        
                                         IsReadOnly="False"
                                         Binding="{Binding Comment}"></DataGridTextColumn>
                 </DataGrid.Columns>
-            </DataGrid>
-        </Grid>
-    </Grid>
-</Window>
+            </DataGrid><Border Grid.Row="2" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="12,8"><WrapPanel HorizontalAlignment="Right"><Button Style="{StaticResource QC.Button}" Command="{Binding DeleteCommand}" Content="Xóa" Margin="0,0,8,0" Width="100"/><Button Style="{StaticResource QC.Button}" Command="{Binding CancelCommand}" Content="Hủy" Margin="0,0,8,0" Width="100"/><Button Style="{StaticResource QC.Button}" Command="{Binding SaveCommand}" Content="Lưu kết quả" Width="130"/></WrapPanel></Border></Grid></Border></Grid></Window>
