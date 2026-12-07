@@ -263,7 +263,7 @@
 
                             
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="2,6,0,0">
-                                <CheckBox IsChecked="{Binding MarkResolved}" Content="Đánh dấu là kết quả khắc phục (link đến Result đã lưu)" />
+                                <CheckBox IsChecked="{Binding MarkResolved}" Content="Xác nhận kết quả QC sau khắc phục đạt (chưa đóng hồ sơ lỗi)" IsEnabled="{Binding IsCorrectiveResultInRange, FallbackValue=False, TargetNullValue=False}" />
                             </StackPanel>
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
