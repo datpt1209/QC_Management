@@ -480,7 +480,7 @@
                         <Paragraph>
                           <TextRuns>
                             <TextRun>
-                              <Value>=Fields!Outcome.Value</Value>
+                              <Value>=Fields!Outcome.Value &amp; vbCrLf &amp; IIf(Len(Fields!ActionNumber.Value) &gt; 0, "Phiếu: " &amp; Fields!ActionNumber.Value &amp; vbCrLf, "") &amp; Fields!ApprovalStatus.Value &amp; IIf(Len(Fields!ApprovedBy.Value) &gt; 0, vbCrLf &amp; Fields!ApprovedBy.Value &amp; vbCrLf &amp; Fields!ApprovedAtText.Value, "")</Value>
                               <Style>
                                 <FontFamily>times New Roman</FontFamily>
                               </Style>
@@ -1561,7 +1561,10 @@
           <DataField>PreventiveAction</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
-      </Fields>
+      <Field Name="ActionNumber"><DataField>ActionNumber</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+<Field Name="ApprovalStatus"><DataField>ApprovalStatus</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+<Field Name="ApprovedBy"><DataField>ApprovedBy</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+<Field Name="ApprovedAtText"><DataField>ApprovedAtText</DataField><rd:TypeName>System.String</rd:TypeName></Field></Fields>
       <rd:DataSetInfo>
         <rd:DataSetName>dsResult</rd:DataSetName>
         <rd:SchemaPath>D:\project\QC_Managment\QC_Management\dsResult.xsd</rd:SchemaPath>
