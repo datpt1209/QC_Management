@@ -6,6 +6,10 @@ namespace QC_Management.Models
     public class InternalErrorReportRow
     {
         public int InternalErrorId { get; set; }
+        public string? ActionNumber { get; set; }
+        public string? ApprovalStatus { get; set; }
+        public string? ApprovedBy { get; set; }
+        public string? ApprovedAtText { get; set; }
         public string? Device { get; set; }
         public string? Level { get; set; }
         public string? ErrorDescription { get; set; }
