@@ -72,8 +72,23 @@
     <Grid.RowDefinitions><RowDefinition Height="3*"/><RowDefinition Height="6"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
     <Border Style="{StaticResource Panel}">
      <DockPanel>
-      <StackPanel DockPanel.Dock="Top"><TextBlock Text="{Binding SelectedTest.Name}" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Z-score theo đợt · xanh: đạt · cam: xem xét · đỏ: không đạt · vòng cam: cảnh báo" Foreground="#64748B" TextWrapping="Wrap"/></StackPanel>
-      <Canvas x:Name="Plot" ClipToBounds="True" SizeChanged="Plot_SizeChanged" Background="White"/>
+      <StackPanel DockPanel.Dock="Top">
+       <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+         <RadioButton x:Name="ZMode" GroupName="EqaMode" Content="Z-score" IsChecked="True" Checked="Mode_Checked" Margin="8,0" VerticalAlignment="Center"/>
+         <RadioButton x:Name="BiasMode" GroupName="EqaMode" Content="Bias%" Checked="Mode_Checked" Margin="8,0" VerticalAlignment="Center"/>
+         <RadioButton x:Name="HeatMode" GroupName="EqaMode" Content="Heatmap" Checked="Mode_Checked" Margin="8,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <TextBlock x:Name="PlotTitle" Text="{Binding SelectedTest.Name}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+       </DockPanel>
+       <TextBlock x:Name="PlotLegend" Foreground="#64748B" TextWrapping="Wrap" Margin="0,4"/>
+      </StackPanel>
+      <Grid>
+       <Canvas x:Name="Plot" ClipToBounds="True" SizeChanged="Plot_SizeChanged" Background="White"/>
+       <ScrollViewer x:Name="HeatScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <Grid x:Name="HeatGrid" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+       </ScrollViewer>
+      </Grid>
      </DockPanel>
     </Border>
     <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch" Background="#DCE4EE"/>
@@ -84,6 +99,7 @@
         <DataGridTextColumn Header="Đợt" Binding="{Binding Round}" Width="105"/>
         <DataGridTextColumn Header="Kết quả" Binding="{Binding Value}" Width="75"/>
         <DataGridTextColumn Header="Z-score" Binding="{Binding ZScore, StringFormat=0.###}" Width="70"/>
+        <DataGridTextColumn Header="Bias (%)" Binding="{Binding BiasPercent, StringFormat=0.##}" Width="78"/>
         <DataGridTextColumn Header="Đánh giá" Binding="{Binding Evaluation}" Width="90"/>
         <DataGridTextColumn Header="Cảnh báo" Binding="{Binding Warning}" Width="220"/>
         <DataGridTextColumn Header="Xử lý" Binding="{Binding Processing}" Width="140"/>
@@ -95,6 +111,7 @@
       <TextBlock Text="{Binding SelectedRow.Round}" FontSize="16" FontWeight="SemiBold" Margin="0,4"/>
       <TextBlock Text="{Binding SelectedRow.Reference, StringFormat='Giá trị ấn định: {0}'}" TextWrapping="Wrap"/>
       <TextBlock Text="{Binding SelectedRow.Result.SigmaP, StringFormat='Sigma P: {0}'}"/>
+      <TextBlock Text="{Binding SelectedRow.BiasPercent, StringFormat=\'Bias (%): {0:0.##}\', TargetNullValue=\'Bias (%): —\'}"/>
       <TextBlock Text="{Binding SelectedRow.Warning}" Foreground="#B7791F" TextWrapping="Wrap" Margin="0,4"/>
       <TextBlock Text="{Binding SelectedRow.Processing}" FontWeight="SemiBold" TextWrapping="Wrap"/>
       <TextBlock Text="{Binding SelectedRow.Details}" TextWrapping="Wrap" Margin="0,4"/>
