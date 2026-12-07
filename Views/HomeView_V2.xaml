@@ -35,28 +35,7 @@
             </Style.Triggers>
         </Style>
 
-        <Style x:Key="HomePrintButton" TargetType="Button" BasedOn="{StaticResource QC.Button}">
-            <Setter Property="Height" Value="34"/>
-            <Setter Property="Padding" Value="10,4"/>
-            <Setter Property="Foreground" Value="#334155"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#EFF6FF"/><Setter TargetName="Surface" Property="BorderBrush" Value="#93C5FD"/></Trigger>
-                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="#DBEAFE"/></Trigger>
-                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.45"/></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <Style x:Key="HomePrintButton" TargetType="Button" BasedOn="{StaticResource QC.ActionButton}"/>
         <Style x:Key="HomeModeItem" TargetType="ListBoxItem">
             <Setter Property="Foreground" Value="#475569"/>
             <Setter Property="Cursor" Value="Hand"/>
