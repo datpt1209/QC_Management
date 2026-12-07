@@ -21,6 +21,8 @@ namespace QC_Management.ViewModels
         private List<ExternalDashboardRow> _rows = new();
         public List<ExternalDashboardRow> Rows { get; private set; } = new();
         public List<ExternalDashboardRow> Points { get; private set; } = new();
+        public IReadOnlyList<ExternalDashboardRow> AllRows => _rows;
+        public List<ExternalDashboardRow> BiasPoints { get; private set; } = new();
         public int Total => _rows.Count;
         public string PassRate => Total == 0 ? "—" : $"{100.0 * _rows.Count(x => x.Evaluation == "Đạt") / Total:0.0}%";
         public int ReviewCount => _rows.Count(x => x.Evaluation == "Xem xét");
@@ -71,6 +73,7 @@ namespace QC_Management.ViewModels
                 var previousId = SelectedTest?.Id;
                 Tests = _rows.Select(x => x.Result.IdTestNavigation).Where(x => x != null).GroupBy(x => x.Id).Select(g => g.First()).OrderBy(x => x.Name).ToList();
                 OnPropertyChanged(nameof(Tests));
+                OnPropertyChanged(nameof(AllRows));
                 SelectedTest = Tests.FirstOrDefault(x => x.Id == previousId) ?? Tests.FirstOrDefault();
                 SelectTest();
                 foreach (var name in new[] { nameof(Total), nameof(PassRate), nameof(ReviewCount), nameof(FailCount), nameof(WarningCount), nameof(OtherCount) }) OnPropertyChanged(name);
@@ -85,7 +88,11 @@ namespace QC_Management.ViewModels
             Points = Rows.Where(x => x.ZScore.HasValue && double.IsFinite(x.ZScore.Value) && x.Result.ExternalRoundId.HasValue)
                 .GroupBy(x => x.Result.ExternalRoundId).Select(g => g.OrderByDescending(x => x.Result.ResultSavedAt ?? x.Result.DateRun).ThenByDescending(x => x.Result.Id).First())
                 .OrderBy(x => x.Date).ThenBy(x => x.Result.ExternalRoundId).ToList();
-            OnPropertyChanged(nameof(Rows)); OnPropertyChanged(nameof(Points));
+            BiasPoints = Rows.Where(x => x.Result.ExternalRoundId.HasValue)
+                .GroupBy(x => x.Result.ExternalRoundId)
+                .Select(g => g.OrderByDescending(x => x.Result.ResultSavedAt ?? x.Result.DateRun).ThenByDescending(x => x.Result.Id).First())
+                .OrderBy(x => x.Date).ThenBy(x => x.Result.ExternalRoundId).ToList();
+            OnPropertyChanged(nameof(Rows)); OnPropertyChanged(nameof(Points)); OnPropertyChanged(nameof(BiasPoints));
             SelectedRow = Rows.LastOrDefault();
         }
     }
