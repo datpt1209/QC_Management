@@ -246,23 +246,23 @@
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
 
-                        <Button
+                        <Button ToolTip="Tải dữ liệu" MinWidth="110" Style="{StaticResource QC.ActionButton}"
                             Margin="3"
-                                Content="Tải dữ liệu"
-                                Width="105"
+                               
+                               
                                 Command="{Binding LoadCommand}"
-                                Style="{StaticResource ReviewButtonStyle}"
-                                Background="#2F80ED"
-                                Foreground="White"/>
+                               
+                               
+                               ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Tải dữ liệu" VerticalAlignment="Center"/></StackPanel></Button>
 
-                        <Button
+                        <Button ToolTip="Làm mới" MinWidth="110" Style="{StaticResource QC.ActionButton}"
                             Margin="3"
-                                Content="Làm mới"
-                                Width="90"
+                               
+                               
                                 Command="{Binding RefreshCommand}"
-                                Style="{StaticResource ReviewButtonStyle}"
-                                Background="#F1F5F9"
-                                Foreground="#334155"/>
+                               
+                               
+                               ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Làm mới" VerticalAlignment="Center"/></StackPanel></Button>
                     </StackPanel>
                 </Grid>
             </Grid>
@@ -305,33 +305,33 @@
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
 
-                        <Button Content="Xuất CSV"
-                                Width="105"
+                        <Button ToolTip="Xuất CSV" MinWidth="110" Style="{StaticResource QC.ActionButton}"
+                               
                                 Command="{Binding ExportCsvCommand}"
-                                Style="{StaticResource ReviewButtonStyle}"
-                                Background="#EAF7EE"
-                                Foreground="#237A45"/>
+                               
+                               
+                               ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Download" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Xuất CSV" VerticalAlignment="Center"/></StackPanel></Button>
 
-                        <Button Content="Báo cáo kết quả"
-                                Width="130"
+                        <Button ToolTip="Báo cáo kết quả" MinWidth="110" Style="{StaticResource QC.ActionButton}"
+                               
                                 Command="{Binding ViewReportCommand}"
-                                Style="{StaticResource ReviewButtonStyle}"
-                                Background="#FFF5E6"
-                                Foreground="#A45B00"/>
-                        <Button Content="Báo cáo xử lý"
-                                Width="130"
+                               
+                               
+                               ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Printer" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Báo cáo kết quả" VerticalAlignment="Center"/></StackPanel></Button>
+                        <Button ToolTip="Báo cáo xử lý" MinWidth="110" Style="{StaticResource QC.ActionButton}"
+                               
                                 Command="{Binding ViewProcessingReportCommand}"
-                                Style="{StaticResource ReviewButtonStyle}"
-                                Background="#E8F1FF"
-                                Foreground="#2365B2"
-                                Margin="0"/>
-                        <Button Content="Lịch sử báo cáo"
-                                Width="135"
+                               
+                               
+                               
+                                Margin="0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Printer" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Báo cáo xử lý" VerticalAlignment="Center"/></StackPanel></Button>
+                        <Button ToolTip="Lịch sử báo cáo" MinWidth="110" Style="{StaticResource QC.ActionButton}"
+                               
                                 Command="{Binding ViewReportArchiveCommand}"
-                                Style="{StaticResource ReviewButtonStyle}"
-                                Background="#EEF0F4"
-                                Foreground="#39465A"
-                                Margin="8,0,0,0"/>
+                               
+                               
+                               
+                                Margin="8,0,0,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="History" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Lịch sử báo cáo" VerticalAlignment="Center"/></StackPanel></Button>
                     </StackPanel>
                 </Grid>
 
