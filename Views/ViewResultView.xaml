@@ -183,7 +183,7 @@
                         </DataGrid.Resources>
 
                         <DataGrid.Columns>
-                            <DataGridTextColumn Width="1.35*" MinWidth="0" Header="Xét nghiệm" CanUserResize="False" Binding="{Binding IdTestNavigation.Name ,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True">
+                            <DataGridTextColumn Width="1.10*" MinWidth="0" Header="Xét nghiệm" CanUserResize="False" Binding="{Binding IdTestNavigation.Name ,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -251,7 +251,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Width="0.55*" MinWidth="0" Header="SD" CanUserSort="False" CanUserResize="False">
+                            <DataGridTemplateColumn Width="0.75*" MinWidth="0" Header="SD" CanUserSort="False" CanUserResize="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBox Text="{Binding IdControlDetailNavigation.CurSd,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent">
@@ -429,12 +429,12 @@
                             </DataGridCheckBoxColumn>
 
                             <!-- Combined Actions column: status icon + delete -->
-                            <DataGridTemplateColumn Width="0.65*" MinWidth="0" Header="Xóa" CanUserResize="False">
+                            <DataGridTemplateColumn Width="0.85*" MinWidth="48" Header="Xóa" CanUserResize="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" >
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" >
                                             <!-- Status icon -->
-                                            <TextBlock Width="28" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14">
+                                            <TextBlock Width="14" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Text" Value=""/>
@@ -459,10 +459,10 @@
                                             <!-- Delete icon button -->
                                             <Button Command="{Binding DataContext.DeleteOneQCResultCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                         CommandParameter="{Binding}"
-                                        Width="30" Height="24" Margin="2,0"
-                                        ToolTip="Delete"
+                                        Width="24" MinWidth="0" Height="24" Margin="0"
+                                        ToolTip="Xóa kết quả này"
                                         Background="Transparent" BorderThickness="0" Padding="0">
-                                                <TextBlock Text="🗑" FontSize="14" Foreground="Blue" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Path Data="M 3,4 L 13,4 M 6,4 L 6,2 L 10,2 L 10,4 M 4,4 L 5,14 L 11,14 L 12,4 M 7,6 L 7,12 M 9,6 L 9,12" Stroke="#B91C1C" StrokeThickness="1.4" Width="13" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Button>
 
                                         </StackPanel>
@@ -583,7 +583,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTemplateColumn Width="0.65*" MinWidth="0" Header="Xóa" CanUserResize="False">
+                            <DataGridTemplateColumn Width="0.85*" MinWidth="48" Header="Xóa" CanUserResize="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button 
