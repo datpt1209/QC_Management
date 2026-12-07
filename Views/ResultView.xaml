@@ -180,8 +180,8 @@
                     <Border Style="{StaticResource QC.Card}" Margin="0,0,6,6" Padding="8,5">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button Style="{StaticResource QC.Button}" Command="{Binding InputCommand}" Content="Tải danh sách" Margin="4,0" Padding="10,0"/>
-                                <Button Style="{StaticResource QC.Button}" Command="{Binding AddCommand}" Content="Lưu kết quả" Margin="4,0" Padding="10,0"/>
+                                <Button ToolTip="Tải danh sách" Style="{StaticResource QC.ActionButton}" Command="{Binding InputCommand}" Margin="4,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FormatListBulleted" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Tải danh sách" VerticalAlignment="Center"/></StackPanel></Button>
+                                <Button ToolTip="Lưu kết quả" Foreground="#166534" Style="{StaticResource QC.ActionButton}" Command="{Binding AddCommand}" Margin="4,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ContentSave" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Lưu kết quả" VerticalAlignment="Center"/></StackPanel></Button>
                             </StackPanel>
                             <TextBlock Text="01 · NHẬP THỦ CÔNG" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                         </DockPanel>
