@@ -84,7 +84,7 @@
 
     <Grid Margin="10">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="190"/>
+            <ColumnDefinition Width="166"/>
             <ColumnDefinition/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
@@ -93,10 +93,10 @@
         </Grid.RowDefinitions>
 
         <!-- TOOLBAR -->
-        <Grid Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="0">
-            <Border Style="{StaticResource QC.Card}" Margin="0,0,0,8" Padding="8,6">
+        <Grid Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0">
+            <Border Style="{StaticResource QC.Card}" Margin="0,0,0,6" Padding="8,4">
                 <StackPanel>
-                    <TextBlock Text="Theo dõi nội kiểm · Levey–Jennings" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="3,0,0,3"/>
+                    <TextBlock Text="Theo dõi nội kiểm · Levey–Jennings" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="3,0,0,2"/>
                 <WrapPanel>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="3,2">
@@ -105,10 +105,10 @@
                         ItemsSource="{Binding DeviceList}"
                         DisplayMemberPath="Name"
                         SelectedItem="{Binding SelectedDevice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        materialDesign:ComboBoxAssist.MaxLength="2"
+                        
                         
                         Style="{StaticResource MaterialDesignComboBox}" BorderThickness="0" Background="Transparent" Foreground="#172B4D"
-                        IsEditable="True" VerticalAlignment="Center" Width="132" MinHeight="32" Padding="2,0">
+                        IsEditable="False" ToolTip="{Binding SelectedDevice.Name}" VerticalAlignment="Center" Width="190" MinHeight="32" Padding="2,0">
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectionChanged">
                                 <i:InvokeCommandAction Command="{Binding DeviceSelectionChangedCommand}"/>
@@ -120,9 +120,9 @@
                         Margin="0"
                         SelectedDate="{Binding StartDate}"
                         
-                        materialDesign:TextFieldAssist.HasClearButton="True"
+                        materialDesign:TextFieldAssist.HasClearButton="False"
                         Style="{StaticResource MaterialDesignDatePicker}" BorderThickness="0" Background="Transparent" Foreground="#172B4D"
-                        Width="126" MinHeight="32" VerticalAlignment="Center" SelectedDateFormat="Short" Language="vi-VN">
+                        Width="148" MinHeight="32" VerticalAlignment="Center" SelectedDateFormat="Short" Language="vi-VN">
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectedDateChanged">
                                 <i:InvokeCommandAction Command="{Binding DateSelectionChangedCommand}"/>
@@ -134,9 +134,9 @@
                         Margin="0"
                         SelectedDate="{Binding EndDate}"
                         
-                        materialDesign:TextFieldAssist.HasClearButton="True"
+                        materialDesign:TextFieldAssist.HasClearButton="False"
                         Style="{StaticResource MaterialDesignDatePicker}" BorderThickness="0" Background="Transparent" Foreground="#172B4D"
-                        Width="126" MinHeight="32" VerticalAlignment="Center" SelectedDateFormat="Short" Language="vi-VN">
+                        Width="148" MinHeight="32" VerticalAlignment="Center" SelectedDateFormat="Short" Language="vi-VN">
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectedDateChanged">
                                 <i:InvokeCommandAction Command="{Binding DateSelectionChangedCommand}"/>
@@ -144,7 +144,7 @@
                         </i:Interaction.Triggers>
                     </DatePicker></Border></StackPanel>
 
-                    <Border Background="#F1F5F9" BorderBrush="#DCE4EE" BorderThickness="1" CornerRadius="6" VerticalAlignment="Center" Margin="6,2" Padding="2">
+                    <Border Background="#F1F5F9" BorderBrush="#DCE4EE" ToolTip="Chế độ xem: chọn nguồn Mean và SD" BorderThickness="1" CornerRadius="6" VerticalAlignment="Center" Margin="6,2" Padding="2">
                     <ListBox
                         Margin="2"
                         VerticalAlignment="Center"
@@ -170,7 +170,7 @@
         </Grid>
 
         <!-- DANH SÁCH XÉT NGHIỆM (cột trái) -->
-        <Grid Grid.Column="0" Grid.Row="1" Grid.RowSpan="3">
+        <Grid Grid.Column="0" Grid.Row="1">
             <Border Style="{StaticResource QC.Card}" Margin="0,0,8,0" VerticalAlignment="Stretch">
                 <Border.Resources>
                     <Style TargetType="ScrollBar"><Setter Property="Width" Value="8"/></Style>
@@ -206,7 +206,7 @@
                             <Run Text="  •  "/><Run Text="{Binding SelectedDevice.Name, Mode=OneWay}"/>
                         </TextBlock>
                     </StackPanel>
-                <Grid x:Name="ChartAreaGrid">
+                <Grid x:Name="ChartAreaGrid" SizeChanged="ChartArea_SizeChanged">
                     <!-- Các chart rows -->
                     <ScrollViewer x:Name="ChartsScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
@@ -214,14 +214,14 @@
 
 
                             <!-- ── Chart 1 ── -->
-                            <Grid x:Name="Chart1Grid" Grid.Row="0" Visibility="{Binding Visibility1}">
+                            <Grid x:Name="Chart1Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="0" Visibility="{Binding Visibility1}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="120"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource QC.Card}" Padding="2" Margin="3" Grid.Column="0">
+                                <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
-                                        <ScrollViewer HorizontalScrollBarVisibility="Visible">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Auto">
                                             <lvc:CartesianChart
                                                 PreviewMouseWheel="Chart_PreviewMouseWheel"
                                                 Height="{Binding ChartHeight}"
@@ -256,26 +256,26 @@
                                         <local:PulseDotsOverlay IsLoading="{Binding IsLoading}"/>
                                     </Grid>
                                 </Border>
-                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="8" Margin="3" Grid.Column="1">
+                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
                                     <StackPanel Margin="0" VerticalAlignment="Center">
+                                        <Border Background="#E0EDFA" CornerRadius="4" Padding="5,3" Margin="0,0,0,4"><TextBlock FontWeight="SemiBold" Foreground="#1E40AF" TextWrapping="Wrap" Text="{Binding LevelName1}"/></Border>
                                         <TextBlock><Run Text="N: " FontWeight="Bold"/><Run Text="{Binding TotalPoints1}"/></TextBlock>
-                                        <TextBlock><Run Text="Level: " FontWeight="Bold"/><Run Text="{Binding LevelName1}"/></TextBlock>
                                         <TextBlock><Run Text="Mean: " FontWeight="Bold"/><Run Text="{Binding Mean1}"/></TextBlock>
                                         <TextBlock><Run Text="SD: " FontWeight="Bold"/><Run Text="{Binding SD1}"/></TextBlock>
-                                        <TextBlock><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range1}"/></TextBlock>
+                                        <TextBlock TextWrapping="Wrap"><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range1}"/></TextBlock>
                                     </StackPanel>
                                 </Border>
                             </Grid>
 
                             <!-- ── Chart 2 ── -->
-                            <Grid x:Name="Chart2Grid" Grid.Row="1" Visibility="{Binding Visibility2}">
+                            <Grid x:Name="Chart2Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="1" Visibility="{Binding Visibility2}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="120"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource QC.Card}" Padding="2" Margin="3" Grid.Column="0">
+                                <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
-                                        <ScrollViewer HorizontalScrollBarVisibility="Visible">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Auto">
                                             <lvc:CartesianChart
                                                 PreviewMouseWheel="Chart_PreviewMouseWheel"
                                                 Height="{Binding ChartHeight}"
@@ -310,26 +310,26 @@
                                         <local:PulseDotsOverlay IsLoading="{Binding IsLoading}"/>
                                     </Grid>
                                 </Border>
-                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="8" Margin="3" Grid.Column="1">
+                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
                                     <StackPanel Margin="0" VerticalAlignment="Center">
+                                        <Border Background="#E0EDFA" CornerRadius="4" Padding="5,3" Margin="0,0,0,4"><TextBlock FontWeight="SemiBold" Foreground="#1E40AF" TextWrapping="Wrap" Text="{Binding LevelName2}"/></Border>
                                         <TextBlock><Run Text="N: " FontWeight="Bold"/><Run Text="{Binding TotalPoints2}"/></TextBlock>
-                                        <TextBlock><Run Text="Level: " FontWeight="Bold"/><Run Text="{Binding LevelName2}"/></TextBlock>
                                         <TextBlock><Run Text="Mean: " FontWeight="Bold"/><Run Text="{Binding Mean2}"/></TextBlock>
                                         <TextBlock><Run Text="SD: " FontWeight="Bold"/><Run Text="{Binding SD2}"/></TextBlock>
-                                        <TextBlock><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range2}"/></TextBlock>
+                                        <TextBlock TextWrapping="Wrap"><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range2}"/></TextBlock>
                                     </StackPanel>
                                 </Border>
                             </Grid>
 
                             <!-- ── Chart 3 ── -->
-                            <Grid x:Name="Chart3Grid" Grid.Row="2" Visibility="{Binding Visibility3}">
+                            <Grid x:Name="Chart3Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="2" Visibility="{Binding Visibility3}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="120"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource QC.Card}" Padding="2" Margin="3" Grid.Column="0">
+                                <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
-                                        <ScrollViewer HorizontalScrollBarVisibility="Visible">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Auto">
                                             <lvc:CartesianChart
                                                 PreviewMouseWheel="Chart_PreviewMouseWheel"
                                                 Height="{Binding ChartHeight}"
@@ -364,26 +364,26 @@
                                         <local:PulseDotsOverlay IsLoading="{Binding IsLoading}"/>
                                     </Grid>
                                 </Border>
-                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="8" Margin="3" Grid.Column="1">
+                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
                                     <StackPanel Margin="0" VerticalAlignment="Center">
+                                        <Border Background="#E0EDFA" CornerRadius="4" Padding="5,3" Margin="0,0,0,4"><TextBlock FontWeight="SemiBold" Foreground="#1E40AF" TextWrapping="Wrap" Text="{Binding LevelName3}"/></Border>
                                         <TextBlock><Run Text="N: " FontWeight="Bold"/><Run Text="{Binding TotalPoints3}"/></TextBlock>
-                                        <TextBlock><Run Text="Level: " FontWeight="Bold"/><Run Text="{Binding LevelName3}"/></TextBlock>
                                         <TextBlock><Run Text="Mean: " FontWeight="Bold"/><Run Text="{Binding Mean3}"/></TextBlock>
                                         <TextBlock><Run Text="SD: " FontWeight="Bold"/><Run Text="{Binding SD3}"/></TextBlock>
-                                        <TextBlock><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range3}"/></TextBlock>
+                                        <TextBlock TextWrapping="Wrap"><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range3}"/></TextBlock>
                                     </StackPanel>
                                 </Border>
                             </Grid>
 
                             <!-- ── Chart 4 ── -->
-                            <Grid x:Name="Chart4Grid" Grid.Row="3" Visibility="{Binding Visibility4}">
+                            <Grid x:Name="Chart4Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="3" Visibility="{Binding Visibility4}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="120"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource QC.Card}" Padding="2" Margin="3" Grid.Column="0">
+                                <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
-                                        <ScrollViewer HorizontalScrollBarVisibility="Visible">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Auto">
                                             <lvc:CartesianChart
                                                 PreviewMouseWheel="Chart_PreviewMouseWheel"
                                                 Height="{Binding ChartHeight}"
@@ -418,13 +418,13 @@
                                         <local:PulseDotsOverlay IsLoading="{Binding IsLoading}"/>
                                     </Grid>
                                 </Border>
-                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="8" Margin="3" Grid.Column="1">
+                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
                                     <StackPanel Margin="0" VerticalAlignment="Center">
+                                        <Border Background="#E0EDFA" CornerRadius="4" Padding="5,3" Margin="0,0,0,4"><TextBlock FontWeight="SemiBold" Foreground="#1E40AF" TextWrapping="Wrap" Text="{Binding LevelName4}"/></Border>
                                         <TextBlock><Run Text="N: " FontWeight="Bold"/><Run Text="{Binding TotalPoints4}"/></TextBlock>
-                                        <TextBlock><Run Text="Level: " FontWeight="Bold"/><Run Text="{Binding LevelName4}"/></TextBlock>
                                         <TextBlock><Run Text="Mean: " FontWeight="Bold"/><Run Text="{Binding Mean4}"/></TextBlock>
                                         <TextBlock><Run Text="SD: " FontWeight="Bold"/><Run Text="{Binding SD4}"/></TextBlock>
-                                        <TextBlock><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range4}"/></TextBlock>
+                                        <TextBlock TextWrapping="Wrap"><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range4}"/></TextBlock>
                                     </StackPanel>
                                 </Border>
                             </Grid>
