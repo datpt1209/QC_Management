@@ -56,8 +56,8 @@ namespace QC_Management.ViewModels
                     if (operation == "submit")
                     {
                         if (await db.CorrectiveActions.AnyAsync(x => x.InternalErrorId == errorId && x.Id != id && x.ApprovalStatus == "Chờ phê duyệt")) { MessageBox.Show("Hồ sơ đã có phiếu chờ duyệt."); return; }
-                        if (string.IsNullOrWhiteSpace(e.Cause) || string.IsNullOrWhiteSpace(c.ActionDescription) || !c.ActionCompletedAt.HasValue)
-                        { MessageBox.Show("Cần nguyên nhân, hành động và kết quả khắc phục hoàn thành trước khi gửi duyệt."); return; }
+                        if (string.IsNullOrWhiteSpace(e.Cause) || string.IsNullOrWhiteSpace(c.ActionDescription) || (!c.ActionCompletedAt.HasValue || !c.ResolvingResultId.HasValue || (c.Outcome != "Đạt" && c.Outcome != "Hoàn thành")))
+                        { MessageBox.Show("Cần nguyên nhân, hành động và kết quả QC sau khắc phục đã xác nhận đạt trước khi gửi duyệt."); return; }
                         c.SubmittedAt = DateTime.Now; c.SubmittedBy = user; c.ApprovalStatus = "Chờ phê duyệt"; e.Status = "Chờ phê duyệt";
                     }
                 }
@@ -69,7 +69,7 @@ namespace QC_Management.ViewModels
                     c.ReviewedAt = DateTime.Now; c.ReviewedBy = user; c.ReviewComment = ReviewComment;
                     if (operation == "approve")
                     {
-                        if (!c.ActionCompletedAt.HasValue) return;
+                        if (!c.ActionCompletedAt.HasValue || !c.ResolvingResultId.HasValue || (c.Outcome != "Đạt" && c.Outcome != "Hoàn thành")) { MessageBox.Show("Phiếu chưa có kết quả QC sau khắc phục được xác nhận đạt."); return; }
                         c.ApprovalStatus = "Đã phê duyệt"; c.ApprovedAt = DateTime.Now; c.ApprovedBy = user;
                         e.IsResolved = true; e.Status = "Hoàn thành";
                         if (e.ErroneousResultId.HasValue)
