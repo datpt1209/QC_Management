@@ -5,6 +5,17 @@ namespace QC_Management.Models
     public class CorrectiveAction
     {
         public int Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        public string ActionNumber => Id.ToString("D4");
+        public string ApprovalStatus { get; set; } = "Chưa gửi duyệt";
+        public DateTime? SubmittedAt { get; set; }
+        public string? SubmittedBy { get; set; }
+        public DateTime? ApprovedAt { get; set; }
+        public string? ApprovedBy { get; set; }
+        public DateTime? ReviewedAt { get; set; }
+        public string? ReviewedBy { get; set; }
+        public string? ReviewComment { get; set; }
+        public string? EffectivenessEvidence { get; set; }
 
         // Required link to the internal error being addressed
         public int InternalErrorId { get; set; }
