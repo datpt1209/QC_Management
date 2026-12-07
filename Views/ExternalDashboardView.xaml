@@ -53,6 +53,7 @@
      <DatePicker SelectedDate="{Binding FromDate}" Width="125" Margin="4,0" VerticalAlignment="Center" Language="vi-VN"/>
      <TextBlock Text="Đến" VerticalAlignment="Center"/>
      <DatePicker SelectedDate="{Binding ToDate}" Width="125" Margin="4,0" VerticalAlignment="Center" Language="vi-VN"/>
+     <Button Content="Báo cáo / In" Click="Report_Click" Style="{StaticResource QC.Button}" Margin="4,0"/>
      <Button Content="Xem / Làm mới" Command="{Binding LoadCommand}" Style="{StaticResource QC.Button}" Margin="4,0"/>
     </WrapPanel>
    </StackPanel>
@@ -111,7 +112,7 @@
       <TextBlock Text="{Binding SelectedRow.Round}" FontSize="16" FontWeight="SemiBold" Margin="0,4"/>
       <TextBlock Text="{Binding SelectedRow.Reference, StringFormat='Giá trị ấn định: {0}'}" TextWrapping="Wrap"/>
       <TextBlock Text="{Binding SelectedRow.Result.SigmaP, StringFormat='Sigma P: {0}'}"/>
-      <TextBlock Text="{Binding SelectedRow.BiasPercent, StringFormat=\'Bias (%): {0:0.##}\', TargetNullValue=\'Bias (%): —\'}"/>
+      <TextBlock Text="{Binding SelectedRow.BiasPercent, StringFormat='Bias (%): {0:0.##}', TargetNullValue='Bias (%): —'}"/>
       <TextBlock Text="{Binding SelectedRow.Warning}" Foreground="#B7791F" TextWrapping="Wrap" Margin="0,4"/>
       <TextBlock Text="{Binding SelectedRow.Processing}" FontWeight="SemiBold" TextWrapping="Wrap"/>
       <TextBlock Text="{Binding SelectedRow.Details}" TextWrapping="Wrap" Margin="0,4"/>
