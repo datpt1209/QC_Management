@@ -23,7 +23,7 @@
         <helpers:BindingProxy x:Key="ViewModelProxy" Data="{Binding}" />
 
         <DataTemplate x:Key="WrappedHeaderTemplate">
-            <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center" Margin="4,2" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" TextAlignment="Center" Margin="2,0" FontWeight="SemiBold"/>
         </DataTemplate>
 
         <!-- Apply header wrapping to all DataGridColumnHeader in this control -->
@@ -64,77 +64,77 @@
             <!--các element binding từ selected item-->
             <Border Grid.Row="0" Style="{StaticResource QC.Card}" Padding="6" Margin="0,0,0,6">
                 <WrapPanel>
-                    <ComboBox
-                        Margin="3"
+                    <StackPanel Width="145" Margin="4,2,4,5"><TextBlock Text="Loại kết quả" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox
+                        
                         ItemsSource="{Binding ResultTypes}"
                         SelectedItem="{Binding SelectedResultType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        materialDesign:HintAssist.Hint="Loại kết quả"
+                        
                         Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                        Width="156" Height="42"
+                        MinHeight="40"
                         Background="{Binding SelectedResultType, Converter={StaticResource SelectedTypeToBackgroundConverter}}"/>
 
                     <ComboBox
-                        Margin="3"
+                        
                         ItemsSource="{Binding DeviceList}"
                         DisplayMemberPath="Name"
                         SelectedItem="{Binding SelectedDevice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         
-                        materialDesign:HintAssist.Hint="Thiết bị"
-                        materialDesign:HintAssist.HintOpacity="0.26"
+                        
+                        
                         Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                         materialDesign:HintAssist.IsFloating="True"
-                        IsEditable="True" VerticalAlignment="Top" Width="180" Height="42">
+                         
+                        IsEditable="True" VerticalAlignment="Center" MinHeight="40">
 
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectionChanged">
                                 <i:InvokeCommandAction Command="{Binding DeviceSelectionChanged}"/>
                             </i:EventTrigger>
                         </i:Interaction.Triggers>
-                    </ComboBox>
+                    </ComboBox></StackPanel>
 
-                    <ComboBox 
-                        Margin="3"
+                    <StackPanel Width="145" Margin="4,2,4,5" Visibility="{Binding Visibility1, UpdateSourceTrigger=PropertyChanged}"><TextBlock Text="Level" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox 
+                        
                         ItemsSource="{Binding LevelList}"
                         DisplayMemberPath="Name"
                         SelectedItem="{Binding SelectedLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         
-                        materialDesign:HintAssist.Hint="Level"
-                        materialDesign:HintAssist.IsFloating="True"
-                        materialDesign:HintAssist.HintOpacity=".26"
-                        Visibility="{Binding Visibility1, UpdateSourceTrigger=PropertyChanged}"
+                        
+                        
+                        
+                        
                         Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                        IsEditable="True" VerticalAlignment="Top" Width="156" Height="42">
+                        IsEditable="True" VerticalAlignment="Center" MinHeight="40">
 
-                    </ComboBox>
+                    </ComboBox></StackPanel>
 
-                    <ComboBox
-                        Visibility="{Binding Visibility2, UpdateSourceTrigger=PropertyChanged}"
+                    <StackPanel Width="145" Margin="4,2,4,5" Visibility="{Binding Visibility2, UpdateSourceTrigger=PropertyChanged}"><TextBlock Text="Loại Cal" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox
+                        
                         Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                        Margin="5"
+                        
                         DisplayMemberPath="CalTypeName"
                         ItemsSource="{Binding CalTypeList}"
                         SelectedItem="{Binding SelectedCalType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         
-                        materialDesign:HintAssist.Hint="Loại Cal"
-                        materialDesign:HintAssist.IsFloating="True"
-                        materialDesign:HintAssist.HintOpacity=".26"
-                        IsEditable="True" VerticalAlignment="Top" Width="156" Height="42"/>
-                    <DatePicker          
-                        Margin="5"  
+                        
+                        
+                        
+                        IsEditable="True" VerticalAlignment="Center" MinHeight="40"/></StackPanel>
+                    <StackPanel Width="160" Margin="4,2,4,5"><TextBlock Text="Ngày thực hiện" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><DatePicker          
+                          
                         SelectedDate="{Binding SelectedDate, UpdateSourceTrigger=PropertyChanged}"
-                        materialDesign:HintAssist.Hint="Ngày thực hiện"
+                        
                         materialDesign:TextFieldAssist.HasClearButton="True"
-                        Style="{StaticResource MaterialDesignOutlinedDatePicker}" Width="156" Height="42">
-                    </DatePicker>
+                        Style="{StaticResource MaterialDesignOutlinedDatePicker}" MinHeight="40">
+                    </DatePicker></StackPanel>
 
                     <!-- TimePicker: render visually identical to DatePicker by using an outlined frame (floating hint attached to the frame)
                          - outer Border provides the outlined chrome and floating hint exactly like the DatePicker
                          - inner TimePicker set borderless/transparent so chrome comes from outer Border -->
-                    <Border Margin="5" Width="156" Height="42" CornerRadius="4"
+                    <StackPanel Width="145" Margin="4,2,4,5"><TextBlock Text="Giờ thực hiện" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><Border MinHeight="40" CornerRadius="4"
                             Background="{DynamicResource MaterialDesignPaper}"
                             BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1"
-                            materialDesign:HintAssist.Hint="Giờ thực hiện"
-                            materialDesign:HintAssist.IsFloating="True"
+                            
+                            
                             materialDesign:TextFieldAssist.HasClearButton="True">
                         <materialDesign:TimePicker
                             VerticalAlignment="Center"
@@ -145,31 +145,31 @@
                             Is24Hours="True"
                             SelectedTime="{Binding SelectedDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                             Style="{StaticResource MaterialDesignOutlinedTimePicker}" />
-                    </Border>
+                    </Border></StackPanel>
 
                     <!-- Replace the display-only TextBox for index with this ComboBox (binds to IndexList / SelectedIndex).
      SelectedIndex is already set to the last item in the VM when IndexList is built, and IsIndexSelectionEnabled
      (set in LoadUsers) controls whether the control is enabled only for admins. -->
-                    <ComboBox
-                        Margin="5"
-                        Visibility="{Binding Visibility1, UpdateSourceTrigger=PropertyChanged}"
+                    <StackPanel Width="90" Margin="4,2,4,5" Visibility="{Binding Visibility1, UpdateSourceTrigger=PropertyChanged}"><TextBlock Text="Lần QC" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox
+                        
+                        
                         ItemsSource="{Binding IndexList}"
                         SelectedItem="{Binding SelectedIndex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         IsEnabled="{Binding IsIndexSelectionEnabled}"
                         Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                        Width="156" Height="42"
-                        materialDesign:HintAssist.Hint="Lần QC" />
+                        MinHeight="40"
+                         /></StackPanel>
                     <!-- NEW: User selection -->
-                    <ComboBox
-                        Margin="3"
+                    <StackPanel Width="210" Margin="4,2,4,5"><TextBlock Text="Người thực hiện" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox
+                        
                         ItemsSource="{Binding UserList}"
                         DisplayMemberPath="DisplayName"
                         SelectedItem="{Binding SelectedUser, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         IsEnabled="{Binding IsUserSelectionEnabled}"
-                        materialDesign:HintAssist.Hint="Người thực hiện"
+                        
                         Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                        Width="156" Height="42"
-                        ToolTip="{Binding SelectedUser.RoleNavigation.DisplayName}" />
+                        MinHeight="40"
+                        ToolTip="{Binding SelectedUser.RoleNavigation.DisplayName}" /></StackPanel>
 
                 </WrapPanel>
             </Border>
@@ -211,7 +211,7 @@
                     Name="qcResult"
                     Visibility="{Binding Visibility1, UpdateSourceTrigger=PropertyChanged}"
                     VerticalAlignment="Stretch">
-                    <DataGrid MinRowHeight="32" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" RowBackground="White" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                    <DataGrid ColumnHeaderHeight="36" MinRowHeight="32" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" RowBackground="White" ScrollViewer.HorizontalScrollBarVisibility="Auto"
                         Background="White"
                         Name="input" 
                         ItemsSource="{Binding ResutlViewList}" 
@@ -220,13 +220,11 @@
                         CanUserAddRows="False"
                         PreviewKeyDown="InputDataGrid_PreviewKeyDown">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Xét nghiệm" CanUserSort="False" Binding="{Binding TestName}" IsReadOnly="True" Width="2*" />
-                            <DataGridTextColumn Header="LOT QC" Binding="{Binding LOT }" CanUserSort="False" IsReadOnly="True" Width="*" />
+                            <DataGridTextColumn Header="Xét nghiệm" CanUserSort="False" Binding="{Binding TestName}" IsReadOnly="True" Width="2*" MinWidth="105" />
+                            <DataGridTextColumn Header="LOT QC" Binding="{Binding LOT }" CanUserSort="False" IsReadOnly="True" Width="*" MinWidth="85" />
                             <!-- Width bind qua attached property: Visible→1* / Collapsed→0 -->
-                            <DataGridTextColumn x:Name="ColQualitative" Header="Qualitative" CanUserSort="False"
-        helpers:DataGridColumnWidthHelper.BindableWidth="{Binding Data.ShowQualitative,
-            Source={StaticResource ViewModelProxy},
-            Converter={StaticResource VisibilityToColumnWidthConverter}}"
+                            <DataGridTextColumn x:Name="ColQualitative" Header="Định tính" CanUserSort="False"
+        Visibility="{Binding Data.ShowQualitative, Source={StaticResource ViewModelProxy}}" Width="90" MinWidth="85"
         Binding="{Binding QualitativeMean, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
@@ -251,7 +249,7 @@
                                     </Style>
                                 </DataGridTextColumn.EditingElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="Mean" CanUserSort="False" IsReadOnly="True" Width="*" Binding="{Binding MeanApp}">
+                            <DataGridTextColumn Header="Mean" CanUserSort="False" IsReadOnly="True" Width="*" MinWidth="65" Binding="{Binding MeanApp}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="{x:Type TextBlock}">
                                         <Setter Property="FontSize" Value="14"/>
@@ -266,7 +264,7 @@
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="SD" CanUserSort="False" IsReadOnly="True" Width="*" Binding="{Binding SdApp}">
+                            <DataGridTextColumn Header="SD" CanUserSort="False" IsReadOnly="True" Width="*" MinWidth="55" Binding="{Binding SdApp}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="{x:Type TextBlock}">
                                         <Setter Property="FontSize" Value="14"/>
@@ -286,7 +284,6 @@
                                     <Style TargetType="DataGridCell">
                                         <Setter Property="Background" Value="#EFF6FF"/>
                                         <Setter Property="Foreground" Value="#166534"/>
-                                        <Setter Property="Padding" Value="4,2"/>
                                         <Setter Property="VerticalAlignment" Value="Center"/>
                                         <Setter Property="Padding" Value="0"/>
                                         <Style.Triggers>
@@ -318,10 +315,10 @@
                             </DataGridTextColumn>
 
                             <!-- Lỗi Westgard column -->
-                            <DataGridTextColumn Header="Lỗi Westgard"
+                            <DataGridTextColumn Header="Westgard"
                                                 CanUserSort="False"
                                                 IsReadOnly="True"
-                                                Binding="{Binding WestgardRule}" Width="1.5*" MinWidth="85">
+                                                Binding="{Binding WestgardRule}" Width="1.5*" MinWidth="95">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -341,7 +338,7 @@
                             </DataGridTextColumn>
 
                             <!-- NEW: checkbox columns for changes -->
-                            <DataGridTemplateColumn Header="Thay thuốc thử mới" CanUserSort="False" Width="64" MinWidth="60">
+                            <DataGridTemplateColumn Header="Thay TT" CanUserSort="False" Width="76" MinWidth="70">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox IsChecked="{Binding IsReagentReplaced, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -349,7 +346,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="Thay LOT thuốc thử" CanUserSort="False" Width="64" MinWidth="60">
+                            <DataGridTemplateColumn Header="LOT TT" CanUserSort="False" Width="76" MinWidth="70">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox IsChecked="{Binding IsReagentLotChanged, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -357,7 +354,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="Thay LOT cal" CanUserSort="False" Width="64" MinWidth="60">
+                            <DataGridTemplateColumn Header="LOT Cal" CanUserSort="False" Width="76" MinWidth="70">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox IsChecked="{Binding IsCalLotChanged, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -365,7 +362,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTextColumn Header="Ghi chú" Width="1.5*" IsReadOnly="False" Binding="{Binding Comment}"></DataGridTextColumn>
+                            <DataGridTextColumn Header="Ghi chú" Width="1.5*" MinWidth="100" IsReadOnly="False" Binding="{Binding Comment}"></DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                 </materialDesign:Card>
@@ -377,7 +374,7 @@
                     Name="calResult"
                     Visibility="{Binding Visibility2, UpdateSourceTrigger=PropertyChanged}"
                     VerticalAlignment="Stretch">
-                    <DataGrid MinRowHeight="32" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" RowBackground="White" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                    <DataGrid ColumnHeaderHeight="36" MinRowHeight="32" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" RowBackground="White" ScrollViewer.HorizontalScrollBarVisibility="Auto"
                         Background="White"
                         Name="calresultdtg" 
                         ItemsSource="{Binding CalibInputList}" 
@@ -429,7 +426,7 @@
                     </Grid.RowDefinitions>
                     <Grid Grid.Row="0">
                         <materialDesign:Card Margin="5">
-                            <DataGrid Background="White" 
+                            <DataGrid ColumnHeaderHeight="36" MinRowHeight="32" HeadersVisibility="Column" AlternatingRowBackground="#F8FAFC" ScrollViewer.HorizontalScrollBarVisibility="Auto" Background="White" 
                                       CanUserAddRows="False" ItemsSource="{Binding GroupedReResults}" 
                                       SelectedItem="{Binding SelectedReResultGroup}" 
                                       Margin="0"
@@ -497,7 +494,7 @@
                     </Grid>
                     <Grid Grid.Row="2">
                         <materialDesign:Card Margin="5">
-                            <DataGrid MinRowHeight="32" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" RowBackground="White" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                            <DataGrid ColumnHeaderHeight="36" MinRowHeight="32" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" RowBackground="White" ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                 Background="White"
                                 IsReadOnly="True" Name="calNoSave" ItemsSource="{Binding CalGroupResult}" AutoGenerateColumns="False"
                                       SelectedItem="{Binding SelectedCalGroup, Mode=OneWayToSource}"
