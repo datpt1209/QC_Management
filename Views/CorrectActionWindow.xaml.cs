@@ -39,6 +39,28 @@ namespace QC_Management.Views
                 AttachVm(newVm);
         }
 
+        private void QuickChoice_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is not CorrectiveActionViewModel vm ||
+                sender is not Button button || button.DataContext is not string option)
+                return;
+
+            switch (button.Tag as string)
+            {
+                case "Cause":
+                    vm.SelectedCauseDetail = null;
+                    vm.SelectedCauseDetail = option;
+                    break;
+                case "Corrective":
+                    vm.SelectedAction = option;
+                    break;
+                case "Preventive":
+                    vm.SelectedPreventiveAction = null;
+                    vm.SelectedPreventiveAction = option;
+                    break;
+            }
+        }
+
         private void AttachVm(CorrectiveActionViewModel vm)
         {
             vm.RequestClose -= Vm_RequestClose;
