@@ -678,6 +678,10 @@ namespace QC_Management.ViewModels
                                 ActionOwner = ca.ActionOwner ?? string.Empty,
                                 ActionCompleteAt = ca.ActionCompletedAt,
                                 Outcome = ca.Outcome ?? string.Empty,
+                                ActionNumber = ca.ActionNumber,
+                                ApprovalStatus = ca.ApprovalStatus,
+                                ApprovedBy = ca.ApprovalStatus == "Đã phê duyệt" ? ca.ApprovedBy : null,
+                                ApprovedAtText = ca.ApprovalStatus == "Đã phê duyệt" ? ca.ApprovedAt?.ToString("dd/MM/yyyy HH:mm") : null,
                                 PreventiveAction = ca.PreventiveAction ?? string.Empty,
                                 // optional fields from error
                                 PreCorrectResult = preCorrect,
@@ -704,6 +708,7 @@ namespace QC_Management.ViewModels
                             ActionOwner = string.Empty,
                             ActionCompleteAt = null,
                             Outcome = string.Empty,
+                            ApprovalStatus = "Chưa có phiếu",
                             PreventiveAction = string.Empty,
                             PreCorrectResult = preCorrect,
                             PostCorrectResult = string.Empty,
