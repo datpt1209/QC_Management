@@ -13,6 +13,25 @@ namespace QC_Management.Services
         public string Round => Result.ExternalRound?.RoundCode ?? Result.Batch ?? "Chưa có đợt";
         public DateTime Date => Result.ExternalRound?.RoundDate ?? Result.DateRun;
         public double? ZScore => Result.ZScore;
+        public double? BiasPercent
+        {
+            get
+            {
+                if (Result.IdTestNavigation?.TestType != 2 || !string.IsNullOrWhiteSpace(Result.ReferenceText) ||
+                    Result.ReferenceValue is not double target || !double.IsFinite(target) || target <= 0)
+                    return null;
+                var raw = Result.TempResult?.Trim();
+                if (string.IsNullOrEmpty(raw)) return null;
+                // Accept decimal comma or dot, but do not guess mixed/grouped separators.
+                if (!System.Text.RegularExpressions.Regex.IsMatch(raw, @"^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[eE][+-]?\d+)?$"))
+                    return null;
+                if (!double.TryParse(raw.Replace(',', '.'), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var measured) || !double.IsFinite(measured))
+                    return null;
+                var bias = (measured - target) / target * 100;
+                return double.IsFinite(bias) ? bias : null;
+            }
+        }
         public string Evaluation => Result.Evaluation ?? "Chưa đánh giá";
         public string Warning { get; set; } = "";
         public string Processing { get; init; } = "";
