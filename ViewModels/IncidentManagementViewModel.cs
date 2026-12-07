@@ -22,10 +22,77 @@ namespace QC_Management.ViewModels
         public ObservableCollection<Device> Devices { get; } = new();
 
         private InternalError? _selectedInternalError;
-        public InternalError? SelectedInternalError { get => _selectedInternalError; set { _selectedInternalError = value; OnPropertyChanged(); } }
+        public InternalError? SelectedInternalError { get => _selectedInternalError; set { _selectedInternalError = value; OnPropertyChanged(); SelectedCorrectiveAction = value?.CorrectiveActions.OrderByDescending(c => c.Id).FirstOrDefault(); OnPropertyChanged(nameof(SelectedActions)); } }
+        public IEnumerable<CorrectiveAction> SelectedActions => SelectedInternalError == null ? Enumerable.Empty<CorrectiveAction>() : SelectedInternalError.CorrectiveActions.OrderByDescending(c => c.Id);
+        public string TestFilter { get; set; } = "";
+        public string LevelFilter { get; set; } = "";
+        public string StatusFilter { get; set; } = "Tất cả";
+        public string[] StatusOptions { get; } = { "Tất cả", "Đang chờ", "Đang xử lý", "Chờ phê duyệt", "Yêu cầu bổ sung", "Hoàn thành" };
+        public string ReviewComment { get; set; } = "";
+        public string Evidence { get; set; } = "";
+        public ICommand SubmitCommand { get; }
+        public ICommand ApproveCommand { get; }
+        public ICommand ReviseCommand { get; }
+        public ICommand SaveEvidenceCommand { get; }
+        private bool _reviewBusy;
+        private bool CanManage => UserManager.Instance?.CurrentUser?.RoleNavigation?.DisplayName?.Trim() is "Quản lý" or "Admin";
+        private async Task ReviewAsync(string operation)
+        {
+            if (_reviewBusy || SelectedCorrectiveAction == null || SelectedInternalError == null) return;
+            var id = SelectedCorrectiveAction.Id;
+            var errorId = SelectedInternalError.Id;
+            var user = UserManager.Instance?.CurrentUser?.DisplayName;
+            if (string.IsNullOrWhiteSpace(user)) return;
+            _reviewBusy = true;
+            try
+            {
+                using var db = new QcManagmentContext();
+                using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+                var c = await db.CorrectiveActions.Include(x => x.InternalError).FirstOrDefaultAsync(x => x.Id == id && x.InternalErrorId == errorId);
+                if (c?.InternalError == null || c.InternalError.IsResolved) return;
+                var e = c.InternalError;
+                bool draft = c.ApprovalStatus == "Chưa gửi duyệt" || c.ApprovalStatus == "Yêu cầu bổ sung";
+                if (operation == "save" || operation == "submit")
+                {
+                    if (!draft) { MessageBox.Show("Phiếu không còn được chỉnh sửa."); return; }
+                    c.EffectivenessEvidence = Evidence;
+                    if (operation == "submit")
+                    {
+                        if (string.IsNullOrWhiteSpace(e.Cause) || string.IsNullOrWhiteSpace(c.ActionDescription) || !c.ActionCompletedAt.HasValue)
+                        { MessageBox.Show("Cần nguyên nhân, hành động và kết quả khắc phục hoàn thành trước khi gửi duyệt."); return; }
+                        c.SubmittedAt = DateTime.Now; c.SubmittedBy = user; c.ApprovalStatus = "Chờ phê duyệt"; e.Status = "Chờ phê duyệt";
+                    }
+                }
+                else
+                {
+                    if (!CanManage || c.ApprovalStatus != "Chờ phê duyệt" || string.Equals(c.CreatedBy,user,StringComparison.OrdinalIgnoreCase) || string.Equals(c.SubmittedBy,user,StringComparison.OrdinalIgnoreCase))
+                    { MessageBox.Show("Không có quyền duyệt hoặc phiếu không ở trạng thái chờ duyệt."); return; }
+                    if (operation == "revise" && string.IsNullOrWhiteSpace(ReviewComment)) { MessageBox.Show("Nhập lý do yêu cầu bổ sung."); return; }
+                    c.ReviewedAt = DateTime.Now; c.ReviewedBy = user; c.ReviewComment = ReviewComment;
+                    if (operation == "approve")
+                    {
+                        if (!c.ActionCompletedAt.HasValue) return;
+                        c.ApprovalStatus = "Đã phê duyệt"; c.ApprovedAt = DateTime.Now; c.ApprovedBy = user;
+                        e.IsResolved = true; e.Status = "Hoàn thành";
+                        if (e.ErroneousResultId.HasValue)
+                        {
+                            var result = await db.Results.FindAsync(e.ErroneousResultId.Value);
+                            if (result != null) result.IsCorrected = !await db.InternalErrors.AnyAsync(x => x.ErroneousResultId == e.ErroneousResultId && x.Id != e.Id && !x.IsResolved);
+                        }
+                    }
+                    else { c.ApprovalStatus = "Yêu cầu bổ sung"; e.Status = "Yêu cầu bổ sung"; }
+                }
+                await db.SaveChangesAsync(); await tx.CommitAsync();
+                await LoadInternalErrorsAsync();
+                SelectedInternalError = InternalErrors.FirstOrDefault(x => x.Id == errorId);
+                SelectedCorrectiveAction = SelectedActions.FirstOrDefault(x => x.Id == id);
+            }
+            catch (Exception ex) { MessageBox.Show(ex.Message); }
+            finally { _reviewBusy = false; }
+        }
 
         private CorrectiveAction? _selectedCorrectiveAction;
-        public CorrectiveAction? SelectedCorrectiveAction { get => _selectedCorrectiveAction; set { _selectedCorrectiveAction = value; OnPropertyChanged(); } }
+        public CorrectiveAction? SelectedCorrectiveAction { get => _selectedCorrectiveAction; set { _selectedCorrectiveAction = value; ReviewComment = value?.ReviewComment ?? ""; Evidence = value?.EffectivenessEvidence ?? ""; OnPropertyChanged(); OnPropertyChanged(nameof(ReviewComment)); OnPropertyChanged(nameof(Evidence)); } }
 
         private Device? _selectedDevice;
         public Device? SelectedDevice
@@ -115,6 +182,10 @@ namespace QC_Management.ViewModels
                 IsManagement = false;
             }
 
+            SubmitCommand = new RelayCommand<object>(p => SelectedCorrectiveAction != null, async p => await ReviewAsync("submit"));
+            ApproveCommand = new RelayCommand<object>(p => CanManage && SelectedCorrectiveAction != null, async p => await ReviewAsync("approve"));
+            ReviseCommand = new RelayCommand<object>(p => CanManage && SelectedCorrectiveAction != null, async p => await ReviewAsync("revise"));
+            SaveEvidenceCommand = new RelayCommand<object>(p => SelectedCorrectiveAction != null, async p => await ReviewAsync("save"));
             ReloadInternalErrorsCommand = new RelayCommand<object>(p => true, async p => await LoadInternalErrorsAsync());
             AddInternalErrorCommand = new RelayCommand<object>(p => true, p => MessageBox.Show("Add InternalError - implement UI"));
             EditInternalErrorCommand = new RelayCommand<object>(p => SelectedInternalError != null, p => MessageBox.Show("Edit InternalError - implement UI"));
@@ -147,6 +218,7 @@ namespace QC_Management.ViewModels
                 SelectedDevice = null;
                 SelectedStartDate = null;
                 SelectedEndDate = null;
+                TestFilter = ""; LevelFilter = ""; StatusFilter = "Tất cả"; OnPropertyChanged(nameof(TestFilter)); OnPropertyChanged(nameof(LevelFilter)); OnPropertyChanged(nameof(StatusFilter));
                 await LoadInternalErrorsAsync();
             });
 
@@ -199,6 +271,7 @@ namespace QC_Management.ViewModels
         {
             try
             {
+                var selectedId = SelectedInternalError?.Id;
                 InternalErrors.Clear();
                 using var db = new QcManagmentContext();
 
@@ -234,7 +307,10 @@ namespace QC_Management.ViewModels
                     query = query.Where(i => i.CreatedAt < eExclusive);
                 }
 
-                var list = await query.Take(500).ToListAsync();
+                if (!string.IsNullOrWhiteSpace(TestFilter)) query = query.Where(i => i.Test != null && i.Test.Name.Contains(TestFilter));
+                if (!string.IsNullOrWhiteSpace(LevelFilter)) query = query.Where(i => i.ErroneousResult != null && i.ErroneousResult.IdLevelNavigation != null && i.ErroneousResult.IdLevelNavigation.Name.Contains(LevelFilter));
+                if (StatusFilter != "Tất cả") query = query.Where(i => i.Status == StatusFilter);
+                var list = await query.ToListAsync();
 
                 foreach (var e in list) InternalErrors.Add(e);
 
@@ -243,6 +319,7 @@ namespace QC_Management.ViewModels
                 {
                     InternalErrors[i].RowNumber = i + 1;
                 }
+                SelectedInternalError = InternalErrors.FirstOrDefault(x => x.Id == selectedId) ?? InternalErrors.FirstOrDefault();
             }
             catch (Exception ex)
             {
@@ -277,7 +354,7 @@ namespace QC_Management.ViewModels
 
         private async Task DeleteInternalErrorAsync()
         {
-            if (SelectedInternalError == null) return;
+            if (!CanManage || SelectedInternalError == null) return;
             if (MessageBox.Show("Xóa lỗi nội kiểm đã chọn?", "Xác nhận", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
 
             try
