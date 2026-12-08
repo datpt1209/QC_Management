@@ -22,7 +22,7 @@ namespace QC_Management.ViewModels
         public ObservableCollection<Result> ResolvingResults { get; } = new();
 
         private static readonly string[] CorrectivePresets = { "Chuẩn bị lại mẫu QC", "Thay mẫu QC mới", "Thay thuốc thử", "Thực hiện lại hiệu chuẩn", "Thực hiện lại nội kiểm", "Vệ sinh thiết bị", "Bảo trì thiết bị", "Kiểm tra/thay thế linh kiện", "Điều chỉnh thông số thiết lập", "Cập nhật Mean/SD đã xác minh", "Khắc phục điều kiện môi trường", "Khác" };
-        private static readonly string[] PreventivePresets = { "Nhắc nhở tuân thủ quy trình", "Đào tạo lại nhân viên", "Tăng cường kiểm tra hạn sử dụng", "Kiểm soát điều kiện bảo quản", "Kiểm tra LOT trước khi sử dụng", "Kiểm soát thời hạn hiệu chuẩn", "Tăng cường vệ sinh và bảo trì", "Kiểm tra thông số thiết lập QC", "Tăng cường theo dõi môi trường", "Theo dõi xu hướng QC", "Rà soát/cập nhật quy trình", "Khác" };
+        private static readonly string[] PreventivePresets = { "Tuân thủ/rà soát quy trình", "Đào tạo lại nhân viên", "Kiểm tra LOT và hạn sử dụng", "Kiểm soát bảo quản và môi trường", "Kiểm soát hiệu chuẩn", "Tăng cường vệ sinh/bảo trì", "Kiểm tra thiết lập QC", "Theo dõi xu hướng QC", "Khác" };
 
         public ObservableCollection<string> ActionOptions { get; } = new(PreventivePresets);
         public ObservableCollection<string> CorrectiveActionOptions { get; } = new(CorrectivePresets);
@@ -40,13 +40,13 @@ namespace QC_Management.ViewModels
 
         private static readonly Dictionary<string, (string[] Corrective, string[] Preventive)> SuggestedActions = new()
         {
-            { "Thao tác", (new[] { "Chuẩn bị lại mẫu QC", "Thực hiện lại nội kiểm", "Điều chỉnh thông số thiết lập" }, new[] { "Nhắc nhở tuân thủ quy trình", "Đào tạo lại nhân viên", "Kiểm tra thông số thiết lập QC" }) },
-            { "Vật liệu QC", (new[] { "Chuẩn bị lại mẫu QC", "Thay mẫu QC mới", "Thực hiện lại nội kiểm" }, new[] { "Tăng cường kiểm tra hạn sử dụng", "Kiểm soát điều kiện bảo quản", "Kiểm tra LOT trước khi sử dụng" }) },
-            { "Thuốc thử", (new[] { "Thay thuốc thử", "Thực hiện lại nội kiểm" }, new[] { "Tăng cường kiểm tra hạn sử dụng", "Kiểm soát điều kiện bảo quản", "Kiểm tra LOT trước khi sử dụng" }) },
-            { "Hiệu chuẩn", (new[] { "Thực hiện lại hiệu chuẩn", "Thực hiện lại nội kiểm" }, new[] { "Kiểm soát thời hạn hiệu chuẩn", "Tăng cường kiểm tra hạn sử dụng", "Kiểm tra LOT trước khi sử dụng" }) },
-            { "Thiết bị", (new[] { "Vệ sinh thiết bị", "Bảo trì thiết bị", "Kiểm tra/thay thế linh kiện", "Thực hiện lại nội kiểm" }, new[] { "Tăng cường vệ sinh và bảo trì", "Theo dõi xu hướng QC" }) },
-            { "Thiết lập QC", (new[] { "Điều chỉnh thông số thiết lập", "Cập nhật Mean/SD đã xác minh", "Thực hiện lại nội kiểm" }, new[] { "Kiểm tra thông số thiết lập QC", "Kiểm tra LOT trước khi sử dụng", "Theo dõi xu hướng QC" }) },
-            { "Môi trường và khác", (new[] { "Khắc phục điều kiện môi trường" }, new[] { "Tăng cường theo dõi môi trường", "Theo dõi xu hướng QC", "Rà soát/cập nhật quy trình" }) },
+            { "Thao tác", (new[] { "Chuẩn bị lại mẫu QC", "Thực hiện lại nội kiểm", "Điều chỉnh thông số thiết lập" }, new[] { "Tuân thủ/rà soát quy trình", "Đào tạo lại nhân viên", "Kiểm tra thiết lập QC" }) },
+            { "Vật liệu QC", (new[] { "Chuẩn bị lại mẫu QC", "Thay mẫu QC mới", "Thực hiện lại nội kiểm" }, new[] { "Kiểm tra LOT và hạn sử dụng", "Kiểm soát bảo quản và môi trường" }) },
+            { "Thuốc thử", (new[] { "Thay thuốc thử", "Thực hiện lại nội kiểm" }, new[] { "Kiểm tra LOT và hạn sử dụng", "Kiểm soát bảo quản và môi trường" }) },
+            { "Hiệu chuẩn", (new[] { "Thực hiện lại hiệu chuẩn", "Thực hiện lại nội kiểm" }, new[] { "Kiểm soát hiệu chuẩn", "Kiểm tra LOT và hạn sử dụng" }) },
+            { "Thiết bị", (new[] { "Vệ sinh thiết bị", "Bảo trì thiết bị", "Kiểm tra/thay thế linh kiện", "Thực hiện lại nội kiểm" }, new[] { "Tăng cường vệ sinh/bảo trì", "Theo dõi xu hướng QC" }) },
+            { "Thiết lập QC", (new[] { "Điều chỉnh thông số thiết lập", "Cập nhật Mean/SD đã xác minh", "Thực hiện lại nội kiểm" }, new[] { "Kiểm tra thiết lập QC", "Kiểm tra LOT và hạn sử dụng", "Theo dõi xu hướng QC" }) },
+            { "Môi trường và khác", (new[] { "Khắc phục điều kiện môi trường" }, new[] { "Kiểm soát bảo quản và môi trường", "Theo dõi xu hướng QC", "Tuân thủ/rà soát quy trình" }) },
         };
 
         private void RefreshSuggestedActions()
