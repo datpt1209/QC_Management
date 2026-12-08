@@ -337,19 +337,14 @@
                                  Style="{StaticResource FieldTextBox}" ToolTip="Ghi nhận kết quả kiểm tra, tài liệu hoặc bằng chứng sau khắc phục để quản lý xem xét."/>
 
                         <TextBlock Text="Trạng thái phiếu" Style="{StaticResource FieldLabel}"/>
-                        <ComboBox SelectedValue="{Binding ActionStatus, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Content"
-                                  Padding="4,2" Margin="0,0,0,5"
-                                  ToolTip="Chọn Đang xử lý khi đang thực hiện; chọn Chờ đánh giá khi đã hoàn tất nội dung và gửi quản lý xem xét.">
-                            <ComboBoxItem Content="Đang xử lý"/>
-                            <ComboBoxItem Content="Chờ đánh giá"/>
-                            <ComboBoxItem Content="Đã hoàn tất" IsEnabled="False"/>
-                        </ComboBox>
+                        <TextBlock Text="{Binding SelectedAction.ApprovalStatus, TargetNullValue='Chưa gửi duyệt'}" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,5"/>
 
                         <WrapPanel HorizontalAlignment="Right" Margin="0,0,0,12">
                             <Button ToolTip="Phiếu mới" Style="{StaticResource QC.ActionButton}" Command="{Binding NewActionCommand}"
                                    ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Phiếu mới" VerticalAlignment="Center"/></StackPanel></Button>
                             <Button ToolTip="Lưu phiếu" Foreground="#166534" Style="{StaticResource QC.ActionButton}" Command="{Binding SaveActionCommand}"
                                    ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ContentSave" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Lưu phiếu" VerticalAlignment="Center"/></StackPanel></Button>
+                            <Button ToolTip="Gửi phiếu đã lưu cho quản lý phê duyệt" Style="{StaticResource QC.ActionButton}" Command="{Binding SubmitActionCommand}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Check" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Gửi duyệt"/></StackPanel></Button>
                             <Button ToolTip="In phiếu" Style="{StaticResource QC.ActionButton}" Command="{Binding PrintActionCommand}"
                                    ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Printer" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="In phiếu" VerticalAlignment="Center"/></StackPanel></Button>
                             <Button ToolTip="Đóng hồ sơ lỗi" Foreground="#166534" Style="{StaticResource QC.ActionButton}" Command="{Binding CloseErrorCommand}"
