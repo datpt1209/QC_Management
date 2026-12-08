@@ -8,6 +8,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using System.ComponentModel;
+using System.Windows.Data;
 
 namespace QC_Management.ViewModels
 {
@@ -47,8 +49,47 @@ namespace QC_Management.ViewModels
         public ObservableCollection<ControlInfoDetail> DetailList
         {
             get => _DetailList;
-            set { _DetailList = value; OnPropertyChanged(); }
+            set { _DetailList = value; OnPropertyChanged(); OnPropertyChanged(nameof(FilteredDetails)); }
         }
+
+        // Independent display filters; never change editor selections or saved data.
+        private Device? _rangeFilterDevice;
+        private string _rangeFilterText = string.Empty;
+        private int _rangeFilterStatus;
+        public Device? RangeFilterDevice
+        {
+            get => _rangeFilterDevice;
+            set { _rangeFilterDevice = value; OnPropertyChanged(); FilteredDetails.Refresh(); }
+        }
+        public string RangeFilterText
+        {
+            get => _rangeFilterText;
+            set { _rangeFilterText = value ?? string.Empty; OnPropertyChanged(); FilteredDetails.Refresh(); }
+        }
+        public int RangeFilterStatus
+        {
+            get => _rangeFilterStatus;
+            set { _rangeFilterStatus = value; OnPropertyChanged(); FilteredDetails.Refresh(); }
+        }
+        public ICollectionView FilteredDetails
+        {
+            get
+            {
+                var view = CollectionViewSource.GetDefaultView(DetailList);
+                if (view.Filter == null) view.Filter = MatchesRangeFilter;
+                return view;
+            }
+        }
+        private bool MatchesRangeFilter(object item)
+        {
+            if (item is not ControlInfoDetail detail) return false;
+            return (RangeFilterDevice == null || detail.IdDevice == RangeFilterDevice.Id)
+                && (string.IsNullOrWhiteSpace(RangeFilterText) ||
+                    (detail.IdTestNavigation?.Name ?? string.Empty).IndexOf(RangeFilterText.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0)
+                && (RangeFilterStatus <= 0 || (RangeFilterStatus == 1 && detail.Status) ||
+                    (RangeFilterStatus == 2 && !detail.Status));
+        }
+        public ICommand ClearRangeFilterCommand { get; set; }
 
         // SelectedDetail: update DetailLOT when a detail row is selected
         private ControlInfoDetail? _SelectedDetail;
@@ -170,9 +211,7 @@ namespace QC_Management.ViewModels
                 // Update the TestList so Test ComboBox reflects the selected device.
                 UpdateTestList();
 
-                // Only filter the DetailList when not suppressed (i.e. when user changes device in UI).
-                if (!_suppressDeviceFilter && !_isLoadingDetails && SelectedItem != null)
-                    FilterDetailsByDevice();
+                // Display filters are independent of the editor device.
             }
         }
 
@@ -398,8 +437,14 @@ namespace QC_Management.ViewModels
                 {
                     if (_suppressDeviceFilter) return; // ignore UI-event command when suppression active
                     UpdateTestList();
-                    FilterDetailsByDevice();
                 });
+
+            ClearRangeFilterCommand = new RelayCommand<object>(_ => true, _ =>
+            {
+                RangeFilterDevice = null;
+                RangeFilterText = string.Empty;
+                RangeFilterStatus = 0;
+            });
 
             // initialize detail commands
             AddRangeCommand = new RelayCommand<object>(
@@ -745,10 +790,6 @@ namespace QC_Management.ViewModels
                               .Include(d => d.IdLevelNavigation)
                               .Where(d => d.IdControlInfo == SelectedItem.Id);
 
-                if (SelectedDevice != null)
-                {
-                    query = query.Where(d => d.IdDevice == SelectedDevice.Id);
-                }
 
                 // Do not use AsNoTracking() so entities remain tracked by the shared context
                 var details = query.OrderBy(d => d.IdDeviceNavigation.Name)
