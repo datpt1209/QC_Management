@@ -63,6 +63,7 @@
         </Setter>
     </Style>
 <Style x:Key="QC.ActionButton" TargetType="Button" BasedOn="{StaticResource QC.Button}">
+            <Setter Property="Margin" Value="0,0,5,4"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Height" Value="34"/>
             <Setter Property="Padding" Value="8,3"/>
