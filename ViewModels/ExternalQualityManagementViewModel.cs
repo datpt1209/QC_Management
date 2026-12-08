@@ -4,6 +4,8 @@ using QC_Management.Services;
 using System;
 using System.Globalization;
 using System.Collections.ObjectModel;
+using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -18,6 +20,115 @@ namespace QC_Management.ViewModels
         public ObservableCollection<ExternalResult> SuggestedResults { get; } = new();
         public ObservableCollection<ExternalError> ExternalErrors { get; } = new();
         public ObservableCollection<ExternalCorrectiveAction> CorrectiveActions { get; } = new();
+
+        public sealed class ErrorFilterOption
+        {
+            public int? Id { get; set; }
+            public string Name { get; set; } = "";
+        }
+
+        private List<ExternalError> _allErrors = new();
+        private bool _updatingFilters;
+        public ObservableCollection<ErrorFilterOption> ErrorDevices { get; } = new();
+        public ObservableCollection<ErrorFilterOption> ErrorRounds { get; } = new();
+        private ErrorFilterOption? _errorDevice;
+        private ErrorFilterOption? _errorRound;
+        public ErrorFilterOption? ErrorDevice
+        {
+            get => _errorDevice;
+            set
+            {
+                if (_errorDevice == value) return;
+                _errorDevice = value; OnPropertyChanged();
+                if (!_updatingFilters) { RebuildRoundFilters(); ApplyErrorFilters(); }
+            }
+        }
+        public ErrorFilterOption? ErrorRound
+        {
+            get => _errorRound;
+            set
+            {
+                if (_errorRound == value) return;
+                _errorRound = value; OnPropertyChanged();
+                if (!_updatingFilters) ApplyErrorFilters();
+            }
+        }
+        public ICommand ClearErrorFiltersCommand { get; }
+        public ICommand PrintErrorListCommand { get; }
+        private static string RoundLabel(ExternalError e)
+        {
+            var r = e.ExternalResult;
+            return $"{r.ExternalProgram?.Year} · {r.ExternalProgram?.Name} · {r.ExternalRound?.RoundCode ?? r.Batch ?? "Không rõ đợt"}";
+        }
+        private IEnumerable<ExternalError> DeviceFilteredErrors() =>
+            _allErrors.Where(e => ErrorDevice?.Id == null || e.ExternalResult.IdDevice == ErrorDevice.Id);
+
+        private void RebuildRoundFilters()
+        {
+            var old = ErrorRound?.Id;
+            _updatingFilters = true;
+            try
+            {
+                ErrorRounds.Clear();
+                ErrorRounds.Add(new ErrorFilterOption { Name = "Tất cả đợt" });
+                foreach (var g in DeviceFilteredErrors().Where(e => e.ExternalResult.ExternalRoundId.HasValue).GroupBy(e => e.ExternalResult.ExternalRoundId!.Value).OrderBy(g => RoundLabel(g.First())))
+                    ErrorRounds.Add(new ErrorFilterOption { Id = g.Key, Name = RoundLabel(g.First()) });
+                ErrorRound = ErrorRounds.FirstOrDefault(r => r.Id == old) ?? ErrorRounds[0];
+            }
+            finally { _updatingFilters = false; }
+        }
+
+        private void RefreshErrorFilters(int? deviceId, int? roundId, int? selectedId)
+        {
+            _updatingFilters = true;
+            try
+            {
+                ErrorDevices.Clear();
+                ErrorDevices.Add(new ErrorFilterOption { Name = "Tất cả thiết bị" });
+                foreach (var g in _allErrors.Where(e => e.ExternalResult.IdDevice.HasValue).GroupBy(e => e.ExternalResult.IdDevice!.Value).OrderBy(g => g.First().ExternalResult.IdDeviceNavigation?.Name))
+                    ErrorDevices.Add(new ErrorFilterOption { Id = g.Key, Name = g.First().ExternalResult.IdDeviceNavigation?.Name ?? $"Thiết bị {g.Key}" });
+                ErrorDevice = ErrorDevices.FirstOrDefault(d => d.Id == deviceId) ?? ErrorDevices[0];
+                _errorRound = new ErrorFilterOption { Id = roundId };
+            }
+            finally { _updatingFilters = false; }
+            RebuildRoundFilters();
+            ApplyErrorFilters(selectedId);
+        }
+
+        private void ApplyErrorFilters(int? selectedId = null)
+        {
+            selectedId ??= SelectedError?.Id;
+            var rows = DeviceFilteredErrors().Where(e => ErrorRound?.Id == null || e.ExternalResult.ExternalRoundId == ErrorRound.Id).ToList();
+            SelectedError = null;
+            ExternalErrors.Clear();
+            foreach (var error in rows) ExternalErrors.Add(error);
+            SelectedError = ExternalErrors.FirstOrDefault(e => e.Id == selectedId) ?? ExternalErrors.FirstOrDefault();
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        private void PrintErrorList()
+        {
+            if (ExternalErrors.Count == 0) return;
+            try
+            {
+                var table = new DataTable("ExternalErrorList");
+                foreach (var key in new[] { "STT", "DetectedAt", "Program", "Round", "Device", "Test", "Result", "ZScore", "Description", "Status" })
+                    table.Columns.Add(key, typeof(string));
+                int n = 0;
+                foreach (var error in ExternalErrors)
+                {
+                    var r = error.ExternalResult;
+                    var description = string.Join(Environment.NewLine, new[] { error.ErrorType, error.Description }.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct());
+                    table.Rows.Add((++n).ToString(), error.DetectedAt.ToString("dd/MM/yyyy HH:mm"), r.ExternalProgram == null ? "" : $"{r.ExternalProgram.Name} ({r.ExternalProgram.Year})", r.ExternalRound?.RoundCode ?? r.Batch ?? "", r.IdDeviceNavigation?.Name ?? "", r.IdTestNavigation?.Name ?? "", r.TempResult ?? "", r.ZScore?.ToString("0.###") ?? "", description, error.Status);
+                }
+                var scope = $"Thiết bị: {ErrorDevice?.Name ?? "Tất cả thiết bị"} | Đợt: {ErrorRound?.Name ?? "Tất cả đợt"} | Tổng số: {table.Rows.Count} hồ sơ";
+                var window = new QC_Management.Views.ExternalErrorListReportWindow(table, scope);
+                var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+                if (owner != null) window.Owner = owner;
+                window.ShowDialog();
+            }
+            catch (Exception ex) { MessageBox.Show("Không thể mở báo cáo danh sách lỗi: " + ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error); }
+        }
 
         private ExternalResult? _selectedSuggestedResult;
         public ExternalResult? SelectedSuggestedResult
@@ -145,6 +256,8 @@ namespace QC_Management.ViewModels
 
         public ExternalQualityManagementViewModel()
         {
+            ClearErrorFiltersCommand = new RelayCommand<object>(_ => true, _ => { ErrorDevice = ErrorDevices.FirstOrDefault(); ErrorRound = ErrorRounds.FirstOrDefault(); });
+            PrintErrorListCommand = new RelayCommand<object>(_ => ExternalErrors.Count > 0, _ => PrintErrorList());
             LoadedCommand = new RelayCommand<object>(_ => true, async _ => await LoadAllAsync());
             RefreshCommand = new RelayCommand<object>(_ => true, async _ => await LoadAllAsync());
             ConfirmCreateErrorCommand = new RelayCommand<object>(
@@ -193,21 +306,13 @@ namespace QC_Management.ViewModels
                     .Include(e => e.ExternalResult).ThenInclude(r => r.ExternalProgram)
                     .Include(e => e.ExternalResult).ThenInclude(r => r.ExternalRound)
                     .OrderByDescending(e => e.DetectedAt)
-                    .Take(500)
                     .ToListAsync();
 
                 var selectedErrorId = SelectedError?.Id;
-                ExternalErrors.Clear();
-                foreach (var error in errors) ExternalErrors.Add(error);
-
-                if (selectedErrorId.HasValue)
-                {
-                    SelectedError = ExternalErrors.FirstOrDefault(e => e.Id == selectedErrorId.Value);
-                }
-                else if (ExternalErrors.Count > 0)
-                {
-                    SelectedError = ExternalErrors[0];
-                }
+                var deviceId = ErrorDevice?.Id;
+                var roundId = ErrorRound?.Id;
+                _allErrors = errors;
+                RefreshErrorFilters(deviceId, roundId, selectedErrorId);
             }
             catch (Exception ex)
             {
