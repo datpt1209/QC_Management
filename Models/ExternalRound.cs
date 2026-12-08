@@ -23,6 +23,9 @@ public class ExternalRound
     public int? PlanMonth { get; set; }
     public DateTime? SubmissionDeadline { get; set; }
     public DateTime? ExpectedReportDate { get; set; }
+    public DateTime? SubmittedAt { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public string ReportImportSummary { get; set; } = "Chưa ghi nhận";
     public DateTime? SchedulePerformedAt { get; set; }
     public string? SchedulePerformedBy { get; set; }
     public string? PlannedRunNote { get; set; }
