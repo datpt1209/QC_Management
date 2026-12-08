@@ -532,6 +532,7 @@ namespace QC_Management.ViewModels
                     {
                         db.ExternalPrograms.Attach(program);
                         db.Entry(program).State = EntityState.Modified;
+                        db.Entry(program).Property(p => p.ProgramCode).IsModified = false;
                     }
                 }
 
@@ -549,6 +550,13 @@ namespace QC_Management.ViewModels
                     {
                         db.ExternalRounds.Attach(round);
                         db.Entry(round).State = EntityState.Modified;
+                        db.Entry(round).Property(r => r.PlanYear).IsModified = false;
+                        db.Entry(round).Property(r => r.PlanMonth).IsModified = false;
+                        db.Entry(round).Property(r => r.SubmissionDeadline).IsModified = false;
+                        db.Entry(round).Property(r => r.ExpectedReportDate).IsModified = false;
+                        db.Entry(round).Property(r => r.PlannedRunNote).IsModified = false;
+                        db.Entry(round).Property(r => r.SchedulePerformedAt).IsModified = false;
+                        db.Entry(round).Property(r => r.SchedulePerformedBy).IsModified = false;
                     }
                 }
 
