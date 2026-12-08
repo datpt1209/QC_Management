@@ -1465,361 +1465,16 @@
           <PaddingBottom>3pt</PaddingBottom>
         </Style>
       </Textbox>
-      <Textbox Name="AuthorL">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Người lập phiếu</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>AuthorL</rd:DefaultName>
-        <Top>15.00cm</Top>
-        <Left>0.00cm</Left>
-        <Height>0.70cm</Height>
-        <Width>4.20cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="AuthorV">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=First(Fields!ActionCreatedBy.Value, "DataSet1")</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>AuthorV</rd:DefaultName>
-        <Top>15.00cm</Top>
-        <Left>4.20cm</Left>
-        <Height>0.70cm</Height>
-        <Width>13.80cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="SubmitL">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Người gửi duyệt</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>SubmitL</rd:DefaultName>
-        <Top>15.70cm</Top>
-        <Left>0.00cm</Left>
-        <Height>0.70cm</Height>
-        <Width>3.60cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="SubmitV">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=First(Fields!SubmittedBy.Value, "DataSet1")</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>SubmitV</rd:DefaultName>
-        <Top>15.70cm</Top>
-        <Left>3.60cm</Left>
-        <Height>0.70cm</Height>
-        <Width>5.40cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="SubmitL2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Ngày gửi duyệt</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>SubmitL2</rd:DefaultName>
-        <Top>15.70cm</Top>
-        <Left>9.00cm</Left>
-        <Height>0.70cm</Height>
-        <Width>3.60cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="SubmitV2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=First(Fields!SubmittedAtText.Value, "DataSet1")</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>SubmitV2</rd:DefaultName>
-        <Top>15.70cm</Top>
-        <Left>12.60cm</Left>
-        <Height>0.70cm</Height>
-        <Width>5.40cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="ReviewL">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Người xem xét</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>ReviewL</rd:DefaultName>
-        <Top>16.40cm</Top>
-        <Left>0.00cm</Left>
-        <Height>0.70cm</Height>
-        <Width>3.60cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="ReviewV">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=First(Fields!ReviewedBy.Value, "DataSet1")</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>ReviewV</rd:DefaultName>
-        <Top>16.40cm</Top>
-        <Left>3.60cm</Left>
-        <Height>0.70cm</Height>
-        <Width>5.40cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="ReviewL2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Ngày xem xét</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>ReviewL2</rd:DefaultName>
-        <Top>16.40cm</Top>
-        <Left>9.00cm</Left>
-        <Height>0.70cm</Height>
-        <Width>3.60cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="ReviewV2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=First(Fields!ReviewedAtText.Value, "DataSet1")</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>ReviewV2</rd:DefaultName>
-        <Top>16.40cm</Top>
-        <Left>12.60cm</Left>
-        <Height>0.70cm</Height>
-        <Width>5.40cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
       <Textbox Name="ApprovalL">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
@@ -1840,7 +1495,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>ApprovalL</rd:DefaultName>
-        <Top>17.10cm</Top>
+        <Top>15.00cm</Top>
         <Left>0.00cm</Left>
         <Height>0.70cm</Height>
         <Width>3.60cm</Width>
@@ -1875,7 +1530,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>ApprovalV</rd:DefaultName>
-        <Top>17.10cm</Top>
+        <Top>15.00cm</Top>
         <Left>3.60cm</Left>
         <Height>0.70cm</Height>
         <Width>5.40cm</Width>
@@ -1911,7 +1566,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>ApprovalL2</rd:DefaultName>
-        <Top>17.10cm</Top>
+        <Top>15.00cm</Top>
         <Left>9.00cm</Left>
         <Height>0.70cm</Height>
         <Width>3.60cm</Width>
@@ -1946,7 +1601,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>ApprovalV2</rd:DefaultName>
-        <Top>17.10cm</Top>
+        <Top>15.00cm</Top>
         <Left>12.60cm</Left>
         <Height>0.70cm</Height>
         <Width>5.40cm</Width>
@@ -1982,7 +1637,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>CommentL</rd:DefaultName>
-        <Top>17.80cm</Top>
+        <Top>15.70cm</Top>
         <Left>0.00cm</Left>
         <Height>0.90cm</Height>
         <Width>4.20cm</Width>
@@ -2017,7 +1672,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>CommentV</rd:DefaultName>
-        <Top>17.80cm</Top>
+        <Top>15.70cm</Top>
         <Left>4.20cm</Left>
         <Height>0.90cm</Height>
         <Width>13.80cm</Width>
@@ -2040,7 +1695,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value>NGƯỜI XEM XÉT / PHÊ DUYỆT</Value>
+                <Value>NGƯỜI PHÊ DUYỆT</Value>
                 <Style>
                   <FontFamily>Times New Roman</FontFamily>
                   <FontWeight>Bold</FontWeight>
@@ -2053,10 +1708,10 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>SignApproval</rd:DefaultName>
-        <Top>18.90cm</Top>
+        <Top>16.80cm</Top>
         <Left>0.00cm</Left>
         <Height>0.65cm</Height>
-        <Width>6.00cm</Width>
+        <Width>9.00cm</Width>
         <Style>
           <VerticalAlign>Middle</VerticalAlign>
           <PaddingLeft>4pt</PaddingLeft>
@@ -2065,38 +1720,7 @@
           <PaddingBottom>3pt</PaddingBottom>
         </Style>
       </Textbox>
-      <Textbox Name="SignAuthor">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>NGƯỜI LẬP PHIẾU</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Center</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>SignAuthor</rd:DefaultName>
-        <Top>18.90cm</Top>
-        <Left>6.00cm</Left>
-        <Height>0.65cm</Height>
-        <Width>6.00cm</Width>
-        <Style>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
+      
       <Textbox Name="SignOwner">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
@@ -2117,10 +1741,10 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>SignOwner</rd:DefaultName>
-        <Top>18.90cm</Top>
-        <Left>12.00cm</Left>
+        <Top>16.80cm</Top>
+        <Left>9.00cm</Left>
         <Height>0.65cm</Height>
-        <Width>6.00cm</Width>
+        <Width>9.00cm</Width>
         <Style>
           <VerticalAlign>Middle</VerticalAlign>
           <PaddingLeft>4pt</PaddingLeft>
@@ -2130,7 +1754,7 @@
         </Style>
       </Textbox>
     </ReportItems>
-    <Height>20.75cm</Height>
+    <Height>18.65cm</Height>
     <Style />
   </Body>
   <Width>18.26106cm</Width>
