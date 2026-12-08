@@ -1144,148 +1144,10 @@
           <PaddingBottom>3pt</PaddingBottom>
         </Style>
       </Textbox>
-      <Textbox Name="RunL">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Người thực hiện</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>RunL</rd:DefaultName>
-        <Top>12.85cm</Top>
-        <Left>0.00cm</Left>
-        <Height>0.70cm</Height>
-        <Width>3.60cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="RunV">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=First(Fields!ActionOwner.Value, "DataSet1")</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>RunV</rd:DefaultName>
-        <Top>12.85cm</Top>
-        <Left>3.60cm</Left>
-        <Height>0.70cm</Height>
-        <Width>5.40cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="RunL2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Ngày giờ thực hiện</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>RunL2</rd:DefaultName>
-        <Top>12.85cm</Top>
-        <Left>9.00cm</Left>
-        <Height>0.70cm</Height>
-        <Width>3.60cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="RunV2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=IIf(IsNothing(First(Fields!ActionCompleteAt.Value, "DataSet1")), "", Format(First(Fields!ActionCompleteAt.Value, "DataSet1"), "dd/MM/yyyy HH:mm:ss"))</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>RunV2</rd:DefaultName>
-        <Top>12.85cm</Top>
-        <Left>12.60cm</Left>
-        <Height>0.70cm</Height>
-        <Width>5.40cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
+      
+      
+      
+      
       <Textbox Name="ReviewHeading">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
@@ -1307,7 +1169,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>ReviewHeading</rd:DefaultName>
-        <Top>13.65cm</Top>
+        <Top>12.95cm</Top>
         <Left>0.00cm</Left>
         <Height>0.65cm</Height>
         <Width>18.00cm</Width>
@@ -1343,7 +1205,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>OutcomeL</rd:DefaultName>
-        <Top>14.30cm</Top>
+        <Top>13.60cm</Top>
         <Left>0.00cm</Left>
         <Height>0.70cm</Height>
         <Width>3.60cm</Width>
@@ -1378,7 +1240,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>OutcomeV</rd:DefaultName>
-        <Top>14.30cm</Top>
+        <Top>13.60cm</Top>
         <Left>3.60cm</Left>
         <Height>0.70cm</Height>
         <Width>5.40cm</Width>
@@ -1414,7 +1276,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>OutcomeL2</rd:DefaultName>
-        <Top>14.30cm</Top>
+        <Top>13.60cm</Top>
         <Left>9.00cm</Left>
         <Height>0.70cm</Height>
         <Width>3.60cm</Width>
@@ -1449,7 +1311,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>OutcomeV2</rd:DefaultName>
-        <Top>14.30cm</Top>
+        <Top>13.60cm</Top>
         <Left>12.60cm</Left>
         <Height>0.70cm</Height>
         <Width>5.40cm</Width>
@@ -1475,148 +1337,10 @@
       
       
       
-      <Textbox Name="ApprovalL">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Người phê duyệt</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>ApprovalL</rd:DefaultName>
-        <Top>15.00cm</Top>
-        <Left>0.00cm</Left>
-        <Height>0.70cm</Height>
-        <Width>3.60cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="ApprovalV">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=First(Fields!ApprovedBy.Value, "DataSet1")</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>ApprovalV</rd:DefaultName>
-        <Top>15.00cm</Top>
-        <Left>3.60cm</Left>
-        <Height>0.70cm</Height>
-        <Width>5.40cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="ApprovalL2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Ngày phê duyệt</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>ApprovalL2</rd:DefaultName>
-        <Top>15.00cm</Top>
-        <Left>9.00cm</Left>
-        <Height>0.70cm</Height>
-        <Width>3.60cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="ApprovalV2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=First(Fields!ApprovedAtText.Value, "DataSet1")</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>ApprovalV2</rd:DefaultName>
-        <Top>15.00cm</Top>
-        <Left>12.60cm</Left>
-        <Height>0.70cm</Height>
-        <Width>5.40cm</Width>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
+      
+      
+      
+      
       <Textbox Name="CommentL">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
@@ -1637,7 +1361,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>CommentL</rd:DefaultName>
-        <Top>15.70cm</Top>
+        <Top>14.30cm</Top>
         <Left>0.00cm</Left>
         <Height>0.90cm</Height>
         <Width>4.20cm</Width>
@@ -1672,7 +1396,7 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>CommentV</rd:DefaultName>
-        <Top>15.70cm</Top>
+        <Top>14.30cm</Top>
         <Left>4.20cm</Left>
         <Height>0.90cm</Height>
         <Width>13.80cm</Width>
@@ -1706,11 +1430,11 @@
               <TextAlign>Center</TextAlign>
             </Style>
           </Paragraph>
-        </Paragraphs>
+        <Paragraph><TextRuns><TextRun><Value>=First(Fields!ApprovedBy.Value, "DataSet1")</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph><Paragraph><TextRuns><TextRun><Value>=First(Fields!ApprovedAtText.Value, "DataSet1")</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
         <rd:DefaultName>SignApproval</rd:DefaultName>
-        <Top>16.80cm</Top>
+        <Top>15.40cm</Top>
         <Left>0.00cm</Left>
-        <Height>0.65cm</Height>
+        <Height>1.65cm</Height>
         <Width>9.00cm</Width>
         <Style>
           <VerticalAlign>Middle</VerticalAlign>
@@ -1739,11 +1463,11 @@
               <TextAlign>Center</TextAlign>
             </Style>
           </Paragraph>
-        </Paragraphs>
+        <Paragraph><TextRuns><TextRun><Value>=First(Fields!ActionOwner.Value, "DataSet1")</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph><Paragraph><TextRuns><TextRun><Value>=IIf(IsNothing(First(Fields!ActionCompleteAt.Value, "DataSet1")), "", Format(First(Fields!ActionCompleteAt.Value, "DataSet1"), "dd/MM/yyyy HH:mm:ss"))</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
         <rd:DefaultName>SignOwner</rd:DefaultName>
-        <Top>16.80cm</Top>
+        <Top>15.40cm</Top>
         <Left>9.00cm</Left>
-        <Height>0.65cm</Height>
+        <Height>1.65cm</Height>
         <Width>9.00cm</Width>
         <Style>
           <VerticalAlign>Middle</VerticalAlign>
@@ -1754,7 +1478,7 @@
         </Style>
       </Textbox>
     </ReportItems>
-    <Height>18.65cm</Height>
+    <Height>17.25cm</Height>
     <Style />
   </Body>
   <Width>18.26106cm</Width>
