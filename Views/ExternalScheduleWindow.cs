@@ -23,7 +23,8 @@ namespace QC_Management.Views
         private readonly TextBlock _status = new() { Foreground = Brushes.SlateGray, TextWrapping = TextWrapping.Wrap };
         private readonly DataGrid _annual = Grid(false), _monthly = Grid(false), _programs = Grid(true), _rounds = Grid(true);
         private readonly TabControl _tabs = new();
-        private readonly Button _load, _save, _print;
+        private readonly Button _load, _save, _print, _editRun;
+        private readonly Dictionary<int,int> _monthlyRoundIds = new();
         private List<ExternalProgram> _programData = new();
         private List<ExternalRound> _roundData = new();
         private List<RunInfo> _runs = new();
@@ -53,7 +54,8 @@ namespace QC_Management.Views
             _load = Button("Tải lịch", async () => await LoadAsync());
             _save = Button("Lưu thông tin lịch", async () => await SaveAsync());
             _print = Button("In kế hoạch", () => { Print(); return Task.CompletedTask; });
-            tools.Children.Add(_load); tools.Children.Add(_save); tools.Children.Add(_print);
+            _editRun = Button("Cập nhật thực hiện", async () => await EditRunAsync());
+            tools.Children.Add(_load); tools.Children.Add(_save); tools.Children.Add(_editRun); tools.Children.Add(_print);
             top.Children.Add(tools); top.Children.Add(_status);
             DockPanel.SetDock(top, Dock.Top); root.Children.Add(top);
 
@@ -70,6 +72,7 @@ namespace QC_Management.Views
             AddAt(editor, _rounds, 3);
             _tabs.Items.Add(new TabItem { Header = "Thiết lập lịch", Content = editor });
             root.Children.Add(_tabs); Content = root;
+            _monthly.SelectionChanged += (_, _) => UpdateButtons();
             _tabs.SelectionChanged += (_, e) => { if (e.Source == _tabs) UpdateButtons(); };
             _month.SelectionChanged += (_, _) => { if (!_busy && _loadedYear > 0 && _month.SelectedItem is int m) { _loadedMonth = m; BuildTables(); } };
             Loaded += async (_, _) => await LoadAsync();
@@ -129,6 +132,8 @@ namespace QC_Management.Views
         private void UpdateButtons()
         {
             _load.IsEnabled = !_busy; _save.IsEnabled = !_busy && _loadedYear > 0 && _tabs.SelectedIndex == 2;
+            _editRun.Visibility = _tabs.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+            _editRun.IsEnabled = !_busy && _tabs.SelectedIndex == 1 && SelectedRoundId() > 0;
             _print.IsEnabled = !_busy && _loadedYear > 0 && _tabs.SelectedIndex != 2;
             _year.IsEnabled = !_busy; _month.IsEnabled = !_busy;
             _programs.IsEnabled = !_busy; _rounds.IsEnabled = !_busy;
@@ -179,9 +184,9 @@ namespace QC_Management.Views
         }
         private void BuildTables()
         {
-            _yearTable = new DataTable(); _monthTable = new DataTable();
+            _yearTable = new DataTable(); _monthTable = new DataTable(); _monthlyRoundIds.Clear();
             foreach(var c in new[]{"STT","Tên chương trình","Mã chương trình"}.Concat(Enumerable.Range(1,12).Select(m=>"T"+m))) _yearTable.Columns.Add(c);
-            foreach(var c in new[]{"STT","Chương trình","Đợt","Hạn gửi kết quả","Ngày thực hiện","Người thực hiện","Ngày dự kiến gửi bản phân tích"}) _monthTable.Columns.Add(c);
+            foreach(var c in new[]{"STT","Chương trình","Đợt","Hạn gửi kết quả","Ngày thực hiện","Người thực hiện","Ngày dự kiến gửi bản phân tích","Tiến độ"}) _monthTable.Columns.Add(c);
             var scheduled = _roundData.Where(r=>YearOf(r)==_loadedYear).ToList();
             var programs = _programData.Where(p=>p.Year==_loadedYear || scheduled.Any(r=>r.ExternalProgramId==p.Id)).ToList();
             int n=0, monthly=0;
@@ -196,19 +201,67 @@ namespace QC_Management.Views
                 }
                 _yearTable.Rows.Add(values.ToArray());
                 var monthlyRounds=pr.Where(r=>MonthOf(r)==_loadedMonth).ToList();
-                if(monthlyRounds.Count==0) { _monthTable.Rows.Add(++monthly,Display(p),"—","—","—","—","—"); continue; }
+                if(monthlyRounds.Count==0) { _monthTable.Rows.Add(++monthly,Display(p),"—","—","—","—","—","Không có đợt"); continue; }
                 foreach(var r in monthlyRounds)
                 {
                     var runs=_runs.Where(x=>x.RoundId==r.Id).ToList();
-                    _monthTable.Rows.Add(++monthly,Display(p),r.RoundCode,Deadline(r),
+                    _monthlyRoundIds[++monthly] = r.Id;
+                    _monthTable.Rows.Add(monthly,Display(p),r.RoundCode,Deadline(r),
                         r.SchedulePerformedAt.HasValue ? Date(r.SchedulePerformedAt) : string.Join("\n",runs.Select(x=>x.Date.Date).Distinct().OrderBy(x=>x).Select(x=>Date(x))),
                         !string.IsNullOrWhiteSpace(r.SchedulePerformedBy) ? r.SchedulePerformedBy : string.Join("\n",runs.Select(x=>x.Person).Where(x=>!string.IsNullOrWhiteSpace(x)).Distinct()),
-                        Date(r.ExpectedReportDate));
+                        Date(r.ExpectedReportDate), Progress(r,runs.Count>0));
                 }
             }
             _annual.ItemsSource=_yearTable.DefaultView; _monthly.ItemsSource=_monthTable.DefaultView;
             int missing=_roundData.Count(r=>_programData.Any(p=>p.Id==r.ExternalProgramId && p.Year==_loadedYear) && (!r.SubmissionDeadline.HasValue || !MonthOf(r).HasValue));
             _status.Text=$"Năm {_loadedYear} | Tháng {_loadedMonth:00} | {scheduled.Count} đợt có kỳ kế hoạch | {missing} đợt năm này thiếu hạn gửi/kỳ. Điền tại Thiết lập lịch. Ngày/người thực hiện ưu tiên thông tin xác nhận thủ công, nếu trống lấy từ kết quả đã lưu.";
+        }
+        private static string Progress(ExternalRound r,bool hasResults)
+        {
+            if(r.Status==2 || r.Status==3) return "Hoàn tất/đã khóa";
+            if(hasResults || r.Status==1) return "Đã nhập kết quả";
+            if(r.SchedulePerformedAt.HasValue) return "Đã thực hiện";
+            if(!r.SubmissionDeadline.HasValue) return "Chưa có hạn";
+            if(r.SubmissionDeadline.Value.Date < DateTime.Today) return "Quá hạn, chưa ghi nhận chạy";
+            if(r.SubmissionDeadline.Value.Date <= DateTime.Today.AddDays(7)) return "Sắp đến hạn";
+            return "Chưa ghi nhận thực hiện";
+        }
+
+        private int SelectedRoundId()
+        {
+            return _monthly.SelectedItem is DataRowView row && int.TryParse(Convert.ToString(row["STT"]),out var n) && _monthlyRoundIds.TryGetValue(n,out var id) ? id : 0;
+        }
+
+        private async Task EditRunAsync()
+        {
+            int id=SelectedRoundId();
+            if(_busy || id==0) return;
+            if(HasEdits()) { MessageBox.Show(this,"Vui lòng lưu hoặc tải lại thiết lập lịch trước khi cập nhật thực hiện."); return; }
+            var r=_roundData.FirstOrDefault(x=>x.Id==id);
+            if(r==null) return;
+            var date=new DatePicker { SelectedDate=r.SchedulePerformedAt, Margin=new Thickness(0,4,0,12) };
+            var person=new TextBox { Text=r.SchedulePerformedBy??"", Margin=new Thickness(0,4,0,12), MaxLength=500 };
+            var dialog=new Window { Owner=this, Title="Cập nhật thực hiện ngoại kiểm", Width=440, SizeToContent=SizeToContent.Height, WindowStartupLocation=WindowStartupLocation.CenterOwner, ResizeMode=ResizeMode.NoResize };
+            var panel=new StackPanel { Margin=new Thickness(16) };
+            panel.Children.Add(new TextBlock { Text=r.RoundCode, FontWeight=FontWeights.SemiBold });
+            panel.Children.Add(Label("Ngày thực hiện")); panel.Children.Add(date);
+            panel.Children.Add(Label("Người thực hiện")); panel.Children.Add(person);
+            panel.Children.Add(new TextBlock { Text="Để trống để sử dụng thông tin từ kết quả đã lưu, nếu có.", TextWrapping=TextWrapping.Wrap, Foreground=Brushes.SlateGray });
+            var save=new Button { Content="Lưu", Margin=new Thickness(0,12,0,0), IsDefault=true };
+            save.Click += (_,_)=>dialog.DialogResult=true; panel.Children.Add(save); dialog.Content=panel;
+            if(dialog.ShowDialog()!=true) return;
+            _busy=true; UpdateButtons();
+            try
+            {
+                using var db=new QcManagmentContext();
+                var entity=await db.ExternalRounds.FindAsync(id) ?? throw new InvalidOperationException("Không tìm thấy đợt.");
+                entity.SchedulePerformedAt=date.SelectedDate?.Date;
+                entity.SchedulePerformedBy=string.IsNullOrWhiteSpace(person.Text)?null:person.Text.Trim();
+                await db.SaveChangesAsync();
+                _busy=false; _year.Text=_loadedYear.ToString(); await LoadAsync(true);
+            }
+            catch(Exception ex) { _status.Text="Không lưu được thực hiện: "+ex.Message; }
+            finally { _busy=false; UpdateButtons(); }
         }
         private static string Display(ExternalProgram p) => string.IsNullOrWhiteSpace(p.ProgramCode) ? p.Name : p.Name+" ("+p.ProgramCode+")";
         private static DateTime? ParseDate(string text)
@@ -256,7 +309,8 @@ namespace QC_Management.Views
         private void Print()
         {
             if(_loadedYear==0 || _tabs.SelectedIndex==2) return;
-            var monthly=_tabs.SelectedIndex==1; var data=monthly?_monthTable:_yearTable;
+            var monthly=_tabs.SelectedIndex==1; var data=monthly?_monthTable.Copy():_yearTable;
+            if(monthly && data.Columns.Contains("Tiến độ")) data.Columns.Remove("Tiến độ");
             if(data.Rows.Count==0) { _status.Text="Không có dữ liệu để in."; return; }
             try
             {
