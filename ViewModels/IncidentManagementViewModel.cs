@@ -34,6 +34,26 @@ namespace QC_Management.ViewModels
         public ICommand ReviseCommand { get; }
         private bool _reviewBusy;
         private bool CanManage => UserManager.Instance?.CurrentUser?.RoleNavigation?.DisplayName?.Trim() is "Quản lý" or "Admin";
+        internal static async Task SubmitCorrectiveActionAsync(int id, int errorId)
+        {
+            var user = UserManager.Instance?.CurrentUser?.DisplayName;
+            if (string.IsNullOrWhiteSpace(user)) throw new InvalidOperationException("Không xác định được người gửi duyệt.");
+            using var db = new QcManagmentContext();
+            using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            var c = await db.CorrectiveActions.Include(x => x.InternalError).FirstOrDefaultAsync(x => x.Id == id && x.InternalErrorId == errorId);
+            if (c?.InternalError == null || c.InternalError.IsResolved)
+                throw new InvalidOperationException("Hồ sơ không còn ở trạng thái cho phép gửi duyệt.");
+            if (c.ApprovalStatus != "Chưa gửi duyệt" && c.ApprovalStatus != "Yêu cầu bổ sung")
+                throw new InvalidOperationException("Phiếu không còn được chỉnh sửa.");
+            if (await db.CorrectiveActions.AnyAsync(x => x.InternalErrorId == errorId && x.Id != id && x.ApprovalStatus == "Chờ phê duyệt"))
+                throw new InvalidOperationException("Hồ sơ đã có phiếu chờ duyệt.");
+            if (string.IsNullOrWhiteSpace(c.InternalError.Cause) || string.IsNullOrWhiteSpace(c.ActionDescription) || !c.ActionCompletedAt.HasValue || !c.ResolvingResultId.HasValue || (c.Outcome != "Đạt" && c.Outcome != "Hoàn thành"))
+                throw new InvalidOperationException("Cần nguyên nhân, hành động và kết quả QC sau khắc phục đã xác nhận đạt trước khi gửi duyệt.");
+            c.SubmittedAt = DateTime.Now; c.SubmittedBy = user; c.ApprovalStatus = "Chờ phê duyệt";
+            c.InternalError.Status = "Chờ phê duyệt";
+            await db.SaveChangesAsync(); await tx.CommitAsync();
+        }
+
         private async Task ReviewAsync(string operation)
         {
             if (_reviewBusy || SelectedCorrectiveAction == null || SelectedInternalError == null) return;
@@ -44,24 +64,19 @@ namespace QC_Management.ViewModels
             _reviewBusy = true;
             try
             {
+                if (operation == "submit")
+                {
+                    await SubmitCorrectiveActionAsync(id, errorId);
+                    await LoadInternalErrorsAsync();
+                    SelectedInternalError = InternalErrors.FirstOrDefault(x => x.Id == errorId);
+                    SelectedCorrectiveAction = SelectedActions.FirstOrDefault(x => x.Id == id);
+                    return;
+                }
                 using var db = new QcManagmentContext();
                 using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
                 var c = await db.CorrectiveActions.Include(x => x.InternalError).FirstOrDefaultAsync(x => x.Id == id && x.InternalErrorId == errorId);
                 if (c?.InternalError == null || c.InternalError.IsResolved) return;
                 var e = c.InternalError;
-                bool draft = c.ApprovalStatus == "Chưa gửi duyệt" || c.ApprovalStatus == "Yêu cầu bổ sung";
-                if (operation == "submit")
-                {
-                    if (!draft) { MessageBox.Show("Phiếu không còn được chỉnh sửa."); return; }
-                    if (operation == "submit")
-                    {
-                        if (await db.CorrectiveActions.AnyAsync(x => x.InternalErrorId == errorId && x.Id != id && x.ApprovalStatus == "Chờ phê duyệt")) { MessageBox.Show("Hồ sơ đã có phiếu chờ duyệt."); return; }
-                        if (string.IsNullOrWhiteSpace(e.Cause) || string.IsNullOrWhiteSpace(c.ActionDescription) || (!c.ActionCompletedAt.HasValue || !c.ResolvingResultId.HasValue || (c.Outcome != "Đạt" && c.Outcome != "Hoàn thành")))
-                        { MessageBox.Show("Cần nguyên nhân, hành động và kết quả QC sau khắc phục đã xác nhận đạt trước khi gửi duyệt."); return; }
-                        c.SubmittedAt = DateTime.Now; c.SubmittedBy = user; c.ApprovalStatus = "Chờ phê duyệt"; e.Status = "Chờ phê duyệt";
-                    }
-                }
-                else
                 {
                     if (!CanManage || c.ApprovalStatus != "Chờ phê duyệt" || string.Equals(c.CreatedBy,user,StringComparison.OrdinalIgnoreCase) || string.Equals(c.SubmittedBy,user,StringComparison.OrdinalIgnoreCase))
                     { MessageBox.Show("Không có quyền duyệt hoặc phiếu không ở trạng thái chờ duyệt."); return; }
@@ -869,10 +884,7 @@ namespace QC_Management.ViewModels
 
                 vm.RequestClose += handler;
 
-                if (win.ShowDialog() == true)
-                {
-                    MessageBox.Show("Phiếu khắc phục đã được tạo/ cập nhật.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
+                win.ShowDialog();
             }
             catch (Exception ex)
             {
@@ -999,10 +1011,7 @@ namespace QC_Management.ViewModels
 
                 vm.RequestClose += handler;
 
-                if (win.ShowDialog() == true)
-                {
-                    MessageBox.Show("Phiếu khắc phục đã được tạo/ cập nhật.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
+                win.ShowDialog();
             }
             catch (Exception ex)
             {
