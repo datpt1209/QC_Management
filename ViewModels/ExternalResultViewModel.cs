@@ -88,6 +88,7 @@ namespace QC_Management.ViewModels
                     return;
 
                 _selectedRound = value;
+                SharedReceivedAt = value?.ReceivedAt;
                 OnPropertyChanged();
 
                 // Batch cũ được lấy tự động từ mã đợt
@@ -1197,6 +1198,12 @@ namespace QC_Management.ViewModels
                     return;
                 }
 
+                // Reuse explicitly entered receipt date without overwriting a recorded round date.
+                if (SharedReceivedAt.HasValue)
+                {
+                    var round = await db.ExternalRounds.FindAsync(SelectedRound!.Id);
+                    if (round != null && !round.ReceivedAt.HasValue && (!round.SubmittedAt.HasValue || SharedReceivedAt.Value.Date >= round.SubmittedAt.Value.Date)) round.ReceivedAt = SharedReceivedAt.Value.Date;
+                }
                 await db.SaveChangesAsync();
 
                 // Lưu ảnh chụp báo cáo độc lập; lỗi lưu snapshot không làm mất kết quả đã lưu.
