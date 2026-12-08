@@ -18,6 +18,15 @@ public class ExternalRound
     // Tên hiển thị
     public string? RoundName { get; set; }
 
+    // Kỳ kế hoạch có thể khác tháng/năm của hạn gửi (ví dụ đợt chuyển năm).
+    public int? PlanYear { get; set; }
+    public int? PlanMonth { get; set; }
+    public DateTime? SubmissionDeadline { get; set; }
+    public DateTime? ExpectedReportDate { get; set; }
+    public DateTime? SchedulePerformedAt { get; set; }
+    public string? SchedulePerformedBy { get; set; }
+    public string? PlannedRunNote { get; set; }
+
     public DateTime? RoundDate { get; set; }
     public DateTime? ReceivedAt { get; set; }
     public DateTime? ResultDate { get; set; }
