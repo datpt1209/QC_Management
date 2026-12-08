@@ -9,7 +9,8 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Controls.Primitives;
-using MaterialDesignThemes.Wpf;
+using PackIcon = MaterialDesignThemes.Wpf.PackIcon;
+using PackIconKind = MaterialDesignThemes.Wpf.PackIconKind;
 using Microsoft.EntityFrameworkCore;
 using QC_Management.Models;
 
