@@ -8,18 +8,47 @@
              d:DesignHeight="700"
              d:DesignWidth="1300"
              MinHeight="600"
-             MinWidth="1000">
+             MinWidth="1000" Background="{StaticResource QC.Canvas}" FontFamily="Segoe UI" FontSize="13">
+    <UserControl.Resources>
+        <Style x:Key="FormLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="FormText" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="7,4"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        <Style x:Key="FormDate" TargetType="DatePicker" BasedOn="{StaticResource MaterialDesignDatePicker}">
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Language" Value="vi-VN"/>
+            <Setter Property="SelectedDateFormat" Value="Short"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style x:Key="FormCombo" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}">
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+    </UserControl.Resources>
 
-    <Grid Margin="16">
+
+    <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,16">
-            <Button DockPanel.Dock="Right" Style="{StaticResource QC.ActionButton}" Content="Kế hoạch ngoại kiểm" Click="OpenSchedule_Click" Margin="8,0,0,0" VerticalAlignment="Center"/>
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Style="{StaticResource QC.ActionButton}" Click="OpenSchedule_Click" Margin="8,0,0,0" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Calendar" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Kế hoạch ngoại kiểm"/></StackPanel></Button>
             <TextBlock Text="QUẢN LÝ CHƯƠNG TRÌNH NGOẠI KIỂM"
-                   FontSize="24"
+                   FontSize="18"
                    FontWeight="Bold"
                    Foreground="#1F2D3D"
                    Margin="0"/>
@@ -27,14 +56,14 @@
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.15*"/>
-                <ColumnDefinition Width="1.85*"/>
+                <ColumnDefinition Width="35*"/>
+                <ColumnDefinition Width="65*"/>
             </Grid.ColumnDefinitions>
 
             <!-- Chương trình ngoại kiểm -->
             <Border Grid.Column="0"
                     Margin="0,0,10,0"
-                    Padding="14"
+                    Padding="10"
                     Background="White"
                     BorderBrush="#E1E8F0"
                     BorderThickness="1"
@@ -44,93 +73,27 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
                     <TextBlock Text="Thông tin chương trình"
                                FontSize="16"
                                FontWeight="SemiBold"
                                Foreground="#26364A"
-                               Margin="0,0,0,12"/>
+                               Margin="0,0,0,6"/>
 
-                    <Grid Grid.Row="1"
-                          Margin="0,0,0,14">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <TextBox Grid.Row="0"
-                                 Margin="0,0,0,8"
-                                 Text="{Binding NewYear,
-                                                Mode=TwoWay,
-                                                UpdateSourceTrigger=PropertyChanged}"
-                                 materialDesign:HintAssist.Hint="Năm"/>
-
-                        <TextBox Grid.Row="1"
-                                 Margin="0,0,0,8"
-                                 Text="{Binding NewName,
-                                                Mode=TwoWay,
-                                                UpdateSourceTrigger=PropertyChanged}"
-                                 materialDesign:HintAssist.Hint="Tên chương trình"/>
-
-                        <TextBox Grid.Row="2"
-                                 Margin="0,0,0,8"
-                                 Text="{Binding NewVendor,
-                                                Mode=TwoWay,
-                                                UpdateSourceTrigger=PropertyChanged}"
-                                 materialDesign:HintAssist.Hint="Nhà cung cấp"/>
-                        <TextBox Grid.Row="3" Margin="0,0,0,8" Text="{Binding NewProgramCode, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Mã chương trình"/>
-
-                        <CheckBox Grid.Row="4"
-          
-                                  Margin="0,0,0,10"
-          
-                                  Content="Chương trình đang hoạt động"
-          
-                                  IsChecked="{Binding NewIsActive,
-                             Mode=TwoWay,
-                             UpdateSourceTrigger=PropertyChanged}"
-          
-                                  Foreground="#237A45"
-          
-                                  FontWeight="SemiBold"/>
-
-                        <StackPanel Grid.Row="5"
-                                    Orientation="Horizontal">
-                            <Button Content="Thêm mới"
-                                    Command="{Binding AddCommand}"
-                                    Background="#2F80ED"
-                                    Foreground="White"
-                                    Padding="14,7"
-                                    Margin="0,0,8,0"/>
-
-                            <Button Content="Cập nhật"
-                                    Command="{Binding UpdateCommand}"
-                                    Background="#F2994A"
-                                    Foreground="White"
-                                    Padding="14,7"
-                                    Margin="0,0,8,0"/>
-
-                            <Button Content="Lưu"
-                                    Command="{Binding SaveCommand}"
-                                    Background="#27AE60"
-                                    Foreground="White"
-                                    Padding="18,7"
-                                    Margin="0,0,8,0"/>
-
-                            <Button Content="Xóa"
-                                    Command="{Binding DeleteCommand}"
-                                    Background="#FFF1F1"
-                                    Foreground="#C62828"
-                                    Padding="18,7"/>
-                        </StackPanel>
-                    </Grid>
+                    <StackPanel Grid.Row="1" Margin="0,0,0,6">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Năm"/><TextBox Style="{StaticResource FormText}" Text="{Binding NewYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Mã chương trình"/><TextBox Style="{StaticResource FormText}" Text="{Binding NewProgramCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Tên chương trình"/><TextBox Style="{StaticResource FormText}" Text="{Binding NewName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Nhà cung cấp"/><TextBox Style="{StaticResource FormText}" Text="{Binding NewVendor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                        </Grid>
+                        <CheckBox Content="Chương trình đang hoạt động" IsChecked="{Binding NewIsActive, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Foreground="#237A45" FontWeight="SemiBold" Margin="0,2,0,4"/>
+                        <WrapPanel Margin="0,6,0,4"><Button Style="{StaticResource QC.ActionButton}" Command="{Binding AddCommand}" Margin="0,0,5,4" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Thêm mới" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Command="{Binding UpdateCommand}" Margin="0,0,5,4" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Cập nhật" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Command="{Binding SaveCommand}" Margin="0,0,5,4" Foreground="#166534"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ContentSave" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Lưu" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Command="{Binding DeleteCommand}" Margin="0,0,5,4" Foreground="#B91C1C"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Xóa" VerticalAlignment="Center"/></StackPanel></Button></WrapPanel>
+                    </StackPanel>
 
                     <DataGrid Grid.Row="2"
                               ItemsSource="{Binding Programs}"
@@ -141,7 +104,7 @@
                               IsReadOnly="True"
                               HeadersVisibility="Column"
                               SelectionMode="Single"
-                              SelectionUnit="FullRow">
+                              SelectionUnit="FullRow" MinRowHeight="36" ColumnHeaderHeight="34" ScrollViewer.HorizontalScrollBarVisibility="Auto">
 
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Năm"
@@ -150,7 +113,7 @@
 
                             <DataGridTextColumn Header="Tên chương trình"
                                                 Binding="{Binding Name}"
-                                                Width="*"/>
+                                                Width="*" MinWidth="120"/>
 
                             <DataGridTextColumn Header="Mã CT" Binding="{Binding ProgramCode}" Width="90"/>
                             <DataGridTextColumn Header="Nhà cung cấp"
@@ -212,7 +175,7 @@
 
             <!-- Đợt ngoại kiểm -->
             <Border Grid.Column="1"
-                    Padding="14"
+                    Padding="10"
                     Background="White"
                     BorderBrush="#E1E8F0"
                     BorderThickness="1"
@@ -233,108 +196,21 @@
 
                         <TextBlock Text="{Binding SelectedProgram.Name,
                                                    StringFormat=Chương trình: {0}}"
-                                   Margin="0,4,0,12"
+                                   Margin="0,4,0,6"
                                    Foreground="#718096"/>
                     </StackPanel>
 
-                    <Grid Grid.Row="1"
-      Margin="0,0,0,14">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <!-- Hàng thông tin Round -->
-                        <StackPanel Grid.Row="0"><Grid
-          Margin="0,0,0,12">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="1.1*"/>
-            <ColumnDefinition Width="1.3*"/>
-            <ColumnDefinition Width="1*"/>
-            <ColumnDefinition Width="1.2*"/>
-            <ColumnDefinition Width="1.2*"/>
-            <ColumnDefinition Width="1.1*"/>
-        </Grid.ColumnDefinitions>
-
-        <TextBox Grid.Column="0"
-                 Margin="0,0,8,0"
-                 Text="{Binding NewRoundCode,
-                                Mode=TwoWay,
-                                UpdateSourceTrigger=PropertyChanged}"
-                 materialDesign:HintAssist.Hint="Mã đợt"/>
-
-        <TextBox Grid.Column="1"
-                 Margin="0,0,8,0"
-                 Text="{Binding NewRoundName,
-                                Mode=TwoWay,
-                                UpdateSourceTrigger=PropertyChanged}"
-                 materialDesign:HintAssist.Hint="Tên đợt"/>
-
-        <DatePicker Grid.Column="2"
-                    Margin="0,0,8,0"
-                    SelectedDate="{Binding NewRoundDate,
-                                           Mode=TwoWay}"
-                    materialDesign:HintAssist.Hint="Ngày đợt"/>
-
-        <DatePicker Grid.Column="3"
-                    Margin="0,0,8,0"
-                    SelectedDate="{Binding NewReceivedAt,
-                                           Mode=TwoWay}"
-                    materialDesign:HintAssist.Hint="Ngày nhận kết quả"/>
-
-        <DatePicker Grid.Column="4"
-                    Margin="0,0,8,0"
-                    SelectedDate="{Binding NewResultDate,
-                                           Mode=TwoWay}"
-                    materialDesign:HintAssist.Hint="Ngày trả kết quả"/>
-
-        <ComboBox Grid.Column="5"
-                  SelectedIndex="{Binding NewRoundStatus,
-                                         Mode=TwoWay,
-                                         UpdateSourceTrigger=PropertyChanged}"
-                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                  materialDesign:HintAssist.Hint="Trạng thái">
-            <ComboBoxItem Content="Đang mở"/>
-            <ComboBoxItem Content="Đã nhập kết quả"/>
-            <ComboBoxItem Content="Hoàn tất"/>
-            <ComboBoxItem Content="Đã khóa"/>
-        </ComboBox>
-    </Grid>
-
-    <Border Background="#EFF6FF" CornerRadius="6" Padding="6" Margin="0,0,0,6"><StackPanel><TextBlock Text="Thông tin kế hoạch" FontWeight="SemiBold"/><WrapPanel><TextBox Margin="4,2" Text="{Binding NewPlanYear, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Năm KH" MinWidth="85"/><TextBox Margin="4,2" Text="{Binding NewPlanMonth, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Tháng KH" MinWidth="85"/><DatePicker Margin="4,2" SelectedDate="{Binding NewSubmissionDeadline, Mode=TwoWay}" materialDesign:HintAssist.Hint="Hạn gửi" MinWidth="112"/><DatePicker Margin="4,2" SelectedDate="{Binding NewExpectedReportDate, Mode=TwoWay}" materialDesign:HintAssist.Hint="Dự kiến bản phân tích" MinWidth="112"/><TextBox Margin="4,2" Text="{Binding NewPlannedRunNote, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Ghi chú lịch chạy" MinWidth="85"/></WrapPanel></StackPanel></Border>
-<Border Background="#F0FDF4" CornerRadius="6" Padding="6" Margin="0,0,0,8"><StackPanel><TextBlock Text="Thông tin thực hiện" FontWeight="SemiBold"/><WrapPanel><DatePicker Margin="4,2" SelectedDate="{Binding NewSchedulePerformedAt, Mode=TwoWay}" materialDesign:HintAssist.Hint="Ngày thực hiện" MinWidth="112"/><TextBox Margin="4,2" Text="{Binding NewSchedulePerformedBy, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Người thực hiện" MinWidth="85"/></WrapPanel></StackPanel></Border></StackPanel>
-<!-- Hàng nút chức năng -->
-    <StackPanel Grid.Row="1"
-                Orientation="Horizontal"
-                HorizontalAlignment="Left">
-        <Button Content="Thêm mới"
-                Command="{Binding AddRoundCommand}"
-                Background="#2F80ED"
-                Foreground="White"
-                Padding="14,7"
-                Margin="0,0,8,0"/>
-
-        <Button Content="Cập nhật"
-                Command="{Binding UpdateRoundCommand}"
-                Background="#F2994A"
-                Foreground="White"
-                Padding="14,7"
-                Margin="0,0,8,0"/>
-
-        <Button Content="Lưu"
-                Command="{Binding SaveCommand}"
-                Background="#27AE60"
-                Foreground="White"
-                Padding="18,7"
-                Margin="0,0,8,0"/>
-
-        <Button Content="Xóa"
-                Command="{Binding DeleteRoundCommand}"
-                Background="#FFF1F1"
-                Foreground="#C62828"
-                Padding="14,7"/>
-    </StackPanel>
-</Grid>
+                    <StackPanel Grid.Row="1" Margin="0,0,0,5">
+                        <UniformGrid Columns="3"><StackPanel  Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Mã đợt"/><TextBox Style="{StaticResource FormText}" Text="{Binding NewRoundCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+<StackPanel  Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Tên đợt"/><TextBox Style="{StaticResource FormText}" Text="{Binding NewRoundName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+<StackPanel  Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Trạng thái"/><ComboBox Style="{StaticResource FormCombo}" SelectedIndex="{Binding NewRoundStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"><ComboBoxItem Content="Đang mở"/><ComboBoxItem Content="Đã nhập kết quả"/><ComboBoxItem Content="Hoàn tất"/><ComboBoxItem Content="Đã khóa"/></ComboBox></StackPanel></UniformGrid>
+                        <UniformGrid Columns="3"><StackPanel  Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Ngày đợt"/><DatePicker Style="{StaticResource FormDate}" SelectedDate="{Binding NewRoundDate, Mode=TwoWay}"/></StackPanel>
+<StackPanel  Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Ngày nhận kết quả"/><DatePicker Style="{StaticResource FormDate}" SelectedDate="{Binding NewReceivedAt, Mode=TwoWay}"/></StackPanel>
+<StackPanel  Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Ngày trả kết quả"/><DatePicker Style="{StaticResource FormDate}" SelectedDate="{Binding NewResultDate, Mode=TwoWay}"/></StackPanel></UniformGrid>
+                        <Border Background="#EFF6FF" CornerRadius="7" Padding="8,5,0,3" Margin="0,0,0,6"><StackPanel><TextBlock Text="Thông tin kế hoạch" Foreground="#1E40AF" FontWeight="SemiBold" Margin="0,0,0,5"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width=".65*"/><ColumnDefinition Width=".65*"/><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="1.65*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><StackPanel Grid.Column="0" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Năm KH"/><TextBox Style="{StaticResource FormText}" Text="{Binding NewPlanYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></StackPanel><StackPanel Grid.Column="1" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Tháng KH"/><TextBox Style="{StaticResource FormText}" Text="{Binding NewPlanMonth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></StackPanel><StackPanel Grid.Column="2" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Hạn gửi kết quả"/><DatePicker Style="{StaticResource FormDate}" SelectedDate="{Binding NewSubmissionDeadline, Mode=TwoWay}"/></StackPanel><StackPanel Grid.Column="3" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Dự kiến bản phân tích"/><DatePicker Style="{StaticResource FormDate}" SelectedDate="{Binding NewExpectedReportDate, Mode=TwoWay}"/></StackPanel><StackPanel Grid.Row="1" Grid.ColumnSpan="4" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Ghi chú lịch chạy"/><TextBox Style="{StaticResource FormText}" Text="{Binding NewPlannedRunNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></StackPanel></Grid></StackPanel></Border>
+                        <Border Background="#F0FDF4" CornerRadius="7" Padding="8,5,0,3" Margin="0,0,0,6"><StackPanel><TextBlock Text="Thông tin thực hiện" Foreground="#166534" FontWeight="SemiBold" Margin="0,0,0,5"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Ngày thực hiện"/><DatePicker Style="{StaticResource FormDate}" SelectedDate="{Binding NewSchedulePerformedAt, Mode=TwoWay}"/></StackPanel><StackPanel Grid.Column="1" Margin="0,0,8,6"><TextBlock Style="{StaticResource FormLabel}" Text="Người thực hiện"/><TextBox Style="{StaticResource FormText}" Text="{Binding NewSchedulePerformedBy, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></StackPanel></Grid></StackPanel></Border>
+                        <WrapPanel Margin="0,6,0,4"><Button Style="{StaticResource QC.ActionButton}" Command="{Binding AddRoundCommand}" Margin="0,0,5,4" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Thêm mới" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Command="{Binding UpdateRoundCommand}" Margin="0,0,5,4" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Cập nhật" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Command="{Binding SaveCommand}" Margin="0,0,5,4" Foreground="#166534"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ContentSave" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Lưu" VerticalAlignment="Center"/></StackPanel></Button><Button Style="{StaticResource QC.ActionButton}" Command="{Binding DeleteRoundCommand}" Margin="0,0,5,4" Foreground="#B91C1C"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Xóa" VerticalAlignment="Center"/></StackPanel></Button></WrapPanel>
+                    </StackPanel>
 
                     <DataGrid Grid.Row="2"
                               ItemsSource="{Binding Rounds}"
@@ -356,7 +232,7 @@
                             <DataGridTextColumn Header="Tên đợt"
                                                 Binding="{Binding RoundName,
                                                                   UpdateSourceTrigger=PropertyChanged}"
-                                                Width="*"/>
+                                                Width="*" MinWidth="140"/>
 
                             <DataGridTextColumn Header="Hạn gửi" Binding="{Binding SubmissionDeadline, StringFormat=dd/MM/yyyy}" Width="110"/>
                             <DataGridTextColumn Header="Dự kiến báo cáo" Binding="{Binding ExpectedReportDate, StringFormat=dd/MM/yyyy}" Width="120"/>
