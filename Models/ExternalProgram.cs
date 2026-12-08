@@ -13,6 +13,9 @@ public class ExternalProgram
     // Tên chương trình
     public string Name { get; set; } = null!;
 
+    // Mã chương trình do đơn vị ngoại kiểm cung cấp.
+    public string? ProgramCode { get; set; }
+
     // Mô tả/ghi chú
     public string? Description { get; set; }
 
