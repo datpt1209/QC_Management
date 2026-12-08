@@ -16,12 +16,14 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0"
-                   Text="QUẢN LÝ CHƯƠNG TRÌNH NGOẠI KIỂM"
+        <DockPanel Grid.Row="0" Margin="0,0,0,16">
+            <Button DockPanel.Dock="Right" Style="{StaticResource QC.ActionButton}" Content="Kế hoạch ngoại kiểm" Click="OpenSchedule_Click" Margin="8,0,0,0" VerticalAlignment="Center"/>
+            <TextBlock Text="QUẢN LÝ CHƯƠNG TRÌNH NGOẠI KIỂM"
                    FontSize="24"
                    FontWeight="Bold"
                    Foreground="#1F2D3D"
-                   Margin="0,0,0,16"/>
+                   Margin="0"/>
+        </DockPanel>
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
