@@ -1248,11 +1248,15 @@ namespace QC_Management.ViewModels
             MarkResolved = IsCorrectiveResultInRange == true;
         }
 
+        private bool _saveBusy;
         private async Task SaveAsync()
         {
+            if (_saveBusy) return;
+            _saveBusy = true;
             try
             {
                 int? savedCaId = null;
+                int savedErrorId = 0;
 
                 // Require existing InternalError selection — do not auto-create
                 if (SelectedExistingIncident == null)
@@ -1276,6 +1280,7 @@ namespace QC_Management.ViewModels
                         MessageBox.Show("Hồ sơ đã hoàn thành, không thể thay đổi.");
                         return;
                     }
+                    savedErrorId = internalError.Id;
                     // update WestgardDescription as before
                     internalError.WestgardDescription = string.IsNullOrWhiteSpace(internalError.WestgardDescription) ? LeveyJenningsError : internalError.WestgardDescription;
 
@@ -1378,83 +1383,19 @@ namespace QC_Management.ViewModels
                     await tx.CommitAsync();
                 } // dispose DB
 
-                // If we saved/updated a corrective action, ask user then load it with navigation properties and show report.
                 if (savedCaId.HasValue)
                 {
-                    // prompt user on UI thread and proceed only when they press OK
-                    MessageBoxResult userChoice = MessageBoxResult.None;
-                    Application.Current?.Dispatcher.Invoke(() =>
-                    {
-                        userChoice = MessageBox.Show("Lưu phiếu khắc phục thành công. Bạn có muốn xem báo cáo?", "Thông báo", MessageBoxButton.OKCancel, MessageBoxImage.Information);
-                    });
-
-                    if (userChoice == MessageBoxResult.OK)
+                    if (MessageBox.Show("Lưu phiếu khắc phục thành công. Bạn có muốn gửi phê duyệt ngay không?", "Lưu phiếu", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                     {
                         try
                         {
-                            // load fresh from DB with related navigation properties
-                            using var db2 = new QcManagmentContext();
-                            var savedCa = await db2.CorrectiveActions
-                                // internal error and its test/device
-                                .Include(c => c.InternalError).ThenInclude(i => i.Test)
-                                .Include(c => c.InternalError).ThenInclude(i => i.Device)
-                                // include InternalError.Cause by eager-loading InternalError
-                                .Include(c => c.InternalError).ThenInclude(i => i.ErroneousResult)
-                                    .ThenInclude(r => r.IdControlDetailNavigation)
-                                .Include(c => c.InternalError).ThenInclude(i => i.ErroneousResult)
-                                    .ThenInclude(r => r.IdTestNavigation)
-                                .Include(c => c.InternalError).ThenInclude(i => i.ErroneousResult)
-                                    .ThenInclude(r => r.IdDeviceNavigation)
-                                // ensuring level is loaded on erroneous result if present
-                                .Include(c => c.InternalError).ThenInclude(i => i.ErroneousResult)
-                                    .ThenInclude(r => r.IdLevelNavigation)
-                                // resolving result and its relationships
-                                .Include(c => c.ResolvingResult).ThenInclude(r => r.IdTestNavigation)
-                                .Include(c => c.ResolvingResult).ThenInclude(r => r.IdDeviceNavigation)
-                                .Include(c => c.ResolvingResult).ThenInclude(r => r.IdControlDetailNavigation)
-                                .Include(c => c.ResolvingResult).ThenInclude(r => r.IdLevelNavigation)
-                                .Include(c => c.ResolvingResult).ThenInclude(r => r.IdUserNavigation)
-                                .FirstOrDefaultAsync(c => c.Id == savedCaId.Value);
-
-                            if (savedCa != null)
-                            {
-                                // show report window on UI thread, using the current corrective dialog as owner when possible
-                                Application.Current?.Dispatcher.Invoke(() =>
-                                {
-                                    try
-                                    {
-                                        var ownerWindow = Application.Current?.Windows
-                                            .OfType<System.Windows.Window>()
-                                            .FirstOrDefault(w => w.DataContext == this) // prefer the window hosting this VM
-                                            ?? System.Windows.Application.Current?.MainWindow; // fallback
-
-                                        var reportWindow = new QC_Management.Views.CorrectiveActionReportWindow(new[] { savedCa });
-                                        reportWindow.Owner = ownerWindow;
-                                        reportWindow.ShowDialog();
-                                    }
-                                    catch
-                                    {
-                                        // swallow UI exceptions to avoid breaking flow
-                                    }
-                                });
-                            }
-
-                            // Close the corrective-action window (request close) AFTER the report was shown (or attempted).
-                            RequestClose?.Invoke(true);
-                            return;
+                            await IncidentManagementViewModel.SubmitCorrectiveActionAsync(savedCaId.Value, savedErrorId);
+                            MessageBox.Show("Đã gửi phiếu chờ phê duyệt.");
                         }
-                        catch
+                        catch (Exception ex)
                         {
-                            // best effort: if report generation fails, just close dialog
-                            RequestClose?.Invoke(true);
-                            return;
+                            MessageBox.Show("Phiếu đã lưu nhưng chưa gửi duyệt: " + ex.Message, "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
                         }
-                    }
-                    else
-                    {
-                        // user chose not to see report — just close
-                        RequestClose?.Invoke(true);
-                        return;
                     }
                 }
 
@@ -1465,6 +1406,7 @@ namespace QC_Management.ViewModels
             {
                 MessageBox.Show($"Lỗi khi lưu phiếu khắc phục: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+            finally { _saveBusy = false; }
         }
 
         // list of "Cause: action1; action2" lines
