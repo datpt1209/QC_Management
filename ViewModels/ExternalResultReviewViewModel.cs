@@ -508,6 +508,12 @@ namespace QC_Management.ViewModels
             }
         }
 
+        private static string FormatReviewDecision(ExternalResultReview review)
+        {
+            var decision = review.Decision ?? "";
+            return string.IsNullOrWhiteSpace(review.Comment) ? decision : decision + Environment.NewLine + "Lý do: " + review.Comment.Trim();
+        }
+
         private void ViewReport()
         {
             if (SelectedDevice == null)
@@ -558,12 +564,20 @@ namespace QC_Management.ViewModels
                         !string.IsNullOrWhiteSpace(batchValue))
                     ?? string.Empty;
 
+                var ids = reportResults.Select(result => result.Id).ToList();
+                var closedReviews = db.ExternalResultReviews.AsNoTracking()
+                    .Where(review => ids.Contains(review.ExternalResultId) && review.Decision == "Đã đóng - Đạt")
+                    .OrderByDescending(review => review.ReviewedAt).ThenByDescending(review => review.Id)
+                    .ToList();
+                var confirmedErrorIds = db.ExternalErrors.AsNoTracking().Where(error => ids.Contains(error.ExternalResultId)).Select(error => error.ExternalResultId).ToList();
+                var processingStates = closedReviews.Where(review => !confirmedErrorIds.Contains(review.ExternalResultId)).GroupBy(review => review.ExternalResultId)
+                    .ToDictionary(group => group.Key, group => FormatReviewDecision(group.First()));
                 var reportTable =
                     ExternalResultReportWindow.CreateReportTable(
                         reportResults,
                         programName,
                         SelectedDevice.Name,
-                        batch);
+                        batch, processingStates);
 
                 ExternalReportSnapshot? snapshot = null;
                 try
@@ -665,7 +679,7 @@ namespace QC_Management.ViewModels
                     var review = reviews.FirstOrDefault(item => item.ExternalResultId == result.Id);
                     if (review != null)
                     {
-                        processingStates[result.Id] = review.Decision;
+                        processingStates[result.Id] = FormatReviewDecision(review);
                     }
                     else
                     {
