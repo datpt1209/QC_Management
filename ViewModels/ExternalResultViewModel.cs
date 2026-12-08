@@ -1247,24 +1247,8 @@ namespace QC_Management.ViewModels
                 foreach (var pair in pairsToSave)
                     NewResults.Remove(pair.Row);
 
-                var saveResult = MessageBox.Show(
-                    "Lưu kết quả ngoại kiểm thành công.",
-                    "Success",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-
-                if (saveResult == MessageBoxResult.OK && reportTable.Rows.Count > 0)
-                {
-                    var reportWindow = new ExternalResultReportWindow
-                    {
-                        Owner = Application.Current.Windows
-                            .OfType<Window>()
-                            .FirstOrDefault(window => window.IsActive)
-                    };
-
-                    reportWindow.LoadReport(reportTable);
-                    reportWindow.ShowDialog();
-                }
+                MessageBox.Show("Lưu kết quả ngoại kiểm thành công.", "Thông báo",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
