@@ -234,6 +234,8 @@ namespace QC_Management.ViewModels
         public ICommand ConfirmCreateErrorCommand { get; }
         public ICommand CloseReviewAsPassedCommand { get; }
         public ICommand SaveActionCommand { get; }
+        public ICommand SubmitActionCommand { get; }
+        private bool _actionBusy;
         public ICommand NewActionCommand { get; }
         public ICommand CloseErrorCommand { get; }
         public ICommand PrintActionCommand { get; }
@@ -268,8 +270,9 @@ namespace QC_Management.ViewModels
                      string.Equals(SelectedSuggestedResult.Evaluation, "Xem xét", StringComparison.OrdinalIgnoreCase),
                 async _ => await CloseReviewAsPassedAsync());
             SaveActionCommand = new RelayCommand<object>(
-                _ => SelectedError != null,
+                _ => !_actionBusy && SelectedError != null && SelectedError.Status != "Đã đóng" && SelectedError.Status != "Đã khắc phục" && (SelectedAction == null || IsDraft(SelectedAction)),
                 async _ => await SaveActionAsync());
+            SubmitActionCommand = new RelayCommand<object>(_ => !_actionBusy && SelectedError != null && SelectedAction != null && IsDraft(SelectedAction), async _ => await SubmitSelectedActionAsync());
             NewActionCommand = new RelayCommand<object>(
                 _ => SelectedError != null && SelectedError.Status != "Đã đóng" && SelectedError.Status != "Đã khắc phục",
                 _ => ClearActionEditor());
@@ -482,86 +485,116 @@ namespace QC_Management.ViewModels
             ReviewComment = string.Empty;
         }
 
-        private async Task SaveActionAsync()
+        private static bool IsDraft(ExternalCorrectiveAction action) =>
+            action.ApprovalStatus == "Chưa gửi duyệt" || action.ApprovalStatus == "Yêu cầu bổ sung";
+
+        private async Task SubmitSavedActionAsync(int id, int errorId)
         {
-            if (SelectedError == null) return;
-            if (SelectedError.Status == "Đã đóng" || SelectedAction?.ApprovalStatus == "Đã phê duyệt" || (ActionStatus != "Đang xử lý" && ActionStatus != "Chờ đánh giá"))
+            var user = UserManager.Instance?.CurrentUser?.DisplayName;
+            if (string.IsNullOrWhiteSpace(user)) throw new InvalidOperationException("Không xác định được người gửi duyệt.");
+            using var db = new QcManagmentContext();
+            using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            var action = await db.ExternalCorrectiveActions.FirstOrDefaultAsync(a => a.Id == id && a.ExternalErrorId == errorId)
+                ?? throw new InvalidOperationException("Không tìm thấy phiếu.");
+            var error = await db.ExternalErrors.FirstAsync(a => a.Id == errorId);
+            if (!IsDraft(action) || error.Status == "Đã đóng" || error.Status == "Đã khắc phục")
+                throw new InvalidOperationException("Phiếu hoặc hồ sơ không còn ở trạng thái cho phép gửi duyệt.");
+            if (string.IsNullOrWhiteSpace(action.RootCause) || string.IsNullOrWhiteSpace(action.CorrectiveActionText))
+                throw new InvalidOperationException("Cần nguyên nhân và hành động khắc phục trước khi gửi duyệt.");
+            if (await db.ExternalCorrectiveActions.AnyAsync(a => a.ExternalErrorId == errorId && a.Id != id && a.ApprovalStatus == "Chờ phê duyệt"))
+                throw new InvalidOperationException("Hồ sơ đã có phiếu chờ duyệt.");
+            action.Status = "Chờ đánh giá";
+            action.ApprovalStatus = "Chờ phê duyệt";
+            action.ApprovedAt = null; action.ApprovedBy = null;
+            error.Status = "Chờ phê duyệt";
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
+        }
+
+        private async Task RefreshActionAfterSaveAsync(int errorId, int actionId)
+        {
+            await LoadAllAsync();
+            if (SelectedError?.Id == errorId)
             {
-                MessageBox.Show("Không thể sửa phiếu đã phê duyệt hoặc hồ sơ đã đóng.",
-                    "Không thể lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(RootCause) ||
-                string.IsNullOrWhiteSpace(CorrectiveActionText))
-            {
-                MessageBox.Show("Vui lòng nhập nguyên nhân, hành động khắc phục.",
-                    "Thiếu thông tin", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            try
-            {
-                using var db = new QcManagmentContext();
-                ExternalCorrectiveAction entity;
-
-                if (SelectedAction == null)
-                {
-                    entity = new ExternalCorrectiveAction
-                    {
-                        ExternalErrorId = SelectedError.Id,
-                        CreatedAt = DateTime.Now,
-                        CreatedBy = UserManager.Instance?.CurrentUser?.DisplayName
-                    };
-                    db.ExternalCorrectiveActions.Add(entity);
-                }
-                else
-                {
-                    entity = await db.ExternalCorrectiveActions
-                        .FirstOrDefaultAsync(a => a.Id == SelectedAction.Id)
-                        ?? throw new InvalidOperationException("Không tìm thấy phiếu hành động khắc phục.");
-                }
-
-                entity.RootCause = RootCause.Trim();
-                entity.ImmediateCorrection = ImmediateCorrection.Trim();
-                entity.CorrectiveActionText = CorrectiveActionText.Trim();
-                entity.PreventiveAction = string.IsNullOrWhiteSpace(PreventiveAction) ? null : PreventiveAction.Trim();
-                entity.EffectivenessEvidence = string.IsNullOrWhiteSpace(EffectivenessEvidence) ? null : EffectivenessEvidence.Trim();
-                entity.Status = ActionStatus;
-
-                if (entity.Status == "Chờ đánh giá")
-                {
-                    entity.ApprovalStatus = "Chờ phê duyệt";
-                    entity.ApprovedAt = null;
-                    entity.ApprovedBy = null;
-                    entity.ReviewComment = null;
-                }
-                else if (entity.Status != "Đã hoàn tất")
-                {
-                    entity.ApprovalStatus = "Chưa gửi duyệt";
-                    entity.ApprovedAt = null;
-                    entity.ApprovedBy = null;
-                    entity.ReviewComment = null;
-                }
-
-                // Đồng bộ trạng thái hồ sơ lỗi để hiển thị tại mục 2.
-                var errorEntity = await db.ExternalErrors.FirstAsync(e => e.Id == SelectedError.Id);
-                errorEntity.Status = entity.Status == "Chờ đánh giá"
-                    ? "Chờ phê duyệt"
-                    : "Đang xử lý";
-
-                await db.SaveChangesAsync();
-                SelectedError.Status = errorEntity.Status;
-                OnPropertyChanged(nameof(ExternalErrors));
-                MessageBox.Show("Đã lưu phiếu hành động khắc phục.", "Thông báo",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
                 await LoadCorrectiveActionsAsync();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Không thể lưu phiếu: {ex.Message}",
-                    "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                SelectedAction = CorrectiveActions.FirstOrDefault(a => a.Id == actionId);
             }
         }
+
+        private async Task SubmitSelectedActionAsync()
+        {
+            if (_actionBusy || SelectedError == null || SelectedAction == null) return;
+            int errorId = SelectedError.Id, id = SelectedAction.Id;
+            if (MessageBox.Show("Gửi phiếu đã lưu cho quản lý phê duyệt? Các nội dung chưa lưu sẽ không được gửi.", "Gửi duyệt", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            _actionBusy = true; CommandManager.InvalidateRequerySuggested();
+            try
+            {
+                await SubmitSavedActionAsync(id, errorId);
+                MessageBox.Show("Đã gửi phiếu chờ phê duyệt.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                await RefreshActionAfterSaveAsync(errorId, id);
+            }
+            catch (Exception ex) { MessageBox.Show("Không thể gửi duyệt: " + ex.Message); }
+            finally { _actionBusy = false; CommandManager.InvalidateRequerySuggested(); }
+        }
+
+        private async Task SaveActionAsync()
+        {
+            if (_actionBusy || SelectedError == null) return;
+            if (SelectedError.Status == "Đã đóng" || SelectedError.Status == "Đã khắc phục" || (SelectedAction != null && !IsDraft(SelectedAction)))
+            { MessageBox.Show("Không thể sửa phiếu đang chờ duyệt, đã phê duyệt hoặc hồ sơ đã hoàn tất."); return; }
+            if (string.IsNullOrWhiteSpace(RootCause) || string.IsNullOrWhiteSpace(CorrectiveActionText))
+            { MessageBox.Show("Vui lòng nhập nguyên nhân, hành động khắc phục."); return; }
+            int errorId = SelectedError.Id;
+            int? actionId = SelectedAction?.Id;
+            var rootCause = RootCause.Trim(); var immediate = ImmediateCorrection.Trim(); var corrective = CorrectiveActionText.Trim();
+            var preventive = PreventiveAction.Trim(); var evidence = EffectivenessEvidence.Trim();
+            _actionBusy = true; CommandManager.InvalidateRequerySuggested();
+            try
+            {
+                int savedId;
+                using (var db = new QcManagmentContext())
+                {
+                    using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+                    var error = await db.ExternalErrors.FirstAsync(e => e.Id == errorId);
+                    if (error.Status == "Đã đóng" || error.Status == "Đã khắc phục")
+                        throw new InvalidOperationException("Hồ sơ không còn được chỉnh sửa.");
+                    if (await db.ExternalCorrectiveActions.AnyAsync(a => a.ExternalErrorId == errorId && a.ApprovalStatus == "Chờ phê duyệt"))
+                        throw new InvalidOperationException("Hồ sơ đang có phiếu chờ duyệt.");
+                    ExternalCorrectiveAction entity;
+                    if (!actionId.HasValue)
+                    {
+                        entity = new ExternalCorrectiveAction { ExternalErrorId = errorId, CreatedAt = DateTime.Now, CreatedBy = UserManager.Instance?.CurrentUser?.DisplayName };
+                        db.ExternalCorrectiveActions.Add(entity);
+                    }
+                    else
+                    {
+                        entity = await db.ExternalCorrectiveActions.FirstOrDefaultAsync(a => a.Id == actionId.Value && a.ExternalErrorId == errorId)
+                            ?? throw new InvalidOperationException("Không tìm thấy phiếu.");
+                        if (!IsDraft(entity)) throw new InvalidOperationException("Phiếu không còn được chỉnh sửa.");
+                    }
+                    entity.RootCause = rootCause;
+                    entity.ImmediateCorrection = immediate;
+                    entity.CorrectiveActionText = corrective;
+                    entity.PreventiveAction = string.IsNullOrWhiteSpace(preventive) ? null : preventive;
+                    entity.EffectivenessEvidence = string.IsNullOrWhiteSpace(evidence) ? null : evidence;
+                    entity.Status = "Đang xử lý";
+                    if (entity.ApprovalStatus != "Yêu cầu bổ sung") entity.ApprovalStatus = "Chưa gửi duyệt";
+                    entity.ApprovedAt = null; entity.ApprovedBy = null;
+                    error.Status = "Đang xử lý";
+                    await db.SaveChangesAsync(); await tx.CommitAsync();
+                    savedId = entity.Id;
+                }
+                if (MessageBox.Show("Lưu phiếu thành công. Bạn có muốn gửi phiếu để quản lý phê duyệt ngay không?", "Lưu phiếu", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                {
+                    try { await SubmitSavedActionAsync(savedId, errorId); MessageBox.Show("Đã gửi phiếu chờ phê duyệt."); }
+                    catch (Exception ex) { MessageBox.Show("Phiếu đã lưu nhưng chưa gửi duyệt: " + ex.Message); }
+                }
+                await RefreshActionAfterSaveAsync(errorId, savedId);
+            }
+            catch (Exception ex) { MessageBox.Show("Không thể lưu phiếu: " + ex.Message); }
+            finally { _actionBusy = false; CommandManager.InvalidateRequerySuggested(); }
+        }
+
         private async Task ReviewActionAsync(bool approve)
         {
             if (!IsManagementUser)
