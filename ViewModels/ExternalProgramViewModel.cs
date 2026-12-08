@@ -105,6 +105,8 @@ namespace QC_Management.ViewModels
         public int? NewPlanYear { get => _newPlanYear; set { _newPlanYear = value; OnPropertyChanged(); } }
         private int? _newPlanMonth;
         public int? NewPlanMonth { get => _newPlanMonth; set { _newPlanMonth = value; OnPropertyChanged(); } }
+        private DateTime? _newSubmittedAt;
+        public DateTime? NewSubmittedAt { get => _newSubmittedAt; set { _newSubmittedAt = value; OnPropertyChanged(); } }
         private DateTime? _newSubmissionDeadline;
         public DateTime? NewSubmissionDeadline { get => _newSubmissionDeadline; set { _newSubmissionDeadline = value; OnPropertyChanged(); } }
         private DateTime? _newExpectedReportDate;
@@ -302,6 +304,7 @@ namespace QC_Management.ViewModels
                 NewPlanYear = value.PlanYear;
                 NewPlanMonth = value.PlanMonth;
                 NewSubmissionDeadline = value.SubmissionDeadline;
+                NewSubmittedAt = value.SubmittedAt;
                 NewExpectedReportDate = value.ExpectedReportDate;
                 NewPlannedRunNote = value.PlannedRunNote ?? "";
                 NewSchedulePerformedAt = value.SchedulePerformedAt;
@@ -367,9 +370,16 @@ namespace QC_Management.ViewModels
                     .ThenBy(round => round.RoundCode)
                     .ToListAsync();
 
+                var ids = rounds.Select(r => r.Id).ToList();
+                var imports = await db.ExternalResults.AsNoTracking().Where(r => r.ExternalRoundId.HasValue && ids.Contains(r.ExternalRoundId.Value) && r.ResultSavedAt.HasValue).Select(r => new { r.ExternalRoundId, r.ResultSavedAt, r.EvaluatedBy }).ToListAsync();
                 if (SelectedProgram?.Id != programId) return;
+                foreach (var round in rounds)
+                {
+                    var latest = imports.Where(r => r.ExternalRoundId == round.Id).OrderByDescending(r => r.ResultSavedAt).FirstOrDefault();
+                    if (latest != null) round.ReportImportSummary = DateTime.SpecifyKind(latest.ResultSavedAt!.Value, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm") + (string.IsNullOrWhiteSpace(latest.EvaluatedBy) ? "" : " · " + latest.EvaluatedBy);
+                }
                 _originalRounds.Clear();
-                foreach (var r in rounds) _originalRounds[r.Id] = new ExternalRound { PlanYear = r.PlanYear, PlanMonth = r.PlanMonth, SubmissionDeadline = r.SubmissionDeadline, ExpectedReportDate = r.ExpectedReportDate, PlannedRunNote = r.PlannedRunNote, SchedulePerformedAt = r.SchedulePerformedAt, SchedulePerformedBy = r.SchedulePerformedBy };
+                foreach (var r in rounds) _originalRounds[r.Id] = new ExternalRound { PlanYear = r.PlanYear, PlanMonth = r.PlanMonth, SubmissionDeadline = r.SubmissionDeadline, ExpectedReportDate = r.ExpectedReportDate, PlannedRunNote = r.PlannedRunNote, SchedulePerformedAt = r.SchedulePerformedAt, SchedulePerformedBy = r.SchedulePerformedBy, SubmittedAt = r.SubmittedAt, ReceivedAt = r.ReceivedAt };
                 Rounds.Clear();
 
                 foreach (var round in rounds)
@@ -449,7 +459,8 @@ namespace QC_Management.ViewModels
                 RoundName = string.IsNullOrWhiteSpace(NewRoundName)
                     ? null
                     : NewRoundName.Trim(),
-                RoundDate = NewRoundDate,
+                RoundDate = NewSubmissionDeadline?.Date,
+                SubmittedAt = NewSubmittedAt,
                 PlanYear = NewPlanYear,
                 PlanMonth = NewPlanMonth,
                 SubmissionDeadline = NewSubmissionDeadline,
@@ -458,7 +469,7 @@ namespace QC_Management.ViewModels
                 SchedulePerformedAt = NewSchedulePerformedAt,
                 SchedulePerformedBy = string.IsNullOrWhiteSpace(NewSchedulePerformedBy) ? null : NewSchedulePerformedBy.Trim(),
                 ReceivedAt = NewReceivedAt,
-                ResultDate = NewResultDate,
+                
                 Status = NewRoundStatus,
                 Notes = string.IsNullOrWhiteSpace(NewRoundNotes)
                     ? null
@@ -536,7 +547,7 @@ namespace QC_Management.ViewModels
             SelectedRound.RoundName = string.IsNullOrWhiteSpace(NewRoundName)
                 ? null
                 : NewRoundName.Trim();
-            SelectedRound.RoundDate = NewRoundDate;
+            SelectedRound.SubmittedAt = NewSubmittedAt;
             SelectedRound.PlanYear = NewPlanYear;
             SelectedRound.PlanMonth = NewPlanMonth;
             SelectedRound.SubmissionDeadline = NewSubmissionDeadline;
@@ -545,7 +556,7 @@ namespace QC_Management.ViewModels
             SelectedRound.SchedulePerformedAt = NewSchedulePerformedAt;
             SelectedRound.SchedulePerformedBy = string.IsNullOrWhiteSpace(NewSchedulePerformedBy) ? null : NewSchedulePerformedBy.Trim();
             SelectedRound.ReceivedAt = NewReceivedAt;
-            SelectedRound.ResultDate = NewResultDate;
+            // Preserve legacy ResultDate; its original meaning is not assumed.
             SelectedRound.Status = NewRoundStatus;
             SelectedRound.Notes = string.IsNullOrWhiteSpace(NewRoundNotes)
                 ? null
@@ -602,6 +613,10 @@ namespace QC_Management.ViewModels
                     {
                         db.ExternalRounds.Attach(round);
                         db.Entry(round).State = EntityState.Modified;
+                        db.Entry(round).Property(r => r.RoundDate).IsModified = false;
+                        db.Entry(round).Property(r => r.ResultDate).IsModified = false;
+                        db.Entry(round).Property(r => r.ReceivedAt).IsModified = _originalRounds.TryGetValue(round.Id, out var originalReceivedAt) && originalReceivedAt.ReceivedAt != round.ReceivedAt;
+                        db.Entry(round).Property(r => r.SubmittedAt).IsModified = _originalRounds.TryGetValue(round.Id, out var originalSubmittedAt) && originalSubmittedAt.SubmittedAt != round.SubmittedAt;
                         db.Entry(round).Property(r => r.PlanYear).IsModified = _originalRounds.TryGetValue(round.Id, out var originalPlanYear) && originalPlanYear.PlanYear != round.PlanYear;
                         db.Entry(round).Property(r => r.PlanMonth).IsModified = _originalRounds.TryGetValue(round.Id, out var originalPlanMonth) && originalPlanMonth.PlanMonth != round.PlanMonth;
                         db.Entry(round).Property(r => r.SubmissionDeadline).IsModified = _originalRounds.TryGetValue(round.Id, out var originalSubmissionDeadline) && originalSubmissionDeadline.SubmissionDeadline != round.SubmissionDeadline;
@@ -747,6 +762,7 @@ namespace QC_Management.ViewModels
             NewPlanYear = null;
             NewPlanMonth = null;
             NewSubmissionDeadline = null;
+            NewSubmittedAt = null;
             NewExpectedReportDate = null;
             NewPlannedRunNote = "";
             NewSchedulePerformedAt = null;
@@ -813,31 +829,10 @@ namespace QC_Management.ViewModels
                 return false;
             }
 
-            if (NewReceivedAt.HasValue &&
-                NewRoundDate.HasValue &&
-                NewReceivedAt.Value.Date < NewRoundDate.Value.Date)
-            {
-                MessageBox.Show(
-                    "Ngày nhận kết quả không được trước ngày đợt.",
-                    "Dữ liệu không hợp lệ",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return false;
-            }
-
-            if (NewResultDate.HasValue &&
-                NewReceivedAt.HasValue &&
-                NewResultDate.Value.Date < NewReceivedAt.Value.Date)
-            {
-                MessageBox.Show(
-                    "Ngày trả kết quả không được trước ngày nhận kết quả.",
-                    "Dữ liệu không hợp lệ",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return false;
-            }
+            if (NewSubmittedAt.HasValue && NewSchedulePerformedAt.HasValue && NewSubmittedAt.Value.Date < NewSchedulePerformedAt.Value.Date)
+            { MessageBox.Show("Ngày gửi không được trước ngày thực hiện."); return false; }
+            if (NewReceivedAt.HasValue && NewSubmittedAt.HasValue && NewReceivedAt.Value.Date < NewSubmittedAt.Value.Date)
+            { MessageBox.Show("Ngày nhận bản phân tích không được trước ngày gửi."); return false; }
 
             return true;
         }
