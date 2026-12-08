@@ -25,7 +25,7 @@
    <Setter Property="FontSize" Value="15"/><Setter Property="Margin" Value="0,0,0,12"/>
   </Style>
   <Style x:Key="ChoiceButton" TargetType="Button" BasedOn="{StaticResource QC.ActionButton}">
-   <Setter Property="Height" Value="Auto"/><Setter Property="MinHeight" Value="28"/><Setter Property="Padding" Value="7,4"/><Setter Property="Margin" Value="0,0,4,4"/><Setter Property="FontSize" Value="12"/>
+   <Setter Property="Height" Value="Auto"/><Setter Property="MinHeight" Value="26"/><Setter Property="Padding" Value="6,3"/><Setter Property="Margin" Value="0,0,3,3"/><Setter Property="FontSize" Value="12"/>
   </Style>
  </Window.Resources>
  <Grid Margin="10">
@@ -97,10 +97,10 @@
        <TextBlock Text="QC đạt không đồng nghĩa với đóng hồ sơ lỗi." Foreground="#64748B" TextWrapping="Wrap" Margin="0,3,0,0"/>
       </StackPanel>
      </Border>
-    <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource QC.Card}" Padding="14" VerticalAlignment="Top">
+    <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource QC.Card}" Padding="10" VerticalAlignment="Top">
      <StackPanel>
-      <TextBlock Style="{StaticResource SectionHeading}" Text="03 · Nguyên nhân và biện pháp xử lý"/>
-      <TextBlock Text="Chọn nhóm nguyên nhân để ưu tiên các hành động liên quan. Chỉ bấm những mục thực tế đã thực hiện; có thể chỉnh sửa nội dung bên dưới." Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <TextBlock Style="{StaticResource SectionHeading}" Text="03 · Nguyên nhân và biện pháp xử lý" Margin="0,0,0,5"/>
+      <TextBlock Text="Chọn nhóm nguyên nhân để ưu tiên các hành động liên quan. Chỉ bấm những mục thực tế đã thực hiện; có thể chỉnh sửa nội dung bên dưới." Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,6"/>
       <Grid>
        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
