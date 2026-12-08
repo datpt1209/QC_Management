@@ -38,6 +38,11 @@ namespace QC_Management.Views
                 dtCorrectAction.Columns.Add("InternalErrorId", typeof(string));
                 dtCorrectAction.Columns.Add("ActionNumber", typeof(string));
                 dtCorrectAction.Columns.Add("ApprovalStatus", typeof(string));
+                dtCorrectAction.Columns.Add("ActionCreatedBy", typeof(string));
+                dtCorrectAction.Columns.Add("SubmittedBy", typeof(string));
+                dtCorrectAction.Columns.Add("SubmittedAtText", typeof(string));
+                dtCorrectAction.Columns.Add("ReviewedBy", typeof(string));
+                dtCorrectAction.Columns.Add("ReviewedAtText", typeof(string));
                 dtCorrectAction.Columns.Add("ApprovedBy", typeof(string));
                 dtCorrectAction.Columns.Add("ApprovedAtText", typeof(string));
                 dtCorrectAction.Columns.Add("ReviewComment", typeof(string));
@@ -94,6 +99,11 @@ namespace QC_Management.Views
                     row["InternalErrorId"] = ca.InternalErrorId.ToString();
                     row["ActionNumber"] = ca.ActionNumber;
                     row["ApprovalStatus"] = ca.ApprovalStatus ?? "";
+                    row["ActionCreatedBy"] = ca.CreatedBy ?? "";
+                    row["SubmittedBy"] = ca.SubmittedBy ?? "";
+                    row["SubmittedAtText"] = ca.SubmittedAt?.ToString("dd/MM/yyyy HH:mm") ?? "";
+                    row["ReviewedBy"] = ca.ReviewedBy ?? "";
+                    row["ReviewedAtText"] = ca.ReviewedAt?.ToString("dd/MM/yyyy HH:mm") ?? "";
                     row["ApprovedBy"] = ca.ApprovalStatus == "Đã phê duyệt" ? ca.ApprovedBy ?? "" : "";
                     row["ApprovedAtText"] = ca.ApprovalStatus == "Đã phê duyệt" ? ca.ApprovedAt?.ToString("dd/MM/yyyy HH:mm") ?? "" : "";
                     row["ReviewComment"] = ca.ReviewComment ?? "";
