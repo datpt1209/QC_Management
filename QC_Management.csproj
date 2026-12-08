@@ -36,6 +36,7 @@
     <EmbeddedResource Include="Report\ExternalDashboardReport.rdlc" />
     <EmbeddedResource Include="Report\ExternalAnnualScheduleReport.rdlc" />
     <EmbeddedResource Include="Report\ExternalMonthlyScheduleReport.rdlc" />
+    <EmbeddedResource Include="Report\ExternalErrorListReport.rdlc" />
     <EmbeddedResource Include="Report\ExternalResulReport.rdlc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
