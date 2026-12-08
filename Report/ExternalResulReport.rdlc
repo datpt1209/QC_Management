@@ -9,10 +9,10 @@
               <Width>0.96161cm</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>2.8175cm</Width>
+              <Width>2.35183cm</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>1.63217cm</Width>
+              <Width>1.31467cm</Width>
             </TablixColumn>
             <TablixColumn>
               <Width>1.94967cm</Width>
@@ -21,16 +21,16 @@
               <Width>1.95757cm</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>1.56867cm</Width>
+              <Width>1.50517cm</Width>
             </TablixColumn>
             <TablixColumn>
               <Width>1.48999cm</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>3.36783cm</Width>
+              <Width>2.33066cm</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>2.83073cm</Width>
+              <Width>4.71456cm</Width>
             </TablixColumn>
           </TablixColumns>
           <TablixRows>
@@ -229,7 +229,6 @@
                         <PaddingBottom>2pt</PaddingBottom>
                       </Style>
                     </Textbox>
-                    <rd:Selected>true</rd:Selected>
                   </CellContents>
                 </TablixCell>
                 <TablixCell>
