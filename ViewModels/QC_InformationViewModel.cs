@@ -86,8 +86,8 @@ namespace QC_Management.ViewModels
             return (RangeFilterDevice == null || detail.IdDevice == RangeFilterDevice.Id)
                 && (string.IsNullOrWhiteSpace(RangeFilterText) ||
                     (detail.IdTestNavigation?.Name ?? string.Empty).IndexOf(RangeFilterText.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0)
-                && (RangeFilterStatus <= 0 || (RangeFilterStatus == 1 && detail.Status) ||
-                    (RangeFilterStatus == 2 && !detail.Status));
+                && (RangeFilterStatus <= 0 || (RangeFilterStatus == 1 && detail.Status == true) ||
+                    (RangeFilterStatus == 2 && detail.Status == false));
         }
         public ICommand ClearRangeFilterCommand { get; set; }
 
