@@ -16,51 +16,58 @@
 
         <!-- Replace existing StatusBadge style with this (ContentControl-based) -->
         <Style x:Key="StatusBadge" TargetType="ContentControl">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#26364A"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Padding" Value="6,2"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Background" Value="#FF9E9E9E"/>
+            <Setter Property="Background" Value="#E2E8F0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContentControl">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="12"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{TemplateBinding Foreground}" FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}" TextWrapping="Wrap"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Hoàn thành">
-                    <Setter Property="Background" Value="#2E7D32"/>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Hoàn thành">
+                    <Setter Property="Background" Value="#D1FAE5"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Đang chờ">
-                    <Setter Property="Background" Value="#B45309"/>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Đang chờ">
+                    <Setter Property="Background" Value="#FFF3D8"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Lỗi">
-                    <Setter Property="Background" Value="#D32F2F"/>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Lỗi">
+                    <Setter Property="Background" Value="#FEE2E2"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Đang xử lý">
-                    <Setter Property="Background" Value="#1D4ED8"/>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Đang xử lý">
+                    <Setter Property="Background" Value="#DBEAFE"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Chờ phê duyệt">
-                    <Setter Property="Background" Value="#7E22CE"/>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Chờ phê duyệt">
+                    <Setter Property="Background" Value="#F3E8FF"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Yêu cầu bổ sung">
-                    <Setter Property="Background" Value="#B91C1C"/>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Yêu cầu bổ sung">
+                    <Setter Property="Background" Value="#FEE2E2"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Đã phê duyệt">
-                    <Setter Property="Background" Value="#2E7D32"/>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Đã phê duyệt">
+                    <Setter Property="Background" Value="#D1FAE5"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Hoàn thành theo quy trình cũ">
-                    <Setter Property="Background" Value="#2E7D32"/>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Hoàn thành theo quy trình cũ">
+                    <Setter Property="Background" Value="#D1FAE5"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Chưa gửi duyệt">
-                    <Setter Property="Background" Value="#64748B"/>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Chưa gửi duyệt">
+                    <Setter Property="Background" Value="#E2E8F0"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Chờ xử lý">
+                    <Setter Property="Background" Value="#FFF3D8"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Đã khắc phục">
+                    <Setter Property="Background" Value="#D1FAE5"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Đã đóng">
+                    <Setter Property="Background" Value="#E2E8F0"/>
                 </DataTrigger>
             </Style.Triggers>
         </Style>
