@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Media;
-using System.Printing;
+using System.Windows.Controls.Primitives;
+using MaterialDesignThemes.Wpf;
 using Microsoft.EntityFrameworkCore;
 using QC_Management.Models;
 
@@ -41,23 +41,30 @@ namespace QC_Management.Views
             Title = "Kế hoạch theo dõi ngoại kiểm";
             Width = 1250; Height = 760; MinWidth = 850; MinHeight = 500;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            Background = new SolidColorBrush(Color.FromRgb(243,246,250));
+            SetResourceReference(BackgroundProperty, "QC.Canvas");
+            FontFamily = new FontFamily("Segoe UI"); FontSize = 13;
+            _year.SetResourceReference(StyleProperty, "MaterialDesignOutlinedComboBox");
+            _month.SetResourceReference(StyleProperty, "MaterialDesignOutlinedComboBox");
+            _year.MinHeight = _month.MinHeight = 34;
+            _tabs.Background = Brushes.White;
             _year.ItemsSource = Enumerable.Range(DateTime.Today.Year - 5, 11);
             _year.Text = DateTime.Today.Year.ToString();
             _month.SelectedItem = DateTime.Today.Month;
             var root = new DockPanel { Margin = new Thickness(12) };
             var top = new StackPanel { Margin = new Thickness(0,0,0,8) };
-            top.Children.Add(new TextBlock { Text = Title, FontSize = 23, FontWeight = FontWeights.SemiBold, Foreground = Brushes.MidnightBlue });
+            top.Children.Add(new TextBlock { Text = Title, FontSize = 18, FontWeight = FontWeights.SemiBold, Foreground = Brush("#26364A") });
             var tools = new WrapPanel { Margin = new Thickness(0,8,0,5) };
             tools.Children.Add(Label("Năm")); tools.Children.Add(_year);
             tools.Children.Add(Label("Tháng")); tools.Children.Add(_month);
-            _load = Button("Tải lịch", async () => await LoadAsync());
-            _save = Button("Lưu thông tin lịch", async () => await SaveAsync());
-            _print = Button("In kế hoạch", () => { Print(); return Task.CompletedTask; });
-            _editRun = Button("Cập nhật thực hiện", async () => await EditRunAsync());
+            _load = Button("Tải lịch", PackIconKind.Refresh, async () => await LoadAsync());
+            _save = Button("Lưu thông tin lịch", PackIconKind.ContentSave, async () => await SaveAsync());
+            _print = Button("In kế hoạch", PackIconKind.Printer, () => { Print(); return Task.CompletedTask; });
+            _editRun = Button("Cập nhật thực hiện", PackIconKind.Pencil, async () => await EditRunAsync());
             tools.Children.Add(_load); tools.Children.Add(_save); tools.Children.Add(_editRun); tools.Children.Add(_print);
             top.Children.Add(tools); top.Children.Add(_status);
-            DockPanel.SetDock(top, Dock.Top); root.Children.Add(top);
+            var header = new Border { Child = top, Padding = new Thickness(10), Margin = new Thickness(0,0,0,8) };
+            header.SetResourceReference(StyleProperty, "QC.Card");
+            DockPanel.SetDock(header, Dock.Top); root.Children.Add(header);
 
             _tabs.Items.Add(new TabItem { Header = "Kế hoạch năm", Content = _annual });
             _tabs.Items.Add(new TabItem { Header = "Kế hoạch tháng", Content = _monthly });
@@ -71,7 +78,9 @@ namespace QC_Management.Views
             AddAt(editor, new TextBlock { Text = "Lịch từng đợt — nhập ngày dd/MM/yyyy. Năm và tháng kế hoạch phải đi cùng nhau; có thể để trống để xếp theo hạn gửi. Có thể ghi ngày/người thực hiện trước khi nhập kết quả.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,8,0,5) }, 2);
             AddAt(editor, _rounds, 3);
             _tabs.Items.Add(new TabItem { Header = "Thiết lập lịch", Content = editor });
-            root.Children.Add(_tabs); Content = root;
+            var contentCard = new Border { Child = _tabs, Padding = new Thickness(6) };
+            contentCard.SetResourceReference(StyleProperty, "QC.Card");
+            root.Children.Add(contentCard); Content = root;
             _monthly.SelectionChanged += (_, _) => UpdateButtons();
             _tabs.SelectionChanged += (_, e) => { if (e.Source == _tabs) UpdateButtons(); };
             _month.SelectionChanged += (_, _) => { if (!_busy && _loadedYear > 0 && _month.SelectedItem is int m) { _loadedMonth = m; BuildTables(); } };
@@ -81,19 +90,45 @@ namespace QC_Management.Views
             UpdateButtons();
         }
 
-        private static DataGrid Grid(bool edit) => new()
+        private static SolidColorBrush Brush(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+        private static DataGrid Grid(bool edit)
         {
+            var grid = new DataGrid
+            {
             AutoGenerateColumns = !edit, IsReadOnly = !edit, CanUserAddRows = false,
             CanUserDeleteRows = false, HeadersVisibility = DataGridHeadersVisibility.Column,
             GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
             AlternatingRowBackground = new SolidColorBrush(Color.FromRgb(248,250,252)),
             SelectionMode = DataGridSelectionMode.Single, FontSize = 12,
-            RowHeaderWidth = 0, MinRowHeight = 32
-        };
+            RowHeaderWidth = 0, MinRowHeight = 34, ColumnHeaderHeight = 40,
+            Background = Brushes.White, HorizontalGridLinesBrush = Brush("#E2E8F0"), SelectionUnit = DataGridSelectionUnit.FullRow, AlternationCount = 2
+            };
+            var header = new Style(typeof(DataGridColumnHeader));
+            header.Setters.Add(new Setter(Control.BackgroundProperty, Brush("#EAF0F7")));
+            header.Setters.Add(new Setter(Control.ForegroundProperty, Brush("#26364A")));
+            header.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.SemiBold));
+            header.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(6,3,6,3)));
+            var headerText = new DataTemplate();
+            var headerFactory = new FrameworkElementFactory(typeof(TextBlock));
+            headerFactory.SetBinding(TextBlock.TextProperty, new Binding());
+            headerFactory.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+            headerText.VisualTree = headerFactory;
+            header.Setters.Add(new Setter(ContentControl.ContentTemplateProperty, headerText));
+            grid.ColumnHeaderStyle = header;
+            grid.Resources[SystemColors.HighlightBrushKey] = Brush("#CFE3FF");
+            grid.Resources[SystemColors.InactiveSelectionHighlightBrushKey] = Brush("#CFE3FF");
+            grid.Resources[SystemColors.HighlightTextBrushKey] = Brush("#123B70");
+            grid.Resources[SystemColors.InactiveSelectionHighlightTextBrushKey] = Brush("#123B70");
+            return grid;
+        }
         private static TextBlock Label(string t) => new() { Text = t, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8,0,5,0) };
-        private Button Button(string t, Func<Task> run)
+        private Button Button(string t, PackIconKind icon, Func<Task> run)
         {
-            var b = new Button { Content = t, Margin = new Thickness(8,0,0,0), Padding = new Thickness(12,5,12,5) };
+            var content = new StackPanel { Orientation = Orientation.Horizontal };
+            content.Children.Add(new PackIcon { Kind = icon, Width = 15, Height = 15, Margin = new Thickness(0,0,5,0), VerticalAlignment = VerticalAlignment.Center });
+            content.Children.Add(new TextBlock { Text = t, VerticalAlignment = VerticalAlignment.Center });
+            var b = new Button { Content = content, Margin = new Thickness(8,0,0,4) };
+            b.SetResourceReference(StyleProperty, "QC.ActionButton");
             b.Click += async (_, _) => await run();
             return b;
         }
@@ -117,7 +152,30 @@ namespace QC_Management.Views
             Column(_rounds,"Ngày thực hiện",nameof(RoundEdit.Performed),125);
             Column(_rounds,"Người thực hiện",nameof(RoundEdit.Person),220);
             _annual.AutoGeneratingColumn += (_,e) => { e.Column.Width = new DataGridLength(e.PropertyName.StartsWith("T") && int.TryParse(e.PropertyName.Substring(1), out var monthNumber) ? 73 : e.PropertyName == "Tên chương trình" ? 180 : e.PropertyName == "STT" ? 42 : 100); WrapColumn(e.Column); };
-            _monthly.AutoGeneratingColumn += (_,e) => { e.Column.Width = new DataGridLength(e.PropertyName == "Chương trình" ? 210 : e.PropertyName == "STT" ? 42 : e.PropertyName == "Người thực hiện" ? 180 : 125); WrapColumn(e.Column); };
+            _monthly.AutoGeneratingColumn += (_,e) => { e.Column.Width = new DataGridLength(e.PropertyName == "Chương trình" ? 210 : e.PropertyName == "STT" ? 42 : e.PropertyName == "Người thực hiện" ? 180 : e.PropertyName == "Tiến độ" ? 210 : 125); WrapColumn(e.Column); if(e.PropertyName=="Tiến độ" && e.Column is DataGridTextColumn statusColumn) statusColumn.ElementStyle = ProgressStyle(); };
+        }
+        private static Style ProgressStyle()
+        {
+            var style = new Style(typeof(TextBlock));
+            style.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
+            style.Setters.Add(new Setter(TextBlock.PaddingProperty, new Thickness(6,3,6,3)));
+            style.Setters.Add(new Setter(TextBlock.FontWeightProperty, FontWeights.SemiBold));
+            style.Setters.Add(new Setter(TextBlock.ForegroundProperty, Brush("#26364A")));
+            style.Setters.Add(new Setter(TextBlock.BackgroundProperty, Brush("#E2E8F0")));
+            var colors = new Dictionary<string,string>
+            {
+                ["Sắp đến hạn"]="#FFF3D8", ["Quá hạn gửi, chưa ghi nhận gửi"]="#FEE2E2",
+                ["Quá hạn nhận báo cáo"]="#FEE2E2", ["Đã thực hiện, chưa ghi nhận gửi"]="#DBEAFE",
+                ["Chờ bản phân tích"]="#F3E8FF", ["Đã nhận báo cáo, chưa nhập"]="#FFF3D8",
+                ["Đã nhập kết quả"]="#DBEAFE", ["Hoàn tất/đã khóa"]="#D1FAE5"
+            };
+            foreach(var entry in colors)
+            {
+                var trigger = new DataTrigger { Binding = new Binding("[Tiến độ]"), Value = entry.Key };
+                trigger.Setters.Add(new Setter(TextBlock.BackgroundProperty, Brush(entry.Value)));
+                style.Triggers.Add(trigger);
+            }
+            return style;
         }
         private static void WrapColumn(DataGridColumn c)
         {
@@ -255,6 +313,7 @@ namespace QC_Management.Views
             panel.Children.Add(Label("Ngày nhận bản phân tích")); panel.Children.Add(received);
             panel.Children.Add(new TextBlock { Text="Để trống để sử dụng thông tin từ kết quả đã lưu, nếu có.", TextWrapping=TextWrapping.Wrap, Foreground=Brushes.SlateGray });
             var save=new Button { Content="Lưu", Margin=new Thickness(0,12,0,0), IsDefault=true };
+            save.SetResourceReference(StyleProperty, "QC.ActionButton");
             save.Click += (_,_)=> { if(date.SelectedDate.HasValue && sent.SelectedDate.HasValue && sent.SelectedDate.Value.Date < date.SelectedDate.Value.Date || sent.SelectedDate.HasValue && received.SelectedDate.HasValue && received.SelectedDate.Value.Date < sent.SelectedDate.Value.Date) { MessageBox.Show(dialog,"Các ngày thực hiện, gửi, nhận phải theo thứ tự."); return; } dialog.DialogResult=true; }; panel.Children.Add(save); dialog.Content=panel;
             if(dialog.ShowDialog()!=true) return;
             _busy=true; UpdateButtons();
@@ -318,34 +377,25 @@ namespace QC_Management.Views
         private void Print()
         {
             if(_loadedYear==0 || _tabs.SelectedIndex==2) return;
-            var monthly=_tabs.SelectedIndex==1; var data=monthly?_monthTable.Copy():_yearTable;
-            if(monthly) foreach(var column in new[]{"Tiến độ","Ngày gửi thực tế","Ngày nhận bản phân tích","Nhập báo cáo gần nhất"}) if(data.Columns.Contains(column)) data.Columns.Remove(column);
-            if(data.Rows.Count==0) { _status.Text="Không có dữ liệu để in."; return; }
+            if(!int.TryParse(_year.Text,out var selectedYear) || selectedYear!=_loadedYear)
+            { _status.Text="Hãy tải lịch của năm đã chọn trước khi in."; return; }
+            var monthly=_tabs.SelectedIndex==1;
+            var source=monthly?_monthTable:_yearTable;
+            if(source.Rows.Count==0) { _status.Text="Không có dữ liệu để in."; return; }
             try
             {
-                var dialog=new System.Windows.Controls.PrintDialog();
-                dialog.PrintTicket.PageOrientation=PageOrientation.Landscape;
-                dialog.PrintTicket.PageMediaSize=new PageMediaSize(PageMediaSizeName.ISOA4);
-                if(dialog.ShowDialog()!=true) return;
-                double w=dialog.PrintableAreaWidth,h=dialog.PrintableAreaHeight;
-                var doc=new FlowDocument { PageWidth=w, PageHeight=h, PagePadding=new Thickness(20), ColumnWidth=w-40, FontFamily=new FontFamily("Times New Roman"), FontSize=monthly?11:10 };
-                doc.Blocks.Add(new Paragraph(new Run("BỆNH VIỆN TRIỀU AN — KHOA XÉT NGHIỆM")) { FontWeight=FontWeights.Bold, FontSize=12 });
-                doc.Blocks.Add(new Paragraph(new Run(monthly?$"KẾ HOẠCH THEO DÕI THỰC HIỆN NGOẠI KIỂM THÁNG {_loadedMonth:00} NĂM {_loadedYear}":$"LỊCH GỬI KẾT QUẢ NGOẠI KIỂM NĂM {_loadedYear}")) { TextAlignment=TextAlignment.Center, FontWeight=FontWeights.Bold, FontSize=16, Margin=new Thickness(0,0,0,10) });
-                var table=new Table { CellSpacing=0 };
-                double[] weights=monthly?new double[]{.45,2,1.1,1.3,1.3,1.6,1.6}:new double[]{.45,1.8,1.1,1,1,1,1,1,1,1,1,1,1,1,1};
-                foreach(var weight in weights) table.Columns.Add(new TableColumn { Width=new GridLength((w-44)*weight/weights.Sum()) });
-                var group=new TableRowGroup(); table.RowGroups.Add(group);
-                var header=new TableRow { Background=Brushes.Gainsboro, FontWeight=FontWeights.Bold }; group.Rows.Add(header);
-                foreach(DataColumn col in data.Columns) header.Cells.Add(Cell(col.ColumnName));
-                foreach(DataRow row in data.Rows) { var tr=new TableRow(); foreach(var value in row.ItemArray) tr.Cells.Add(Cell(Convert.ToString(value)??"")); group.Rows.Add(tr); }
-                doc.Blocks.Add(table);
-                doc.Blocks.Add(new Paragraph(new Run("Ngày ...... tháng ...... năm ........")) { TextAlignment=TextAlignment.Right, Margin=new Thickness(0,12,0,2) });
-                doc.Blocks.Add(new Paragraph(new Run(monthly?"Người duyệt                                      Người lập":"Người lập")) { TextAlignment=TextAlignment.Right, FontWeight=FontWeights.Bold, Margin=new Thickness(0,0,0,50) });
-                dialog.PrintDocument(((IDocumentPaginatorSource)doc).DocumentPaginator,monthly?"Kế hoạch ngoại kiểm tháng":"Lịch ngoại kiểm năm");
+                var keys=monthly?new[]{"STT","ProgramName","RoundCode","Deadline","PerformedAt","PerformedBy","ExpectedReport"}:
+                    new[]{"STT","ProgramName","ProgramCode"}.Concat(Enumerable.Range(1,12).Select(m=>"T"+m)).ToArray();
+                var data=new DataTable("ScheduleData");
+                foreach(var key in keys) data.Columns.Add(key,typeof(string));
+                foreach(DataRow row in source.Rows)
+                    data.Rows.Add(row.ItemArray.Take(keys.Length).Select(value=>(object)(Convert.ToString(value)??"")).ToArray());
+                var title=monthly?$"KẾ HOẠCH THEO DÕI THỰC HIỆN NGOẠI KIỂM THÁNG {_loadedMonth:00} NĂM {_loadedYear}":$"LỊCH GỬI KẾT QUẢ NGOẠI KIỂM NĂM {_loadedYear}";
+                var viewer=new ExternalScheduleReportWindow(data,monthly,title) { Owner=this };
+                viewer.ShowDialog();
             }
-            catch(Exception ex) { _status.Text="Không thể in kế hoạch: "+ex.Message; }
+            catch(Exception ex) { _status.Text="Không thể mở báo cáo kế hoạch: "+ex.Message; }
         }
-        private static TableCell Cell(string t) => new(new Paragraph(new Run(t)) { Margin=new Thickness(0), TextAlignment=TextAlignment.Center }) { BorderBrush=Brushes.Gray, BorderThickness=new Thickness(.5), Padding=new Thickness(3) };
         private sealed class RunInfo { public int RoundId {get;set;} public DateTime Date {get;set;} public string? Person {get;set;} public DateTime? SavedAt {get;set;} }
         public sealed class ProgramEdit
         {
