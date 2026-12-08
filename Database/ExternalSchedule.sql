@@ -17,4 +17,6 @@ IF COL_LENGTH('dbo.ExternalRound', 'SchedulePerformedAt') IS NULL
     ALTER TABLE dbo.ExternalRound ADD SchedulePerformedAt date NULL;
 IF COL_LENGTH('dbo.ExternalRound', 'SchedulePerformedBy') IS NULL
     ALTER TABLE dbo.ExternalRound ADD SchedulePerformedBy nvarchar(500) NULL;
+IF COL_LENGTH('dbo.ExternalRound', 'SubmittedAt') IS NULL
+    ALTER TABLE dbo.ExternalRound ADD SubmittedAt date NULL;
 COMMIT TRANSACTION;
