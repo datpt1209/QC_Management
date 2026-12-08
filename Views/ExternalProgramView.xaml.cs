@@ -20,6 +20,14 @@ namespace QC_Management.Views
     /// </summary>
     public partial class ExternalProgramView : UserControl
     {
+        private void OpenSchedule_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new ExternalScheduleWindow();
+            var owner = Window.GetWindow(this);
+            if (owner != null) window.Owner = owner;
+            window.ShowDialog();
+        }
+
         public ExternalProgramView()
         {
             InitializeComponent();
