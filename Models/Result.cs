@@ -7,6 +7,15 @@ namespace QC_Management.Models;
 
 public partial class Result : BaseViewModel
 {
+    [NotMapped]
+    public DateTime? AcceptedExpiredLotRunDate { get; set; }
+
+    [NotMapped]
+    public DateTime? AcceptedExpiredLotExpirationDate { get; set; }
+
+    [NotMapped]
+    public bool HasExpiredLotWarning => AcceptedExpiredLotRunDate.HasValue;
+
     public int Id { get; set; }
 
     // Persisted ZScore (stored in DB)

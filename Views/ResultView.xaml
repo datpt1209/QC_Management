@@ -206,9 +206,32 @@
                         SelectedItem="{Binding SelectedItem, Mode=OneWayToSource}"
                         CanUserAddRows="False"
                         PreviewKeyDown="InputDataGrid_PreviewKeyDown">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasExpiredLotWarning}" Value="True">
+                                        <Setter Property="Background" Value="#FFEDD5"/>
+                                        <Setter Property="Foreground" Value="#9A3412"/>
+                                        <Setter Property="ToolTip" Value="LOT QC hết hạn - đã xác nhận tiếp tục nhập kết quả"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Xét nghiệm" CanUserSort="False" Binding="{Binding TestName}" IsReadOnly="True" Width="2*" MinWidth="105" />
-                            <DataGridTextColumn Header="LOT QC" Binding="{Binding LOT }" CanUserSort="False" IsReadOnly="True" Width="*" MinWidth="85" />
+                            <DataGridTextColumn Header="LOT QC" Binding="{Binding LOT }" CanUserSort="False" IsReadOnly="True" Width="*" MinWidth="85" >
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasExpiredLotWarning}" Value="True">
+                                                <Setter Property="Foreground" Value="#C2410C"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="ToolTip" Value="LOT QC hết hạn - đã xác nhận tiếp tục"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                             <!-- Width bind qua attached property: Visible→1* / Collapsed→0 -->
                             <DataGridTextColumn x:Name="ColQualitative" Header="Định tính" CanUserSort="False"
         Visibility="{Binding Data.ShowQualitative, Source={StaticResource ViewModelProxy}}" Width="90" MinWidth="85"

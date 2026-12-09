@@ -1,4 +1,5 @@
-﻿using Microsoft.Xaml.Behaviors.Core;
+﻿using System;
+using Microsoft.Xaml.Behaviors.Core;
 using QC_Management.ViewModels;
 using System.Windows.Forms;
 
@@ -6,6 +7,9 @@ namespace QC_Management.Models
 {
     public class ResultReView : BaseViewModel
     {
+        public DateTime? AcceptedExpiredLotRunDate { get; set; }
+        public DateTime? AcceptedExpiredLotExpirationDate { get; set; }
+        public bool HasExpiredLotWarning => AcceptedExpiredLotRunDate.HasValue;
         public int? id { get; set; }
         public string TestName { get; set; }
 

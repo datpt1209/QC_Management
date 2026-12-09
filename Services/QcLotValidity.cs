@@ -20,8 +20,8 @@ namespace QC_Management.Services
             return db.ControlInfoDetails.Include(c => c.IdControlInfoNavigation)
                 .Where(c => c.IdDevice == device && c.IdLevel == level
                     && c.IdControlInfoNavigation.ProductionDate < nextDay
-                    && c.IdControlInfoNavigation.ExpirationDate >= day
-                    && (historical || (c.Status == true && c.IdControlInfoNavigation.Status)));
+                    && ((c.IdControlInfoNavigation.ExpirationDate >= day && historical)
+                        || (c.Status == true && c.IdControlInfoNavigation.Status)));
         }
 
         // Always re-read persisted LOT metadata before saving; do not rely on stale UI entities.
@@ -41,6 +41,19 @@ namespace QC_Management.Services
                     : result.DateRun.Date >= DateTime.Today && (control!.Status != true || !lot.Status)
                         ? "LOT QC không hoạt động" : null;
                 if (issue == null) continue;
+                var acceptedExpiry = !automatic && issue == "LOT QC hết hạn"
+                    && lot != null && control?.Status == true && lot.Status
+                    && lot.ProductionDate.Date <= result.DateRun.Date
+                    && result.AcceptedExpiredLotRunDate == result.DateRun.Date
+                    && result.AcceptedExpiredLotExpirationDate == lot.ExpirationDate.Date;
+                if (acceptedExpiry)
+                {
+                    // Keep the result, but record the authorized exception for traceability.
+                    const string note = "LOT QC hết hạn - người dùng đã xác nhận tiếp tục";
+                    if (string.IsNullOrWhiteSpace(result.Comment)) result.Comment = note;
+                    else if (!result.Comment.Contains(note)) result.Comment += "; " + note;
+                    continue;
+                }
                 warnings.Add($"{result.IdTestNavigation?.Name ?? result.IdTest.ToString()} - LOT {lot?.Lot ?? "?"}: {issue}");
                 if (automatic)
                 {

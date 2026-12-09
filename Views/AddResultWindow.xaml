@@ -127,9 +127,32 @@
                 AutoGenerateColumns="False"
                 SelectedItem="{Binding SelectedItem, Mode=OneWayToSource}"
                 CanUserAddRows="False">
-                <DataGrid.Columns>
+                <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasExpiredLotWarning}" Value="True">
+                                        <Setter Property="Background" Value="#FFEDD5"/>
+                                        <Setter Property="Foreground" Value="#9A3412"/>
+                                        <Setter Property="ToolTip" Value="LOT QC hết hạn - đã xác nhận tiếp tục nhập kết quả"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
                     <DataGridTextColumn Header="Xét nghiệm" CanUserSort="False" Binding="{Binding IdTestNavigation.Name}" IsReadOnly="True" />
-                    <DataGridTextColumn Header="LOT QC" Binding="{Binding IdControlDetailNavigation.Lot }" CanUserSort="False" IsReadOnly="True" />
+                    <DataGridTextColumn Header="LOT QC" Binding="{Binding IdControlDetailNavigation.Lot }" CanUserSort="False" IsReadOnly="True" >
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasExpiredLotWarning}" Value="True">
+                                                <Setter Property="Foreground" Value="#C2410C"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="ToolTip" Value="LOT QC hết hạn - đã xác nhận tiếp tục"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                     <DataGridTemplateColumn Header="Qualitative" CanUserSort="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>

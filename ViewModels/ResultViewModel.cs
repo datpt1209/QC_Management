@@ -505,16 +505,19 @@ namespace QC_Management.ViewModels
                                     .Select(s => s.IdTestNavigation)
                                     .OrderBy(s => s.Index).ToList();
                     var unavailableQc = new List<string>();
+                    var pendingRows = new List<ResultReView>();
+                    var runDate = SelectedDateTime.Date;
                     foreach (var item in view)
                     {
                         var qcInfor = QcLotValidity.ManualCandidates(DB, SelectedDevice.Id, SelectedLevel.Id, SelectedDateTime)
                             .Where(c => c.IdTest == item.Id)
-                            .OrderByDescending(c => c.Status == true && c.IdControlInfoNavigation.Status)
+                            .OrderByDescending(c => c.IdControlInfoNavigation.ExpirationDate >= runDate)
+                            .ThenByDescending(c => c.Status == true && c.IdControlInfoNavigation.Status)
                             .ThenByDescending(c => c.IdControlInfoNavigation.ProductionDate)
                             .ThenByDescending(c => c.Id).FirstOrDefault();
                         if (qcInfor != null)
                         {
-                            ResutlViewList.Add(new ResultReView()
+                            pendingRows.Add(new ResultReView()
                             {
                                 ResultType = item.TestType,
                                 QualitativeMean = qcInfor.QualitativeMean,
@@ -523,6 +526,8 @@ namespace QC_Management.ViewModels
                                 Test = item,
                                 idTest = item.Id,
                                 LOT = qcInfor.Lot,
+                                AcceptedExpiredLotRunDate = qcInfor.IdControlInfoNavigation.ExpirationDate.Date < runDate ? runDate : (DateTime?)null,
+                                AcceptedExpiredLotExpirationDate = qcInfor.IdControlInfoNavigation.ExpirationDate.Date < runDate ? qcInfor.IdControlInfoNavigation.ExpirationDate.Date : (DateTime?)null,
                                 MeanApp = qcInfor.CurMean.ToString(),
                                 SdApp = qcInfor.CurSd,
                                 MeanNSX = qcInfor.MeanNsx,
@@ -539,7 +544,16 @@ namespace QC_Management.ViewModels
                         else unavailableQc.Add(item.Name);
                     }
 
-                    if (unavailableQc.Any()) MessageBox.Show("Không có LOT QC còn hạn phù hợp cho: " + string.Join(", ", unavailableQc), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    var expiredRows = pendingRows.Where(r => r.HasExpiredLotWarning).ToList();
+                    var allowExpired = expiredRows.Count == 0 || MessageBox.Show(
+                        "Các LOT QC sau đã hết hạn nhưng vẫn đang hoạt động:\n" +
+                        string.Join("\n", expiredRows.Select(r => $"{r.TestName} - LOT {r.LOT} (HSD {r.AcceptedExpiredLotExpirationDate:dd/MM/yyyy})")) +
+                        "\n\nBạn có muốn tiếp tục tải và nhập kết quả cho các LOT này không?",
+                        "Cảnh báo hạn sử dụng", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+                    foreach (var row in pendingRows)
+                        if (!row.HasExpiredLotWarning || allowExpired) ResutlViewList.Add(row);
+
+                    if (unavailableQc.Any()) MessageBox.Show("Không có LOT QC phù hợp cho: " + string.Join(", ", unavailableQc), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             });
 
@@ -708,6 +722,8 @@ namespace QC_Management.ViewModels
                     IdControlDetail = item.IdControlDetailNavigation.Id,
                     IdControlDetailNavigation = item.IdControlDetailNavigation,
                     Comment = item.Comment,
+                    AcceptedExpiredLotRunDate = item.AcceptedExpiredLotRunDate,
+                    AcceptedExpiredLotExpirationDate = item.AcceptedExpiredLotExpirationDate,
                     TempResult = item.TempResult,
                     // NEW: map checkbox flags from UI into Result entity
                     IsReagentReplaced = item.IsReagentReplaced,

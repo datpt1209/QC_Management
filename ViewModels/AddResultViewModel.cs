@@ -301,12 +301,13 @@ namespace QC_Management.ViewModels
                 {
                     var qcInfor = QcLotValidity.ManualCandidates(DB, SelectedDevice.Id, SelectedLevel.Id, SelectedDateTime)
                         .Where(c => c.IdTest == SelectedTest.Id)
-                        .OrderByDescending(c => c.Status == true && c.IdControlInfoNavigation.Status)
+                        .OrderByDescending(c => c.IdControlInfoNavigation.ExpirationDate >= SelectedDateTime.Date)
+                        .ThenByDescending(c => c.Status == true && c.IdControlInfoNavigation.Status)
                         .ThenByDescending(c => c.IdControlInfoNavigation.ProductionDate)
                         .ThenByDescending(c => c.Id).FirstOrDefault();
                     if (qcInfor == null)
                     {
-                        MessageBox.Show("Không có LOT QC còn hạn phù hợp với ngày chạy đã chọn.", "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBox.Show("Không có LOT QC phù hợp với ngày chạy đã chọn.", "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
                     }
 
@@ -314,6 +315,12 @@ namespace QC_Management.ViewModels
                     {
                         // use SelectedDateTime (date + time) as entered by user
                         var combinedDateTime = SelectedDateTime;
+                        var expiry = qcInfor.IdControlInfoNavigation.ExpirationDate.Date;
+                        var expired = expiry < combinedDateTime.Date;
+                        if (expired && MessageBox.Show(
+                            $"LOT QC {qcInfor.Lot} đã hết hạn ({expiry:dd/MM/yyyy}) nhưng vẫn đang hoạt động.\nBạn có muốn tiếp tục nhập kết quả?",
+                            "Cảnh báo hạn sử dụng", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+                            return;
 
                         var newResult = new Result
                         {
@@ -329,6 +336,8 @@ namespace QC_Management.ViewModels
                             IdControlDetail = qcInfor.Id,
                             IdControlDetailNavigation = qcInfor,
                             Comment = Comment,
+                            AcceptedExpiredLotRunDate = expired ? combinedDateTime.Date : (DateTime?)null,
+                            AcceptedExpiredLotExpirationDate = expired ? expiry : (DateTime?)null,
                             TempResult = ResultString,
                         };
 
