@@ -12,7 +12,7 @@
              TextElement.FontSize="13"
              TextOptions.TextFormattingMode="Ideal"
              TextOptions.TextRenderingMode="Auto"
-             Background="{DynamicResource MaterialDesignPaper}"
+             Background="{StaticResource QC.Canvas}"
              FontFamily="{DynamicResource MaterialDesignFont}"
              DataContext="{StaticResource TestVM}"
              Name="Objectview" d:DesignHeight="600" d:DesignWidth="800">
@@ -23,11 +23,20 @@
         </i:EventTrigger>
     </i:Interaction.Triggers>
     <UserControl.Resources>
+    <Style x:Key="QC.AdminLabel" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource QC.Muted}"/><Setter Property="FontSize" Value="12"/><Setter Property="Margin" Value="0,0,0,3"/></Style>
+    <Style x:Key="QC.AdminText" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}"><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="8,3"/><Setter Property="FontSize" Value="12"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+    <Style x:Key="QC.AdminCombo" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}"><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="8,3"/><Setter Property="FontSize" Value="12"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+    <Style x:Key="QC.AdminHeader" TargetType="GridViewColumnHeader"><Setter Property="Background" Value="#E8EFF7"/><Setter Property="Foreground" Value="{StaticResource QC.Navy}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="5,8"/><Setter Property="HorizontalContentAlignment" Value="Left"/></Style>
+    <Style x:Key="QC.AdminRow" TargetType="ListViewItem">
+        <Setter Property="MinHeight" Value="34"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListViewItem"><Border x:Name="Row" Background="{TemplateBinding Background}" BorderBrush="{StaticResource QC.Border}" BorderThickness="0,0,0,1" Padding="0,4"><GridViewRowPresenter Content="{TemplateBinding Content}" Columns="{TemplateBinding GridView.ColumnCollection}" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#EFF6FF"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{StaticResource QC.Selected}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+
         <CollectionViewSource x:Key="Collection2View" Source="{Binding DeviceList}" />
     </UserControl.Resources>
-    <Grid>
+    <Grid Margin="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><TextBlock Text="QUẢN LÝ XÉT NGHIỆM" Style="{StaticResource QC.Title}" Margin="0,0,0,8"/><Grid Grid.Row="1">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="0.8*"></ColumnDefinition>
+            <ColumnDefinition Width="0.42*"></ColumnDefinition>
             <ColumnDefinition></ColumnDefinition>
         </Grid.ColumnDefinitions>
 
@@ -39,30 +48,24 @@
                     <RowDefinition></RowDefinition>
                 </Grid.RowDefinitions>
                 <!--các element binding từ selected item-->
-                <materialDesign:Card Grid.Row="0" Margin="5">
-                    <WrapPanel Margin="0 0 0 5">
-                        <TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                             materialDesign:HintAssist.Hint="Nhóm xét nghiệm"
+                <Border Style="{StaticResource QC.Card}" Grid.Row="0" Margin="5">
+                    <StackPanel><TextBlock Text="1. Nhóm xét nghiệm" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,0,0,8"/><WrapPanel Margin="0">
+                        <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="Nhóm xét nghiệm" Style="{StaticResource QC.AdminLabel}"/><TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
                              Text="{Binding CategoryDisplayName, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="5 5 15 5"
-                                 Height="50"
-                             AcceptsReturn="True"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             TextWrapping="Wrap" />
-                    </WrapPanel>
-                </materialDesign:Card>
+                             Style="{StaticResource QC.AdminText}"
+                             TextWrapping="NoWrap" /></StackPanel>
+                    </WrapPanel></StackPanel></Border>
 
-                <materialDesign:Card Grid.Row="1" Margin="5">
+                <Border Style="{StaticResource QC.Card}" Grid.Row="1" Margin="5">
                     <WrapPanel>
-                        <Button Command="{Binding CategoryAddCommand}" Content="Thêm nhóm" Margin="5" Width="110"/>
-                        <Button Command="{Binding CategoryDeleteCommand}" Content="Xóa nhóm" Margin="5" Width="100"/>
-                        <Button Command="{Binding CategoryEditCommand}" Content="Update" Margin="5" Width="100"/>
+                        <Button Command="{Binding CategoryAddCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Thêm nhóm"/></StackPanel></Button>
+                        <Button Command="{Binding CategoryDeleteCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" Foreground="{StaticResource QC.Danger}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Xóa nhóm"/></StackPanel></Button>
+                        <Button Command="{Binding CategoryEditCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Cập nhật"/></StackPanel></Button>
                     </WrapPanel>
-                </materialDesign:Card>
+                </Border>
 
-                <materialDesign:Card Grid.Row="2" Margin="5" VerticalAlignment="Stretch">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ListView ItemsSource="{Binding CategoryList}" SelectedItem="{Binding SelectedCategory, Mode=OneWayToSource}" Height="auto" d:ItemsSource="{d:SampleData ItemCount=5}">
+                <Border Style="{StaticResource QC.Card}" Grid.Row="2" Margin="5" VerticalAlignment="Stretch">
+                    <ListView ItemContainerStyle="{StaticResource QC.AdminRow}" BorderThickness="0" ItemsSource="{Binding CategoryList}" SelectedItem="{Binding SelectedCategory, Mode=OneWayToSource}" Height="auto" d:ItemsSource="{d:SampleData ItemCount=5}">
                             <i:Interaction.Triggers>
                                 <i:EventTrigger EventName="SelectionChanged">
                                     <i:InvokeCommandAction Command="{Binding CategoryChangedCommand}">
@@ -70,14 +73,13 @@
                                 </i:EventTrigger>
                             </i:Interaction.Triggers>
                             <ListView.View>
-                                <GridView>
+                                <GridView ColumnHeaderContainerStyle="{StaticResource QC.AdminHeader}">
                                     <GridViewColumn Header="Id" Width="50" DisplayMemberBinding="{Binding Id}"/>
                                     <GridViewColumn Header="Tên hiển thị" Width="150" DisplayMemberBinding="{Binding Name}"/>
                                 </GridView>
                             </ListView.View>
                         </ListView>
-                    </ScrollViewer>
-                </materialDesign:Card>
+                </Border>
             </Grid>
         </Grid>
 
@@ -89,109 +91,84 @@
                     <RowDefinition></RowDefinition>
                 </Grid.RowDefinitions>
                 <!--các element binding từ selected item-->
-                <materialDesign:Card Grid.Row="0" Margin="5">
-                    <WrapPanel Margin="0 0 0 5">
-                        <ComboBox
+                <Border Style="{StaticResource QC.Card}" Grid.Row="0" Margin="5">
+                    <StackPanel><TextBlock Text="2. Thông tin xét nghiệm" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,0,0,8"/><WrapPanel Margin="0">
+                        <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="Nhóm xét nghiệm" Style="{StaticResource QC.AdminLabel}"/><ComboBox
                             ItemsSource="{Binding CategoryByTestList}"
                             DisplayMemberPath="Name"
                             SelectedItem="{Binding SelectedCategoryByTest, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                             materialDesign:ComboBoxAssist.MaxLength="2"
-                            materialDesign:HintAssist.Hint="Nhóm xét nghiệm"
-                            materialDesign:HintAssist.HintOpacity=".26"
-                            Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                            IsEditable="True" Height="50"/>
+                            Style="{StaticResource QC.AdminCombo}"
+                            IsEditable="True"/></StackPanel>
 
-                        <TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                             materialDesign:HintAssist.Hint="Index"
+                        <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="STT" Style="{StaticResource QC.AdminLabel}"/><TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
                              Text="{Binding Index, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="5"
-                             AcceptsReturn="True"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             TextWrapping="Wrap" />
+                             Style="{StaticResource QC.AdminText}"
+                             TextWrapping="NoWrap" /></StackPanel>
 
-                        <TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                             materialDesign:HintAssist.Hint="Tên xét nghiệm"
+                        <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="Tên xét nghiệm" Style="{StaticResource QC.AdminLabel}"/><TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
                              Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="5"
-                             AcceptsReturn="True"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             TextWrapping="Wrap" />
+                             Style="{StaticResource QC.AdminText}"
+                             TextWrapping="NoWrap" /></StackPanel>
                         
-                        <TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                             materialDesign:HintAssist.Hint="Parameter name"
+                        <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="Mã tham số" Style="{StaticResource QC.AdminLabel}"/><TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
                              Text="{Binding ParameterName, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="5"
-                             Height="50"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                             Style="{StaticResource QC.AdminText}" /></StackPanel>
                         
-                        <TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                                 materialDesign:HintAssist.Hint="External Parameter"
+                        <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="Mã ngoại kiểm" Style="{StaticResource QC.AdminLabel}"/><TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
                                  Text="{Binding ExternalParameter, UpdateSourceTrigger=PropertyChanged}"
-                                 Margin="5"
-                                 Height="50"
-                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                                 Style="{StaticResource QC.AdminText}" /></StackPanel>
 
-                        <TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                             materialDesign:HintAssist.Hint="Online number"
+                        <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="Mã online" Style="{StaticResource QC.AdminLabel}"/><TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
                              Text="{Binding OnlineNumber, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="5"
-                             Height="50"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                             Style="{StaticResource QC.AdminText}" /></StackPanel>
 
-                        <ComboBox
-                            Margin="5"
+                        <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="Đơn vị tính" Style="{StaticResource QC.AdminLabel}"/><ComboBox
                             ItemsSource="{Binding UnitList}"
                             DisplayMemberPath="Name"
                             SelectedItem="{Binding SelectedUnitTable, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                             materialDesign:ComboBoxAssist.MaxLength="2"
-                            materialDesign:HintAssist.Hint="Đơn vị tính"
-                            Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                            materialDesign:HintAssist.HintOpacity=".26"
-                            IsEditable="True" Height="50"/>
+                            Style="{StaticResource QC.AdminCombo}"
+                            IsEditable="True"/></StackPanel>
                        
                         
-                        <TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                                 materialDesign:HintAssist.Hint="TEa Percent"
+                        <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="TEa (%)" Style="{StaticResource QC.AdminLabel}"/><TextBox VerticalAlignment="Top" HorizontalAlignment="Stretch"
                                  Text="{Binding TEaPercent, UpdateSourceTrigger=PropertyChanged}"
-                                 Margin="5"
-                                 Height="50"
-                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                                 Style="{StaticResource QC.AdminText}" /></StackPanel>
 
-                        <CheckBox Content="Định tính?"
+                        <CheckBox Content="Xét nghiệm định tính"
                                   IsChecked="{Binding IsQualitative, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                   Margin="5"
                                   VerticalAlignment="Center"
-                                  Height="50"/>
+                                  Height="34"/>
 
-                    </WrapPanel>
-                </materialDesign:Card>
+                    </WrapPanel></StackPanel></Border>
 
-                <materialDesign:Card Grid.Row="1" Margin="5">
+                <Border Style="{StaticResource QC.Card}" Grid.Row="1" Margin="5">
                     <WrapPanel>
-                        <Button Command="{Binding AddCommand}" Content="Thêm Test" Margin="5" Width="100"></Button>
-                        <Button Command="{Binding DeleteCommand}" Content="Xóa Test" Margin="5" Width="100"></Button>
-                        <Button Command="{Binding EditCommand}" Content="Update" Margin="5" Width="100"></Button>
-                        <Button Command="{Binding RefreshCommand}" Content="Refresh" Width="100"/>
+                        <Button Command="{Binding AddCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Thêm XN"/></StackPanel></Button>
+                        <Button Command="{Binding DeleteCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" Foreground="{StaticResource QC.Danger}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Xóa XN"/></StackPanel></Button>
+                        <Button Command="{Binding EditCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Cập nhật"/></StackPanel></Button>
+                        <Button Command="{Binding RefreshCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Làm mới"/></StackPanel></Button>
                     </WrapPanel>
 
-                </materialDesign:Card>
+                </Border>
 
-                <materialDesign:Card Grid.Row="2" Margin="5" VerticalAlignment="Stretch">
-                    <ListView ItemsSource="{Binding List}" SelectedItem="{Binding SelectedItem, Mode=OneWayToSource}">
+                <Border Style="{StaticResource QC.Card}" Grid.Row="2" Margin="5" VerticalAlignment="Stretch">
+                    <ListView ItemContainerStyle="{StaticResource QC.AdminRow}" BorderThickness="0" ItemsSource="{Binding List}" SelectedItem="{Binding SelectedItem, Mode=OneWayToSource}">
                         <ListView.View>
-                            <GridView>
+                            <GridView ColumnHeaderContainerStyle="{StaticResource QC.AdminHeader}">
                                 <GridViewColumn Header="STT" Width="50" DisplayMemberBinding="{Binding Index}"/>
                                 <GridViewColumn Header="Tên xét nghiệm" Width="200" DisplayMemberBinding="{Binding Name}"/>
                                 <GridViewColumn Header="Đơn vị" Width="100" DisplayMemberBinding="{Binding IdUnitTableNavigation.Name}"/>
                             </GridView>
                         </ListView.View>
                     </ListView>
-                </materialDesign:Card>
+                </Border>
             </Grid>
 
         </Grid>
 
 
-    </Grid>
+</Grid></Grid>
 </UserControl>
-

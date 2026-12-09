@@ -20,6 +20,12 @@ namespace QC_Management.ViewModels
         private Visibility _visibility2;
         public Visibility Visibility2 { get => _visibility2; set { _visibility2 = value; OnPropertyChanged(); } }
 
+        public ICommand LoadSystemViewCommand { get; set; }
+        public Visibility SystemBackVisibility => CurrentView is TestViewModel or DeviceViewModel or UnitTableViewModel or UserViewModel or UserRoleViewModel
+            ? Visibility.Visible : Visibility.Collapsed;
+        private bool CanAccessCatalog => UserManager.Instance.CurrentUser?.Role != null && UserManager.Instance.CurrentUser.Role != 2;
+        private bool CanAccessAccounts => CanAccessCatalog && UserManager.Instance.CurrentUser.Role != 1;
+
         public ICommand LoadHomePageCommand { get; set; }
         public ICommand LoadResultViewCommand { get; set; }
         public ICommand LoadViewResultViewCommand { get; set; }
@@ -59,6 +65,7 @@ namespace QC_Management.ViewModels
             {
                 _currentView = value;
                 OnPropertyChanged(nameof(CurrentView));
+                OnPropertyChanged(nameof(SystemBackVisibility));
             }
         }
 
@@ -78,17 +85,18 @@ namespace QC_Management.ViewModels
             CurrentUser = UserManager.Instance.CurrentUser;
             CurrentView = new HomeViewModel_V2();
 
+            LoadSystemViewCommand = new RelayCommand<object>(_ => CanAccessCatalog, _ => { if (CanAccessCatalog) LoadView(new SystemOverviewViewModel(this)); });
             LoadHomePageCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new HomeViewModel_V2()));
             LoadResultViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ResultViewModel()));
             LoadViewResultViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ViewResultViewModel()));
-            LoadUserViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new UserViewModel()));
-            LoadUserRoleViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new UserRoleViewModel()));
+            LoadUserViewCommand = new RelayCommand<object>(_ => CanAccessAccounts, _ => { if (CanAccessAccounts) LoadView(new UserViewModel()); });
+            LoadUserRoleViewCommand = new RelayCommand<object>(_ => CanAccessAccounts, _ => { if (CanAccessAccounts) LoadView(new UserRoleViewModel()); });
             LoadCategoryViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new CategoryViewModel()));
-            LoadUnitViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new UnitTableViewModel()));
+            LoadUnitViewCommand = new RelayCommand<object>(_ => CanAccessCatalog, _ => { if (CanAccessCatalog) LoadView(new UnitTableViewModel()); });
             LoadQC_InformationViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new QC_InformationViewModel()));
            // LoadQC_DetailViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new QC_DetailViewModel()));
-            LoadTestViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new TestViewModel()));
-            LoadDeviceViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new DeviceViewModel()));
+            LoadTestViewCommand = new RelayCommand<object>(_ => CanAccessCatalog, _ => { if (CanAccessCatalog) LoadView(new TestViewModel()); });
+            LoadDeviceViewCommand = new RelayCommand<object>(_ => CanAccessCatalog, _ => { if (CanAccessCatalog) LoadView(new DeviceViewModel()); });
             LoadCALViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new CAL_InforViewModel()));
             // Initialize new incident management command
             LoadIncidentManagementViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new IncidentManagementViewModel()));

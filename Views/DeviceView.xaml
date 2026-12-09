@@ -12,16 +12,27 @@
              TextElement.FontSize="13"  
              TextOptions.TextFormattingMode="Ideal"
              TextOptions.TextRenderingMode="Auto"
-             Background="{DynamicResource MaterialDesignPaper}"
+             Background="{StaticResource QC.Canvas}"
              FontFamily="{DynamicResource MaterialDesignFont}"
              DataContext="{StaticResource DeviceVM}">
+    <UserControl.Resources>
+    <Style x:Key="QC.AdminLabel" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource QC.Muted}"/><Setter Property="FontSize" Value="12"/><Setter Property="Margin" Value="0,0,0,3"/></Style>
+    <Style x:Key="QC.AdminText" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}"><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="8,3"/><Setter Property="FontSize" Value="12"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+    <Style x:Key="QC.AdminCombo" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}"><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="8,3"/><Setter Property="FontSize" Value="12"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+    <Style x:Key="QC.AdminHeader" TargetType="GridViewColumnHeader"><Setter Property="Background" Value="#E8EFF7"/><Setter Property="Foreground" Value="{StaticResource QC.Navy}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="5,8"/><Setter Property="HorizontalContentAlignment" Value="Left"/></Style>
+    <Style x:Key="QC.AdminRow" TargetType="ListViewItem">
+        <Setter Property="MinHeight" Value="34"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListViewItem"><Border x:Name="Row" Background="{TemplateBinding Background}" BorderBrush="{StaticResource QC.Border}" BorderThickness="0,0,0,1" Padding="0,4"><GridViewRowPresenter Content="{TemplateBinding Content}" Columns="{TemplateBinding GridView.ColumnCollection}" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#EFF6FF"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{StaticResource QC.Selected}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    </UserControl.Resources>
+
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding LoadedCommand}"/>
         </i:EventTrigger>
     </i:Interaction.Triggers>
 
-    <Grid>
+    <Grid Margin="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><TextBlock Text="QUẢN LÝ THIẾT BỊ" Style="{StaticResource QC.Title}" Margin="0,0,0,8"/><Grid Grid.Row="1">
         <Grid.RowDefinitions>
             <RowDefinition Height="auto"/>
             <RowDefinition Height="auto"/>
@@ -30,74 +41,69 @@
 
         <!-- three columns: devices | add/remove tests | rule configuration -->
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="1.2*"/>
-            <ColumnDefinition Width="1.6*"/>
-            <ColumnDefinition Width="0.9*"/>
+            <ColumnDefinition Width="1.1*"/>
+            <ColumnDefinition Width="1.75*"/>
+            <ColumnDefinition Width="1.15*"/>
         </Grid.ColumnDefinitions>
 
         <!-- TOP: device header / input (unchanged, left column) -->
-        <materialDesign:Card Grid.Row="0" Grid.Column="0" Margin="5">
-            <WrapPanel Margin="0 0 0 10">
-                <ComboBox 
+        <Border Style="{StaticResource QC.Card}" Grid.Row="0" Grid.Column="0" Margin="5">
+            <StackPanel><TextBlock Text="1. Thông tin thiết bị" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,0,0,8"/><WrapPanel Margin="0">
+                <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="Nhóm xét nghiệm" Style="{StaticResource QC.AdminLabel}"/><ComboBox 
                         Name="cbTest"
-                        Margin="5"
                         ItemsSource="{Binding CategorytList}"
                         DisplayMemberPath="Name"
                         SelectedItem="{Binding SelectedCategory}"
                         materialDesign:ComboBoxAssist.MaxLength="2"
-                        materialDesign:HintAssist.Hint="Category"
-                        Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                        Style="{StaticResource QC.AdminCombo}"
                         IsEditable="True" 
-                    VerticalAlignment="Center" Width="137" 
-                    Height="50">
+                    VerticalAlignment="Center">
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="SelectionChanged">
                             <i:InvokeCommandAction Command="{Binding CategorySelectionChangedCommand}"/>
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
-                </ComboBox>
+                </ComboBox></StackPanel>
 
-                <TextBox VerticalAlignment="Center"
-                         materialDesign:HintAssist.Hint="Tên thiết bị"
+                <StackPanel Margin="0,0,8,6" MinWidth="120"><TextBlock Text="Tên thiết bị" Style="{StaticResource QC.AdminLabel}"/><TextBox VerticalAlignment="Center"
                          Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
-                         AcceptsReturn="True"
-                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         TextWrapping="Wrap" Height="50" Width="120" />
-            </WrapPanel>
-        </materialDesign:Card>
+                         Style="{StaticResource QC.AdminText}"
+                         TextWrapping="NoWrap" /></StackPanel>
+            </WrapPanel></StackPanel>
+        </Border>
 
         <!-- TOP: control buttons (unchanged) -->
-        <materialDesign:Card Grid.Row="1" Grid.Column="0" Margin="5">
+        <Border Style="{StaticResource QC.Card}" Grid.Row="1" Grid.Column="0" Margin="5">
             <WrapPanel>
-                <Button Command="{Binding AddCommand}" Content="Thêm" Margin="5" Width="100"/>
-                <Button Command="{Binding DeleteCommand}" Content="Xóa" Margin="5" Width="100"/>
-                <Button Command="{Binding EditCommand}" Content="Cập nhật thiết bị" Margin="5" Width="140" CommandParameter="{Binding SelectedItem}"/>
+                <Button Command="{Binding AddCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Thêm"/></StackPanel></Button>
+                <Button Command="{Binding DeleteCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" Foreground="{StaticResource QC.Danger}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Xóa"/></StackPanel></Button>
+                <Button Command="{Binding EditCommand}" CommandParameter="{Binding SelectedItem}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Cập nhật"/></StackPanel></Button>
             </WrapPanel>
-        </materialDesign:Card>
+        </Border>
 
         <!-- LEFT: device list (unchanged) -->
-        <materialDesign:Card Grid.Row="2" Grid.Column="0" Margin="5" VerticalAlignment="Stretch">
-            <ListView ItemsSource="{Binding List}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}" ScrollViewer.VerticalScrollBarVisibility="Auto">
+        <Border Style="{StaticResource QC.Card}" Grid.Row="2" Grid.Column="0" Margin="5" VerticalAlignment="Stretch">
+            <ListView ItemContainerStyle="{StaticResource QC.AdminRow}" BorderThickness="0" ItemsSource="{Binding List}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}" ScrollViewer.VerticalScrollBarVisibility="Auto">
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="SelectionChanged">
                         <i:InvokeCommandAction Command="{Binding DeviceSelectionChangedCommand}"/>
                     </i:EventTrigger>
                 </i:Interaction.Triggers>
                 <ListView.View>
-                    <GridView>
+                    <GridView ColumnHeaderContainerStyle="{StaticResource QC.AdminHeader}">
                         <GridViewColumn Header="Id" DisplayMemberBinding="{Binding Id}" Width="40"/>
                         <GridViewColumn Header="Tên thiết bị" DisplayMemberBinding="{Binding Name}" Width="160"/>
                     </GridView>
                 </ListView.View>
             </ListView>
-        </materialDesign:Card>
+        </Border>
 
         <!-- MIDDLE: add/remove tests UI (kept as before) -->
-        <materialDesign:Card Grid.Row="1" Grid.Column="1" Margin="5" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
-            <TextBlock Text="Danh mục xét nghiệm thực hiện"/>
-        </materialDesign:Card>
+        <Border Style="{StaticResource QC.Card}" Grid.Row="1" Grid.Column="1" Margin="5">
+            <TextBlock Text="2. Danh mục xét nghiệm thực hiện" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/>
+        </Border>
 
-        <materialDesign:Card Grid.Row="2" Grid.Column="1" Margin="5" Padding="8">
+        <Border Style="{StaticResource QC.Card}" Grid.Row="2" Grid.Column="1" Margin="5" Padding="8">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -108,7 +114,7 @@
                 <!-- Available tests -->
                 <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel >
-                        <TextBlock Text="Available tests" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBlock Text="Xét nghiệm khả dụng" FontWeight="Bold" Margin="0,0,0,6"/>
                         <ListBox ItemsSource="{Binding TestList}" 
                                  SelectedItem="{Binding SelectedTest, Mode=TwoWay}"
                                  DisplayMemberPath="Name"
@@ -120,14 +126,14 @@
                 
                 <!-- Center add/remove -->
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0">
-                    <Button Command="{Binding AddTestCommand}" CommandParameter="{Binding SelectedTest}" Content="Add ▶" Margin="4" Width="100" />
-                    <Button Command="{Binding RemoveCommand}" CommandParameter="{Binding SelectedDeviceTest}" Content="◀ Remove" Margin="4" Width="100" />
+                    <Button Command="{Binding AddTestCommand}" CommandParameter="{Binding SelectedTest}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Thêm →"/></StackPanel></Button>
+                    <Button Command="{Binding RemoveCommand}" CommandParameter="{Binding SelectedDeviceTest}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" Foreground="{StaticResource QC.Danger}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="← Bỏ"/></StackPanel></Button>
                 </StackPanel>
 
                 <!-- Assigned tests for selected device -->
                 <ScrollViewer Grid.Column="2" Grid.Row="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel >
-                        <TextBlock Text="Assigned to device" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBlock Text="Xét nghiệm đã gán" FontWeight="Bold" Margin="0,0,0,6"/>
                         <ListView ItemsSource="{Binding DeviceTestList}" SelectedItem="{Binding SelectedDeviceTest, Mode=TwoWay}" ScrollViewer.VerticalScrollBarVisibility="Auto" PreviewMouseWheel="InnerList_PreviewMouseWheel">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
@@ -140,16 +146,16 @@
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
-        </materialDesign:Card>
+        </Border>
 
         <!-- RIGHT: rule configuration panel for the selected DeviceTest -->
-        <materialDesign:Card Grid.Row="0" Grid.Column="2" Grid.RowSpan="3" Margin="5" Padding="10" VerticalAlignment="Stretch">
+        <Border Style="{StaticResource QC.Card}" Grid.Row="0" Grid.Column="2" Grid.RowSpan="3" Margin="5" Padding="10" VerticalAlignment="Stretch">
             <StackPanel>
-                <TextBlock Text="Cấu hình rule Westgard" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
-                <TextBlock Text="Chọn xét nghiệm ở giữa, rồi bật/tắt các rule bên dưới." FontStyle="Italic" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                <TextBlock Text="3. Quy tắc Westgard" Foreground="{StaticResource QC.Navy}" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+                <TextBlock Text="Chọn xét nghiệm đã gán để thiết lập quy tắc." FontStyle="Italic" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
                 
                 <Border BorderBrush="#DDD" BorderThickness="1" Padding="6" CornerRadius="6" Margin="0,0,0,8" Background="White">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Height="420">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="330">
                         <ItemsControl ItemsSource="{Binding CurrentDeviceTestWestgardRuleItems}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -162,16 +168,14 @@
                     </ScrollViewer>
                 </Border>
 
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <WrapPanel HorizontalAlignment="Left">
                     <!-- Save rules by saving only DeviceTest.WestgardRulesJson -->
-                    <Button Content="Lưu rule" Width="110" Margin="4" 
-                            Command="{Binding SaveRulesCommand}"/>
-                    <Button Content="Áp dụng cho tất cả" Width="150" Margin="4" 
-                            Command="{Binding ApplyRulesToAllCommand}" />
-                </StackPanel>
+                    <Button Command="{Binding SaveRulesCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Check" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Lưu quy tắc"/></StackPanel></Button>
+                    <Button Command="{Binding ApplyRulesToAllCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" ><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Check" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="Áp dụng cho tất cả"/></StackPanel></Button>
+                </WrapPanel>
 
-                <TextBlock Text="Lưu ý: thay đổi lưu khi nhấn 'Cập nhật thiết bị' hoặc 'Lưu rule'." FontSize="11" FontStyle="Italic" Margin="0,8,0,0"/>
+                <TextBlock Text="Lưu ý: nhấn Cập nhật hoặc Lưu quy tắc để lưu thay đổi." FontSize="11" FontStyle="Italic" TextWrapping="Wrap" Margin="0,8,0,0"/>
             </StackPanel>
-        </materialDesign:Card>
-    </Grid>
+        </Border>
+</Grid></Grid>
 </UserControl>

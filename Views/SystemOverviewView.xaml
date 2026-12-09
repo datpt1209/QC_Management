@@ -1,0 +1,72 @@
+<UserControl x:Class="QC_Management.Views.SystemOverviewView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    Background="{StaticResource QC.Canvas}">
+    <UserControl.Resources>
+        <Style x:Key="SystemTile" TargetType="Button" BasedOn="{StaticResource QC.ActionButton}">
+            <Setter Property="Height" Value="145"/><Setter Property="Width" Value="235"/>
+            <Setter Property="Margin" Value="0,0,10,10"/><Setter Property="Padding" Value="14"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="Tile" CornerRadius="8" Background="White" BorderBrush="{StaticResource QC.Border}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#EFF6FF"/><Setter TargetName="Tile" Property="BorderBrush" Value="#93C5FD"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="#2563EB"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Tile" Property="Opacity" Value=".45"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16">
+            <TextBlock Text="QUẢN TRỊ HỆ THỐNG" Style="{StaticResource QC.Title}"/>
+            <TextBlock Text="Quản lý danh mục và tài khoản sử dụng phần mềm" Foreground="{StaticResource QC.Muted}" Margin="0,4,0,20"/>
+            <StackPanel Visibility="{Binding Main.Visibility1}">
+                <TextBlock Text="01 · DANH MỤC XÉT NGHIỆM" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,0,0,10"/>
+                <WrapPanel><Button Command="{Binding Main.LoadDeviceViewCommand}" Style="{StaticResource SystemTile}" AutomationProperties.Name="Thiết bị">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <Border Background="#E8EFF7" CornerRadius="6" Width="38" Height="38" HorizontalAlignment="Left"><materialDesign:PackIcon Kind="Devices" Width="23" Height="23" Foreground="{StaticResource QC.Primary}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                            <TextBlock Grid.Row="1" Text="Thiết bị" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,9,0,3"/>
+                            <TextBlock Grid.Row="2" Text="Danh mục máy, xét nghiệm thực hiện và quy tắc Westgard." Foreground="{StaticResource QC.Muted}" TextWrapping="Wrap" FontSize="12"/>
+                            <TextBlock Grid.Row="3" Text="Quản lý →" Foreground="{StaticResource QC.Primary}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                        </Grid>
+                    </Button><Button Command="{Binding Main.LoadTestViewCommand}" Style="{StaticResource SystemTile}" AutomationProperties.Name="Xét nghiệm">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <Border Background="#E8EFF7" CornerRadius="6" Width="38" Height="38" HorizontalAlignment="Left"><materialDesign:PackIcon Kind="TestTube" Width="23" Height="23" Foreground="{StaticResource QC.Primary}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                            <TextBlock Grid.Row="1" Text="Xét nghiệm" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,9,0,3"/>
+                            <TextBlock Grid.Row="2" Text="Nhóm, thông số xét nghiệm, TEa và đơn vị." Foreground="{StaticResource QC.Muted}" TextWrapping="Wrap" FontSize="12"/>
+                            <TextBlock Grid.Row="3" Text="Quản lý →" Foreground="{StaticResource QC.Primary}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                        </Grid>
+                    </Button><Button Command="{Binding Main.LoadUnitViewCommand}" Style="{StaticResource SystemTile}" AutomationProperties.Name="Đơn vị tính">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <Border Background="#E8EFF7" CornerRadius="6" Width="38" Height="38" HorizontalAlignment="Left"><materialDesign:PackIcon Kind="Unity" Width="23" Height="23" Foreground="{StaticResource QC.Primary}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                            <TextBlock Grid.Row="1" Text="Đơn vị tính" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,9,0,3"/>
+                            <TextBlock Grid.Row="2" Text="Danh mục đơn vị đo kết quả." Foreground="{StaticResource QC.Muted}" TextWrapping="Wrap" FontSize="12"/>
+                            <TextBlock Grid.Row="3" Text="Quản lý →" Foreground="{StaticResource QC.Primary}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                        </Grid>
+                    </Button></WrapPanel>
+            </StackPanel>
+            <StackPanel Visibility="{Binding Main.Visibility2}" Margin="0,14,0,0">
+                <TextBlock Text="02 · NGƯỜI DÙNG VÀ PHÂN QUYỀN" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,0,0,10"/>
+                <WrapPanel><Button Command="{Binding Main.LoadUserViewCommand}" Style="{StaticResource SystemTile}" AutomationProperties.Name="Người dùng">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <Border Background="#E8EFF7" CornerRadius="6" Width="38" Height="38" HorizontalAlignment="Left"><materialDesign:PackIcon Kind="AccountTie" Width="23" Height="23" Foreground="{StaticResource QC.Primary}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                            <TextBlock Grid.Row="1" Text="Người dùng" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,9,0,3"/>
+                            <TextBlock Grid.Row="2" Text="Quản lý tài khoản, tên hiển thị và vai trò." Foreground="{StaticResource QC.Muted}" TextWrapping="Wrap" FontSize="12"/>
+                            <TextBlock Grid.Row="3" Text="Quản lý →" Foreground="{StaticResource QC.Primary}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                        </Grid>
+                    </Button><Button Command="{Binding Main.LoadUserRoleViewCommand}" Style="{StaticResource SystemTile}" AutomationProperties.Name="Vai trò">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <Border Background="#E8EFF7" CornerRadius="6" Width="38" Height="38" HorizontalAlignment="Left"><materialDesign:PackIcon Kind="GoogleCirclesCommunities" Width="23" Height="23" Foreground="{StaticResource QC.Primary}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                            <TextBlock Grid.Row="1" Text="Vai trò" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,9,0,3"/>
+                            <TextBlock Grid.Row="2" Text="Danh mục quyền sử dụng phần mềm." Foreground="{StaticResource QC.Muted}" TextWrapping="Wrap" FontSize="12"/>
+                            <TextBlock Grid.Row="3" Text="Quản lý →" Foreground="{StaticResource QC.Primary}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                        </Grid>
+                    </Button></WrapPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -145,4 +145,5 @@
     <local1:SelectedTypeToBackgroundConverter x:Key="SelectedTypeToBackgroundConverter"/>
 
     <DataTemplate DataType="{x:Type viewmodel:ExternalDashboardViewModel}"><views:ExternalDashboardView/></DataTemplate>
+    <DataTemplate DataType="{x:Type viewmodel:SystemOverviewViewModel}"><views:SystemOverviewView/></DataTemplate>
 </ResourceDictionary>

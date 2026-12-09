@@ -182,7 +182,7 @@
                         <TextBlock Grid.Column="1" Text="Lịch sử Six Sigma" Style="{StaticResource NavLabel}"/>
                     </Grid>
                 </ListViewItem>
-<ListViewItem Focusable="False" IsHitTestVisible="False" >
+<ListViewItem Focusable="False" IsHitTestVisible="False" Visibility="{Binding Visibility1}">
                         <ListViewItem.Template><ControlTemplate TargetType="ListViewItem"><ContentPresenter/></ControlTemplate></ListViewItem.Template>
                         <StackPanel Margin="8,9,8,3">
                             <Border Height="1" Background="#48617C" Margin="0,0,0,5"/>
@@ -191,45 +191,25 @@
                             </TextBlock>
                         </StackPanel>
                     </ListViewItem>
-<ListViewItem Visibility="{Binding Visibility1}" Tag="Xét nghiệm" ToolTip="Xét nghiệm">
-                    <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadTestViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
+<ListViewItem Visibility="{Binding Visibility1}" Tag="Hệ thống" ToolTip="Hệ thống">
+                    <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadSystemViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <materialDesign:PackIcon Kind="TestTube" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="Xét nghiệm" Style="{StaticResource NavLabel}"/>
-                    </Grid>
-                </ListViewItem>
-<ListViewItem Visibility="{Binding Visibility1}" Tag="Đơn vị tính" ToolTip="Đơn vị tính">
-                    <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadUnitViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <materialDesign:PackIcon Kind="Unity" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="Đơn vị tính" Style="{StaticResource NavLabel}"/>
-                    </Grid>
-                </ListViewItem>
-<ListViewItem Visibility="{Binding Visibility1}" Tag="Thiết bị" ToolTip="Thiết bị">
-                    <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadDeviceViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <materialDesign:PackIcon Kind="Devices" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="Thiết bị" Style="{StaticResource NavLabel}"/>
-                    </Grid>
-                </ListViewItem>
-<ListViewItem Visibility="{Binding Visibility2}" Tag="Người dùng" ToolTip="Người dùng">
-                    <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadUserViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <materialDesign:PackIcon Kind="AccountTie" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="Người dùng" Style="{StaticResource NavLabel}"/>
-                    </Grid>
-                </ListViewItem>
-<ListViewItem Visibility="{Binding Visibility2}" Tag="Phân quyền" ToolTip="Phân quyền">
-                    <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadUserRoleViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <materialDesign:PackIcon Kind="GoogleCirclesCommunities" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="Phân quyền" Style="{StaticResource NavLabel}"/>
+                        <materialDesign:PackIcon Kind="Cog" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="Hệ thống" Style="{StaticResource NavLabel}"/>
                     </Grid>
                 </ListViewItem>
                     </ListView>
                 </DockPanel>
             </Border>
-            <ContentControl Grid.Column="1" Content="{Binding CurrentView}"/>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <Border Visibility="{Binding SystemBackVisibility}" Padding="8,5,8,0">
+                    <Button Command="{Binding LoadSystemViewCommand}" Style="{StaticResource QC.ActionButton}" HorizontalAlignment="Left" Margin="0">
+                        <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ArrowLeft" Width="16" Height="16" Margin="0,0,5,0"/><TextBlock Text="Quay lại Hệ thống"/></StackPanel>
+                    </Button>
+                </Border>
+                <ContentControl Grid.Row="1" Content="{Binding CurrentView}"/>
+            </Grid>
         </Grid>
     </Grid>
 </Window>
