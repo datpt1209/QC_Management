@@ -33,6 +33,8 @@ namespace QC_Management.ViewModels
         public ICommand ApproveCommand { get; }
         public ICommand ReviseCommand { get; }
         private bool _reviewBusy;
+        private bool _deleteBusy;
+        public bool CanDeleteInternalError => CanManage;
         private bool CanManage => UserManager.Instance?.CurrentUser?.RoleNavigation?.DisplayName?.Trim() is "Quản lý" or "Admin";
         internal static async Task SubmitCorrectiveActionAsync(int id, int errorId)
         {
@@ -201,7 +203,7 @@ namespace QC_Management.ViewModels
             ReloadInternalErrorsCommand = new RelayCommand<object>(p => true, async p => await LoadInternalErrorsAsync());
             AddInternalErrorCommand = new RelayCommand<object>(p => true, p => MessageBox.Show("Add InternalError - implement UI"));
             EditInternalErrorCommand = new RelayCommand<object>(p => SelectedInternalError != null, p => MessageBox.Show("Edit InternalError - implement UI"));
-            DeleteInternalErrorCommand = new RelayCommand<object>(p => SelectedInternalError != null, async p => await DeleteInternalErrorAsync());
+            DeleteInternalErrorCommand = new RelayCommand<object>(p => CanManage && !_deleteBusy && SelectedInternalError != null, async p => await DeleteInternalErrorAsync());
 
             ReloadCorrectiveActionsCommand = new RelayCommand<object>(p => true, async p => await LoadCorrectiveActionsAsync());
             AddCorrectiveActionCommand = new RelayCommand<object>(p => true, p => MessageBox.Show("Add CorrectiveAction - implement UI"));
@@ -244,6 +246,8 @@ namespace QC_Management.ViewModels
 
         private async Task Loaded()
         {
+            OnPropertyChanged(nameof(CanDeleteInternalError));
+            CommandManager.InvalidateRequerySuggested();
             await LoadDevicesAsync();
 
             // Default to last 1 month on initial load if no explicit filters set.
@@ -366,107 +370,71 @@ namespace QC_Management.ViewModels
 
         private async Task DeleteInternalErrorAsync()
         {
-            if (!CanManage || SelectedInternalError == null) return;
-            if (MessageBox.Show("Xóa lỗi nội kiểm đã chọn?", "Xác nhận", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (!CanManage || _deleteBusy || SelectedInternalError == null) return;
+            var id = SelectedInternalError.Id;
+            if (MessageBox.Show(
+                "Xóa lỗi nội kiểm đã chọn và toàn bộ hồ sơ lỗi, phiếu khắc phục liên quan đến cùng kết quả (kể cả phiếu đã phê duyệt)?\n\n" +
+                "Kết quả QC gốc vẫn được giữ lại và chuyển về trạng thái không có lỗi. Thao tác không thể hoàn tác.",
+                "Xác nhận xóa lỗi", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+                return;
 
+            if (!CanManage) return;
+            _deleteBusy = true;
+            CommandManager.InvalidateRequerySuggested();
             try
             {
                 using var db = new QcManagmentContext();
-                // use transaction to ensure atomicity
-                using var tx = await db.Database.BeginTransactionAsync();
+                using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+                var selected = await db.InternalErrors.FirstOrDefaultAsync(i => i.Id == id);
+                if (selected == null)
+                {
+                    MessageBox.Show("Hồ sơ lỗi không còn tồn tại.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                    await LoadInternalErrorsAsync();
+                    await LoadCorrectiveActionsAsync();
+                    return;
+                }
 
-                var id = SelectedInternalError.Id;
-
-                // Load the internal error with corrective actions and ErroneousResultId
-                var ie = await db.InternalErrors
+                // Clear the entire error state of this result, including any duplicate
+                // incident records. Unlinked incidents are deleted only by selected ID.
+                var resultId = selected.ErroneousResultId;
+                var errors = await db.InternalErrors
                     .Include(i => i.CorrectiveActions)
-                    .FirstOrDefaultAsync(i => i.Id == id);
+                    .Where(i => i.Id == id || (resultId.HasValue && i.ErroneousResultId == resultId))
+                    .ToListAsync();
 
-                if (ie != null && (ie.IsResolved || ie.CorrectiveActions.Any(c => c.ApprovalStatus != "Chưa gửi duyệt" && c.ApprovalStatus != "Yêu cầu bổ sung")))
+                if (resultId.HasValue)
                 {
-                    MessageBox.Show("Không thể xóa hồ sơ đã gửi duyệt hoặc hoàn thành.");
-                    return;
-                }
-                if (ie == null)
-                {
-                    MessageBox.Show("Internal error not found in database.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
-
-                // capture referenced result id (if any) before deleting
-                var referencedResultId = ie.ErroneousResultId;
-
-                // delete all corrective actions related to this internal error
-                if (ie.CorrectiveActions != null && ie.CorrectiveActions.Any())
-                {
-                    db.CorrectiveActions.RemoveRange(ie.CorrectiveActions);
+                    var result = await db.Results.FindAsync(resultId.Value);
+                    if (result == null)
+                        throw new InvalidOperationException("Không tìm thấy kết quả QC gốc.");
+                    result.WestgardRule = null;
+                    result.IsOutRange = false;
+                    result.IsCorrected = null;
                 }
 
-                // remove the internal error itself
-                db.InternalErrors.Remove(ie);
+                db.CorrectiveActions.RemoveRange(errors.SelectMany(i => i.CorrectiveActions).ToList());
+                db.InternalErrors.RemoveRange(errors);
 
-                // If the internal error referenced a Result, ensure we only clear the Result's Westgard / out-of-range flags
-                // when no other InternalError references the same Result. When clearing, set IsCorrected = null (per request).
-                if (referencedResultId.HasValue)
-                {
-                    // count other internal errors that still reference the same result (excluding this one)
-                    var otherReferences = await db.InternalErrors
-                        .AsNoTracking()
-                        .CountAsync(i => i.ErroneousResultId == referencedResultId.Value && i.Id != id);
-
-                    var result = await db.Results.FirstOrDefaultAsync(r => r.Id == referencedResultId.Value);
-                    if (result != null)
-                    {
-                        if (otherReferences == 0)
-                        {
-                            // No other InternalError references this Result -> clear Westgard text and out-of-range flags.
-                            result.WestgardRule = null;
-                            result.IsOutRange = false;
-                            // Per request: set IsCorrected to null when clearing the error marker
-                            result.IsCorrected = null;
-                            db.Results.Update(result);
-                        }
-                        else
-                        {
-                            // There are other InternalErrors referencing the same Result.
-                            // Check whether any remaining InternalError still has a WestgardDescription (i.e. still marks an error).
-                            var remainingErrors = await db.InternalErrors
-                                .AsNoTracking()
-                                .Where(i => i.ErroneousResultId == referencedResultId.Value && i.Id != id)
-                                .Select(i => i.WestgardDescription)
-                                .ToListAsync();
-
-                            var anyRemainingWestgard = remainingErrors.Any(w => !string.IsNullOrWhiteSpace(w));
-
-                            if (!anyRemainingWestgard)
-                            {
-                                // No remaining InternalErrors indicate Westgard violation -> clear Westgard/out-of-range on result.
-                                result.WestgardRule = null;
-                                result.IsOutRange = false;
-                                result.IsCorrected = null; // clear corrected marker per request
-                                db.Results.Update(result);
-                            }
-                            // else: keep existing flags because other internal errors still reference an active Westgard violation.
-                        }
-                    }
-                }
-
+                // Recheck permission before committing any destructive changes.
+                if (!CanManage) return;
                 await db.SaveChangesAsync();
                 await tx.CommitAsync();
 
-                // Remove deleted corrective actions from in-memory collection
-                var caToRemove = CorrectiveActions.Where(c => c.InternalErrorId == id).ToList();
-                foreach (var ca in caToRemove) CorrectiveActions.Remove(ca);
-
-                // Remove the internal error from in-memory collection and clear selection
-                var ieInMemory = InternalErrors.FirstOrDefault(x => x.Id == id);
-                if (ieInMemory != null) InternalErrors.Remove(ieInMemory);
-
+                ResultChangeNotifier.Notify();
                 SelectedInternalError = null;
+                await LoadInternalErrorsAsync();
+                await LoadCorrectiveActionsAsync();
+                MessageBox.Show("Đã xóa lỗi và các phiếu khắc phục liên quan. Kết quả QC gốc không bị xóa.",
+                    "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Delete failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Không thể xóa lỗi: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                _deleteBusy = false;
+                CommandManager.InvalidateRequerySuggested();
             }
         }
 
