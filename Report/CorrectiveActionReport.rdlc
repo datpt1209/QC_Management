@@ -284,7 +284,7 @@
         <Top>12.15cm</Top>
         <Left>0cm</Left>
         <Height>0.7cm</Height>
-        <Width>3.6cm</Width>
+        <Width>3.89633cm</Width>
         <ZIndex>7</ZIndex>
         <Style>
           <Border>
@@ -318,9 +318,9 @@
         </Paragraphs>
         <rd:DefaultName>PostV</rd:DefaultName>
         <Top>12.15cm</Top>
-        <Left>3.6cm</Left>
+        <Left>3.89633cm</Left>
         <Height>0.7cm</Height>
-        <Width>5.4cm</Width>
+        <Width>5.10367cm</Width>
         <ZIndex>8</ZIndex>
         <Style>
           <Border>
@@ -468,7 +468,7 @@
         <Top>13.6cm</Top>
         <Left>0cm</Left>
         <Height>0.7cm</Height>
-        <Width>3.6cm</Width>
+        <Width>3.89633cm</Width>
         <ZIndex>12</ZIndex>
         <Style>
           <Border>
@@ -502,9 +502,9 @@
         </Paragraphs>
         <rd:DefaultName>OutcomeV</rd:DefaultName>
         <Top>13.6cm</Top>
-        <Left>3.6cm</Left>
+        <Left>3.89633cm</Left>
         <Height>0.7cm</Height>
-        <Width>5.4cm</Width>
+        <Width>5.10367cm</Width>
         <ZIndex>13</ZIndex>
         <Style>
           <Border>
@@ -614,7 +614,7 @@
         <Top>14.3cm</Top>
         <Left>0cm</Left>
         <Height>0.9cm</Height>
-        <Width>3.6cm</Width>
+        <Width>3.89633cm</Width>
         <ZIndex>16</ZIndex>
         <Style>
           <Border>
@@ -648,9 +648,9 @@
         </Paragraphs>
         <rd:DefaultName>CommentV</rd:DefaultName>
         <Top>14.3cm</Top>
-        <Left>3.6cm</Left>
+        <Left>3.89633cm</Left>
         <Height>0.9cm</Height>
-        <Width>14.4cm</Width>
+        <Width>14.10367cm</Width>
         <ZIndex>17</ZIndex>
         <Style>
           <Border>
@@ -800,42 +800,6 @@
           <PaddingBottom>3pt</PaddingBottom>
         </Style>
       </Textbox>
-      <Textbox Name="UnitV">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>=First(Fields!Unit.Value, "DataSet1")</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>UnitV</rd:DefaultName>
-        <Top>1.45cm</Top>
-        <Left>8.365cm</Left>
-        <Height>0.7cm</Height>
-        <Width>5.18583cm</Width>
-        <ZIndex>21</ZIndex>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
       <Textbox Name="IdentityL">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
@@ -860,7 +824,7 @@
         <Left>0cm</Left>
         <Height>0.7cm</Height>
         <Width>2.965cm</Width>
-        <ZIndex>22</ZIndex>
+        <ZIndex>21</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -896,7 +860,7 @@
         <Left>2.965cm</Left>
         <Height>0.7cm</Height>
         <Width>5.4cm</Width>
-        <ZIndex>23</ZIndex>
+        <ZIndex>22</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -933,7 +897,7 @@
         <Left>8.365cm</Left>
         <Height>0.7cm</Height>
         <Width>3.87517cm</Width>
-        <ZIndex>24</ZIndex>
+        <ZIndex>23</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -969,7 +933,7 @@
         <Left>12.24017cm</Left>
         <Height>0.7cm</Height>
         <Width>5.75983cm</Width>
-        <ZIndex>25</ZIndex>
+        <ZIndex>24</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1006,7 +970,7 @@
         <Left>0cm</Left>
         <Height>0.7cm</Height>
         <Width>2.965cm</Width>
-        <ZIndex>26</ZIndex>
+        <ZIndex>25</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1031,6 +995,24 @@
                   <FontFamily>Times New Roman</FontFamily>
                 </Style>
               </TextRun>
+              <TextRun>
+                <Value> (</Value>
+                <Style>
+                  <FontFamily>Times New Roman</FontFamily>
+                </Style>
+              </TextRun>
+              <TextRun>
+                <Value>=First(Fields!Unit.Value, "DataSet1")</Value>
+                <Style>
+                  <FontFamily>Times New Roman</FontFamily>
+                </Style>
+              </TextRun>
+              <TextRun>
+                <Value>)</Value>
+                <Style>
+                  <FontFamily>Times New Roman</FontFamily>
+                </Style>
+              </TextRun>
             </TextRuns>
             <Style>
               <TextAlign>Left</TextAlign>
@@ -1041,8 +1023,8 @@
         <Top>1.45cm</Top>
         <Left>2.965cm</Left>
         <Height>0.7cm</Height>
-        <Width>3.64317cm</Width>
-        <ZIndex>27</ZIndex>
+        <Width>5.4cm</Width>
+        <ZIndex>26</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1076,10 +1058,10 @@
         </Paragraphs>
         <rd:DefaultName>TestL2</rd:DefaultName>
         <Top>1.45cm</Top>
-        <Left>13.55083cm</Left>
+        <Left>8.365cm</Left>
         <Height>0.7cm</Height>
-        <Width>1.39867cm</Width>
-        <ZIndex>28</ZIndex>
+        <Width>3.87517cm</Width>
+        <ZIndex>27</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1112,10 +1094,10 @@
         </Paragraphs>
         <rd:DefaultName>TestV2</rd:DefaultName>
         <Top>1.45cm</Top>
-        <Left>14.9495cm</Left>
+        <Left>12.24017cm</Left>
         <Height>0.7cm</Height>
-        <Width>3.0505cm</Width>
-        <ZIndex>29</ZIndex>
+        <Width>5.75983cm</Width>
+        <ZIndex>28</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1152,7 +1134,7 @@
         <Left>0cm</Left>
         <Height>0.7cm</Height>
         <Width>2.965cm</Width>
-        <ZIndex>30</ZIndex>
+        <ZIndex>29</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1188,7 +1170,7 @@
         <Left>2.965cm</Left>
         <Height>0.7cm</Height>
         <Width>5.4cm</Width>
-        <ZIndex>31</ZIndex>
+        <ZIndex>30</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1225,7 +1207,7 @@
         <Left>8.365cm</Left>
         <Height>0.7cm</Height>
         <Width>3.87517cm</Width>
-        <ZIndex>32</ZIndex>
+        <ZIndex>31</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1261,7 +1243,7 @@
         <Left>12.24017cm</Left>
         <Height>0.7cm</Height>
         <Width>5.75983cm</Width>
-        <ZIndex>33</ZIndex>
+        <ZIndex>32</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1298,7 +1280,7 @@
         <Left>0cm</Left>
         <Height>0.7cm</Height>
         <Width>2.965cm</Width>
-        <ZIndex>34</ZIndex>
+        <ZIndex>33</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1334,7 +1316,7 @@
         <Left>2.965cm</Left>
         <Height>0.7cm</Height>
         <Width>5.4cm</Width>
-        <ZIndex>35</ZIndex>
+        <ZIndex>34</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1371,7 +1353,7 @@
         <Left>8.365cm</Left>
         <Height>0.7cm</Height>
         <Width>3.87517cm</Width>
-        <ZIndex>36</ZIndex>
+        <ZIndex>35</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1407,44 +1389,7 @@
         <Left>12.24017cm</Left>
         <Height>0.7cm</Height>
         <Width>5.75983cm</Width>
-        <ZIndex>37</ZIndex>
-        <Style>
-          <Border>
-            <Color>Silver</Color>
-            <Style>Solid</Style>
-          </Border>
-          <VerticalAlign>Middle</VerticalAlign>
-          <PaddingLeft>4pt</PaddingLeft>
-          <PaddingRight>4pt</PaddingRight>
-          <PaddingTop>3pt</PaddingTop>
-          <PaddingBottom>3pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Textbox Name="UnitL">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Đơn vị</Value>
-                <Style>
-                  <FontFamily>Times New Roman</FontFamily>
-                  <FontWeight>Bold</FontWeight>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Left</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>UnitL</rd:DefaultName>
-        <Top>1.45cm</Top>
-        <Left>6.60817cm</Left>
-        <Height>0.7cm</Height>
-        <Width>1.75683cm</Width>
-        <ZIndex>38</ZIndex>
+        <ZIndex>36</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1481,7 +1426,7 @@
         <Left>0cm</Left>
         <Height>0.9cm</Height>
         <Width>2.965cm</Width>
-        <ZIndex>39</ZIndex>
+        <ZIndex>37</ZIndex>
         <Style>
           <Border>
             <Color>Silver</Color>
@@ -1547,7 +1492,7 @@
         <Left>9cm</Left>
         <Height>1.65cm</Height>
         <Width>9cm</Width>
-        <ZIndex>40</ZIndex>
+        <ZIndex>38</ZIndex>
         <Style>
           <VerticalAlign>Middle</VerticalAlign>
           <PaddingLeft>4pt</PaddingLeft>
@@ -1611,7 +1556,22 @@
                 <Paragraph>
                   <TextRuns>
                     <TextRun>
-                      <Value>PHIẾU THEO DÕI SỰ CỐ NỘI KIỂM TRA</Value>
+                      <Value>PHIẾU THEO DÕI SỰ CỐ</Value>
+                      <Style>
+                        <FontFamily>Times New Roman</FontFamily>
+                        <FontSize>16pt</FontSize>
+                        <FontWeight>Bold</FontWeight>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Center</TextAlign>
+                  </Style>
+                </Paragraph>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value> NỘI KIỂM TRA</Value>
                       <Style>
                         <FontFamily>Times New Roman</FontFamily>
                         <FontSize>16pt</FontSize>
@@ -1627,7 +1587,7 @@
               <rd:DefaultName>Textbox163</rd:DefaultName>
               <Top>0.6cm</Top>
               <Left>2.83281cm</Left>
-              <Height>1.6cm</Height>
+              <Height>2.33793cm</Height>
               <Width>10.62879cm</Width>
               <ZIndex>1</ZIndex>
               <Style>
@@ -1783,7 +1743,7 @@
               <rd:DefaultName>Textbox4</rd:DefaultName>
               <Top>2.2cm</Top>
               <Left>13.46161cm</Left>
-              <Height>0.6cm</Height>
+              <Height>0.7732cm</Height>
               <Width>4.60678cm</Width>
               <ZIndex>5</ZIndex>
               <Style>
@@ -1797,52 +1757,15 @@
                 <PaddingBottom>2pt</PaddingBottom>
               </Style>
             </Textbox>
-            <Textbox Name="Textbox166">
-              <CanGrow>true</CanGrow>
-              <KeepTogether>true</KeepTogether>
-              <Paragraphs>
-                <Paragraph>
-                  <TextRuns>
-                    <TextRun>
-                      <Value>=IIf(IsNothing(First(Fields!CreatedAt.Value, "DataSet1")), "", Format(First(Fields!CreatedAt.Value, "DataSet1"), "dd/MM/yyyy"))</Value>
-                      <Style>
-                        <FontFamily>times New Roman</FontFamily>
-                      </Style>
-                    </TextRun>
-                  </TextRuns>
-                  <Style>
-                    <TextAlign>Center</TextAlign>
-                  </Style>
-                </Paragraph>
-              </Paragraphs>
-              <rd:DefaultName>Textbox164</rd:DefaultName>
-              <Top>2.2cm</Top>
-              <Left>2.83281cm</Left>
-              <Height>0.6cm</Height>
-              <Width>10.62879cm</Width>
-              <ZIndex>6</ZIndex>
-              <Style>
-                <Border>
-                  <Style>None</Style>
-                </Border>
-                <LeftBorder>
-                  <Style>Solid</Style>
-                </LeftBorder>
-                <PaddingLeft>2pt</PaddingLeft>
-                <PaddingRight>2pt</PaddingRight>
-                <PaddingTop>2pt</PaddingTop>
-                <PaddingBottom>2pt</PaddingBottom>
-              </Style>
-            </Textbox>
             <Image Name="Image3">
               <Source>Embedded</Source>
               <Value>LOgoBV1</Value>
               <Sizing>FitProportional</Sizing>
               <Top>0.319cm</Top>
-              <Left>0.3351cm</Left>
-              <Height>1.881cm</Height>
-              <Width>2.09267cm</Width>
-              <ZIndex>7</ZIndex>
+              <Left>0.37325cm</Left>
+              <Height>2.28317cm</Height>
+              <Width>2.02917cm</Width>
+              <ZIndex>6</ZIndex>
               <Style>
                 <Border>
                   <Style>None</Style>
@@ -1961,7 +1884,7 @@
     <PageWidth>21cm</PageWidth>
     <LeftMargin>1.5cm</LeftMargin>
     <RightMargin>1cm</RightMargin>
-    <TopMargin>0cm</TopMargin>
+    <TopMargin>0.5cm</TopMargin>
     <BottomMargin>0cm</BottomMargin>
     <Style />
   </Page>

@@ -2,7 +2,169 @@
 <Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
   <Body>
     <ReportItems>
-      <Rectangle Name="ChartPage"><ReportItems><Textbox Name="Summary"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Summary.Value, "DataSet1")</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>0cm</Top><Left>0cm</Left><Height>1.4cm</Height><Width>18.57cm</Width><Style><VerticalAlign>Middle</VerticalAlign></Style></Textbox><Textbox Name="ChartTitle"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!ChartTitle.Value, "DataSet1")</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>1.4cm</Top><Left>0cm</Left><Height>0.8cm</Height><Width>18.57cm</Width><Style><VerticalAlign>Middle</VerticalAlign></Style></Textbox><Image Name="DashboardChart"><Source>Database</Source><Value>=First(Fields!ChartImage.Value, "DataSet1")</Value><MIMEType>image/png</MIMEType><Sizing>FitProportional</Sizing><Top>2.3cm</Top><Left>0cm</Left><Height>13cm</Height><Width>18.57cm</Width><Style/></Image><Textbox Name="Legend"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Legend.Value, "DataSet1")</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>15.4cm</Top><Left>0cm</Left><Height>1.3cm</Height><Width>18.57cm</Width><Style><VerticalAlign>Middle</VerticalAlign></Style></Textbox><Textbox Name="Signature1"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>Người lập</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>17cm</Top><Left>0cm</Left><Height>1cm</Height><Width>9cm</Width><Style><VerticalAlign>Middle</VerticalAlign></Style></Textbox><Textbox Name="Signature2"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>Người xem xét</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>17cm</Top><Left>9.5cm</Left><Height>1cm</Height><Width>9cm</Width><Style><VerticalAlign>Middle</VerticalAlign></Style></Textbox></ReportItems><PageBreak><BreakLocation>End</BreakLocation></PageBreak><KeepTogether>true</KeepTogether><Top>0cm</Top><Left>0.2cm</Left><Height>20cm</Height><Width>18.57cm</Width><Style/></Rectangle><Tablix Name="Tablix1">
+      <Rectangle Name="ChartPage">
+        <ReportItems>
+          <Textbox Name="Summary">
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>=First(Fields!Summary.Value, "DataSet1")</Value>
+                    <Style>
+                      <FontFamily>Times New Roman</FontFamily>
+                      <FontSize>11pt</FontSize>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Center</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>0cm</Top>
+            <Left>0cm</Left>
+            <Height>1.4cm</Height>
+            <Width>18.57cm</Width>
+            <Style>
+              <VerticalAlign>Middle</VerticalAlign>
+            </Style>
+          </Textbox>
+          <Textbox Name="ChartTitle">
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>=First(Fields!ChartTitle.Value, "DataSet1")</Value>
+                    <Style>
+                      <FontFamily>Times New Roman</FontFamily>
+                      <FontSize>11pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Center</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>1.4cm</Top>
+            <Left>0cm</Left>
+            <Height>0.8cm</Height>
+            <Width>18.57cm</Width>
+            <ZIndex>1</ZIndex>
+            <Style>
+              <VerticalAlign>Middle</VerticalAlign>
+            </Style>
+          </Textbox>
+          <Image Name="DashboardChart">
+            <Source>Database</Source>
+            <Value>=First(Fields!ChartImage.Value, "DataSet1")</Value>
+            <MIMEType>image/png</MIMEType>
+            <Sizing>FitProportional</Sizing>
+            <Top>2.3cm</Top>
+            <Left>0cm</Left>
+            <Height>13cm</Height>
+            <Width>18.57cm</Width>
+            <ZIndex>2</ZIndex>
+            <Style />
+          </Image>
+          <Textbox Name="Legend">
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>=First(Fields!Legend.Value, "DataSet1")</Value>
+                    <Style>
+                      <FontFamily>Times New Roman</FontFamily>
+                      <FontSize>11pt</FontSize>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Center</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>15.4cm</Top>
+            <Left>0cm</Left>
+            <Height>1.3cm</Height>
+            <Width>18.57cm</Width>
+            <ZIndex>3</ZIndex>
+            <Style>
+              <VerticalAlign>Middle</VerticalAlign>
+            </Style>
+          </Textbox>
+          <Textbox Name="Signature1">
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>Người lập</Value>
+                    <Style>
+                      <FontFamily>Times New Roman</FontFamily>
+                      <FontSize>11pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Center</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>17cm</Top>
+            <Left>0cm</Left>
+            <Height>1cm</Height>
+            <Width>9cm</Width>
+            <ZIndex>4</ZIndex>
+            <Style>
+              <VerticalAlign>Middle</VerticalAlign>
+            </Style>
+          </Textbox>
+          <Textbox Name="Signature2">
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>Người xem xét</Value>
+                    <Style>
+                      <FontFamily>Times New Roman</FontFamily>
+                      <FontSize>11pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Center</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>17cm</Top>
+            <Left>9.5cm</Left>
+            <Height>1cm</Height>
+            <Width>9cm</Width>
+            <ZIndex>5</ZIndex>
+            <Style>
+              <VerticalAlign>Middle</VerticalAlign>
+            </Style>
+          </Textbox>
+        </ReportItems>
+        <PageBreak>
+          <BreakLocation>End</BreakLocation>
+        </PageBreak>
+        <KeepTogether>true</KeepTogether>
+        <Top>0cm</Top>
+        <Left>0.2cm</Left>
+        <Height>20cm</Height>
+        <Width>18.57cm</Width>
+        <Style />
+      </Rectangle>
+      <Tablix Name="Tablix1">
         <TablixBody>
           <TablixColumns>
             <TablixColumn>
@@ -229,7 +391,6 @@
                         <PaddingBottom>2pt</PaddingBottom>
                       </Style>
                     </Textbox>
-                    <rd:Selected>true</rd:Selected>
                   </CellContents>
                 </TablixCell>
                 <TablixCell>
@@ -718,6 +879,7 @@
         <Left>0.2cm</Left>
         <Height>1.55983cm</Height>
         <Width>18.57574cm</Width>
+        <ZIndex>1</ZIndex>
         <Style>
           <Border>
             <Style>None</Style>
@@ -728,7 +890,7 @@
     <Height>21.8cm</Height>
     <Style />
   </Body>
-  <Width>19cm</Width>
+  <Width>19.70617cm</Width>
   <Page>
     <PageHeader>
       <Height>4.8147cm</Height>
@@ -1041,7 +1203,33 @@
             </Border>
           </Style>
         </Rectangle>
-        <Textbox Name="Scope"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Scope.Value, "DataSet1")</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>3.3cm</Top><Left>0.2cm</Left><Height>1.3cm</Height><Width>18.57cm</Width><Style><VerticalAlign>Middle</VerticalAlign></Style></Textbox>
+        <Textbox Name="Scope">
+          <KeepTogether>true</KeepTogether>
+          <Paragraphs>
+            <Paragraph>
+              <TextRuns>
+                <TextRun>
+                  <Value>=First(Fields!Scope.Value, "DataSet1")</Value>
+                  <Style>
+                    <FontFamily>Times New Roman</FontFamily>
+                    <FontSize>11pt</FontSize>
+                  </Style>
+                </TextRun>
+              </TextRuns>
+              <Style>
+                <TextAlign>Center</TextAlign>
+              </Style>
+            </Paragraph>
+          </Paragraphs>
+          <Top>3.3cm</Top>
+          <Left>0.2cm</Left>
+          <Height>1.3cm</Height>
+          <Width>18.57cm</Width>
+          <ZIndex>1</ZIndex>
+          <Style>
+            <VerticalAlign>Middle</VerticalAlign>
+          </Style>
+        </Textbox>
       </ReportItems>
       <Style>
         <Border>
@@ -1221,7 +1409,27 @@
           <DataField>ProcessingStatus</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
-      <Field Name="Summary"><DataField>Summary</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="ChartTitle"><DataField>ChartTitle</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="Legend"><DataField>Legend</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="Scope"><DataField>Scope</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="ChartImage"><DataField>ChartImage</DataField><rd:TypeName>System.Byte[]</rd:TypeName></Field></Fields>
+        <Field Name="Summary">
+          <DataField>Summary</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="ChartTitle">
+          <DataField>ChartTitle</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Legend">
+          <DataField>Legend</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Scope">
+          <DataField>Scope</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="ChartImage">
+          <DataField>ChartImage</DataField>
+          <rd:TypeName>System.Byte[]</rd:TypeName>
+        </Field>
+      </Fields>
       <rd:DataSetInfo>
         <rd:DataSetName>dsResult</rd:DataSetName>
         <rd:SchemaPath>D:\project\QC_Managment\QC_Management\dsResult.xsd</rd:SchemaPath>
