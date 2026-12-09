@@ -391,7 +391,8 @@
                         AutoGenerateColumns="False"
                         SelectedItem="{Binding SelectedCalibInput, Mode=OneWayToSource}"
                         CanUserAddRows="False">
-                        <DataGrid.Columns>
+                        <DataGrid.RowStyle><Style TargetType="DataGridRow"><Style.Triggers><DataTrigger Binding="{Binding HasExpiredLotWarning}" Value="True"><Setter Property="Background" Value="#FFEDD5"/><Setter Property="Foreground" Value="#9A3412"/><Setter Property="ToolTip" Value="LOT Calib hết hạn"/></DataTrigger></Style.Triggers></Style></DataGrid.RowStyle>
+<DataGrid.Columns>
                             <DataGridTextColumn Header="Xét nghiệm" CanUserSort="False" Binding="{Binding TestName}" IsReadOnly="True" Width="2*" />
                             <DataGridTextColumn Header="LOT" Binding="{Binding Lot }" CanUserSort="False" IsReadOnly="True" Width="*" />
                             <DataGridTextColumn Header="Level" Binding="{Binding Level }" CanUserSort="False" IsReadOnly="True" Width="*" />

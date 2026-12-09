@@ -5,6 +5,7 @@ namespace QC_Management.Models;
 
 public partial class ReCalResultReView:BaseViewModel
 {
+    public bool HasExpiredLotWarning { get; set; }
     public int Id { get; set; }
 
     public int? IdDevice { get; set; }

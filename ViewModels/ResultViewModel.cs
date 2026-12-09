@@ -405,12 +405,14 @@ namespace QC_Management.ViewModels
                     if (SelectedDevice == null || SelectedCalType == null) return;
 
                     // Lấy các CalDetail theo Device và CalType
+                    var calRunDate = SelectedDateTime.Date;
                     var calDetails = DB.CalDetails
                         .Include(cd => cd.IdTestNavigation)
                         .Include(cd => cd.IdCalInforNavigation)
                         .Where(cd => cd.IdDevice == SelectedDevice.Id
                                   && cd.IdCalInforNavigation.IdCalType == SelectedCalType.Id
-                                  && cd.Status == true)
+                                  && ((cd.Status == true && cd.IdCalInforNavigation.Status) ||
+                                      (calRunDate < DateTime.Today && cd.IdCalInforNavigation.ExpirationDate >= calRunDate)))
                         .ToList();
 
                     if (calDetails == null || calDetails.Count() == 0)
@@ -420,13 +422,21 @@ namespace QC_Management.ViewModels
                         return;
                     }
 
+                    var expiredCal = calDetails.Where(cd => cd.IdCalInforNavigation.ExpirationDate.Date < calRunDate).ToList();
+                    var allowExpiredCal = expiredCal.Count == 0 || MessageBox.Show(
+                        "Các LOT Calib sau đã hết hạn nhưng đang hoạt động:\n" +
+                        string.Join("\n", expiredCal.Select(cd => $"{cd.IdTestNavigation.Name} - LOT {cd.IdCalInforNavigation.CalLot} (HSD {cd.IdCalInforNavigation.ExpirationDate:dd/MM/yyyy})").Distinct()) +
+                        "\n\nBạn có muốn tiếp tục tải và nhập kết quả?",
+                        "Cảnh báo hạn sử dụng", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
                     CalibInputList = new ObservableCollection<CalibInputViewModel>(
-                        calDetails.Select(cd => new CalibInputViewModel
+                        calDetails.Where(cd => allowExpiredCal || cd.IdCalInforNavigation.ExpirationDate.Date >= calRunDate).Select(cd => new CalibInputViewModel
                         {
                             IdTest = cd.IdTest,
                             CalDetailId = cd.Id,
                             TestName = cd.IdTestNavigation.Name,
                             Lot = cd.IdCalInforNavigation.CalLot,
+                            AcceptedExpiredLotRunDate = cd.IdCalInforNavigation.ExpirationDate.Date < calRunDate ? calRunDate : (DateTime?)null,
+                            AcceptedExpiredLotExpirationDate = cd.IdCalInforNavigation.ExpirationDate.Date < calRunDate ? cd.IdCalInforNavigation.ExpirationDate.Date : (DateTime?)null,
                             Level = cd.Level,
                             Min = cd.MinValue,
                             Max = cd.MaxValue,
@@ -839,6 +849,8 @@ namespace QC_Management.ViewModels
                         Time = combinedDateTime.TimeOfDay,
                         Result = item.Result,
                         Comment = item.Comment,
+                        AcceptedExpiredLotRunDate = item.AcceptedExpiredLotRunDate,
+                        AcceptedExpiredLotExpirationDate = item.AcceptedExpiredLotExpirationDate,
                         // Use SelectedUser if set; otherwise fallback to logged-in user
                         IdUser = SelectedUser?.Id ?? UserManager.Instance.CurrentUser.Id,
                         IndexCal = 1, // Cần bổ sung logic nếu cần
@@ -965,6 +977,12 @@ namespace QC_Management.ViewModels
         {
             try
             {
+                var warnings = await CalLotValidity.CheckAsync(DB, results, automatic: false);
+                if (warnings.Any())
+                {
+                    MessageBox.Show("Không thể lưu Calib:\n" + string.Join("\n", warnings) + "\nVui lòng tải lại danh sách.", "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return false;
+                }
                 DB.AddRange(results);
                 await DB.SaveChangesAsync();
 

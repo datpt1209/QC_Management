@@ -7,6 +7,9 @@ namespace QC_Management;
 
 public class CalibInputViewModel : BaseViewModel
 {
+    public DateTime? AcceptedExpiredLotRunDate { get; set; }
+    public DateTime? AcceptedExpiredLotExpirationDate { get; set; }
+    public bool HasExpiredLotWarning => AcceptedExpiredLotRunDate.HasValue;
     public int IdTest { get; set; }
     public string? TestName { get; set; }
     public string? Lot { get; set; }

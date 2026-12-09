@@ -12,210 +12,107 @@
  TextElement.FontSize="13"
  TextOptions.TextFormattingMode="Ideal"
  TextOptions.TextRenderingMode="Auto"
- Background="{DynamicResource MaterialDesignPaper}"
+ Background="{DynamicResource QC.Canvas}"
  FontFamily="{DynamicResource MaterialDesignFont}"
  DataContext="{StaticResource CalInforVM}"
- d:DesignHeight="600" d:DesignWidth="800">
+ d:DesignHeight="600" d:DesignWidth="1200">
 
     <UserControl.Resources>
-        <!-- Status badge style (same look as QC screen) -->
-        <Style x:Key="StatusBadge" TargetType="ContentControl">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+        <Style x:Key="QCInfoLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource QC.Muted}"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Padding" Value="6,2"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Background" Value="#FF9E9E9E"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+        </Style>
+        <Style x:Key="QCInfoHeader" TargetType="GridViewColumnHeader">
+            <Setter Property="Background" Value="#E8EFF7"/>
+            <Setter Property="Foreground" Value="{StaticResource QC.Navy}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="5,8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        </Style>
+        <Style x:Key="QCInfoRow" TargetType="ListViewItem">
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Foreground" Value="{StaticResource QC.Text}"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="ContentControl">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="12"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <ControlTemplate TargetType="ListViewItem">
+                        <Border x:Name="Row" Background="{TemplateBinding Background}" BorderBrush="{StaticResource QC.Border}" BorderThickness="0,0,0,1" Padding="0,4">
+                            <GridViewRowPresenter Content="{TemplateBinding Content}" Columns="{TemplateBinding GridView.ColumnCollection}" VerticalAlignment="Center"/>
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#EFF6FF"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{StaticResource QC.Selected}"/></Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <Style.Triggers>
-                <!-- True -> show "Hoạt động" (or customize to preferred wording) -->
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="True">
-                    <Setter Property="Background" Value="#2E7D32"/> <!-- green -->
-                    <Setter Property="Content" Value="Hoạt động"/>
-                </DataTrigger>
-                <!-- False -> show "Không hoạt động" -->
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="False">
-                    <Setter Property="Background" Value="#F44336"/> <!-- red -->
-                    <Setter Property="Content" Value="Không hoạt động"/>
-                </DataTrigger>
-                <!-- Null -> show "Không rõ" -->
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="{x:Null}">
-                    <Setter Property="Background" Value="#9E9E9E"/>
-                    <Setter Property="Content" Value="Không rõ"/>
-                </DataTrigger>
-            </Style.Triggers>
+        </Style>
+        <!-- Compact control styles: reduce padding/height and center content vertically -->
+        <Style x:Key="CompactOutlinedTextBox" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/>
+            <Setter Property="Foreground" Value="{StaticResource QC.Text}"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
-        <!-- Reuse existing material styles if available -->
-    </UserControl.Resources>
+        <Style x:Key="CompactOutlinedComboBox" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}">
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/>
+            <Setter Property="Foreground" Value="{StaticResource QC.Text}"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
 
-    <i:Interaction.Triggers>
-        <i:EventTrigger EventName="Loaded">
-            <i:InvokeCommandAction Command="{Binding LoadedCommand}">
-            </i:InvokeCommandAction>
-        </i:EventTrigger>
-    </i:Interaction.Triggers>
+        <!-- DatePicker's visual contains a DatePickerTextBox; set VerticalContentAlignment on DatePicker and Padding -->
+        <Style x:Key="CompactOutlinedDatePicker" TargetType="DatePicker" BasedOn="{StaticResource MaterialDesignOutlinedDatePicker}">
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/>
+            <Setter Property="Foreground" Value="{StaticResource QC.Text}"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="auto"></RowDefinition>
-            <RowDefinition Height="*"></RowDefinition>
-        </Grid.RowDefinitions>
-
-        <Border Grid.Row="0" Height="70" CornerRadius="10" Background="#FF1F2937" Padding="12" Margin="5">
-            <DockPanel>
-                <TextBlock Text="Thông tin Calib" Foreground="White" FontSize="20" FontWeight="Bold" DockPanel.Dock="Left" VerticalAlignment="Center"/>
-            </DockPanel>
-        </Border>
-
-        <Grid Grid.Row="1" Margin="5">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.7*"></ColumnDefinition>
-                <ColumnDefinition Width="5"/>
-                <ColumnDefinition Width="*"></ColumnDefinition>
-            </Grid.ColumnDefinitions>
-
-            <!-- LEFT: Cal infor master -->
-            <Grid Grid.Column="0" Margin="5">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <materialDesign:Card Grid.Row="0" Margin="5">
-                    <WrapPanel Margin="5">
-                        <ComboBox DisplayMemberPath="CalTypeName"
-                                  Margin="5"
-                                  ItemsSource="{Binding CalibTypeList}"
-                                  SelectedItem="{Binding SelectedCalibType}"
-                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                  IsEditable="True"
-                                  Width="135" Height="50">
-                            <i:Interaction.Triggers>
-                                <i:EventTrigger EventName="SelectionChanged">
-                                    <i:InvokeCommandAction Command="{Binding CalTypeSelectionChangedCommand}"/>
-                                </i:EventTrigger>
-                            </i:Interaction.Triggers>
-                        </ComboBox>
-                        <TextBox Margin="5" VerticalAlignment="Center" materialDesign:HintAssist.Hint="LOT" Text="{Binding CALLOT}" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="140" Height="50"/>
-                        <DatePicker Margin="5" SelectedDate="{Binding CALExpirationDate}" Style="{StaticResource MaterialDesignOutlinedDatePicker}" Width="140" />
-                        <!-- New checkbox for CalInfor.Status -->
-                        <CheckBox Margin="5" VerticalAlignment="Center" Content="Active" IsChecked="{Binding CALInfoIsEnable}" />
-                    </WrapPanel>
-                </materialDesign:Card>
-
-                <materialDesign:Card Grid.Row="1" Margin="5">
-                    <WrapPanel>
-                        <Button Command="{Binding CALAddCommand}" Content="Thêm" Margin="5" Width="100" Background="#6B46C1" Foreground="White"/>
-                        <Button Command="{Binding CALDeleteCommand}" Content="Xóa" Margin="5" Width="100" Background="#D32F2F" Foreground="White"/>
-                        <Button Command="{Binding CALEditCommand}" Content="Sửa" Margin="5" Width="100" Background="#1976D2" Foreground="White"/>
-                    </WrapPanel>
-                </materialDesign:Card>
-
-                <materialDesign:Card Grid.Row="2" Margin="5" VerticalAlignment="Stretch">
-                    <ListView ItemsSource="{Binding CALList}" SelectedItem="{Binding SelectedCalInfo, Mode=TwoWay}">
-                        <ListView.View>
-                            <GridView>
-                                <GridViewColumn Header="Id" Width="40" DisplayMemberBinding="{Binding Id}"/>
-                                <GridViewColumn Header="LOT" Width="120" DisplayMemberBinding="{Binding CalLot}"/>
-                                <GridViewColumn Header="Hạn sử dụng" Width="120" DisplayMemberBinding="{Binding ExpirationDate,StringFormat=dd/MM/yyyy}"/>
-                                <!-- Status badge column -->
-                                <GridViewColumn Header="Status" Width="100">
+        <DataTemplate x:Key="CalStatusTemplate"><Border CornerRadius="9" Padding="6,3" HorizontalAlignment="Center"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="#FEE2E2"/><Style.Triggers><DataTrigger Binding="{Binding Status}" Value="True"><Setter Property="Background" Value="#E8F7EE"/></DataTrigger></Style.Triggers></Style></Border.Style><TextBlock FontWeight="SemiBold"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#C62828"/><Setter Property="Text" Value="Không hoạt động"/><Style.Triggers><DataTrigger Binding="{Binding Status}" Value="True"><Setter Property="Foreground" Value="#237A45"/><Setter Property="Text" Value="Đang hoạt động"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Border></DataTemplate></UserControl.Resources><i:Interaction.Triggers><i:EventTrigger EventName="Loaded"><i:InvokeCommandAction Command="{Binding LoadedCommand}"/></i:EventTrigger></i:Interaction.Triggers>
+<Grid Margin="8,5,8,5"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><TextBlock Text="THÔNG TIN CALIB" Style="{StaticResource QC.Title}" Margin="0,0,0,8"/><Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="37*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="63*"/></Grid.ColumnDefinitions>
+<Grid Grid.Column="0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+<Border Grid.Row="0" Style="{StaticResource QC.Card}" Padding="10" Margin="0,0,0,5"><StackPanel><DockPanel Margin="0,0,0,8"><Button DockPanel.Dock="Right" Content="+ Thêm loại Calib" Command="{Binding AddCalTypeCommand}" Style="{StaticResource QC.ActionButton}" Foreground="{StaticResource QC.Primary}" Margin="4,0,0,0" Height="30"/><TextBlock Text="1. Thông tin lô Calib" Foreground="{StaticResource QC.Navy}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/></DockPanel><UniformGrid Columns="2"><StackPanel Margin="0,0,8,5"><TextBlock Text="Loại Calib" Style="{StaticResource QCInfoLabel}"/><ComboBox ItemsSource="{Binding CalibTypeList}" SelectedItem="{Binding SelectedCalibType}" DisplayMemberPath="CalTypeName" Style="{StaticResource CompactOutlinedComboBox}"><i:Interaction.Triggers><i:EventTrigger EventName="SelectionChanged"><i:InvokeCommandAction Command="{Binding CalTypeSelectionChangedCommand}"/></i:EventTrigger></i:Interaction.Triggers></ComboBox></StackPanel><StackPanel Margin="0,0,8,5"><TextBlock Text="Số LOT" Style="{StaticResource QCInfoLabel}"/><TextBox Text="{Binding CALLOT, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactOutlinedTextBox}"/></StackPanel><StackPanel Margin="0,0,8,5"><TextBlock Text="Hạn sử dụng" Style="{StaticResource QCInfoLabel}"/><DatePicker SelectedDate="{Binding CALExpirationDate}" Style="{StaticResource CompactOutlinedDatePicker}"/></StackPanel><StackPanel Margin="0,0,8,5"><TextBlock Text="Trạng thái" Style="{StaticResource QCInfoLabel}"/><CheckBox Content="Kích hoạt" IsChecked="{Binding CALInfoIsEnable}" VerticalAlignment="Center" Margin="0,5,0,0"/></StackPanel></UniformGrid><WrapPanel Margin="0,3,0,0"><Button Command="{Binding CALAddCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="16" Height="16" Margin="0,0,5,0"/><TextBlock Text="Thêm"/></StackPanel></Button><Button Command="{Binding CALEditCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="16" Height="16" Margin="0,0,5,0"/><TextBlock Text="Cập nhật"/></StackPanel></Button><Button Command="{Binding CALDeleteCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" Foreground="{StaticResource QC.Danger}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="16" Height="16" Margin="0,0,5,0"/><TextBlock Text="Xóa"/></StackPanel></Button></WrapPanel></StackPanel></Border>
+<Border Grid.Row="1" Style="{StaticResource QC.Card}" Padding="10" Margin="0,0,0,5"><ListView ItemsSource="{Binding CALList}" SelectedItem="{Binding SelectedCalInfo, Mode=TwoWay}" ItemContainerStyle="{StaticResource QCInfoRow}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"><ListView.View><GridView ColumnHeaderContainerStyle="{StaticResource QCInfoHeader}"><GridViewColumn Header="LOT" Width="76" DisplayMemberBinding="{Binding CalLot}"/><GridViewColumn Header="Hạn sử dụng" Width="100" DisplayMemberBinding="{Binding ExpirationDate,StringFormat=dd/MM/yyyy}"/><GridViewColumn Header="Còn lại" Width="78">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
-                                            <ContentControl Style="{StaticResource StatusBadge}" Content="{Binding Status}"/>
+                                            <Border CornerRadius="9" Padding="6,3" HorizontalAlignment="Center">
+                                                <Border.Style><Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#E8F7EE"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ExpirationState}" Value="Sắp hết hạn"><Setter Property="Background" Value="#FFF3D8"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding ExpirationState}" Value="Khẩn"><Setter Property="Background" Value="#FFEDD5"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding ExpirationState}" Value="Hết hạn"><Setter Property="Background" Value="#FEE2E2"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style></Border.Style>
+                                                <TextBlock Text="{Binding ExpirationDisplay}" ToolTip="{Binding ExpirationState}" FontWeight="SemiBold">
+                                                    <TextBlock.Style><Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#237A45"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ExpirationState}" Value="Sắp hết hạn"><Setter Property="Foreground" Value="#92400E"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding ExpirationState}" Value="Khẩn"><Setter Property="Foreground" Value="#C2410C"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding ExpirationState}" Value="Hết hạn"><Setter Property="Foreground" Value="#C62828"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style></TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                            </GridView>
-                        </ListView.View>
-                    </ListView>
-                </materialDesign:Card>
-            </Grid>
-
-            <Border Grid.Column="1" Background="#FFECECEC"/>
-
-            <!-- RIGHT: Cal detail area (device/test/level filter + editor + list) -->
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <materialDesign:Card Grid.Row="0" Margin="5">
-                    <TextBlock Text="Danh sách CalDetail cho LOT đã chọn" FontWeight="SemiBold" Margin="6"/>
-                </materialDesign:Card>
-
-                <materialDesign:Card Grid.Row="1" Margin="5">
-                    <WrapPanel Margin="5">
-                        <ComboBox DisplayMemberPath="Name" Margin="5" ItemsSource="{Binding DeviceList}" SelectedItem="{Binding SelectedDevice}" Style="{StaticResource MaterialDesignOutlinedComboBox}" IsEditable="True" Width="140" Height="50">
-                            <i:Interaction.Triggers>
-                                <i:EventTrigger EventName="SelectionChanged">
-                                    <i:InvokeCommandAction Command="{Binding DeviceSelectionChangedCommand}"/>
-                                </i:EventTrigger>
-                            </i:Interaction.Triggers>
-                        </ComboBox>
-
-                        <ComboBox Margin="5" ItemsSource="{Binding TestList}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedTest}" Style="{StaticResource MaterialDesignOutlinedComboBox}" IsEditable="True" Width="140" Height="50"/>
-                        <TextBox Margin="5"
-                                 VerticalAlignment="Center"
-                                 materialDesign:HintAssist.Hint="Level"
-                                 Text="{Binding SelectedLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                                 Width="120" Height="50"/>
-                        <TextBox Margin="5" VerticalAlignment="Center" materialDesign:HintAssist.Hint="Min" Text="{Binding Min}" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="120" Height="50"/>
-                        <TextBox Margin="5" VerticalAlignment="Center" materialDesign:HintAssist.Hint="Max" Text="{Binding Max}" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="120" Height="50"/>
-                        <CheckBox Content="Kích hoạt" IsChecked="{Binding CALIsEnable}" VerticalAlignment="Center" Margin="8,0"/>
-                    </WrapPanel>
-                </materialDesign:Card>
-
-                <materialDesign:Card Grid.Row="2" Margin="5">
-                    <WrapPanel>
-                        <Button Content="Thêm" Width="110" Margin="5" Command="{Binding CalDetailAddCommand}" Background="#6B46C1" Foreground="White"/>
-                        <Button Content="Cập nhật" Width="110" Margin="5" Command="{Binding CalDetailEditCommand}" Background="#1976D2" Foreground="White"/>
-                        <Button Content="Xóa" Width="110" Margin="5" Command="{Binding CalDetailDeleteCommand}" Background="#D32F2F" Foreground="White"/>
-                        <Button Content="Làm mới" Width="110" Margin="5" Command="{Binding LoadedCommand}" Background="#9E9E9E" Foreground="White"/>
-                    </WrapPanel>
-                </materialDesign:Card>
-
-                <materialDesign:Card Grid.Row="3" Margin="5" VerticalAlignment="Stretch">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ListView ItemsSource="{Binding CalDetail_List}" SelectedItem="{Binding SelectedCalDetail, Mode=TwoWay}">
-                            <ListView.View>
-                                <GridView>
-                                    <GridViewColumn Header="Device" Width="140" DisplayMemberBinding="{Binding IdDeviceNavigation.Name}"/>
-                                    <GridViewColumn Header="Test" Width="140" DisplayMemberBinding="{Binding IdTestNavigation.Name}"/>
-                                    <GridViewColumn Header="Level" Width="90" DisplayMemberBinding="{Binding Level}"/>
-                                    <GridViewColumn Header="Min" Width="100" DisplayMemberBinding="{Binding MinValue}"/>
-                                    <GridViewColumn Header="Max" Width="100" DisplayMemberBinding="{Binding MaxValue}"/>
-                                    <GridViewColumn Header="LOT Cal" Width="120" DisplayMemberBinding="{Binding IdCalInforNavigation.CalLot}"/>
-                                    <!-- Active -> StatusBadge -->
-                                    <GridViewColumn Header="Active" Width="80">
-                                        <GridViewColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <ContentControl Style="{StaticResource StatusBadge}" Content="{Binding Status}"/>
-                                            </DataTemplate>
-                                        </GridViewColumn.CellTemplate>
-                                    </GridViewColumn>
-                                </GridView>
-                            </ListView.View>
-                        </ListView>
-                    </ScrollViewer>
-                </materialDesign:Card>
-            </Grid>
-        </Grid>
-    </Grid>
-</UserControl>
+                                <GridViewColumn Header="Trạng thái" Width="132" CellTemplate="{StaticResource CalStatusTemplate}"/></GridView></ListView.View></ListView></Border>
+</Grid><Grid Grid.Column="2"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+<Border Grid.Row="0" Style="{StaticResource QC.Card}" Padding="10" Margin="0,0,0,5"><StackPanel><TextBlock Text="2. Thiết lập khoảng kiểm soát Calib" Foreground="{StaticResource QC.Navy}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/><UniformGrid Columns="3"><StackPanel Margin="0,0,8,5"><TextBlock Text="Thiết bị" Style="{StaticResource QCInfoLabel}"/><ComboBox ItemsSource="{Binding DeviceList}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name" Style="{StaticResource CompactOutlinedComboBox}"><i:Interaction.Triggers><i:EventTrigger EventName="SelectionChanged"><i:InvokeCommandAction Command="{Binding DeviceSelectionChangedCommand}"/></i:EventTrigger></i:Interaction.Triggers></ComboBox></StackPanel><StackPanel Margin="0,0,8,5"><TextBlock Text="Xét nghiệm" Style="{StaticResource QCInfoLabel}"/><ComboBox ItemsSource="{Binding TestList}" SelectedItem="{Binding SelectedTest}" DisplayMemberPath="Name" Style="{StaticResource CompactOutlinedComboBox}"></ComboBox></StackPanel><StackPanel Margin="0,0,8,5"><TextBlock Text="Level" Style="{StaticResource QCInfoLabel}"/><TextBox Text="{Binding SelectedLevel, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactOutlinedTextBox}"/></StackPanel><StackPanel Margin="0,0,8,5"><TextBlock Text="Giá trị Min" Style="{StaticResource QCInfoLabel}"/><TextBox Text="{Binding Min, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactOutlinedTextBox}"/></StackPanel><StackPanel Margin="0,0,8,5"><TextBlock Text="Giá trị Max" Style="{StaticResource QCInfoLabel}"/><TextBox Text="{Binding Max, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactOutlinedTextBox}"/></StackPanel><StackPanel Margin="0,0,8,5"><TextBlock Text="Trạng thái" Style="{StaticResource QCInfoLabel}"/><CheckBox Content="Kích hoạt" IsChecked="{Binding CALIsEnable}" VerticalAlignment="Center" Margin="0,5,0,0"/></StackPanel></UniformGrid><WrapPanel Margin="0,3,0,0"><Button Command="{Binding CalDetailAddCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Plus" Width="16" Height="16" Margin="0,0,5,0"/><TextBlock Text="Thêm"/></StackPanel></Button><Button Command="{Binding CalDetailEditCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="16" Height="16" Margin="0,0,5,0"/><TextBlock Text="Cập nhật"/></StackPanel></Button><Button Command="{Binding CalDetailDeleteCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5" Foreground="{StaticResource QC.Danger}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Delete" Width="16" Height="16" Margin="0,0,5,0"/><TextBlock Text="Xóa"/></StackPanel></Button><Button Command="{Binding LoadedCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Width="16" Height="16" Margin="0,0,5,0"/><TextBlock Text="Làm mới"/></StackPanel></Button></WrapPanel></StackPanel></Border>
+<Border Grid.Row="1" Style="{StaticResource QC.Card}" Padding="10" Margin="0,0,0,5"><ListView ItemsSource="{Binding CalDetail_List}" SelectedItem="{Binding SelectedCalDetail, Mode=TwoWay}" ItemContainerStyle="{StaticResource QCInfoRow}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"><ListView.View><GridView ColumnHeaderContainerStyle="{StaticResource QCInfoHeader}"><GridViewColumn Header="Thiết bị" Width="120" DisplayMemberBinding="{Binding IdDeviceNavigation.Name}"/><GridViewColumn Header="Xét nghiệm" Width="140" DisplayMemberBinding="{Binding IdTestNavigation.Name}"/><GridViewColumn Header="Level" Width="65" DisplayMemberBinding="{Binding Level}"/><GridViewColumn Header="Min" Width="75" DisplayMemberBinding="{Binding MinValue}"/><GridViewColumn Header="Max" Width="75" DisplayMemberBinding="{Binding MaxValue}"/><GridViewColumn Header="LOT Calib" Width="85" DisplayMemberBinding="{Binding IdCalInforNavigation.CalLot}"/><GridViewColumn Header="Trạng thái" Width="132" CellTemplate="{StaticResource CalStatusTemplate}"/></GridView></ListView.View></ListView></Border>
+</Grid></Grid></Grid></UserControl>

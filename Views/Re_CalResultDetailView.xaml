@@ -57,7 +57,8 @@
 <Border Grid.Row="1" Style="{StaticResource QC.Card}" Padding="0"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><TextBlock Text="Danh sách kết quả CAL" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="12,10"/><DataGrid Grid.Row="1" Name="input" ColumnHeaderHeight="36" MinRowHeight="34" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" RowBackground="White" Background="White" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding CalResutlViewList}" AutoGenerateColumns="False"
                         SelectedItem="{Binding SelectedItem, Mode=OneWayToSource}"
                         CanUserAddRows="False">
-                <DataGrid.Columns >
+                <DataGrid.RowStyle><Style TargetType="DataGridRow"><Style.Triggers><DataTrigger Binding="{Binding HasExpiredLotWarning}" Value="True"><Setter Property="Background" Value="#FFEDD5"/><Setter Property="Foreground" Value="#9A3412"/><Setter Property="ToolTip" Value="LOT Calib hết hạn"/></DataTrigger></Style.Triggers></Style></DataGrid.RowStyle>
+<DataGrid.Columns >
                     
                     <DataGridTextColumn Width="2*" MinWidth="130" Header="Xét nghiệm" CanUserSort="False"
                                         Binding="{Binding IdTestNavigation.Name}" IsReadOnly="True" />

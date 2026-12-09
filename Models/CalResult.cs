@@ -6,6 +6,8 @@ namespace QC_Management;
 
 public partial class CalResult:BaseViewModel
 {
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public DateTime? AcceptedExpiredLotRunDate { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public DateTime? AcceptedExpiredLotExpirationDate { get; set; }
     public int Id { get; set; }
 
     public int IdDevice { get; set; }

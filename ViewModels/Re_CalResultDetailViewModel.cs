@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using QC_Management.Models;
+using QC_Management.Services;
 using QC_Management.Views;
 using System;
 using System.Collections.Generic;
@@ -154,6 +155,7 @@ namespace QC_Management.ViewModels
                 Time = string.Format("{0:D2}:{1:D2}:{2:D2}", reCalResultGroup.Time.Hours, reCalResultGroup.Time.Minutes, reCalResultGroup.Time.Seconds);
                 CalResutlViewList = new ObservableCollection<ReCalResultReView>();
 
+                var expiredWarnings = new List<string>();
                 foreach (var reCalResult in ReCalResults)
                 {
                     var calInforDetail = DataProvider.Ins.DB.CalDetails.Include(cd => cd.IdCalInforNavigation).Where(s => s.Status == true
@@ -166,9 +168,12 @@ namespace QC_Management.ViewModels
                     }
                     else
                     {
+                        var expired = calInforDetail.IdCalInforNavigation.ExpirationDate.Date < (reCalResult.DateRun ?? Date).Date;
+                        if (expired) expiredWarnings.Add($"{reCalResult.IdTestNavigation.Name} - LOT {calInforDetail.IdCalInforNavigation.CalLot}");
                         CalResutlViewList.Add(new ReCalResultReView()
                         {
                             Id = reCalResult.Id,
+                            HasExpiredLotWarning = expired,
                             IdTestNavigation = reCalResult.IdTestNavigation,
                             IdTest = reCalResult.IdTest,
                             Level = reCalResult.Level,
@@ -186,6 +191,8 @@ namespace QC_Management.ViewModels
                         });
                     }
                 }
+                if (expiredWarnings.Any())
+                    MessageBox.Show("LOT Calib hết hạn:\n" + string.Join("\n", expiredWarnings.Distinct()), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
 
             });
 
@@ -231,7 +238,8 @@ namespace QC_Management.ViewModels
                 }
                 else
                 {
-                    SaveAsync(results);
+                    var transferredIds = CalResutlViewList.Where(x => x.Result != null).Select(x => x.Id).ToList();
+                    SaveAsync(results, transferredIds);
 
                 }
             });
@@ -264,7 +272,7 @@ namespace QC_Management.ViewModels
             }
         }
 
-        private async Task SaveAsync(ObservableCollection<CalResult> results)
+        private async Task SaveAsync(ObservableCollection<CalResult> results, List<int> transferredIds)
         {
             // Gọi hàm lưu dữ liệu
             bool isSaved = await SaveDataAsync(DataProvider.Ins.DB, results);
@@ -272,9 +280,10 @@ namespace QC_Management.ViewModels
             // Hiển thị thông báo thành công hoặc thất bại
             if (isSaved)
             {
-                DataProvider.Ins.DB.ReCalResults.RemoveRange(ReCalResults);
+                var transferred = ReCalResults.Where(r => transferredIds.Contains(r.Id)).ToList();
+                DataProvider.Ins.DB.ReCalResults.RemoveRange(transferred);
                 await DataProvider.Ins.DB.SaveChangesAsync();
-                ReCalResults.Clear();
+                foreach (var row in transferred) ReCalResults.Remove(row);
 
                 MessageBox.Show("Lưu kết quả thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
                 _window.DialogResult = true;
@@ -290,6 +299,9 @@ namespace QC_Management.ViewModels
         {
             try
             {
+                var warnings = await CalLotValidity.CheckAsync(DB, results, automatic: true);
+                if (warnings.Any())
+                    MessageBox.Show("Dữ liệu Calib tự động có cảnh báo LOT, vẫn lưu kết quả gốc và ghi nhận lỗi hạn dùng:\n" + string.Join("\n", warnings), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
                 DB.CalResults.AddRange(results);
                 await DB.SaveChangesAsync();
 

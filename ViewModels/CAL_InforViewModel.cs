@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using QC_Management.Models;
+using QC_Management.Views;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -14,6 +15,7 @@ namespace QC_Management.ViewModels
         private List<CalInfor> _CALList;
         public List<CalInfor> CALList { get => _CALList; set { _CALList = value; OnPropertyChanged(); } }
         public ObservableCollection<CalInfor> CALListDB { get; set; }
+        public ICommand AddCalTypeCommand { get; set; }
         public ICommand CALAddCommand { get; set; }
         public ICommand CALEditCommand { get; set; }
         public ICommand CALDeleteCommand { get; set; }
@@ -117,7 +119,7 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged();
                 // when device changes update tests and filter details
                 UpdateTestList();
-                FilterDetailsByDevice();
+                // The device editor does not filter the LOT detail list.
             }
         }
 
@@ -189,6 +191,7 @@ namespace QC_Management.ViewModels
         }
         public CAL_InforViewModel()
         {
+            AddCalTypeCommand = new RelayCommand<object>(_ => true, _ => OpenCalTypeDialog());
             CalDetailAddCommand = new RelayCommand<CalDetail>(CanAdd, Add);
             CalDetailEditCommand = new RelayCommand<CalDetail>(CanEdit, Edit);
             CalDetailDeleteCommand = new RelayCommand<CalDetail>(CanDelete, Delete);
@@ -206,6 +209,7 @@ namespace QC_Management.ViewModels
                 return !string.IsNullOrWhiteSpace(CALLOT) && SelectedCalibType != null;
             }, (p) =>
             {
+                if (!ValidateExpiration()) return;
                 var calInfor = new CalInfor()
                 {
                     IdCalType = SelectedCalibType.Id,
@@ -238,6 +242,7 @@ namespace QC_Management.ViewModels
                         SelectedCalInfo.Status != CALInfoIsEnable);
             }, (p) =>
             {
+                if (SelectedCalibType == null || !ValidateExpiration()) return;
                 SelectedCalInfo.CalLot = CALLOT;
                 SelectedCalInfo.ExpirationDate = CALExpirationDate;
                 SelectedCalInfo.IdCalType = SelectedCalibType.Id;
@@ -309,11 +314,45 @@ namespace QC_Management.ViewModels
             });
         }
 
+        private bool ValidateExpiration()
+        {
+            if (CALInfoIsEnable && CALExpirationDate.Date < DateTime.Today)
+            {
+                MessageBox.Show("LOT Calib đã hết hạn, không thể kích hoạt.", "Cảnh báo");
+                return false;
+            }
+            return true;
+        }
+
+        private bool ValidateDetailExpiration()
+        {
+            if (CALIsEnable && SelectedCalInfo != null && SelectedCalInfo.ExpirationDate.Date < DateTime.Today)
+            {
+                MessageBox.Show("Không thể kích hoạt khoảng kiểm soát của LOT Calib đã hết hạn.", "Cảnh báo");
+                return false;
+            }
+            return true;
+        }
+
+        private void OpenCalTypeDialog()
+        {
+            var dlg = new AddCalTypeWindow();
+            var owner = System.Windows.Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+            if (owner != null) dlg.Owner = owner;
+            if (dlg.ShowDialog() != true) return;
+            SelectedCalInfo = null;
+            CalibTypeList = new ObservableCollection<CalType>(DataProvider.Ins.DB.CalTypes.OrderBy(c => c.CalTypeName));
+            SelectedCalibType = CalibTypeList.FirstOrDefault(c => c.Id == dlg.CreatedTypeId);
+            RefreshCalInforList();
+            ResetCalInforFields();
+        }
+
         private bool CanAdd(CalDetail p) =>
            SelectedCalInfo != null && SelectedDevice != null && SelectedTest != null && SelectedLevel != 0 && Max != 0;
 
         private void Add(CalDetail p)
         {
+            if (!ValidateDetailExpiration()) return;
             var calDetail = new CalDetail
             {
                 IdDevice = SelectedDevice.Id,
@@ -354,7 +393,7 @@ namespace QC_Management.ViewModels
 
         private void Edit(CalDetail p)
         {
-            if (SelectedCalDetail == null) return;
+            if (SelectedCalDetail == null || SelectedCalInfo == null || SelectedTest == null || !ValidateDetailExpiration()) return;
 
             SelectedCalDetail.IdCalInfor = SelectedCalInfo.Id;
             SelectedCalDetail.IdCalInforNavigation = SelectedCalInfo;
