@@ -8,8 +8,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
-using System.ComponentModel;
-using System.Windows.Data;
 
 namespace QC_Management.ViewModels
 {
@@ -49,47 +47,10 @@ namespace QC_Management.ViewModels
         public ObservableCollection<ControlInfoDetail> DetailList
         {
             get => _DetailList;
-            set { _DetailList = value; OnPropertyChanged(); OnPropertyChanged(nameof(FilteredDetails)); }
+            set { _DetailList = value; OnPropertyChanged(); }
         }
 
-        // Independent display filters; never change editor selections or saved data.
-        private Device? _rangeFilterDevice;
-        private string _rangeFilterText = string.Empty;
-        private int _rangeFilterStatus;
-        public Device? RangeFilterDevice
-        {
-            get => _rangeFilterDevice;
-            set { _rangeFilterDevice = value; OnPropertyChanged(); FilteredDetails.Refresh(); }
-        }
-        public string RangeFilterText
-        {
-            get => _rangeFilterText;
-            set { _rangeFilterText = value ?? string.Empty; OnPropertyChanged(); FilteredDetails.Refresh(); }
-        }
-        public int RangeFilterStatus
-        {
-            get => _rangeFilterStatus;
-            set { _rangeFilterStatus = value; OnPropertyChanged(); FilteredDetails.Refresh(); }
-        }
-        public ICollectionView FilteredDetails
-        {
-            get
-            {
-                var view = CollectionViewSource.GetDefaultView(DetailList);
-                if (view.Filter == null) view.Filter = MatchesRangeFilter;
-                return view;
-            }
-        }
-        private bool MatchesRangeFilter(object item)
-        {
-            if (item is not ControlInfoDetail detail) return false;
-            return (RangeFilterDevice == null || detail.IdDevice == RangeFilterDevice.Id)
-                && (string.IsNullOrWhiteSpace(RangeFilterText) ||
-                    (detail.IdTestNavigation?.Name ?? string.Empty).IndexOf(RangeFilterText.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0)
-                && (RangeFilterStatus <= 0 || (RangeFilterStatus == 1 && detail.Status == true) ||
-                    (RangeFilterStatus == 2 && detail.Status == false));
-        }
-        public ICommand ClearRangeFilterCommand { get; set; }
+        public ICommand AddControlTypeCommand { get; set; }
 
         // SelectedDetail: update DetailLOT when a detail row is selected
         private ControlInfoDetail? _SelectedDetail;
@@ -439,12 +400,7 @@ namespace QC_Management.ViewModels
                     UpdateTestList();
                 });
 
-            ClearRangeFilterCommand = new RelayCommand<object>(_ => true, _ =>
-            {
-                RangeFilterDevice = null;
-                RangeFilterText = string.Empty;
-                RangeFilterStatus = 0;
-            });
+            AddControlTypeCommand = new RelayCommand<object>(_ => true, _ => OpenControlTypeDialog());
 
             // initialize detail commands
             AddRangeCommand = new RelayCommand<object>(
@@ -679,8 +635,30 @@ namespace QC_Management.ViewModels
                 SelectedType = null;
                 LOT = string.Empty;
 
-                ListType = new ObservableCollection<ControlType>(DataProvider.Ins.DB.ControlTypes.Where(x => x.IdCategory == SelectedCategory.Id));
+                ListType = SelectedCategory == null
+                    ? new ObservableCollection<ControlType>()
+                    : new ObservableCollection<ControlType>(DataProvider.Ins.DB.ControlTypes.Where(x => x.IdCategory == SelectedCategory.Id));
             });
+        }
+
+        private void OpenControlTypeDialog()
+        {
+            var dialog = new AddControlTypeWindow(SelectedCategory?.Id);
+            var owner = System.Windows.Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+            if (owner != null) dialog.Owner = owner;
+            if (dialog.ShowDialog() != true) return;
+
+            // Reload tracked entities in the original editor context.
+            var db = DataProvider.Ins.DB;
+            SelectedItem = null;
+            if (CategoryList == null) CategoryList = new ObservableCollection<Category>(db.Categories);
+            SelectedCategory = CategoryList.FirstOrDefault(c => c.Id == dialog.CreatedCategoryId);
+            ListType = new ObservableCollection<ControlType>(db.ControlTypes
+                .Where(x => x.IdCategory == dialog.CreatedCategoryId).OrderBy(x => x.Name));
+            SelectedType = ListType.FirstOrDefault(x => x.Id == dialog.CreatedTypeId);
+            ListDB ??= new ObservableCollection<ControlInfo>(db.ControlInfos);
+            List = ListDB.Where(x => x.IdControlType == dialog.CreatedTypeId).ToList();
+            LOT = string.Empty;
         }
 
         private  void LoadNew()
