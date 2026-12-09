@@ -289,6 +289,7 @@ namespace QC_Management.ViewModels
 
                     var db = DataProvider.Ins.DB;
 
+                    var expirationWarnings = new List<string>();
                     foreach (var item in Results)
                     {
                         var qcInfor = await db.ControlInfoDetails
@@ -455,8 +456,12 @@ namespace QC_Management.ViewModels
                             MessageBox.Show($"Lỗi khi kiểm tra Westgard cho {item.IdTestNavigation.Name}: {exEval.Message}", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
                         }
 
+                        if (!QcLotValidity.IsValid(qcInfor.IdControlInfoNavigation, CombineDateAndTime(item.Date, item.Time)))
+                            expirationWarnings.Add($"{item.IdTestNavigation.Name} - LOT {qcInfor.Lot}: không hợp lệ tại ngày chạy.");
                         ResutlViewList.Add(viewModelItem);
                     }
+                    if (expirationWarnings.Any())
+                        MessageBox.Show("Cảnh báo hạn dùng LOT QC:\n" + string.Join("\n", expirationWarnings), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 catch (Exception ex)
                 {
@@ -578,12 +583,13 @@ namespace QC_Management.ViewModels
                 }
                 else
                 {
-                    SaveAsync(results);
+                    var savedIds = ResutlViewList.Where(x => !string.IsNullOrEmpty(x.TempResult) && x.id.HasValue).Select(x => x.id.Value).ToList();
+                    SaveAsync(results, savedIds);
                 }
             });
         }
 
-        private async Task SaveAsync(ObservableCollection<Result> results)
+        private async Task SaveAsync(ObservableCollection<Result> results, List<int> savedIds)
         {
             var db = DataProvider.Ins.DB;
 
@@ -607,9 +613,10 @@ namespace QC_Management.ViewModels
             {
                 try
                 {
-                    db.ReResults.RemoveRange(Results);
+                    var transferred = Results.Where(r => savedIds.Contains(r.Id)).ToList();
+                    db.ReResults.RemoveRange(transferred);
                     await db.SaveChangesAsync();
-                    Results.Clear();
+                    foreach (var r in transferred) Results.Remove(r);
 
                     // Invalidate cache so subsequent loads get fresh history
                     ClearHistoryCache();
@@ -632,7 +639,11 @@ namespace QC_Management.ViewModels
         public async Task<bool> SaveDataAsync(QcManagmentContext DB, ObservableCollection<Result> results, bool createInternalErrors = true)
         {
             try
-            {
+            { 
+                var lotWarnings = await QcLotValidity.CheckAsync(DB, results, automatic: true);
+                if (lotWarnings.Any())
+                    MessageBox.Show("Kết quả tự động có cảnh báo LOT QC, sẽ được lưu dưới trạng thái lỗi:\n" + string.Join("\n", lotWarnings), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
+
                 // Ensure AppliedMean/AppliedSd/AppliedAt set for new results before persisting
                 var now = DateTime.UtcNow;
                 foreach (var r in results)

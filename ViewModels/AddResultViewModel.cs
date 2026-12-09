@@ -299,12 +299,16 @@ namespace QC_Management.ViewModels
             {
                 using (var DB = new QcManagmentContext())
                 {
-                    var qcInfor = DB.ControlInfoDetails
-                        .Where(s =>
-                             s.IdLevel == SelectedLevel.Id
-                             && s.IdTest == SelectedTest.Id
-                            && s.Status == true
-                            && s.IdDevice == SelectedDevice.Id).FirstOrDefault();
+                    var qcInfor = QcLotValidity.ManualCandidates(DB, SelectedDevice.Id, SelectedLevel.Id, SelectedDateTime)
+                        .Where(c => c.IdTest == SelectedTest.Id)
+                        .OrderByDescending(c => c.Status == true && c.IdControlInfoNavigation.Status)
+                        .ThenByDescending(c => c.IdControlInfoNavigation.ProductionDate)
+                        .ThenByDescending(c => c.Id).FirstOrDefault();
+                    if (qcInfor == null)
+                    {
+                        MessageBox.Show("Không có LOT QC còn hạn phù hợp với ngày chạy đã chọn.", "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
 
                     if (qcInfor != null)
                     {
@@ -497,7 +501,14 @@ namespace QC_Management.ViewModels
         public async Task<bool> SaveDataAsync(QcManagmentContext DB, ObservableCollection<Result> results, bool createInternalErrors = true)
         {
             try
-            {
+            { 
+                var lotWarnings = await QcLotValidity.CheckAsync(DB, results, automatic: false);
+                if (lotWarnings.Any())
+                {
+                    MessageBox.Show("Không thể lưu kết quả QC:\n" + string.Join("\n", lotWarnings), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return false;
+                }
+
                 // Ensure related navigation entities are attached and set AppliedMean/AppliedSd/AppliedAt for new results
                 var now = DateTime.UtcNow;
                 foreach (var r in results)

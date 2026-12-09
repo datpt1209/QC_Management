@@ -276,7 +276,8 @@ namespace QC_Management.ViewModels
                     ExpirationDate = SelectedItem.ExpirationDate;
                     LOT = SelectedItem.Lot;
                     SelectedType = SelectedItem.IdControlTypeNavigation;
-                    ischecked_detail = SelectedItem.Status; // keep compatibility with existing code
+                    isChecked_Info = SelectedItem.Status;
+                    ischecked_detail = SelectedItem.Status;
 
                     // when a LOT is selected, load its detail range list
                     // do NOT change SelectedDevice/SelectedTest/SelectedLevel here:
@@ -479,7 +480,7 @@ namespace QC_Management.ViewModels
             // existing commands (Add/Edit/Delete for ControlInfo) unchanged...
             AddCommand = new RelayCommand<Test>((p) =>
             {
-                if (LOT == null || SelectedCategory == null)
+                if (string.IsNullOrWhiteSpace(LOT) || SelectedCategory == null || SelectedType == null)
                     return false;
                 else
                 {
@@ -488,12 +489,13 @@ namespace QC_Management.ViewModels
 
             }, (p) =>
             {
+                if (!ValidateLotDates()) return;
                 var QC_Infor = new ControlInfo()
                 {
                     Lot = LOT,
                     ProductionDate = ProductionDate,
                     ExpirationDate = ExpirationDate,
-                    Status = ischecked_detail,
+                    Status = isChecked_Info,
                     IdControlType = SelectedType.Id,
                     IdControlTypeNavigation = SelectedType,
                 };
@@ -530,6 +532,7 @@ namespace QC_Management.ViewModels
 
             }, (p) =>
             {
+                if (!ValidateLotDates() || SelectedType == null) return;
                 SelectedItem.IdControlTypeNavigation = SelectedType;
                 SelectedItem.IdControlType  = SelectedType.Id;
                 SelectedItem.Status = isChecked_Info;
@@ -639,6 +642,21 @@ namespace QC_Management.ViewModels
                     ? new ObservableCollection<ControlType>()
                     : new ObservableCollection<ControlType>(DataProvider.Ins.DB.ControlTypes.Where(x => x.IdCategory == SelectedCategory.Id));
             });
+        }
+
+        private bool ValidateLotDates()
+        {
+            if (ExpirationDate.Date < ProductionDate.Date)
+            {
+                MessageBox.Show("Hạn sử dụng không được trước ngày sản xuất.", "Cảnh báo");
+                return false;
+            }
+            if (isChecked_Info && ExpirationDate.Date < DateTime.Today)
+            {
+                MessageBox.Show("LOT QC đã hết hạn, không thể kích hoạt.", "Cảnh báo");
+                return false;
+            }
+            return true;
         }
 
         private void OpenControlTypeDialog()
@@ -845,6 +863,11 @@ namespace QC_Management.ViewModels
         private void EditRange()
         {
             if (SelectedDetail == null) return;
+            if (ischecked_detail && SelectedItem != null && SelectedItem.ExpirationDate.Date < DateTime.Today)
+            {
+                MessageBox.Show("Không thể kích hoạt Range của LOT QC đã hết hạn.", "Cảnh báo");
+                return;
+            }
 
             if (SelectedDetail.IdTestNavigation != null && SelectedDetail.IdTestNavigation.TestType == 1)
             {
@@ -993,6 +1016,11 @@ namespace QC_Management.ViewModels
         private void AddRange()
         {
             if (SelectedItem == null) return;
+            if (ischecked_detail && SelectedItem != null && SelectedItem.ExpirationDate.Date < DateTime.Today)
+            {
+                MessageBox.Show("Không thể kích hoạt Range của LOT QC đã hết hạn.", "Cảnh báo");
+                return;
+            }
             if (SelectedDevice == null || SelectedTest == null || SelectedLevel == null) return;
 
             ControlInfoDetail detail;

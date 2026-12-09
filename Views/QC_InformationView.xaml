@@ -187,10 +187,36 @@
                         <ListView.View>
                             <GridView ColumnHeaderContainerStyle="{StaticResource QCInfoHeader}">
                                 <!-- adjusted column widths so they fit the 380px column (allowing margins) -->
-                                <GridViewColumn Header="ID" Width="38" DisplayMemberBinding="{Binding Id}"/>
-                                <GridViewColumn Header="LOT" Width="90" DisplayMemberBinding="{Binding Lot}"/>
-                                <GridViewColumn Header="Ngày sản xuất" Width="105" DisplayMemberBinding="{Binding ProductionDate, StringFormat=dd/MM/yyyy}"/>
-                                <GridViewColumn Header="Hạn sử dụng" Width="105" DisplayMemberBinding="{Binding ExpirationDate,StringFormat=dd/MM/yyyy}"/>
+                                
+                                <GridViewColumn Header="LOT" Width="76" DisplayMemberBinding="{Binding Lot}"/>
+                                
+                                <GridViewColumn Header="Hạn sử dụng" Width="100" DisplayMemberBinding="{Binding ExpirationDate,StringFormat=dd/MM/yyyy}"/>
+                                <GridViewColumn Header="Còn lại" Width="78">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="9" Padding="6,3" HorizontalAlignment="Center">
+                                                <Border.Style><Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#E8F7EE"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ExpirationState}" Value="Sắp hết hạn"><Setter Property="Background" Value="#FFF3D8"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding ExpirationState}" Value="Khẩn"><Setter Property="Background" Value="#FFEDD5"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding ExpirationState}" Value="Hết hạn"><Setter Property="Background" Value="#FEE2E2"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style></Border.Style>
+                                                <TextBlock Text="{Binding ExpirationDisplay}" ToolTip="{Binding ExpirationState}" FontWeight="SemiBold">
+                                                    <TextBlock.Style><Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#237A45"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ExpirationState}" Value="Sắp hết hạn"><Setter Property="Foreground" Value="#92400E"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding ExpirationState}" Value="Khẩn"><Setter Property="Foreground" Value="#C2410C"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding ExpirationState}" Value="Hết hạn"><Setter Property="Foreground" Value="#C62828"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style></TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
                                 <!-- Status column for LOT with colored badge -->
                                 <GridViewColumn Header="Trạng thái" Width="132">
                                     <GridViewColumn.CellTemplate>

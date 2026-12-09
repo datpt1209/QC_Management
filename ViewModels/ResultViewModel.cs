@@ -504,12 +504,14 @@ namespace QC_Management.ViewModels
                                     .Where(s => s.IdDevice == SelectedDevice.Id)
                                     .Select(s => s.IdTestNavigation)
                                     .OrderBy(s => s.Index).ToList();
+                    var unavailableQc = new List<string>();
                     foreach (var item in view)
                     {
-                        var qcInfor = item.ControlInfoDetails.Where(s =>
-                        s.IdLevel == SelectedLevel.Id
-                        && s.Status == true
-                        && s.IdDevice == SelectedDevice.Id).FirstOrDefault();
+                        var qcInfor = QcLotValidity.ManualCandidates(DB, SelectedDevice.Id, SelectedLevel.Id, SelectedDateTime)
+                            .Where(c => c.IdTest == item.Id)
+                            .OrderByDescending(c => c.Status == true && c.IdControlInfoNavigation.Status)
+                            .ThenByDescending(c => c.IdControlInfoNavigation.ProductionDate)
+                            .ThenByDescending(c => c.Id).FirstOrDefault();
                         if (qcInfor != null)
                         {
                             ResutlViewList.Add(new ResultReView()
@@ -534,8 +536,10 @@ namespace QC_Management.ViewModels
                                 IsCalLotChanged = false
                             });
                         }
+                        else unavailableQc.Add(item.Name);
                     }
 
+                    if (unavailableQc.Any()) MessageBox.Show("Không có LOT QC còn hạn phù hợp cho: " + string.Join(", ", unavailableQc), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             });
 
@@ -835,7 +839,14 @@ namespace QC_Management.ViewModels
         public async Task<bool> SaveDataAsync(QcManagmentContext DB, ObservableCollection<Result> results, bool createInternalErrors = true)
         {
             try
-            {
+            { 
+                var lotWarnings = await QcLotValidity.CheckAsync(DB, results, automatic: false);
+                if (lotWarnings.Any())
+                {
+                    MessageBox.Show("Không thể lưu kết quả QC:\n" + string.Join("\n", lotWarnings), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return false;
+                }
+
                 // Ensure AppliedMean/AppliedSd/AppliedAt set for new results before persisting
                 var now = DateTime.UtcNow;
                 foreach (var r in results)
