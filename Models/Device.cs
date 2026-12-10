@@ -5,6 +5,9 @@ namespace QC_Management.Models;
 
 public partial class Device:BaseViewModel
 {
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public int AssignedTestCount => DeviceTests.Count;
+
     public int Id { get; set; }
 
     public string Name { get; set; } = null!;

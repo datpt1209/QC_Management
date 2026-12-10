@@ -1,679 +1,437 @@
-﻿using QC_Management.Models;
+using QC_Management.Models;
+using QC_Management.Services;
+using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
-using System.Collections.Generic;
-using System.Text.Json;
-using System.ComponentModel;
-using Microsoft.EntityFrameworkCore;
 
 namespace QC_Management.ViewModels
 {
     public class DeviceViewModel : BaseViewModel
     {
-        // Initialize collections to avoid CS8618 and possible null refs
-        private ObservableCollection<Device> _List = new();
-        public ObservableCollection<Device> List { get => _List; set { _List = value; OnPropertyChanged(); } }
+        private List<Device> _devices = new();
+        private List<Test> _tests = new();
+        private Dictionary<int, string?> _original = new();
+        private List<string> _defaults = SystemAdministration.BuiltInRules.ToList();
+        private Device? _selectedItem;
+        private Category? _filterCategory, _selectedCategory;
+        private DeviceTest? _selectedDeviceTest;
+        private string _displayName = "", _searchText = "";
+        private bool _loading, _busy, _useDefaultRules = true, _populatingRules;
+        private List<string> _draftKeys = new();
+        private string _bulkScope = "Tất cả định lượng";
+        private bool _bulkReset;
 
-        private ObservableCollection<Device> _ListDB = new();
-        public ObservableCollection<Device> ListDB { get => _ListDB; set { _ListDB = value; OnPropertyChanged(); } }
-
-        private ObservableCollection<Test> _TestList = new();
-        public ObservableCollection<Test> TestList { get => _TestList; set { _TestList = value; OnPropertyChanged(); } }
-
-        private ObservableCollection<DeviceTest> _DeviceTestList = new();
-        public ObservableCollection<DeviceTest> DeviceTestList { get => _DeviceTestList; set { _DeviceTestList = value; OnPropertyChanged(); } }
-
-        private ObservableCollection<DeviceTest> _DeviceTestListDB = new();
-        public ObservableCollection<DeviceTest> DeviceTestListDB { get => _DeviceTestListDB; set { _DeviceTestListDB = value; OnPropertyChanged(); } }
-
-        private ObservableCollection<Category> _CategoryList = new();
-        public ObservableCollection<Category> CategorytList { get => _CategoryList; set { _CategoryList = value; OnPropertyChanged(); } }
-
-        public ICommand AddCommand { get; set; }
-        public ICommand EditCommand { get; set; }
-        public ICommand DeleteCommand { get; set; }
-        public ICommand RemoveCommand { get; set; }
-        public ICommand DeviceSelectionChangedCommand { get; set; }
-        public ICommand CategorySelectionChangedCommand { get; set; }
-        public ICommand AddTestCommand { get; set; }
-
-        public ICommand LoadedCommand { get; set; }
-
-        // Make selected items nullable to avoid CS8618 / CS8625
-        private Device? _SelectedItem;
+        public ObservableCollection<Device> List { get; } = new();
+        public ObservableCollection<Category> CategorytList { get; } = new();
+        public ObservableCollection<Test> TestList { get; } = new();
+        public ObservableCollection<DeviceTest> DeviceTestList { get; } = new();
+        public ObservableCollection<DeviceTest> AssignedVisible { get; } = new();
+        public ObservableCollection<WestgardRuleItem> CurrentDeviceTestWestgardRuleItems { get; } = new();
+        public string[] BulkScopes { get; } = { "Tất cả định lượng", "Chưa cấu hình riêng", "Các dòng được chọn" };
+        public string BulkScope { get => _bulkScope; set => SetProperty(ref _bulkScope, value); }
+        public bool BulkReset { get => _bulkReset; set => SetProperty(ref _bulkReset, value); }
+        public string DisplayName { get => _displayName; set { if (SetProperty(ref _displayName, value)) NotifyState(); } }
+        public Category? SelectedCategory { get => _selectedCategory; set { if (SetProperty(ref _selectedCategory, value)) NotifyState(); } }
+        public Category? FilterCategory
+        {
+            get => _filterCategory;
+            set
+            {
+                if (_loading || _filterCategory == value) return;
+                if (SelectedItem != null && value != null && SelectedItem.IdCategory != value.Id)
+                {
+                    if (!CanLeave()) { RestoreBinding(nameof(FilterCategory)); return; }
+                    SelectDevice(null);
+                }
+                _filterCategory = value; OnPropertyChanged(); RefreshDevices();
+            }
+        }
+        public string SearchText { get => _searchText; set { if (SetProperty(ref _searchText, value)) RefreshTests(); } }
         public Device? SelectedItem
         {
-            get => _SelectedItem;
+            get => _selectedItem;
             set
             {
-                _SelectedItem = value;
-                OnPropertyChanged();
-                // keep display name in sync
-                if (SelectedItem != null)
-                {
-                    DisplayName = SelectedItem.Name;
-                }
-
-                // notify dependent view state
-                OnPropertyChanged(nameof(IsDeviceSelected));
-
-                // When a device is selected via binding, immediately update dependent state
-                // (populate DeviceTestList snapshot and set SelectedCategory).
-                HandleDeviceSelection();
+                if (_loading || ReferenceEquals(_selectedItem, value)) return;
+                if (!CanLeave()) { RestoreBinding(nameof(SelectedItem)); return; }
+                SelectDevice(value);
             }
         }
-
-        // Exposed convenience property that UI can bind to for visibility
-        public bool IsDeviceSelected => SelectedItem != null;
-
-        private Category? _SelectedCategory;
-        public Category? SelectedCategory
-        {
-            get => _SelectedCategory;
-            set
-            {
-                _SelectedCategory = value;
-                OnPropertyChanged();
-
-            }
-        }
-
-        private DeviceTest? _SelectedDeviceTest;
         public DeviceTest? SelectedDeviceTest
         {
-            get => _SelectedDeviceTest;
+            get => _selectedDeviceTest;
             set
             {
-                _SelectedDeviceTest = value;
-                OnPropertyChanged();
-                // Populate checkbox list when a DeviceTest is selected
-                PopulateDeviceTestRules(_SelectedDeviceTest);
+                if (ReferenceEquals(_selectedDeviceTest, value)) return;
+                _selectedDeviceTest = value; OnPropertyChanged(); PopulateRules();
             }
         }
-
-        private Test? _SelectedTest;
-        public Test? SelectedTest
+        public bool IsBusy => _busy;
+        public bool IsDeviceSelected => SelectedItem != null;
+        public bool IsRuleSelected => SelectedDeviceTest != null;
+        public bool IsCustomRules => IsRuleSelected && !UseDefaultRules;
+        public bool UseDefaultRules
         {
-            get => _SelectedTest;
+            get => _useDefaultRules;
             set
             {
-                _SelectedTest = value;
-                OnPropertyChanged();
-
+                if (_populatingRules || SelectedDeviceTest == null || _useDefaultRules == value) return;
+                _useDefaultRules = value;
+                if (!value) _draftKeys = ApplicableDefaults(SelectedDeviceTest).ToList();
+                UpdateRuleDraft();
+                PopulateRules();
             }
         }
-
-        private string _DisplayName = string.Empty;
-        public string DisplayName { get => _DisplayName; set { _DisplayName = value; OnPropertyChanged(); } }
-
-        // keep a snapshot of originally assigned Test Ids for the selected device
-        private List<int> _originalAssignedTestIds = new();
-
-        // --- NEW: Westgard rule selection support for DeviceTest ---
-        public class WestgardRuleItem : INotifyPropertyChanged
-        {
-            public string Key { get; set; } = string.Empty;
-            public string Display { get; set; } = string.Empty;
-
-            private bool _isChecked;
-            public bool IsChecked
-            {
-                get => _isChecked;
-                set
-                {
-                    if (_isChecked == value) return;
-                    _isChecked = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsChecked)));
-                }
-            }
-
-            public event PropertyChangedEventHandler? PropertyChanged;
-        }
-
-        // UI shows only these main rules. Keys are machine keys saved in DB.
-        private static readonly (string Key, string Display)[] _availableRules = new[]
-        {
-                    ("1_2S", "1-2S"),
-                    ("1_3S", "1-3S"),
-                    ("2_2S", "2-2S"),
-                    ("R-4s", "R4S"),
-                    ("10X", "10X"),
-                    ("4_1S", "4-1S"),
-                    // Add qualitative check option so users can opt-in to qualitative acceptance checks
-                    ("QUAL", "Qualitative")
-                };
-
-        private ObservableCollection<WestgardRuleItem> _CurrentDeviceTestWestgardRuleItems = new();
-        public ObservableCollection<WestgardRuleItem> CurrentDeviceTestWestgardRuleItems
-        {
-            get => _CurrentDeviceTestWestgardRuleItems;
-            set { _CurrentDeviceTestWestgardRuleItems = value; OnPropertyChanged(); }
-        }
-
-        // New commands
-        public ICommand SaveRulesCommand { get; set; }
-        public ICommand ApplyRulesToAllCommand { get; set; }
+        public string RulesStatus => !IsRuleSelected ? "Chọn xét nghiệm đã gán" : UseDefaultRules ? "Mặc định hệ thống" : "Cấu hình riêng";
+        public string SelectedDeviceName => SelectedItem?.Name ?? "Chưa chọn thiết bị";
+        public string SelectedTestName => SelectedDeviceTest?.IdTestNavigation?.Name ?? "Chưa chọn xét nghiệm";
+        public int AssignedCount => DeviceTestList.Count;
+        public int AvailableCount => TestList.Count;
+        private bool DeviceDirty => SelectedItem != null && (DisplayName != SelectedItem.Name || SelectedCategory?.Id != SelectedItem.IdCategory);
+        private bool MappingDirty => SelectedItem != null && !_original.Keys.OrderBy(x => x).SequenceEqual(DeviceTestList.Select(x => x.IdTest).OrderBy(x => x));
+        private bool RuleDirty => DeviceTestList.Any(x => _original.TryGetValue(x.IdTest, out var old) && !string.Equals(old, x.WestgardRulesJson, StringComparison.Ordinal));
+        public bool HasChanges => DeviceDirty || MappingDirty || RuleDirty || (SelectedItem == null && !string.IsNullOrWhiteSpace(DisplayName));
+        public string ChangeStatus => HasChanges ? "Có thay đổi chưa lưu" : "Đã đồng bộ";
+        private bool Allowed => UserManager.Instance.CurrentUser is { Id: > 0 } user && user.Role != 2;
+        public ICommand LoadedCommand { get; }
+        public ICommand ReloadCommand { get; }
+        public ICommand NewCommand { get; }
+        public ICommand ClearFilterCommand { get; }
+        public ICommand AddCommand { get; }
+        public ICommand EditCommand { get; }
+        public ICommand DeleteCommand { get; }
+        public ICommand AddTestCommand { get; }
+        public ICommand RemoveCommand { get; }
+        public ICommand SaveAssignmentsCommand { get; }
+        public ICommand SaveRulesCommand { get; }
+        public ICommand ApplyRulesToAllCommand { get; }
 
         public DeviceViewModel()
         {
-            LoadedCommand = new RelayCommand<UserRole>((p) =>
-            {
-                return true;
-            }, (p) =>
-            {
-                LoadNew();
-            });
-
-            AddCommand = new RelayCommand<DeviceTest>((p) =>
-            {
-                if (string.IsNullOrEmpty(DisplayName))
-                    return false;
-
-                return true;
-
-            }, (p) =>
-            {
-                var device = new Device() { Name = DisplayName, IdCategory = SelectedCategory?.Id };
-
-                try
-                {
-                    DataProvider.Ins.DB.Devices.Add(device);
-                    DataProvider.Ins.DB.SaveChanges();
-                    MessageBox.Show("Thêm thông tin thiết bị thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
-                    List.Add(device);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Error: {ex}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Stop);
-                }
-            });
-
-
-            EditCommand = new RelayCommand<Device>((p) =>
-            {
-                if (SelectedItem == null)
-                    return false;
-                else if (SelectedItem.Name == DisplayName && AreDeviceTestsUnchanged())
-                    return false;
-                else return true;
-
-            }, (p) =>
-            {
-                try
-                {
-                    // update device fields using IDs only to avoid attaching navigation properties
-                    var deviceEditor = DataProvider.Ins.DB.Devices.Where(x => x.Id == SelectedItem!.Id).SingleOrDefault();
-                    if (deviceEditor == null) throw new InvalidOperationException("Device not found in database.");
-
-                    deviceEditor.Name = DisplayName;
-                    // only set FK to avoid tracking another Category instance
-                    deviceEditor.IdCategory = SelectedCategory?.Id;
-                    // do NOT assign deviceEditor.IdCategoryNavigation = SelectedCategory; // avoid cross-context tracking
-
-                    // sync DeviceTests:
-                    var currentTestIds = DeviceTestList?.Select(d => d.IdTest).ToHashSet() ?? new HashSet<int>();
-
-                    // find DB entries currently assigned to this device
-                    var dbAssigned = DataProvider.Ins.DB.DeviceTests.Where(d => d.IdDevice == SelectedItem.Id).ToList();
-
-                    // to remove: dbAssigned where test id not in currentTestIds
-                    var toRemove = dbAssigned.Where(d => !currentTestIds.Contains(d.IdTest)).ToList();
-                    foreach (var rem in toRemove)
-                    {
-                        DataProvider.Ins.DB.DeviceTests.Remove(rem);
-                    }
-
-                    // to add: items in DeviceTestList where original snapshot did not contain the test id
-                    var toAdd = (DeviceTestList ?? new ObservableCollection<DeviceTest>()).Where(d => !_originalAssignedTestIds.Contains(d.IdTest)).ToList();
-                    foreach (var add in toAdd)
-                    {
-                        var newDt = new DeviceTest
-                        {
-                            IdDevice = SelectedItem.Id,
-                            // Do NOT set IdDeviceNavigation = SelectedItem to avoid attaching SelectedItem from another context
-                            IdTest = add.IdTest,
-                            // Do NOT set IdTestNavigation = add.IdTestNavigation
-                            WestgardRulesJson = add.WestgardRulesJson // persist selection
-                        };
-                        DataProvider.Ins.DB.DeviceTests.Add(newDt);
-                    }
-
-                    // update existing db-assigned entries with any changed WestgardRulesJson
-                    var toUpdate = (DeviceTestList ?? new ObservableCollection<DeviceTest>()).Where(d => d.Id != 0).ToList();
-                    foreach (var upd in toUpdate)
-                    {
-                        var dbDt = DataProvider.Ins.DB.DeviceTests.FirstOrDefault(x => x.Id == upd.Id);
-                        if (dbDt != null)
-                        {
-                            dbDt.WestgardRulesJson = upd.WestgardRulesJson;
-                            DataProvider.Ins.DB.DeviceTests.Update(dbDt);
-                        }
-                    }
-
-                    DataProvider.Ins.DB.SaveChanges();
-                    MessageBox.Show("Cập nhật thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
-
-                    // refresh DB caches
-                    DeviceTestListDB = new ObservableCollection<DeviceTest>(DataProvider.Ins.DB.DeviceTests.Include(dt => dt.IdTestNavigation));
-                    // update snapshot
-                    _originalAssignedTestIds = DeviceTestListDB.Where(d => d.IdDevice == SelectedItem.Id).Select(d => d.IdTest).ToList();
-                    // reflect DB-assigned list (use DB items so they have correct Ids)
-                    DeviceTestList = new ObservableCollection<DeviceTest>(DeviceTestListDB.Where(d => d.IdDevice == SelectedItem.Id));
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Error: {ex}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Stop);
-                }
-            });
-
-            // allow the button to be clickable when a device and a test are selected;
-            // Execute will show a message if the test is already assigned.
-            AddTestCommand = new RelayCommand<Test>((p) =>
-            {
-                return SelectedItem != null && SelectedTest != null;
-            }, (p) =>
-            {
-                if (SelectedItem == null || SelectedTest == null) return;
-
-                if (DeviceTestList != null && DeviceTestList.Any(dt => dt.IdTest == SelectedTest.Id))
-                {
-                    MessageBox.Show($"Test '{SelectedTest.Name}' is already assigned to the selected device.", "Information", MessageBoxButton.OK, MessageBoxImage.Information);
-                    return;
-                }
-
-                var deviceTest = new DeviceTest
-                {
-                    // Id left as 0 -> indicates new, not yet persisted
-                    IdDevice = SelectedItem.Id,
-                    // Do not set IdDeviceNavigation (prevents cross-context tracking)
-                    IdTest = SelectedTest.Id,
-                    // Provide navigation so UI can display the test name immediately
-                    IdTestNavigation = SelectedTest
-                };
-
-                // Ensure collection is initialized
-                DeviceTestList ??= new ObservableCollection<DeviceTest>();
-                DeviceTestList.Add(deviceTest);
-
-                // select the newly added assigned test so rules panel updates
-                SelectedDeviceTest = deviceTest;
-            });
-
-            DeviceSelectionChangedCommand = new RelayCommand<Device>((p) =>
-            {
-                if (SelectedItem == null) return false;
-                else return true;
-
-            }, (p) =>
-            {
-                // Use the same selection handling used by the SelectedItem setter
-                HandleDeviceSelection();
-            });
-
-            CategorySelectionChangedCommand = new RelayCommand<Device>((p) =>
-            {
-                return true;
-
-            }, (p) =>
-            {
-                // If ListDB not loaded, show empty list (do not show devices before category chosen)
-                if (ListDB == null || ListDB.Count == 0)
-                {
-                    List = new ObservableCollection<Device>();
-                    return;
-                }
-
-                // If no category selected, do NOT show all devices — keep empty until user chooses a category
-                if (SelectedCategory == null)
-                {
-                    List = new ObservableCollection<Device>();
-                    return;
-                }
-
-                // Show only devices for the selected category
-                List = new ObservableCollection<Device>(ListDB.Where(s => s.IdCategory == SelectedCategory.Id));
-            });
-
-            RemoveCommand = new RelayCommand<DeviceTest>((p) =>
-            {
-                if (SelectedDeviceTest == null) return false;
-                else return true;
-
-            }, (p) =>
-            {
-                // Remove from in-memory assigned list only. Persist removals on Save (EditCommand).
-                if (SelectedDeviceTest == null) return;
-                DeviceTestList?.Remove(SelectedDeviceTest);
-            });
-
-            // Initialize new commands
-            SaveRulesCommand = new RelayCommand<object>((p) =>
-            {
-                return SelectedDeviceTest != null;
-            }, (p) =>
-            {
-                SaveSelectedDeviceTestRules();
-            });
-
-            ApplyRulesToAllCommand = new RelayCommand<object>((p) =>
-            {
-                return SelectedItem != null;
-            }, (p) =>
-            {
-                ApplySelectedRulesToAllDeviceTests();
-            });
+            LoadedCommand = new RelayCommand<object>(_ => !_busy, async _ => await LoadAsync(false));
+            ReloadCommand = new RelayCommand<object>(_ => !_busy, async _ => { if (CanLeave()) await LoadAsync(true); });
+            NewCommand = new RelayCommand<object>(_ => !_busy, _ => { if (CanLeave()) SelectDevice(null); });
+            ClearFilterCommand = new RelayCommand<object>(_ => !_busy, _ => FilterCategory = null);
+            AddCommand = new RelayCommand<object>(_ => Allowed && !_busy && SelectedItem == null && !string.IsNullOrWhiteSpace(DisplayName), _ => SaveDevice(true));
+            EditCommand = new RelayCommand<object>(_ => Allowed && !_busy && DeviceDirty && !string.IsNullOrWhiteSpace(DisplayName), _ => SaveDevice(false));
+            DeleteCommand = new RelayCommand<object>(_ => Allowed && !_busy && SelectedItem != null, _ => DeleteDevice());
+            AddTestCommand = new RelayCommand<IList>(p => Allowed && !_busy && IsDeviceSelected && p != null && p.Count > 0, p => AddTests(p));
+            RemoveCommand = new RelayCommand<IList>(p => Allowed && !_busy && IsDeviceSelected && p != null && p.Count > 0, p => RemoveTests(p));
+            SaveAssignmentsCommand = new RelayCommand<object>(_ => Allowed && !_busy && MappingDirty, _ => SaveAssignments());
+            SaveRulesCommand = new RelayCommand<object>(_ => Allowed && !_busy && IsRuleSelected && SelectedDeviceTest!.Id > 0, _ => SaveRule());
+            ApplyRulesToAllCommand = new RelayCommand<IList>(_ => Allowed && !_busy && IsRuleSelected, p => ApplyBulk(p));
         }
 
-        private bool AreDeviceTestsUnchanged()
+        public bool CanLeave()
         {
-            var currentIds = DeviceTestList?.Select(d => d.IdTest).OrderBy(i => i).ToList() ?? new List<int>();
-            var originalIds = _originalAssignedTestIds.OrderBy(i => i).ToList();
-            return currentIds.SequenceEqual(originalIds);
+            if (_busy) return false;
+            return !HasChanges || MessageBox.Show("Có thay đổi chưa lưu. Bỏ thay đổi và tiếp tục?", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
         }
-
-        private void LoadNew()
+        private void RestoreBinding(string name)
         {
-            // Use a fresh DbContext to avoid reading stale tracked entities from a long-lived shared context.
-            // This ensures UI shows the latest persisted WestgardRulesJson when navigating back to the view.
+            System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() => OnPropertyChanged(name)));
+        }
+        private void NotifyState()
+        {
+            foreach (var name in new[] { nameof(HasChanges), nameof(ChangeStatus), nameof(IsDeviceSelected), nameof(SelectedDeviceName), nameof(AssignedCount), nameof(AvailableCount), nameof(IsBusy) })
+                OnPropertyChanged(name);
+            CommandManager.InvalidateRequerySuggested();
+        }
+        private async System.Threading.Tasks.Task LoadAsync(bool reload)
+        {
+            if (_busy) return;
+            _busy = true; NotifyState();
             try
             {
+                _defaults = await SystemAdministration.GetDefaultRulesAsync();
                 using var db = new QcManagmentContext();
-
-                CategorytList = new ObservableCollection<Category>(db.Categories.AsNoTracking().ToList());
-                // Load DB master list but do NOT show devices until a category is selected
-                ListDB = new ObservableCollection<Device>(db.Devices.Include(d => d.IdCategoryNavigation).AsNoTracking().ToList());
-
-                TestList = new ObservableCollection<Test>(db.Tests.AsNoTracking().ToList());
-                // Start with empty visible list — user must select a category first
-                List = new ObservableCollection<Device>();
-
-                DeviceTestListDB = new ObservableCollection<DeviceTest>(
-                    db.DeviceTests
-                      .AsNoTracking()
-                      .Include(dt => dt.IdTestNavigation)
-                      .ToList()
-                );
-
-                // clear any transient assigned list
-                DeviceTestList = new ObservableCollection<DeviceTest>();
-
-                // clear selection
-                SelectedCategory = null;
-                SelectedItem = null;
+                CategorytList.Clear(); foreach (var c in db.Categories.AsNoTracking().OrderBy(x => x.Name)) CategorytList.Add(c);
+                _tests = db.Tests.AsNoTracking().OrderBy(x => x.Name).ToList();
+                _devices = db.Devices.AsNoTracking().Include(x => x.DeviceTests).ThenInclude(x => x.IdTestNavigation).Include(x => x.IdCategoryNavigation).OrderBy(x => x.Name).ToList();
+                _filterCategory = null; OnPropertyChanged(nameof(FilterCategory));
+                SelectDevice(null); RefreshDevices();
+            }
+            catch (Exception ex) { Error(ex); }
+            finally { _busy = false; NotifyState(); }
+        }
+        private void RefreshDevices()
+        {
+            _loading = true;
+            try
+            {
+                List.Clear(); foreach (var d in _devices.Where(d => FilterCategory == null || d.IdCategory == FilterCategory.Id).OrderBy(d => d.Name)) List.Add(d);
+                OnPropertyChanged(nameof(SelectedItem));
+            }
+            finally { _loading = false; }
+        }
+        private void SelectDevice(Device? device)
+        {
+            _loading = true;
+            try
+            {
+                _selectedItem = device; OnPropertyChanged(nameof(SelectedItem));
+                _displayName = device?.Name ?? ""; OnPropertyChanged(nameof(DisplayName));
+                _selectedCategory = device == null ? FilterCategory : CategorytList.FirstOrDefault(c => c.Id == device.IdCategory); OnPropertyChanged(nameof(SelectedCategory));
                 SelectedDeviceTest = null;
+                DeviceTestList.Clear();
+                if (device != null)
+                    foreach (var d in device.DeviceTests.OrderBy(x => x.IdTestNavigation?.Name))
+                        DeviceTestList.Add(new DeviceTest { Id = d.Id, IdDevice = d.IdDevice, IdTest = d.IdTest, IdTestNavigation = d.IdTestNavigation, WestgardRulesJson = d.WestgardRulesJson });
+                _original = DeviceTestList.ToDictionary(x => x.IdTest, x => x.WestgardRulesJson);
+                RefreshTests(); NotifyState();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error loading device data: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            finally { _loading = false; }
         }
-
-        public void Reload()
+        private void RefreshTests()
         {
-            SelectedItem = null;
-            OnPropertyChanged(nameof(IsDeviceSelected));
+            var selected = SelectedDeviceTest;
+            var q = SearchText?.Trim() ?? "";
+            bool Match(string? n) => string.IsNullOrEmpty(q) || (n ?? "").IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0;
+            TestList.Clear(); AssignedVisible.Clear();
+            if (SelectedItem != null)
+            {
+                var ids = DeviceTestList.Select(x => x.IdTest).ToHashSet();
+                foreach (var test in _tests.Where(t => !ids.Contains(t.Id) && Match(t.Name))) TestList.Add(test);
+                foreach (var row in DeviceTestList.Where(x => Match(x.IdTestNavigation?.Name)).OrderBy(x => x.IdTestNavigation?.Name)) AssignedVisible.Add(row);
+            }
+            SelectedDeviceTest = selected != null && AssignedVisible.Contains(selected) ? selected : null;
+            NotifyState();
         }
-
-        // CENTRALIZED: handle a device selection (used by SelectedItem setter and DeviceSelectionChangedCommand)
-        private void HandleDeviceSelection()
+        private void SaveDevice(bool add)
         {
-            if (SelectedItem == null) return;
-
-            // Build an in-memory copy of DB-assigned DeviceTests for the selected device.
-            var dbAssigned = DeviceTestListDB.Where(s => s.IdDevice == SelectedItem!.Id).ToList();
-
-            // snapshot original assigned test ids to detect additions/removals on save
-            _originalAssignedTestIds = dbAssigned.Select(d => d.IdTest).ToList();
-
-            DeviceTestList = new ObservableCollection<DeviceTest>(dbAssigned.Select(d => new DeviceTest
-            {
-                Id = d.Id,
-                IdDevice = d.IdDevice,
-                // Keep navigation for display only (these are from DB cache loaded AsNoTracking)
-                IdDeviceNavigation = d.IdDeviceNavigation,
-                IdTest = d.IdTest,
-                IdTestNavigation = d.IdTestNavigation,
-                WestgardRulesJson = d.WestgardRulesJson
-            }));
-
-            // If navigation is not loaded, fall back to lookup from CategorytList
-            SelectedCategory = SelectedItem!.IdCategoryNavigation ?? CategorytList?.FirstOrDefault(c => c.Id == SelectedItem.IdCategory);
-        }
-
-        // Populate CurrentDeviceTestWestgardRuleItems from SelectedDeviceTest.WestgardRulesJson
-        // Accepts stored JSON that may contain either main keys or previously-stored detailed keys.
-        private void PopulateDeviceTestRules(DeviceTest? dt)
-        {
-            // detach previous handlers
-            foreach (var item in CurrentDeviceTestWestgardRuleItems)
-            {
-                item.PropertyChanged -= RuleItem_PropertyChanged;
-            }
-
-            CurrentDeviceTestWestgardRuleItems = new ObservableCollection<WestgardRuleItem>();
-
-            if (dt == null)
-            {
-                OnPropertyChanged(nameof(CurrentDeviceTestWestgardRuleItems));
-                return;
-            }
-
-            // Parse existing JSON (may contain main keys or expanded detailed keys).
-            HashSet<string> stored = new(StringComparer.OrdinalIgnoreCase);
-            if (!string.IsNullOrEmpty(dt.WestgardRulesJson))
-            {
-                try
-                {
-                    var parsed = JsonSerializer.Deserialize<List<string>>(dt.WestgardRulesJson);
-                    if (parsed != null)
-                    {
-                        foreach (var s in parsed.Select(x => x?.Trim()).Where(x => !string.IsNullOrEmpty(x)))
-                        {
-                            stored.Add(s!);
-                        }
-                    }
-                }
-                catch
-                {
-                    stored.Clear();
-                }
-            }
-
-            // Helper to decide whether stored contains any variant that maps to mainKey
-            bool StoredContainsMain(string mainKey)
-            {
-                if (stored.Contains(mainKey, StringComparer.OrdinalIgnoreCase)) return true;
-
-                // map main -> detailed variants that might be present in older saved data
-                switch (mainKey)
-                {
-                    case "4_1S":
-                        return stored.Overlaps(new[] {
-                                    "4_1S (+) (L)", "4_1S (-) (L)", "4_1S (L)",
-                                    "4_1S (+) (cross)", "4_1S (-) (cross)", "4_1S (cross)"
-                                });
-                    case "10X":
-                        return stored.Overlaps(new[] {
-                                    "10X (+) (L)", "10X (-) (L)", "10X (+) (cross)", "10X (-) (cross)"
-                                });
-                    case "2_2S":
-                        return stored.Overlaps(new[] {
-                                    "2_2S (+) (L)", "2_2S (-) (L)", "2_2S (+) (cross)", "2_2S (-) (cross)"
-                                });
-                    case "R-4s":
-                        return stored.Overlaps(new[] { "R-4s" });
-                    case "1_2S":
-                        return stored.Overlaps(new[] { "1_2S" });
-                    case "1_3S":
-                        return stored.Overlaps(new[] { "1_3S" });
-                    case "QUAL":
-                        // Accept older variant names or synonyms
-                        return stored.Overlaps(new[] { "QUAL", "QUAL_FAIL", "QUALITATIVE" });
-                    default:
-                        return false;
-                }
-            }
-
-            foreach (var r in _availableRules)
-            {
-                var it = new WestgardRuleItem
-                {
-                    Key = r.Key,
-                    Display = r.Display,
-                    IsChecked = StoredContainsMain(r.Key)
-                };
-                it.PropertyChanged += RuleItem_PropertyChanged;
-                CurrentDeviceTestWestgardRuleItems.Add(it);
-            }
-
-            OnPropertyChanged(nameof(CurrentDeviceTestWestgardRuleItems));
-        }
-
-        // When a checkbox toggles, update the SelectedDeviceTest.WestgardRulesJson (store main keys).
-        private void RuleItem_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName != nameof(WestgardRuleItem.IsChecked)) return;
-            if (SelectedDeviceTest == null) return;
-
-            var selectedKeys = CurrentDeviceTestWestgardRuleItems
-                .Where(x => x.IsChecked)
-                .Select(x => x.Key)
-                .ToList();
-
-            try
-            {
-                SelectedDeviceTest.WestgardRulesJson = JsonSerializer.Serialize(selectedKeys);
-            }
-            catch
-            {
-                SelectedDeviceTest.WestgardRulesJson = null;
-            }
-        }
-
-        // Persist only the selected DeviceTest rules (save single DeviceTest)
-        private void SaveSelectedDeviceTestRules()
-        {
-            if (SelectedDeviceTest == null)
-            {
-                MessageBox.Show("Vui lòng chọn một xét nghiệm (Assigned test) để lưu rule.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
+            if (!Allowed || string.IsNullOrWhiteSpace(DisplayName)) return;
             try
             {
                 using var db = new QcManagmentContext();
-
-                // If this is an existing DB row
-                if (SelectedDeviceTest.Id != 0)
+                using var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable);
+                var name = DisplayName.Trim();
+                if (name.Length > 250) throw new InvalidOperationException("Tên thiết bị tối đa 250 ký tự.");
+                int id = SelectedItem?.Id ?? 0;
+                if (db.Devices.Any(x => x.Id != id && x.Name.Trim().ToUpper() == name.ToUpper()))
+                    throw new InvalidOperationException("Tên thiết bị đã tồn tại.");
+                var d = add ? new Device() : db.Devices.Find(id) ?? throw new InvalidOperationException("Thiết bị không còn tồn tại.");
+                d.Name = name; d.IdCategory = SelectedCategory?.Id;
+                if (add) db.Devices.Add(d);
+                db.SaveChanges(); tx.Commit();
+                if (add)
                 {
-                    var dbDt = db.DeviceTests.Include(dt => dt.IdTestNavigation).FirstOrDefault(x => x.Id == SelectedDeviceTest.Id);
-                    if (dbDt != null)
-                    {
-                        dbDt.WestgardRulesJson = SelectedDeviceTest.WestgardRulesJson;
-                        db.DeviceTests.Update(dbDt);
-                        db.SaveChanges();
-
-                        // refresh in-memory DB cache from fresh context to ensure newest values
-                        DeviceTestListDB = new ObservableCollection<DeviceTest>(
-                            db.DeviceTests.AsNoTracking().Include(dt => dt.IdTestNavigation).ToList()
-                        );
-
-                        // reflect DB-assigned list (use DB items so they have correct Ids)
-                        if (SelectedItem != null)
-                            DeviceTestList = new ObservableCollection<DeviceTest>(DeviceTestListDB.Where(d => d.IdDevice == SelectedItem.Id));
-                    }
-                    else
-                    {
-                        MessageBox.Show("Không tìm thấy bản ghi DeviceTest trong cơ sở dữ liệu.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-                        return;
-                    }
+                    _devices.Add(d);
+                    _filterCategory = null; OnPropertyChanged(nameof(FilterCategory));
+                    SelectDevice(d); RefreshDevices();
                 }
                 else
                 {
-                    // New in-memory DeviceTest -> persist as new row
-                    if (SelectedItem == null)
-                    {
-                        MessageBox.Show("Cannot create DeviceTest without selecting a Device.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                        return;
-                    }
-
-                    var newDt = new DeviceTest
-                    {
-                        IdDevice = SelectedItem.Id,
-                        IdTest = SelectedDeviceTest.IdTest,
-                        WestgardRulesJson = SelectedDeviceTest.WestgardRulesJson
-                    };
-
-                    db.DeviceTests.Add(newDt);
-                    db.SaveChanges();
-
-                    // refresh in-memory lists with persisted row (refresh from fresh context)
-                    DeviceTestListDB = new ObservableCollection<DeviceTest>(db.DeviceTests.AsNoTracking().Include(dt => dt.IdTestNavigation).ToList());
-                    DeviceTestList = new ObservableCollection<DeviceTest>(DeviceTestListDB.Where(d => d.IdDevice == SelectedItem.Id));
+                    SelectedItem!.Name = name; SelectedItem.IdCategory = d.IdCategory;
+                    _displayName = name; OnPropertyChanged(nameof(DisplayName));
+                    if (FilterCategory != null && FilterCategory.Id != d.IdCategory) { _filterCategory = null; OnPropertyChanged(nameof(FilterCategory)); }
+                    RefreshDevices(); NotifyState();
                 }
-
-                MessageBox.Show("Lưu rule thành công.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Đã lưu thông tin thiết bị.", "Thông báo");
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Lỗi khi lưu rule: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            catch (Exception ex) { Error(ex); }
         }
-
-        // Apply the currently selected rule set (from CurrentDeviceTestWestgardRuleItems) to all DeviceTest rows of the selected device
-        private void ApplySelectedRulesToAllDeviceTests()
+        private void DeleteDevice()
         {
-            if (SelectedItem == null)
-            {
-                MessageBox.Show("Vui lòng chọn một thiết bị trước khi áp dụng.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            var selectedKeys = CurrentDeviceTestWestgardRuleItems.Where(x => x.IsChecked).Select(x => x.Key).ToList();
-            string json;
-            try
-            {
-                json = JsonSerializer.Serialize(selectedKeys);
-            }
-            catch
-            {
-                MessageBox.Show("Không thể serialize danh sách rule.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
+            if (!Allowed || SelectedItem == null || !CanLeave()) return;
+            int id = SelectedItem.Id;
             try
             {
                 using var db = new QcManagmentContext();
-
-                // Load DeviceTest rows for this device with test navigation
-                var list = db.DeviceTests.Include(dt => dt.IdTestNavigation).Where(d => d.IdDevice == SelectedItem!.Id).ToList();
-                if (!list.Any())
-                {
-                    MessageBox.Show("Không tìm thấy xét nghiệm nào gán cho thiết bị này.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
-                    return;
-                }
-
-                foreach (var dt in list)
-                {
-                    dt.WestgardRulesJson = json;
-                    db.DeviceTests.Update(dt);
-                }
-
-                db.SaveChanges();
-
-                // refresh in-memory caches from fresh context (include navigation)
-                DeviceTestListDB = new ObservableCollection<DeviceTest>(db.DeviceTests.AsNoTracking().Include(dt => dt.IdTestNavigation).ToList());
-                DeviceTestList = new ObservableCollection<DeviceTest>(DeviceTestListDB.Where(d => d.IdDevice == SelectedItem.Id));
-
-                MessageBox.Show("Áp dụng rule cho tất cả xét nghiệm thành công.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                using var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable);
+                if (db.Results.Any(x => x.IdDevice == id) || db.CalResults.Any(x => x.IdDevice == id) ||
+                    db.ReResults.Any(x => x.IdDevice == id) || db.ReCalResults.Any(x => x.IdDevice == id) ||
+                    db.ControlInfoDetails.Any(x => x.IdDevice == id) || db.CalDetails.Any(x => x.IdDevice == id) ||
+                    db.ExternalResults.Any(x => x.IdDevice == id) || db.InternalErrors.Any(x => x.DeviceId == id) ||
+                    db.SigmaMetrics.Any(x => x.IdDevice == id))
+                    throw new InvalidOperationException("Thiết bị đã có dữ liệu liên quan; không thể xóa để bảo toàn hồ sơ.");
+                var d = db.Devices.Include(x => x.DeviceTests).FirstOrDefault(x => x.Id == id);
+                if (d == null) return;
+                if (MessageBox.Show($"Xóa thiết bị '{d.Name}' và {d.DeviceTests.Count} liên kết xét nghiệm? Không thể hoàn tác.", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                db.DeviceTests.RemoveRange(d.DeviceTests); db.Devices.Remove(d); db.SaveChanges(); tx.Commit();
+                _devices.RemoveAll(x => x.Id == id); SelectDevice(null); RefreshDevices();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Lỗi khi áp dụng rule: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            catch (Exception ex) { Error(ex); }
         }
+        private void AddTests(IList items)
+        {
+            if (!Allowed || SelectedItem == null || items == null) return;
+            foreach (var test in items.OfType<Test>().ToList())
+                if (!DeviceTestList.Any(x => x.IdTest == test.Id))
+                {
+                    var old = SelectedItem.DeviceTests.FirstOrDefault(x => x.IdTest == test.Id);
+                    DeviceTestList.Add(new DeviceTest { Id = old?.Id ?? 0, IdDevice = SelectedItem.Id, IdTest = test.Id, IdTestNavigation = test, WestgardRulesJson = old?.WestgardRulesJson });
+                }
+            RefreshTests();
+        }
+        private void RemoveTests(IList items)
+        {
+            if (!Allowed || items == null) return;
+            foreach (var row in items.OfType<DeviceTest>().ToList()) DeviceTestList.Remove(row);
+            RefreshTests();
+        }
+        private void SaveAssignments()
+        {
+            if (!Allowed || SelectedItem == null) return;
+            try
+            {
+                using var db = new QcManagmentContext();
+                using var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable);
+                var id = SelectedItem.Id;
+                var persisted = db.DeviceTests.Where(x => x.IdDevice == id).ToList();
+                if (!persisted.Select(x => x.IdTest).OrderBy(x => x).SequenceEqual(_original.Keys.OrderBy(x => x)) || persisted.Any(x => !_original.TryGetValue(x.IdTest, out var old) || old != x.WestgardRulesJson))
+                    throw new InvalidOperationException("Danh mục đã thay đổi từ máy khác. Vui lòng tải lại.");
+                var current = DeviceTestList.Select(x => x.IdTest).ToHashSet();
+                var removed = persisted.Where(x => !current.Contains(x.IdTest)).ToList();
+                var removedIds = removed.Select(x => x.IdTest).ToList();
+                if (removedIds.Count > 0 && (db.ControlInfoDetails.Any(x => x.IdDevice == id && removedIds.Contains(x.IdTest) && x.Status == true) || db.CalDetails.Any(x => x.IdDevice == id && removedIds.Contains(x.IdTest) && x.Status)))
+                    throw new InvalidOperationException("Không thể bỏ gán xét nghiệm còn Range QC/Calib đang hoạt động. Ngừng kích hoạt Range trước khi bỏ gán.");
+                if (removed.Count > 0 && MessageBox.Show($"Bỏ gán {removed.Count} xét nghiệm? Kết quả lịch sử vẫn được giữ.", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                db.DeviceTests.RemoveRange(removed);
+                foreach (var row in DeviceTestList.Where(x => !_original.ContainsKey(x.IdTest)))
+                {
+                    ValidateRule(row);
+                    var entity = new DeviceTest { IdDevice = id, IdTest = row.IdTest, WestgardRulesJson = row.WestgardRulesJson };
+                    db.DeviceTests.Add(entity);
+                }
+                db.SaveChanges(); tx.Commit();
+                var saved = db.DeviceTests.AsNoTracking().Where(x => x.IdDevice == id).Include(x => x.IdTestNavigation).ToList();
+                SelectedItem.DeviceTests = saved;
+                _original = saved.ToDictionary(x => x.IdTest, x => x.WestgardRulesJson);
+                foreach (var row in DeviceTestList) row.Id = saved.First(x => x.IdTest == row.IdTest).Id;
+                RefreshDevices(); NotifyState();
+                MessageBox.Show("Đã lưu danh mục xét nghiệm.", "Thông báo");
+            }
+            catch (Exception ex) { Error(ex); }
+        }
+        private static List<string> Parse(string? json)
+        {
+            try { return string.IsNullOrWhiteSpace(json) ? new List<string>() : JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>(); }
+            catch { return new List<string>(); }
+        }
+        private static bool IsQualitative(DeviceTest row) => row.IdTestNavigation?.TestType == 1;
+        private IEnumerable<string> ApplicableDefaults(DeviceTest row) => IsQualitative(row) ? new[] { "QUAL" } : _defaults;
+        private static bool Matches(string value, string key) => string.Equals(value, key, StringComparison.OrdinalIgnoreCase) ||
+            value.StartsWith(key + " ", StringComparison.OrdinalIgnoreCase) ||
+            (key == "QUAL" && (value == "QUALITATIVE" || value == "QUAL_FAIL"));
+        public class WestgardRuleItem : BaseViewModel
+        {
+            public string Key { get; set; } = "";
+            private bool _isChecked;
+            public bool IsChecked { get => _isChecked; set => SetProperty(ref _isChecked, value); }
+        }
+        private void PopulateRules()
+        {
+            _populatingRules = true;
+            try
+            {
+                foreach (var old in CurrentDeviceTestWestgardRuleItems) old.PropertyChanged -= RuleChanged;
+                CurrentDeviceTestWestgardRuleItems.Clear();
+                var row = SelectedDeviceTest;
+                var parsed = Parse(row?.WestgardRulesJson);
+                _useDefaultRules = row == null || row.WestgardRulesJson == null || (parsed.Count == 0 && _original.TryGetValue(row.IdTest, out var originalJson) && originalJson == row.WestgardRulesJson);
+                _draftKeys = row == null ? new List<string>() : (_useDefaultRules ? ApplicableDefaults(row).ToList() : parsed);
+                if (row != null)
+                    foreach (var key in IsQualitative(row) ? new[] {"QUAL"} : SystemAdministration.BuiltInRules)
+                    {
+                        var item = new WestgardRuleItem { Key = key, IsChecked = _draftKeys.Any(x => Matches(x,key)) };
+                        item.PropertyChanged += RuleChanged; CurrentDeviceTestWestgardRuleItems.Add(item);
+                    }
+            }
+            finally { _populatingRules = false; }
+            foreach (var n in new[] { nameof(UseDefaultRules), nameof(IsCustomRules), nameof(IsRuleSelected), nameof(RulesStatus), nameof(SelectedTestName) }) OnPropertyChanged(n);
+            NotifyState();
+        }
+        private void RuleChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (_populatingRules || UseDefaultRules || SelectedDeviceTest == null || e.PropertyName != nameof(WestgardRuleItem.IsChecked)) return;
+            _draftKeys = CurrentDeviceTestWestgardRuleItems.Where(x => x.IsChecked).Select(x => x.Key).ToList();
+            UpdateRuleDraft();
+        }
+        private void UpdateRuleDraft()
+        {
+            if (SelectedDeviceTest == null) return;
+            SelectedDeviceTest.WestgardRulesJson = UseDefaultRules ? null : JsonSerializer.Serialize(_draftKeys);
+            NotifyState();
+        }
+        private static void ValidateRule(DeviceTest row)
+        {
+            if (row.WestgardRulesJson != null && Parse(row.WestgardRulesJson).Count == 0)
+                throw new InvalidOperationException("Chọn ít nhất một quy tắc hoặc chuyển về mặc định hệ thống.");
+        }
+        private void SaveRule()
+        {
+            var row = SelectedDeviceTest;
+            if (!Allowed || row == null || row.Id == 0) return;
+            try
+            {
+                if (UseDefaultRules) row.WestgardRulesJson = null;
+                else
+                {
+                    var keys = CurrentDeviceTestWestgardRuleItems.Where(x => x.IsChecked).Select(x => x.Key).ToList();
+                    if (keys.Count == 0) throw new InvalidOperationException("Chọn ít nhất một quy tắc hoặc chuyển về mặc định.");
+                    // Preserve existing detailed rule variants unless the user actually edits the selection.
+                    if (IsQualitative(row) && Parse(row.WestgardRulesJson).Any(k => !Matches(k, "QUAL")))
+                        row.WestgardRulesJson = JsonSerializer.Serialize(keys);
+                }
+                ValidateRule(row);
+                using var db = new QcManagmentContext();
+                using var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable);
+                var entity = db.DeviceTests.Find(row.Id) ?? throw new InvalidOperationException("Liên kết không còn tồn tại.");
+                if (!_original.TryGetValue(row.IdTest, out var old) || entity.WestgardRulesJson != old)
+                    throw new InvalidOperationException("Quy tắc đã thay đổi từ máy khác. Vui lòng tải lại.");
+                entity.WestgardRulesJson = row.WestgardRulesJson;
+                db.SaveChanges(); tx.Commit();
+                _original[row.IdTest] = row.WestgardRulesJson;
+                var cached = SelectedItem?.DeviceTests.FirstOrDefault(x => x.Id == row.Id);
+                if (cached != null) cached.WestgardRulesJson = row.WestgardRulesJson;
+                NotifyState(); MessageBox.Show("Đã lưu quy tắc.", "Thông báo");
+            }
+            catch (Exception ex) { Error(ex); }
+        }
+        private void ApplyBulk(IList selected)
+        {
+            if (!Allowed || SelectedItem == null || SelectedDeviceTest == null) return;
+            try
+            {
+                if (MappingDirty) throw new InvalidOperationException("Lưu danh mục xét nghiệm trước khi áp dụng hàng loạt.");
+                var source = SelectedDeviceTest;
+                string? json = null;
+                if (!BulkReset && !UseDefaultRules)
+                {
+                    var keys = CurrentDeviceTestWestgardRuleItems.Where(x => x.IsChecked).Select(x => x.Key).ToList();
+                    if (keys.Count == 0) throw new InvalidOperationException("Chọn ít nhất một quy tắc phù hợp hoặc sử dụng mặc định.");
+                    json = JsonSerializer.Serialize(keys);
+                }
+                var ids = selected?.OfType<DeviceTest>().Select(x => x.Id).ToHashSet() ?? new HashSet<int>();
+                var targets = DeviceTestList.Where(x => BulkScope == "Các dòng được chọn" ? ids.Contains(x.Id) :
+                    BulkScope == "Chưa cấu hình riêng" ? Parse(x.WestgardRulesJson).Count == 0 : !IsQualitative(x))
+                    .Where(x => json == null || IsQualitative(x) == IsQualitative(source)).ToList();
+                if (targets.Count == 0) throw new InvalidOperationException("Không có xét nghiệm phù hợp.");
+                if (MessageBox.Show($"Áp dụng {(json == null ? "mặc định hệ thống" : "quy tắc riêng")} cho {targets.Count} xét nghiệm? Các cấu hình trước đó sẽ được thay thế.", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                using var db = new QcManagmentContext();
+                using var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable);
+                var targetIds = targets.Select(x => x.Id).ToList();
+                var rows = db.DeviceTests.Where(x => x.IdDevice == SelectedItem.Id && targetIds.Contains(x.Id)).ToList();
+                if (rows.Count != targets.Count || rows.Any(x => !_original.TryGetValue(x.IdTest, out var old) || old != x.WestgardRulesJson))
+                    throw new InvalidOperationException("Danh mục hoặc quy tắc đã thay đổi từ máy khác. Vui lòng tải lại.");
+                foreach (var row in rows) row.WestgardRulesJson = json;
+                db.SaveChanges(); tx.Commit();
+                foreach (var target in targets)
+                {
+                    target.WestgardRulesJson = json; _original[target.IdTest] = json;
+                    var cached = SelectedItem.DeviceTests.FirstOrDefault(x => x.Id == target.Id);
+                    if (cached != null) cached.WestgardRulesJson = json;
+                }
+                PopulateRules(); MessageBox.Show("Đã áp dụng quy tắc cho danh sách đã chọn.", "Thông báo");
+            }
+            catch (Exception ex) { Error(ex); }
+        }
+        private static void Error(Exception ex) => MessageBox.Show(ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
     }
 }

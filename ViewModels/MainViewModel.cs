@@ -1,6 +1,7 @@
 ﻿using QC_Management.Models;
 using QC_Management.Views;
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 
@@ -13,6 +14,7 @@ namespace QC_Management.ViewModels
         private User _currentUser;
 
         private BaseViewModel _currentView;
+        private bool _restoringNavigation;
 
         private Visibility _visibility1;
         public Visibility Visibility1 { get => _visibility1; set { _visibility1 = value; OnPropertyChanged(); } }
@@ -140,6 +142,18 @@ namespace QC_Management.ViewModels
 
         private void LoadView(BaseViewModel viewModel)
         {
+            if (_restoringNavigation) return;
+            if (CurrentView is DeviceViewModel device && !device.CanLeave())
+            {
+                var lv = System.Windows.Application.Current.MainWindow?.FindName("LV") as System.Windows.Controls.ListView;
+                if (lv != null)
+                {
+                    _restoringNavigation = true;
+                    try { lv.SelectedItem = lv.Items.OfType<System.Windows.Controls.ListViewItem>().FirstOrDefault(i => Equals(i.Tag, "Hệ thống")); }
+                    finally { _restoringNavigation = false; }
+                }
+                return;
+            }
             CurrentView = viewModel;
         }
     }
