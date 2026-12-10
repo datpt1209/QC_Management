@@ -152,7 +152,7 @@
         <Border Style="{StaticResource QC.Card}" Grid.Row="0" Grid.Column="2" Grid.RowSpan="3" Margin="5" Padding="10" VerticalAlignment="Stretch">
             <StackPanel>
                 <TextBlock Text="3. Quy tắc Westgard" Foreground="{StaticResource QC.Navy}" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
-                <TextBlock Text="Chọn xét nghiệm đã gán để thiết lập quy tắc." FontStyle="Italic" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                <TextBlock Text="Chọn xét nghiệm đã gán để thiết lập quy tắc riêng. Nếu chưa lưu quy tắc riêng, phần mềm dùng cấu hình mặc định của hệ thống." FontStyle="Italic" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
                 
                 <Border BorderBrush="#DDD" BorderThickness="1" Padding="6" CornerRadius="6" Margin="0,0,0,8" Background="White">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="330">

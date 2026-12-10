@@ -1125,7 +1125,7 @@ namespace QC_Management.ViewModels
 
             var keysToEvaluate = (enabledRules != null)
                 ? enabledRules.ToList()
-                : new List<string> { "1_3S", "1_2S", "2_2S", "R-4s", "4_1S", "10X" };
+                : await SystemAdministration.GetDefaultRulesAsync();
 
             var aggViolations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             bool aggIsOut2SD = false;

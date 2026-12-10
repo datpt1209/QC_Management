@@ -124,6 +124,7 @@ namespace QC_Management.ViewModels
             {
                 if (currentUser != null)
                 {
+                    AppConfig.PinConnectionForSession();
                     UserManager.Instance.CurrentUser = currentUser;
 
                     // Persist or clear credentials based on RememberMe

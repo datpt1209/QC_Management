@@ -47,8 +47,13 @@ namespace QC_Management
             config.Save(ConfigurationSaveMode.Full);
             System.Configuration.ConfigurationManager.RefreshSection("appSettings");
         }
+        private static string? _sessionConnectionString;
+        public static bool HasPinnedConnection => _sessionConnectionString != null;
+        public static void PinConnectionForSession() => _sessionConnectionString ??= BuildConnectionString();
+
         public static string BuildConnectionString()
         {
+            if (_sessionConnectionString != null) return _sessionConnectionString;
             ReloadSetting();
             var builder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder();
             builder.DataSource = Server;

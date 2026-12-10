@@ -20,6 +20,8 @@ namespace QC_Management.ViewModels
         private Visibility _visibility2;
         public Visibility Visibility2 { get => _visibility2; set { _visibility2 = value; OnPropertyChanged(); } }
 
+        public ICommand OpenSystemSettingsCommand { get; set; }
+        public Visibility AdvancedSettingsVisibility => QC_Management.Services.SystemAdministration.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
         public ICommand LoadSystemViewCommand { get; set; }
         public Visibility SystemBackVisibility => CurrentView is TestViewModel or DeviceViewModel or UnitTableViewModel or UserViewModel or UserRoleViewModel
             ? Visibility.Visible : Visibility.Collapsed;
@@ -85,6 +87,7 @@ namespace QC_Management.ViewModels
             CurrentUser = UserManager.Instance.CurrentUser;
             CurrentView = new HomeViewModel_V2();
 
+            OpenSystemSettingsCommand = new RelayCommand<object>(_ => QC_Management.Services.SystemAdministration.IsAdmin, _ => { if (!QC_Management.Services.SystemAdministration.IsAdmin) return; var dialog = new SystemSettingsWindow(); dialog.Owner = System.Windows.Application.Current.MainWindow; dialog.ShowDialog(); });
             LoadSystemViewCommand = new RelayCommand<object>(_ => CanAccessCatalog, _ => { if (CanAccessCatalog) LoadView(new SystemOverviewViewModel(this)); });
             LoadHomePageCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new HomeViewModel_V2()));
             LoadResultViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new ResultViewModel()));
@@ -117,6 +120,7 @@ namespace QC_Management.ViewModels
 
         private void LoadWindow(Window window)
         {
+            OnPropertyChanged(nameof(AdvancedSettingsVisibility));
             if (UserManager.Instance.CurrentUser.Role == 1)
             {
                 Visibility1 = Visibility.Visible;

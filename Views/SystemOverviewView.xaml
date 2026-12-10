@@ -67,6 +67,16 @@
                         </Grid>
                     </Button></WrapPanel>
             </StackPanel>
+            <StackPanel Visibility="{Binding Main.AdvancedSettingsVisibility}" Margin="0,14,0,0">
+                <TextBlock Text="03 · CẤU HÌNH HỆ THỐNG" Foreground="{StaticResource QC.Navy}" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                <WrapPanel><Button Command="{Binding Main.OpenSystemSettingsCommand}" Style="{StaticResource SystemTile}" AutomationProperties.Name="Cấu hình hệ thống">
+                    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Border Background="#E8EFF7" CornerRadius="6" Width="38" Height="38" HorizontalAlignment="Left"><materialDesign:PackIcon Kind="Cog" Width="23" Height="23" Foreground="{StaticResource QC.Primary}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                    <TextBlock Grid.Row="1" Text="Cấu hình nâng cao" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}" Margin="0,9,0,3"/>
+                    <TextBlock Grid.Row="2" Text="Kết nối, Westgard, sao lưu và nhật ký." Foreground="{StaticResource QC.Muted}" TextWrapping="Wrap" FontSize="12"/>
+                    <TextBlock Grid.Row="3" Text="Quản lý →" Foreground="{StaticResource QC.Primary}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                    </Grid></Button></WrapPanel>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

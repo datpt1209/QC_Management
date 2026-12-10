@@ -399,7 +399,7 @@ namespace QC_Management.ViewModels
                             // If enabled == null => treat as "all rules" and evaluate the main rule keys individually (minimal expansion).
                             var keysToEvaluate = (enabled != null)
                                 ? enabled.ToList()
-                                : new List<string> { "1_3S", "1_2S", "2_2S", "R-4s", "4_1S", "10X" };
+                                : await SystemAdministration.GetDefaultRulesAsync();
 
                             var aggViolations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                             bool aggIsOut2SD = false;
@@ -872,7 +872,7 @@ namespace QC_Management.ViewModels
                 // decide keys to evaluate; if enabled==null evaluate canonical main keys
                 var keysToEvaluate = (enabled != null)
                     ? enabled.ToList()
-                    : new List<string> { "1_3S", "1_2S", "2_2S", "R-4s", "4_1S", "10X" };
+                    : await SystemAdministration.GetDefaultRulesAsync();
 
                 var aggViolations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 bool aggIsOut2SD = false;
