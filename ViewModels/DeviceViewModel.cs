@@ -9,6 +9,8 @@ using System.Linq;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Data;
+using System.ComponentModel;
 
 namespace QC_Management.ViewModels
 {
@@ -26,6 +28,66 @@ namespace QC_Management.ViewModels
         private List<string> _draftKeys = new();
         private string _bulkScope = "Tất cả định lượng";
         private bool _bulkReset;
+        private string _assignmentFilter = "Tất cả";
+        private AssignmentRow? _selectedAssignmentRow;
+        private readonly Dictionary<int, DeviceTest> _removedMappings = new();
+        private bool _refreshingAssignments;
+
+        public sealed class AssignmentRow : BaseViewModel
+        {
+            private readonly DeviceViewModel _owner;
+            public Test Test { get; }
+            public AssignmentRow(DeviceViewModel owner, Test test) { _owner = owner; Test = test; }
+            public string Name => Test.Name;
+            public DeviceTest? Mapping => _owner.DeviceTestList.FirstOrDefault(x => x.IdTest == Test.Id);
+            public bool IsAssigned
+            {
+                get => Mapping != null;
+                set { if (value != IsAssigned) _owner.SetAssignment(Test, value); }
+            }
+            public string Status => IsAssigned ? (_owner._original.ContainsKey(Test.Id) ? "Đã gán" : "Mới gán") :
+                (_owner._original.ContainsKey(Test.Id) ? "Chờ bỏ gán" : "Chưa gán");
+            public string WestgardStatus => Mapping == null ? "—" : Mapping.WestgardRulesJson == null || (Parse(Mapping.WestgardRulesJson).Count == 0 && _owner._original.TryGetValue(Test.Id, out var old) && old == Mapping.WestgardRulesJson) ? "Mặc định" : "Riêng";
+            public void Refresh()
+            {
+                OnPropertyChanged(nameof(IsAssigned)); OnPropertyChanged(nameof(Status)); OnPropertyChanged(nameof(WestgardStatus));
+            }
+        }
+        public ObservableCollection<AssignmentRow> AssignmentRows { get; } = new();
+        public ICollectionView AssignmentView { get; }
+        public string[] AssignmentFilters { get; } = new[] { "Tất cả", "Đã gán", "Chưa gán" };
+        public string AssignmentFilter { get => _assignmentFilter; set { if (SetProperty(ref _assignmentFilter, value)) RefreshAssignmentView(); } }
+        public AssignmentRow? SelectedAssignmentRow
+        {
+            get => _selectedAssignmentRow;
+            set
+            {
+                if (_refreshingAssignments) return;
+                if (SetProperty(ref _selectedAssignmentRow, value)) SelectedDeviceTest = value?.Mapping;
+            }
+        }
+        public int TotalAssignmentCount => AssignmentRows.Count;
+        public int UnassignedCount => Math.Max(0, TotalAssignmentCount - AssignedCount);
+        public int PendingAddCount => DeviceTestList.Count(x => !_original.ContainsKey(x.IdTest));
+        public int PendingRemoveCount => _original.Keys.Count(id => !DeviceTestList.Any(x => x.IdTest == id));
+        public string AssignmentChangeSummary => PendingAddCount + PendingRemoveCount == 0 ? "Không có thay đổi danh mục" : $"Thêm {PendingAddCount} · Bỏ {PendingRemoveCount}";
+        public bool? AllVisibleAssigned
+        {
+            get
+            {
+                var rows = AssignmentView.Cast<AssignmentRow>().ToList();
+                return rows.Count == 0 ? false : rows.All(r => r.IsAssigned) ? true : rows.All(r => !r.IsAssigned) ? false : (bool?)null;
+            }
+            set
+            {
+                if (_refreshingAssignments || !Allowed || _busy || SelectedItem == null || !value.HasValue) return;
+                var rows = AssignmentView.Cast<AssignmentRow>().ToList();
+                foreach (var row in rows) SetAssignmentCore(row.Test, value.Value);
+                RefreshTests();
+            }
+        }
+        public ICommand UndoAssignmentsCommand { get; }
+        public ICommand ToggleVisibleAssignmentsCommand { get; }
 
         public ObservableCollection<Device> List { get; } = new();
         public ObservableCollection<Category> CategorytList { get; } = new();
@@ -128,6 +190,10 @@ namespace QC_Management.ViewModels
 
         public DeviceViewModel()
         {
+            AssignmentView = CollectionViewSource.GetDefaultView(AssignmentRows);
+            AssignmentView.Filter = obj => obj is AssignmentRow r && MatchesAssignmentFilter(r);
+            ToggleVisibleAssignmentsCommand = new RelayCommand<object>(_ => Allowed && !_busy && SelectedItem != null && AssignmentView.Cast<AssignmentRow>().Any(), _ => AllVisibleAssigned = AllVisibleAssigned != true);
+            UndoAssignmentsCommand = new RelayCommand<object>(_ => Allowed && !_busy && MappingDirty, _ => UndoAssignments());
             OpenDeviceDetailsCommand = new RelayCommand<object>(_ => Allowed && !_busy && SelectedItem != null, _ => OpenDeviceDetails());
             LoadedCommand = new RelayCommand<object>(_ => !_busy, async _ => await LoadAsync(false));
             ReloadCommand = new RelayCommand<object>(_ => !_busy, async _ => { if (CanLeave()) await LoadAsync(true); });
@@ -163,8 +229,10 @@ namespace QC_Management.ViewModels
         }
         private void NotifyState()
         {
-            foreach (var name in new[] { nameof(HasChanges), nameof(ChangeStatus), nameof(IsDeviceSelected), nameof(SelectedDeviceName), nameof(IntegrationId), nameof(AssignedCount), nameof(AvailableCount), nameof(IsBusy) })
+            foreach (var name in new[] { nameof(HasChanges), nameof(ChangeStatus), nameof(IsDeviceSelected), nameof(SelectedDeviceName), nameof(IntegrationId), nameof(AssignedCount), nameof(AvailableCount), nameof(IsBusy), nameof(TotalAssignmentCount), nameof(UnassignedCount), nameof(PendingAddCount), nameof(PendingRemoveCount), nameof(AssignmentChangeSummary) })
                 OnPropertyChanged(name);
+            foreach (var row in AssignmentRows) row.Refresh();
+            OnPropertyChanged(nameof(AllVisibleAssigned));
             CommandManager.InvalidateRequerySuggested();
         }
         private async System.Threading.Tasks.Task LoadAsync(bool reload)
@@ -206,10 +274,14 @@ namespace QC_Management.ViewModels
                 _selectedCategory = device == null ? FilterCategory : CategorytList.FirstOrDefault(c => c.Id == device.IdCategory); OnPropertyChanged(nameof(SelectedCategory));
                 SelectedDeviceTest = null;
                 DeviceTestList.Clear();
+                _removedMappings.Clear();
+                _selectedAssignmentRow = null; OnPropertyChanged(nameof(SelectedAssignmentRow));
                 if (device != null)
                     foreach (var d in device.DeviceTests.OrderBy(x => x.IdTestNavigation?.Name))
                         DeviceTestList.Add(new DeviceTest { Id = d.Id, IdDevice = d.IdDevice, IdTest = d.IdTest, IdTestNavigation = d.IdTestNavigation, WestgardRulesJson = d.WestgardRulesJson });
                 _original = DeviceTestList.ToDictionary(x => x.IdTest, x => x.WestgardRulesJson);
+                AssignmentRows.Clear();
+                if (device != null) foreach (var test in _tests) AssignmentRows.Add(new AssignmentRow(this, test));
                 RefreshTests(); NotifyState();
             }
             finally { _loading = false; }
@@ -226,7 +298,8 @@ namespace QC_Management.ViewModels
                 foreach (var test in _tests.Where(t => !ids.Contains(t.Id) && Match(t.Name))) TestList.Add(test);
                 foreach (var row in DeviceTestList.Where(x => Match(x.IdTestNavigation?.Name)).OrderBy(x => x.IdTestNavigation?.Name)) AssignedVisible.Add(row);
             }
-            SelectedDeviceTest = selected != null && AssignedVisible.Contains(selected) ? selected : null;
+            SelectedDeviceTest = selected != null && DeviceTestList.Contains(selected) ? selected : null;
+            RefreshAssignmentView();
             NotifyState();
         }
         private void SaveDevice(bool add)
@@ -290,6 +363,59 @@ namespace QC_Management.ViewModels
             }
             catch (Exception ex) { Error(ex); }
         }
+        private bool MatchesAssignmentFilter(AssignmentRow row)
+        {
+            var q = SearchText?.Trim() ?? "";
+            return (string.IsNullOrEmpty(q) || row.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0)
+                && (AssignmentFilter == "Tất cả" || row.IsAssigned == (AssignmentFilter == "Đã gán"));
+        }
+        private void RefreshAssignmentView()
+        {
+            var selected = _selectedAssignmentRow;
+            _refreshingAssignments = true;
+            try
+            {
+                foreach (var row in AssignmentRows) row.Refresh();
+                AssignmentView.Refresh();
+                _selectedAssignmentRow = selected != null && AssignmentView.Contains(selected) ? selected : null;
+                OnPropertyChanged(nameof(SelectedAssignmentRow));
+                OnPropertyChanged(nameof(AllVisibleAssigned));
+            }
+            finally { _refreshingAssignments = false; }
+            SelectedDeviceTest = _selectedAssignmentRow?.Mapping;
+        }
+        private void SetAssignment(Test test, bool assigned)
+        {
+            if (!Allowed || _busy || SelectedItem == null || _refreshingAssignments) return;
+            SetAssignmentCore(test, assigned);
+            RefreshTests();
+        }
+        private void SetAssignmentCore(Test test, bool assigned)
+        {
+            var current = DeviceTestList.FirstOrDefault(x => x.IdTest == test.Id);
+            if (assigned && current == null)
+            {
+                if (_removedMappings.TryGetValue(test.Id, out var previous))
+                { DeviceTestList.Add(previous); _removedMappings.Remove(test.Id); }
+                else
+                {
+                    var saved = SelectedItem!.DeviceTests.FirstOrDefault(x => x.IdTest == test.Id);
+                    DeviceTestList.Add(new DeviceTest { Id = saved?.Id ?? 0, IdDevice = SelectedItem.Id, IdTest = test.Id, IdTestNavigation = test, WestgardRulesJson = saved?.WestgardRulesJson });
+                }
+            }
+            else if (!assigned && current != null)
+            { _removedMappings[test.Id] = current; DeviceTestList.Remove(current); }
+        }
+        private void UndoAssignments()
+        {
+            if (SelectedItem == null || !MappingDirty) return;
+            foreach (var row in DeviceTestList.Where(x => !_original.ContainsKey(x.IdTest)).ToList())
+                DeviceTestList.Remove(row);
+            foreach (var test in _tests.Where(t => _original.ContainsKey(t.Id)))
+                SetAssignmentCore(test, true);
+            _removedMappings.Clear();
+            RefreshTests();
+        }
         private void AddTests(IList items)
         {
             if (!Allowed || SelectedItem == null || items == null) return;
@@ -336,7 +462,8 @@ namespace QC_Management.ViewModels
                 SelectedItem.DeviceTests = saved;
                 _original = saved.ToDictionary(x => x.IdTest, x => x.WestgardRulesJson);
                 foreach (var row in DeviceTestList) row.Id = saved.First(x => x.IdTest == row.IdTest).Id;
-                RefreshDevices(); NotifyState();
+                _removedMappings.Clear();
+                RefreshDevices(); RefreshTests();
                 MessageBox.Show("Đã lưu danh mục xét nghiệm.", "Thông báo");
             }
             catch (Exception ex) { Error(ex); }
@@ -440,7 +567,7 @@ namespace QC_Management.ViewModels
                     if (keys.Count == 0) throw new InvalidOperationException("Chọn ít nhất một quy tắc phù hợp hoặc sử dụng mặc định.");
                     json = JsonSerializer.Serialize(keys);
                 }
-                var ids = selected?.OfType<DeviceTest>().Select(x => x.Id).ToHashSet() ?? new HashSet<int>();
+                var ids = selected?.OfType<AssignmentRow>().Where(x => x.Mapping != null).Select(x => x.Mapping!.Id).ToHashSet() ?? new HashSet<int>();
                 var targets = DeviceTestList.Where(x => BulkScope == "Các dòng được chọn" ? ids.Contains(x.Id) :
                     BulkScope == "Chưa cấu hình riêng" ? Parse(x.WestgardRulesJson).Count == 0 : !IsQualitative(x))
                     .Where(x => json == null || IsQualitative(x) == IsQualitative(source)).ToList();
