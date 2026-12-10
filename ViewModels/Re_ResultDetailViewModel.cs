@@ -639,7 +639,8 @@ namespace QC_Management.ViewModels
         public async Task<bool> SaveDataAsync(QcManagmentContext DB, ObservableCollection<Result> results, bool createInternalErrors = true)
         {
             try
-            { 
+            {
+                await DeviceAvailability.EnsureActiveAsync(results.Select(r => r.IdDevice)); 
                 var lotWarnings = await QcLotValidity.CheckAsync(DB, results, automatic: true);
                 if (lotWarnings.Any())
                     MessageBox.Show("Kết quả tự động có cảnh báo LOT QC, sẽ được lưu dưới trạng thái lỗi:\n" + string.Join("\n", lotWarnings), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);

@@ -313,6 +313,8 @@ public partial class QcManagmentContext : DbContext
             entity.ToTable("Device");
 
             entity.Property(e => e.Name).HasMaxLength(250);
+            entity.Property(e => e.DeviceCode).HasMaxLength(50);
+            entity.Property(e => e.DeviceStatus).HasMaxLength(20).HasDefaultValue(Device.Active);
 
             entity.HasOne(d => d.IdCategoryNavigation).WithMany(p => p.Devices)
                 .HasForeignKey(d => d.IdCategory)

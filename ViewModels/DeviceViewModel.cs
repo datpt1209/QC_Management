@@ -21,7 +21,7 @@ namespace QC_Management.ViewModels
         private Device? _selectedItem;
         private Category? _filterCategory, _selectedCategory;
         private DeviceTest? _selectedDeviceTest;
-        private string _displayName = "", _searchText = "";
+        private string _displayName = "", _searchText = "", _deviceCode = "", _deviceStatus = Device.Active;
         private bool _loading, _busy, _useDefaultRules = true, _populatingRules;
         private List<string> _draftKeys = new();
         private string _bulkScope = "Tất cả định lượng";
@@ -36,6 +36,19 @@ namespace QC_Management.ViewModels
         public string[] BulkScopes { get; } = { "Tất cả định lượng", "Chưa cấu hình riêng", "Các dòng được chọn" };
         public string BulkScope { get => _bulkScope; set => SetProperty(ref _bulkScope, value); }
         public bool BulkReset { get => _bulkReset; set => SetProperty(ref _bulkReset, value); }
+        public class DeviceStatusOption
+        {
+            public string Key { get; set; } = "";
+            public string Label { get; set; } = "";
+        }
+        public DeviceStatusOption[] DeviceStatuses { get; } = new[] {
+            new DeviceStatusOption { Key = Device.Active, Label = "Hoạt động" },
+            new DeviceStatusOption { Key = Device.Maintenance, Label = "Bảo trì" },
+            new DeviceStatusOption { Key = Device.Inactive, Label = "Ngừng sử dụng" }
+        };
+        public string DeviceCode { get => _deviceCode; set { if (SetProperty(ref _deviceCode, value)) NotifyState(); } }
+        public string DeviceStatus { get => _deviceStatus; set { if (SetProperty(ref _deviceStatus, value)) NotifyState(); } }
+        public string IntegrationId => SelectedItem?.Id.ToString() ?? "Tự tạo khi lưu";
         public string DisplayName { get => _displayName; set { if (SetProperty(ref _displayName, value)) NotifyState(); } }
         public Category? SelectedCategory { get => _selectedCategory; set { if (SetProperty(ref _selectedCategory, value)) NotifyState(); } }
         public Category? FilterCategory
@@ -93,10 +106,10 @@ namespace QC_Management.ViewModels
         public string SelectedTestName => SelectedDeviceTest?.IdTestNavigation?.Name ?? "Chưa chọn xét nghiệm";
         public int AssignedCount => DeviceTestList.Count;
         public int AvailableCount => TestList.Count;
-        private bool DeviceDirty => SelectedItem != null && (DisplayName != SelectedItem.Name || SelectedCategory?.Id != SelectedItem.IdCategory);
+        private bool DeviceDirty => SelectedItem != null && (DisplayName != SelectedItem.Name || SelectedCategory?.Id != SelectedItem.IdCategory || DeviceCode != (SelectedItem.DeviceCode ?? "") || DeviceStatus != SelectedItem.DeviceStatus);
         private bool MappingDirty => SelectedItem != null && !_original.Keys.OrderBy(x => x).SequenceEqual(DeviceTestList.Select(x => x.IdTest).OrderBy(x => x));
         private bool RuleDirty => DeviceTestList.Any(x => _original.TryGetValue(x.IdTest, out var old) && !string.Equals(old, x.WestgardRulesJson, StringComparison.Ordinal));
-        public bool HasChanges => DeviceDirty || MappingDirty || RuleDirty || (SelectedItem == null && !string.IsNullOrWhiteSpace(DisplayName));
+        public bool HasChanges => DeviceDirty || MappingDirty || RuleDirty || (SelectedItem == null && (!string.IsNullOrWhiteSpace(DisplayName) || !string.IsNullOrWhiteSpace(DeviceCode) || DeviceStatus != Device.Active));
         public string ChangeStatus => HasChanges ? "Có thay đổi chưa lưu" : "Đã đồng bộ";
         private bool Allowed => UserManager.Instance.CurrentUser is { Id: > 0 } user && user.Role != 2;
         public ICommand LoadedCommand { get; }
@@ -139,7 +152,7 @@ namespace QC_Management.ViewModels
         }
         private void NotifyState()
         {
-            foreach (var name in new[] { nameof(HasChanges), nameof(ChangeStatus), nameof(IsDeviceSelected), nameof(SelectedDeviceName), nameof(AssignedCount), nameof(AvailableCount), nameof(IsBusy) })
+            foreach (var name in new[] { nameof(HasChanges), nameof(ChangeStatus), nameof(IsDeviceSelected), nameof(SelectedDeviceName), nameof(IntegrationId), nameof(AssignedCount), nameof(AvailableCount), nameof(IsBusy) })
                 OnPropertyChanged(name);
             CommandManager.InvalidateRequerySuggested();
         }
@@ -177,6 +190,8 @@ namespace QC_Management.ViewModels
             {
                 _selectedItem = device; OnPropertyChanged(nameof(SelectedItem));
                 _displayName = device?.Name ?? ""; OnPropertyChanged(nameof(DisplayName));
+                _deviceCode = device?.DeviceCode ?? ""; OnPropertyChanged(nameof(DeviceCode));
+                _deviceStatus = device?.DeviceStatus ?? Device.Active; OnPropertyChanged(nameof(DeviceStatus));
                 _selectedCategory = device == null ? FilterCategory : CategorytList.FirstOrDefault(c => c.Id == device.IdCategory); OnPropertyChanged(nameof(SelectedCategory));
                 SelectedDeviceTest = null;
                 DeviceTestList.Clear();
@@ -212,11 +227,16 @@ namespace QC_Management.ViewModels
                 using var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable);
                 var name = DisplayName.Trim();
                 if (name.Length > 250) throw new InvalidOperationException("Tên thiết bị tối đa 250 ký tự.");
+                var code = (DeviceCode ?? "").Trim().ToUpperInvariant();
+                if (string.IsNullOrWhiteSpace(code) || code.Length > 50) throw new InvalidOperationException("Nhập mã thiết bị (tối đa 50 ký tự).");
+                if (!DeviceStatuses.Any(x => x.Key == DeviceStatus)) throw new InvalidOperationException("Chọn trạng thái hợp lệ.");
                 int id = SelectedItem?.Id ?? 0;
+                if (db.Devices.Any(x => x.Id != id && x.DeviceCode != null && x.DeviceCode.ToUpper() == code)) throw new InvalidOperationException("Mã thiết bị đã tồn tại.");
                 if (db.Devices.Any(x => x.Id != id && x.Name.Trim().ToUpper() == name.ToUpper()))
                     throw new InvalidOperationException("Tên thiết bị đã tồn tại.");
                 var d = add ? new Device() : db.Devices.Find(id) ?? throw new InvalidOperationException("Thiết bị không còn tồn tại.");
-                d.Name = name; d.IdCategory = SelectedCategory?.Id;
+                if (!add && d.DeviceStatus != DeviceStatus && MessageBox.Show($"Đổi trạng thái của thiết bị '{name}' thành {DeviceStatuses.First(x => x.Key == DeviceStatus).Label}? Kết quả lịch sử không thay đổi.", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                d.Name = name; d.IdCategory = SelectedCategory?.Id; d.DeviceCode = code; d.DeviceStatus = DeviceStatus;
                 if (add) db.Devices.Add(d);
                 db.SaveChanges(); tx.Commit();
                 if (add)
@@ -227,7 +247,8 @@ namespace QC_Management.ViewModels
                 }
                 else
                 {
-                    SelectedItem!.Name = name; SelectedItem.IdCategory = d.IdCategory;
+                    SelectedItem!.Name = name; SelectedItem.IdCategory = d.IdCategory; SelectedItem.DeviceCode = d.DeviceCode; SelectedItem.DeviceStatus = d.DeviceStatus;
+                    _deviceCode = code; OnPropertyChanged(nameof(DeviceCode));
                     _displayName = name; OnPropertyChanged(nameof(DisplayName));
                     if (FilterCategory != null && FilterCategory.Id != d.IdCategory) { _filterCategory = null; OnPropertyChanged(nameof(FilterCategory)); }
                     RefreshDevices(); NotifyState();
@@ -249,7 +270,7 @@ namespace QC_Management.ViewModels
                     db.ControlInfoDetails.Any(x => x.IdDevice == id) || db.CalDetails.Any(x => x.IdDevice == id) ||
                     db.ExternalResults.Any(x => x.IdDevice == id) || db.InternalErrors.Any(x => x.DeviceId == id) ||
                     db.SigmaMetrics.Any(x => x.IdDevice == id))
-                    throw new InvalidOperationException("Thiết bị đã có dữ liệu liên quan; không thể xóa để bảo toàn hồ sơ.");
+                    throw new InvalidOperationException("Thiết bị đã có dữ liệu liên quan; hãy chuyển sang Ngừng sử dụng thay vì xóa.");
                 var d = db.Devices.Include(x => x.DeviceTests).FirstOrDefault(x => x.Id == id);
                 if (d == null) return;
                 if (MessageBox.Show($"Xóa thiết bị '{d.Name}' và {d.DeviceTests.Count} liên kết xét nghiệm? Không thể hoàn tác.", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;

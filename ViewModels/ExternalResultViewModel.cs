@@ -330,6 +330,7 @@ namespace QC_Management.ViewModels
 
                 var devices = await db.Devices
                     .AsNoTracking()
+                    .Where(d => d.DeviceStatus == Device.Active)
                     .OrderBy(d => d.Name)
                     .ToListAsync();
 
@@ -995,6 +996,7 @@ namespace QC_Management.ViewModels
                 return;
             try
             {
+                await DeviceAvailability.EnsureActiveAsync(new[] { SelectedDevice.Id });
                 var pairsToSave =
                     new List<(ExternalResultRow Row, ExternalResult Model)>();
 

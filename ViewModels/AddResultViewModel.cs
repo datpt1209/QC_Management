@@ -297,6 +297,8 @@ namespace QC_Management.ViewModels
         {
             if (SelectedTest != null && !string.IsNullOrEmpty(ResultString))
             {
+                try { await DeviceAvailability.EnsureActiveAsync(new[] { SelectedDevice.Id }); }
+                catch (Exception ex) { MessageBox.Show(ex.Message, "Cảnh báo thiết bị"); return; }
                 using (var DB = new QcManagmentContext())
                 {
                     var qcInfor = QcLotValidity.ManualCandidates(DB, SelectedDevice.Id, SelectedLevel.Id, SelectedDateTime)
@@ -510,7 +512,8 @@ namespace QC_Management.ViewModels
         public async Task<bool> SaveDataAsync(QcManagmentContext DB, ObservableCollection<Result> results, bool createInternalErrors = true)
         {
             try
-            { 
+            {
+                await DeviceAvailability.EnsureActiveAsync(results.Select(r => r.IdDevice)); 
                 var lotWarnings = await QcLotValidity.CheckAsync(DB, results, automatic: false);
                 if (lotWarnings.Any())
                 {

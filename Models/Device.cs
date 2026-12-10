@@ -8,6 +8,22 @@ public partial class Device:BaseViewModel
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public int AssignedTestCount => DeviceTests.Count;
 
+    public const string Active = "Active";
+    public const string Maintenance = "Maintenance";
+    public const string Inactive = "Inactive";
+
+    public string? DeviceCode { get; set; }
+    public string DeviceStatus { get; set; } = Active;
+
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public string StatusLabel => DeviceStatus switch
+    {
+        Maintenance => "Bảo trì",
+        Inactive => "Ngừng sử dụng",
+        Active => "Hoạt động",
+        _ => "Không xác định"
+    };
+
     public int Id { get; set; }
 
     public string Name { get; set; } = null!;

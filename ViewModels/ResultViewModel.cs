@@ -400,6 +400,9 @@ namespace QC_Management.ViewModels
 
             }, async (p) =>
             {
+                if (SelectedDevice == null) return;
+                try { await DeviceAvailability.EnsureActiveAsync(new[] { SelectedDevice.Id }); }
+                catch (Exception ex) { MessageBox.Show(ex.Message, "Cảnh báo thiết bị"); return; }
                 if (SelectedResultType == "CALIB")
                 {
                     if (SelectedDevice == null || SelectedCalType == null) return;
@@ -867,7 +870,8 @@ namespace QC_Management.ViewModels
         public async Task<bool> SaveDataAsync(QcManagmentContext DB, ObservableCollection<Result> results, bool createInternalErrors = true)
         {
             try
-            { 
+            {
+                await DeviceAvailability.EnsureActiveAsync(results.Select(r => r.IdDevice)); 
                 var lotWarnings = await QcLotValidity.CheckAsync(DB, results, automatic: false);
                 if (lotWarnings.Any())
                 {
@@ -977,6 +981,7 @@ namespace QC_Management.ViewModels
         {
             try
             {
+                await DeviceAvailability.EnsureActiveAsync(results.Select(r => r.IdDevice));
                 var warnings = await CalLotValidity.CheckAsync(DB, results, automatic: false);
                 if (warnings.Any())
                 {
@@ -997,7 +1002,7 @@ namespace QC_Management.ViewModels
         }
         public void LoadNew(QcManagmentContext DB)
         {
-            DeviceList = new ObservableCollection<Device>(DB.Devices);
+            DeviceList = new ObservableCollection<Device>(DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
             CalTypeList = new ObservableCollection<CalType>(DB.CalTypes);
             // Load users for the new UI ComboBox
             LoadUsers(DB);

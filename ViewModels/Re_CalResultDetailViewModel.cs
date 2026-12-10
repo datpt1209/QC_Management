@@ -299,6 +299,7 @@ namespace QC_Management.ViewModels
         {
             try
             {
+                await DeviceAvailability.EnsureActiveAsync(results.Select(r => r.IdDevice));
                 var warnings = await CalLotValidity.CheckAsync(DB, results, automatic: true);
                 if (warnings.Any())
                     MessageBox.Show("Dữ liệu Calib tự động có cảnh báo LOT, vẫn lưu kết quả gốc và ghi nhận lỗi hạn dùng:\n" + string.Join("\n", warnings), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
