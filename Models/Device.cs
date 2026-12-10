@@ -12,6 +12,20 @@ public partial class Device:BaseViewModel
     public const string Maintenance = "Maintenance";
     public const string Inactive = "Inactive";
 
+    public string? Manufacturer { get; set; }
+    public string? ModelName { get; set; }
+    public string? SerialNumber { get; set; }
+    public string? CountryOfOrigin { get; set; }
+    public string? AssetNumber { get; set; }
+    public string? Location { get; set; }
+    public string? Supplier { get; set; }
+    public string? ServiceContact { get; set; }
+    public string? IpAddress { get; set; }
+    public string? DeviceNotes { get; set; }
+    public int? ManufactureYear { get; set; }
+    public DateTime? InstallationDate { get; set; }
+    public DateTime? WarrantyEndDate { get; set; }
+
     public string? DeviceCode { get; set; }
     public string DeviceStatus { get; set; } = Active;
 

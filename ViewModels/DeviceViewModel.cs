@@ -112,6 +112,7 @@ namespace QC_Management.ViewModels
         public bool HasChanges => DeviceDirty || MappingDirty || RuleDirty || (SelectedItem == null && (!string.IsNullOrWhiteSpace(DisplayName) || !string.IsNullOrWhiteSpace(DeviceCode) || DeviceStatus != Device.Active));
         public string ChangeStatus => HasChanges ? "Có thay đổi chưa lưu" : "Đã đồng bộ";
         private bool Allowed => UserManager.Instance.CurrentUser is { Id: > 0 } user && user.Role != 2;
+        public ICommand OpenDeviceDetailsCommand { get; }
         public ICommand LoadedCommand { get; }
         public ICommand ReloadCommand { get; }
         public ICommand NewCommand { get; }
@@ -127,6 +128,7 @@ namespace QC_Management.ViewModels
 
         public DeviceViewModel()
         {
+            OpenDeviceDetailsCommand = new RelayCommand<object>(_ => Allowed && !_busy && SelectedItem != null, _ => OpenDeviceDetails());
             LoadedCommand = new RelayCommand<object>(_ => !_busy, async _ => await LoadAsync(false));
             ReloadCommand = new RelayCommand<object>(_ => !_busy, async _ => { if (CanLeave()) await LoadAsync(true); });
             NewCommand = new RelayCommand<object>(_ => !_busy, _ => { if (CanLeave()) SelectDevice(null); });
@@ -139,6 +141,15 @@ namespace QC_Management.ViewModels
             SaveAssignmentsCommand = new RelayCommand<object>(_ => Allowed && !_busy && MappingDirty, _ => SaveAssignments());
             SaveRulesCommand = new RelayCommand<object>(_ => Allowed && !_busy && IsRuleSelected && SelectedDeviceTest!.Id > 0, _ => SaveRule());
             ApplyRulesToAllCommand = new RelayCommand<IList>(_ => Allowed && !_busy && IsRuleSelected, p => ApplyBulk(p));
+        }
+
+        private void OpenDeviceDetails()
+        {
+            if (!Allowed || SelectedItem == null) return;
+            var dialog = new QC_Management.Views.DeviceDetailsWindow(SelectedItem.Id);
+            var owner = System.Windows.Application.Current.MainWindow;
+            if (owner != null) dialog.Owner = owner;
+            dialog.ShowDialog();
         }
 
         public bool CanLeave()

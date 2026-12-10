@@ -314,6 +314,18 @@ public partial class QcManagmentContext : DbContext
 
             entity.Property(e => e.Name).HasMaxLength(250);
             entity.Property(e => e.DeviceCode).HasMaxLength(50);
+            entity.Property(e => e.Manufacturer).HasMaxLength(150);
+            entity.Property(e => e.ModelName).HasMaxLength(150);
+            entity.Property(e => e.SerialNumber).HasMaxLength(100);
+            entity.Property(e => e.CountryOfOrigin).HasMaxLength(100);
+            entity.Property(e => e.AssetNumber).HasMaxLength(100);
+            entity.Property(e => e.Location).HasMaxLength(150);
+            entity.Property(e => e.Supplier).HasMaxLength(150);
+            entity.Property(e => e.ServiceContact).HasMaxLength(150);
+            entity.Property(e => e.IpAddress).HasMaxLength(100);
+            entity.Property(e => e.DeviceNotes).HasMaxLength(1000);
+            entity.Property(e => e.InstallationDate).HasColumnType("date");
+            entity.Property(e => e.WarrantyEndDate).HasColumnType("date");
             entity.Property(e => e.DeviceStatus).HasMaxLength(20).HasDefaultValue(Device.Active);
 
             entity.HasOne(d => d.IdCategoryNavigation).WithMany(p => p.Devices)
