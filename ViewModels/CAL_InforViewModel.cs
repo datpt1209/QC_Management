@@ -445,7 +445,7 @@ namespace QC_Management.ViewModels
         private void LoadNew()
         {
             CalibTypeList = new ObservableCollection<CalType>(DataProvider.Ins.DB.CalTypes);
-            DeviceList = new ObservableCollection<Device>(DataProvider.Ins.DB.Devices);
+            DeviceList = new ObservableCollection<Device>(DataProvider.Ins.DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
             DeviceTestList = new ObservableCollection<DeviceTest>();
             CALListDB = new ObservableCollection<CalInfor>(DataProvider.Ins.DB.CalInfors.Include(c => c.CalDetails));
             CALList = CALListDB.ToList();
@@ -469,7 +469,7 @@ namespace QC_Management.ViewModels
                 SelectedCalibType = SelectedCalInfo.IdCalTypeNavigation;
                 // load attached CalDetails and set observable
                 var details = DataProvider.Ins.DB.CalDetails
-                                    .Where(cd => cd.IdCalInfor == SelectedCalInfo.Id)
+                                    .Where(cd => cd.IdCalInfor == SelectedCalInfo.Id && DataProvider.Ins.DB.Devices.Any(d => d.Id == cd.IdDevice && d.DeviceStatus == Device.Active))
                                     .Include(cd => cd.IdTestNavigation)
                                     .Include(cd => cd.IdDeviceNavigation)
                                     .Include(cd => cd.IdCalInforNavigation).ToList();
@@ -530,7 +530,7 @@ namespace QC_Management.ViewModels
             if (SelectedCalInfo != null)
             {
                 var details = DataProvider.Ins.DB.CalDetails
-                    .Where(cd => cd.IdCalInfor == SelectedCalInfo.Id)
+                    .Where(cd => cd.IdCalInfor == SelectedCalInfo.Id && DataProvider.Ins.DB.Devices.Any(d => d.Id == cd.IdDevice && d.DeviceStatus == Device.Active))
                     .Include(cd => cd.IdTestNavigation)
                     .Include(cd => cd.IdDeviceNavigation)
                     .ToList();
@@ -591,7 +591,7 @@ namespace QC_Management.ViewModels
                 var query = DataProvider.Ins.DB.CalDetails
                     .Include(cd => cd.IdTestNavigation)
                     .Include(cd => cd.IdDeviceNavigation)
-                    .Where(cd => cd.IdCalInfor == SelectedCalInfo.Id);
+                    .Where(cd => cd.IdCalInfor == SelectedCalInfo.Id && DataProvider.Ins.DB.Devices.Any(d => d.Id == cd.IdDevice && d.DeviceStatus == Device.Active));
 
                 if (SelectedDevice != null)
                     query = query.Where(cd => cd.IdDevice == SelectedDevice.Id);
@@ -610,7 +610,7 @@ namespace QC_Management.ViewModels
             if (SelectedCalInfo != null)
             {
                 var details = DataProvider.Ins.DB.CalDetails
-                    .Where(cd => cd.IdCalInfor == SelectedCalInfo.Id)
+                    .Where(cd => cd.IdCalInfor == SelectedCalInfo.Id && DataProvider.Ins.DB.Devices.Any(d => d.Id == cd.IdDevice && d.DeviceStatus == Device.Active))
                     .Include(cd => cd.IdTestNavigation)
                     .Include(cd => cd.IdDeviceNavigation)
                     .ToList();

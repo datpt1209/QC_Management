@@ -272,6 +272,7 @@ namespace QC_Management.ViewModels
                 using var db = new QcManagmentContext();
                 var list = await db.Devices
                     .AsNoTracking()
+                    .Where(d => d.DeviceStatus == Device.Active)
                     .OrderBy(d => d.Name)
                     .ToListAsync();
 
@@ -294,6 +295,7 @@ namespace QC_Management.ViewModels
                 // include ErroneousResult and its level navigation so Result and Level are available
                 var query = db.InternalErrors
                     .AsNoTracking()
+                    .Where(i => (i.DeviceId.HasValue ? db.Devices.Any(d => d.Id == i.DeviceId && d.DeviceStatus == Device.Active) : (i.ErroneousResult == null || db.Devices.Any(d => d.Id == i.ErroneousResult.IdDevice && d.DeviceStatus == Device.Active))))
                     .Include(i => i.Test)
                     .Include(i => i.Device)
                     .Include(i => i.ControlInfoDetail)
@@ -351,6 +353,7 @@ namespace QC_Management.ViewModels
                 using var db = new QcManagmentContext();
                 var list = await db.CorrectiveActions
                     .AsNoTracking()
+                    .Where(c => (c.InternalError.DeviceId.HasValue ? db.Devices.Any(d => d.Id == c.InternalError.DeviceId && d.DeviceStatus == Device.Active) : (c.InternalError.ErroneousResult == null || db.Devices.Any(d => d.Id == c.InternalError.ErroneousResult.IdDevice && d.DeviceStatus == Device.Active))))
                     .Include(c => c.InternalError).ThenInclude(i => i.Test)
                     .Include(c => c.InternalError).ThenInclude(i => i.Device)
                     // include resolving result and its control detail for post-range

@@ -304,6 +304,7 @@ namespace QC_Management.ViewModels
                 using var db = new QcManagmentContext();
                 var errors = await db.ExternalErrors
                     .AsNoTracking()
+                    .Where(e => !e.ExternalResult.IdDevice.HasValue || db.Devices.Any(d => d.Id == e.ExternalResult.IdDevice && d.DeviceStatus == Device.Active))
                     .Include(e => e.ExternalResult).ThenInclude(r => r.IdTestNavigation)
                     .Include(e => e.ExternalResult).ThenInclude(r => r.IdDeviceNavigation)
                     .Include(e => e.ExternalResult).ThenInclude(r => r.ExternalProgram)

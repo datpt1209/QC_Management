@@ -156,6 +156,7 @@ namespace QC_Management.ViewModels
 
                 var devices = await db.Devices
                     .AsNoTracking()
+                    .Where(d => d.DeviceStatus == Device.Active)
                     .OrderBy(device => device.Name)
                     .ToListAsync();
 
@@ -241,6 +242,7 @@ namespace QC_Management.ViewModels
 
                 var query = db.ExternalResults
                     .AsNoTracking()
+                    .Where(result => !result.IdDevice.HasValue || db.Devices.Any(d => d.Id == result.IdDevice && d.DeviceStatus == Device.Active))
                     .Include(result => result.IdTestNavigation)
                         .ThenInclude(test => test.IdUnitTableNavigation)
                     .Include(result => result.IdDeviceNavigation)

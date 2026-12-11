@@ -20,6 +20,7 @@ public sealed class ExternalErrorSuggestionService
 
         var query = db.ExternalResults
             .AsNoTracking()
+                    .Where(r => !r.IdDevice.HasValue || db.Devices.Any(d => d.Id == r.IdDevice && d.DeviceStatus == Device.Active))
             .Include(r => r.IdTestNavigation)
             .Include(r => r.IdDeviceNavigation)
             .Include(r => r.ExternalRound)

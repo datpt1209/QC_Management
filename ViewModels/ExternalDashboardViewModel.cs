@@ -53,7 +53,7 @@ namespace QC_Management.ViewModels
             {
                 using var db = new QcManagmentContext();
                 Programs = await db.ExternalPrograms.AsNoTracking().OrderByDescending(x => x.Year).ThenBy(x => x.Name).ToListAsync();
-                Devices = await db.Devices.AsNoTracking().OrderBy(x => x.Name).ToListAsync();
+                Devices = await db.Devices.AsNoTracking().Where(d => d.DeviceStatus == Device.Active).OrderBy(x => x.Name).ToListAsync();
                 OnPropertyChanged(nameof(Programs)); OnPropertyChanged(nameof(Devices));
                 SelectedProgram = Programs.FirstOrDefault(); SelectedDevice = Devices.FirstOrDefault();
                 OnPropertyChanged(nameof(SelectedProgram)); OnPropertyChanged(nameof(SelectedDevice));

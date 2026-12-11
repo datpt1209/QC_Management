@@ -785,7 +785,7 @@ namespace QC_Management.ViewModels
             try
             {
                 _dbContext = await Task.Run(() => DataProvider.Ins.DB);
-                DeviceList = new ObservableCollection<Device>(_dbContext.Devices);
+                DeviceList = new ObservableCollection<Device>(_dbContext.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
                 List = new ObservableCollection<Result>();
                 if (SelectedDevice != null)
                 {

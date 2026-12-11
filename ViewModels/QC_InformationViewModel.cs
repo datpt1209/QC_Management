@@ -686,7 +686,7 @@ namespace QC_Management.ViewModels
             CategoryList = new ObservableCollection<Category>(DataProvider.Ins.DB.Categories);
 
             // populate devices/tests/levels so detail area can bind immediately
-            DeviceList = new ObservableCollection<Device>(DataProvider.Ins.DB.Devices);
+            DeviceList = new ObservableCollection<Device>(DataProvider.Ins.DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
             TestList = new ObservableCollection<Test>(DataProvider.Ins.DB.Tests);
             LevelList = new ObservableCollection<LevelQc>(DataProvider.Ins.DB.LevelQcs);
         }
@@ -725,7 +725,7 @@ namespace QC_Management.ViewModels
                                 .Include(d => d.IdDeviceNavigation)
                                 .Include(d => d.IdTestNavigation)
                                 .Include(d => d.IdLevelNavigation)
-                                .Where(d => d.IdControlInfo == SelectedItem.Id)
+                                .Where(d => d.IdControlInfo == SelectedItem.Id && db.Devices.Any(device => device.Id == d.IdDevice && device.DeviceStatus == Device.Active))
                                 .OrderBy(d => d.IdDeviceNavigation.Name)
                                 .ThenBy(d => d.IdLevel)
                                 .ThenBy(d => d.IdTest)
@@ -784,7 +784,7 @@ namespace QC_Management.ViewModels
                               .Include(d => d.IdDeviceNavigation)
                               .Include(d => d.IdTestNavigation)
                               .Include(d => d.IdLevelNavigation)
-                              .Where(d => d.IdControlInfo == SelectedItem.Id);
+                              .Where(d => d.IdControlInfo == SelectedItem.Id && db.Devices.Any(device => device.Id == d.IdDevice && device.DeviceStatus == Device.Active));
 
 
                 // Do not use AsNoTracking() so entities remain tracked by the shared context

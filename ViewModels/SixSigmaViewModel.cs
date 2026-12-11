@@ -228,6 +228,7 @@ namespace QC_Management.ViewModels
 
                 var devices = await db.Devices
                     .AsNoTracking()
+                    .Where(d => d.DeviceStatus == Device.Active)
                     .OrderBy(device => device.Name)
                     .ToListAsync();
 
@@ -278,6 +279,7 @@ namespace QC_Management.ViewModels
 
                 var deviceTests = db.DeviceTests
                     .AsNoTracking()
+                    .Where(mapping => db.Devices.Any(d => d.Id == mapping.IdDevice && d.DeviceStatus == Device.Active))
                     .Where(mapping =>
                         (SelectedDevice == null ||
                          mapping.IdDevice == SelectedDevice.Id) &&
@@ -347,6 +349,7 @@ namespace QC_Management.ViewModels
 
                 var query = db.SigmaMetrics
                     .AsNoTracking()
+                    .Where(metric => db.Devices.Any(d => d.Id == metric.IdDevice && d.DeviceStatus == Device.Active))
                     .Where(metric =>
                         metric.PeriodStart >= PeriodStart.Date &&
                         metric.PeriodEnd <= PeriodEnd.Date);

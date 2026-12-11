@@ -196,7 +196,7 @@ namespace QC_Management.ViewModels
             {
                 List = new ObservableCollection<Test>(DB.Tests.OrderBy(s => s.Index));
                 UnitList = new ObservableCollection<UnitTable>(DataProvider.Ins.DB.UnitTables);
-                DeviceList = new ObservableCollection<Device>(DB.Devices);
+                DeviceList = new ObservableCollection<Device>(DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
                 CategoryList = new ObservableCollection<Category>(DB.Categories);
                 CategoryByTestList = new ObservableCollection<Category>(DB.Categories);
 
@@ -446,7 +446,7 @@ namespace QC_Management.ViewModels
         {
             List = new ObservableCollection<Test>(DB.Tests.OrderBy(s => s.Index));
             UnitList = new ObservableCollection<UnitTable>(DataProvider.Ins.DB.UnitTables);
-            DeviceList = new ObservableCollection<Device>(DB.Devices);
+            DeviceList = new ObservableCollection<Device>(DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
             CategoryList = new ObservableCollection<Category>(DB.Categories);
             CategoryByTestList = new ObservableCollection<Category>(DB.Categories);
 

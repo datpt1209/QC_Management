@@ -657,7 +657,7 @@ namespace QC_Management.ViewModels
         }
         private void LoadReResults(QcManagmentContext DB)
         {
-            var reResults = DB.ReResults.Include(s => s.IdTestNavigation).ToList();
+            var reResults = DB.ReResults.Where(r => DB.Devices.Any(d => d.Id == r.IdDevice && d.DeviceStatus == Device.Active)).Include(s => s.IdTestNavigation).ToList();
             var groupedResults = reResults
                 .GroupBy(r => new { r.IdDevice, r.IdLevel, r.Date, r.Index })
                 .Select(g => new ReResultGroup
@@ -678,7 +678,7 @@ namespace QC_Management.ViewModels
 
         private void LoadCalGroup(QcManagmentContext DB)
         {
-            var reCalResults = DB.ReCalResults.Include(s => s.IdTestNavigation).ToList();
+            var reCalResults = DB.ReCalResults.Where(r => DB.Devices.Any(d => d.Id == r.IdDevice && d.DeviceStatus == Device.Active)).Include(s => s.IdTestNavigation).ToList();
             // In LoadCalGroup(QcManagmentContext DB), fix CS8629 by providing a default value if IndexCal is null
             var groupedCalResults = reCalResults
                 .GroupBy(r => new { r.IdDevice, r.DateRun, r.IndexCal })

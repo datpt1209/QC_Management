@@ -57,7 +57,7 @@ namespace QC_Management.ViewModels
         private void LoadReResults()
         {
             QcManagmentContext DB = DataProvider.Ins.DB;
-            var reResults = DB.ReResults.ToList();
+            var reResults = DB.ReResults.Where(r => DB.Devices.Any(d => d.Id == r.IdDevice && d.DeviceStatus == Device.Active)).ToList();
             var groupedResults = reResults
                 .GroupBy(r => new { r.IdDevice, r.IdLevel, DateTime = r.Date.Date })
                 .Select(g => new ReResultGroup
