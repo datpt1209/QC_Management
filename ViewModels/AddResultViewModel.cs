@@ -264,10 +264,6 @@ namespace QC_Management.ViewModels
                     _window.DialogResult = true;
                     _window.Close();
                 }
-                else
-                {
-                    MessageBox.Show("Lưu dữ liệu thất bại. Vui lòng thử lại.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
             }
         }
 
@@ -319,10 +315,8 @@ namespace QC_Management.ViewModels
                         var combinedDateTime = SelectedDateTime;
                         var expiry = qcInfor.IdControlInfoNavigation.ExpirationDate.Date;
                         var expired = expiry < combinedDateTime.Date;
-                        if (expired && MessageBox.Show(
-                            $"LOT QC {qcInfor.Lot} đã hết hạn ({expiry:dd/MM/yyyy}) nhưng vẫn đang hoạt động.\nBạn có muốn tiếp tục nhập kết quả?",
-                            "Cảnh báo hạn sử dụng", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
-                            return;
+                        if (QcLotValidity.ExpirationWarning(qcInfor.IdControlInfoNavigation, combinedDateTime) is string warning)
+                            MessageBox.Show(warning, "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
 
                         var newResult = new Result
                         {
@@ -514,12 +508,7 @@ namespace QC_Management.ViewModels
             try
             {
                 await DeviceAvailability.EnsureActiveAsync(results.Select(r => r.IdDevice)); 
-                var lotWarnings = await QcLotValidity.CheckAsync(DB, results, automatic: false);
-                if (lotWarnings.Any())
-                {
-                    MessageBox.Show("Không thể lưu kết quả QC:\n" + string.Join("\n", lotWarnings), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return false;
-                }
+                if (!await QcLotValidity.ConfirmSaveAsync(DB, results)) return false;
 
                 // Ensure related navigation entities are attached and set AppliedMean/AppliedSd/AppliedAt for new results
                 var now = DateTime.UtcNow;

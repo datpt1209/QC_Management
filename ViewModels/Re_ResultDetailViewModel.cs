@@ -456,8 +456,8 @@ namespace QC_Management.ViewModels
                             MessageBox.Show($"Lỗi khi kiểm tra Westgard cho {item.IdTestNavigation.Name}: {exEval.Message}", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
                         }
 
-                        if (!QcLotValidity.IsValid(qcInfor.IdControlInfoNavigation, CombineDateAndTime(item.Date, item.Time)))
-                            expirationWarnings.Add($"{item.IdTestNavigation.Name} - LOT {qcInfor.Lot}: không hợp lệ tại ngày chạy.");
+                        if (QcLotValidity.ExpirationWarning(qcInfor.IdControlInfoNavigation, CombineDateAndTime(item.Date, item.Time)) is string warning)
+                            expirationWarnings.Add($"{item.IdTestNavigation.Name} - {warning}");
                         ResutlViewList.Add(viewModelItem);
                     }
                     if (expirationWarnings.Any())
@@ -630,10 +630,6 @@ namespace QC_Management.ViewModels
                     MessageBox.Show($"Lưu thành công nhưng lỗi khi xoá ReResults/refresh: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
-            else
-            {
-                MessageBox.Show("Lưu dữ liệu thất bại. Vui lòng thử lại.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
         }
 
         public async Task<bool> SaveDataAsync(QcManagmentContext DB, ObservableCollection<Result> results, bool createInternalErrors = true)
@@ -641,9 +637,7 @@ namespace QC_Management.ViewModels
             try
             {
                 await DeviceAvailability.EnsureActiveAsync(results.Select(r => r.IdDevice)); 
-                var lotWarnings = await QcLotValidity.CheckAsync(DB, results, automatic: true);
-                if (lotWarnings.Any())
-                    MessageBox.Show("Kết quả tự động có cảnh báo LOT QC, sẽ được lưu dưới trạng thái lỗi:\n" + string.Join("\n", lotWarnings), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
+                if (!await QcLotValidity.ConfirmSaveAsync(DB, results)) return false;
 
                 // Ensure AppliedMean/AppliedSd/AppliedAt set for new results before persisting
                 var now = DateTime.UtcNow;

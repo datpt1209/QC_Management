@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using Microsoft.EntityFrameworkCore;
 using QC_Management.Models;
 
@@ -24,10 +25,19 @@ namespace QC_Management.Services
                         || (c.Status == true && c.IdControlInfoNavigation.Status)));
         }
 
-        // Always re-read persisted LOT metadata before saving; do not rely on stale UI entities.
-        public static async Task<List<string>> CheckAsync(QcManagmentContext db, IEnumerable<Result> results, bool automatic)
+        public static string? ExpirationWarning(ControlInfo lot, DateTime runDate)
+        {
+            var days = (lot.ExpirationDate.Date - runDate.Date).Days;
+            if (days < 0) return $"LOT {lot.Lot} hết hạn (HSD {lot.ExpirationDate:dd/MM/yyyy})";
+            if (days <= 30) return $"LOT {lot.Lot} {(days == 0 ? "hết hạn hôm nay" : $"còn {days} ngày")} (HSD {lot.ExpirationDate:dd/MM/yyyy})";
+            return null;
+        }
+
+        // Expiration is a warning, not a Westgard violation. Recheck persisted metadata at save.
+        public static async Task<bool> ConfirmSaveAsync(QcManagmentContext db, IEnumerable<Result> results)
         {
             var warnings = new List<string>();
+            var invalid = new List<string>();
             foreach (var result in results)
             {
                 var detailId = result.IdControlDetail ?? result.IdControlDetailNavigation?.Id;
@@ -35,35 +45,26 @@ namespace QC_Management.Services
                     .Include(c => c.IdControlInfoNavigation)
                     .FirstOrDefaultAsync(c => c.Id == detailId);
                 var lot = control?.IdControlInfoNavigation;
-                string? issue = lot == null ? "Không xác định LOT QC"
-                    : lot.ExpirationDate.Date < result.DateRun.Date ? "LOT QC hết hạn"
-                    : lot.ProductionDate.Date > result.DateRun.Date ? "LOT QC chưa đến ngày sản xuất"
-                    : result.DateRun.Date >= DateTime.Today && (control!.Status != true || !lot.Status)
-                        ? "LOT QC không hoạt động" : null;
-                if (issue == null) continue;
-                var acceptedExpiry = !automatic && issue == "LOT QC hết hạn"
-                    && lot != null && control?.Status == true && lot.Status
-                    && lot.ProductionDate.Date <= result.DateRun.Date
-                    && result.AcceptedExpiredLotRunDate == result.DateRun.Date
-                    && result.AcceptedExpiredLotExpirationDate == lot.ExpirationDate.Date;
-                if (acceptedExpiry)
-                {
-                    // Keep the result, but record the authorized exception for traceability.
-                    const string note = "LOT QC hết hạn - người dùng đã xác nhận tiếp tục";
-                    if (string.IsNullOrWhiteSpace(result.Comment)) result.Comment = note;
-                    else if (!result.Comment.Contains(note)) result.Comment += "; " + note;
-                    continue;
-                }
-                warnings.Add($"{result.IdTestNavigation?.Name ?? result.IdTest.ToString()} - LOT {lot?.Lot ?? "?"}: {issue}");
-                if (automatic)
-                {
-                    result.WestgardRule = string.IsNullOrWhiteSpace(result.WestgardRule) ? issue
-                        : result.WestgardRule.Contains(issue) ? result.WestgardRule : result.WestgardRule + ", " + issue;
-                    result.IsOutRange = true;
-                    result.IsCorrected = false;
-                }
+                var test = result.IdTestNavigation?.Name ?? result.IdTest.ToString();
+                if (lot == null)
+                    invalid.Add($"{test}: Không xác định LOT QC");
+                else if (lot.ProductionDate.Date > result.DateRun.Date)
+                    invalid.Add($"{test} - LOT {lot.Lot}: chưa đến ngày sản xuất");
+                else if (result.DateRun.Date >= DateTime.Today && (control!.Status != true || !lot.Status))
+                    invalid.Add($"{test} - LOT {lot.Lot}: không hoạt động");
+                else if (ExpirationWarning(lot, result.DateRun) is string warning)
+                    warnings.Add($"{test} - {warning}");
             }
-            return warnings.Distinct().ToList();
+            if (invalid.Count > 0)
+            {
+                MessageBox.Show("Không thể lưu kết quả QC:\n" + string.Join("\n", invalid.Distinct()),
+                    "Thông tin LOT QC không hợp lệ", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+            if (warnings.Count == 0) return true;
+            return MessageBox.Show("Các kết quả QC có cảnh báo hạn sử dụng:\n" + string.Join("\n", warnings.Distinct())
+                + "\n\nBạn có muốn lưu kết quả không?",
+                "Xác nhận lưu kết quả QC", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
         }
     }
 }
