@@ -5,7 +5,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System;
-using System.Threading.Tasks;
 using System.Windows.Threading;
 
 namespace QC_Management.Views
@@ -78,8 +77,20 @@ namespace QC_Management.Views
             }
         }
 
-        // Commit edit, trigger VM check and move to next row on Enter
-        private async void InputDataGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+        // Evaluate every committed result edit, regardless of how the user leaves the cell.
+        private async void InputDataGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
+        {
+            if (e.EditAction != DataGridEditAction.Commit || e.Column is not DataGridTextColumn column
+                || column.Binding is not System.Windows.Data.Binding binding || binding.Path?.Path != nameof(ResultReView.TempResult)
+                || e.Row.Item is not ResultReView item || DataContext is not ResultViewModel vm) return;
+            if (e.EditingElement is TextBox editor)
+                editor.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+            try { await vm.CheckWestgardForItemAsync(item); }
+            catch (Exception ex) { MessageBox.Show($"Không thể kiểm tra QC: {ex.Message}", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning); }
+        }
+
+        // Commit edit and move to next row on Enter; CellEditEnding performs the evaluation.
+        private void InputDataGrid_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key != Key.Enter) return;
             if (sender is not DataGrid dg) return;
@@ -95,12 +106,6 @@ namespace QC_Management.Views
                 // Commit edits so binding updates the ResultReView.TempResult
                 dg.CommitEdit(DataGridEditingUnit.Cell, true);
                 dg.CommitEdit(DataGridEditingUnit.Row, true);
-
-                // call VM check for the edited item
-                if (dg.SelectedItem is ResultReView item && DataContext is ResultViewModel vm)
-                {
-                    await vm.CheckWestgardForItemAsync(item);
-                }
 
                 // move selection to next row (if any)
                 var items = dg.Items;

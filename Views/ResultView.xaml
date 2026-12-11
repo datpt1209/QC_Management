@@ -205,7 +205,8 @@
                         AutoGenerateColumns="False" 
                         SelectedItem="{Binding SelectedItem, Mode=OneWayToSource}"
                         CanUserAddRows="False"
-                        PreviewKeyDown="InputDataGrid_PreviewKeyDown">
+                        PreviewKeyDown="InputDataGrid_PreviewKeyDown"
+                        CellEditEnding="InputDataGrid_CellEditEnding">
                         <DataGrid.RowStyle>
                             <Style TargetType="DataGridRow">
                                 <Style.Triggers>
@@ -289,7 +290,7 @@
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="Kết quả" CanUserSort="False" IsReadOnly="False" Width="*" MinWidth="75" Binding="{Binding TempResult}">
+                            <DataGridTextColumn Header="Kết quả" CanUserSort="False" IsReadOnly="False" Width="*" MinWidth="75" Binding="{Binding TempResult, UpdateSourceTrigger=PropertyChanged}">
                                 <DataGridTextColumn.CellStyle>
                                     <Style TargetType="DataGridCell">
                                         <Setter Property="Background" Value="#EFF6FF"/>

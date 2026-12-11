@@ -575,7 +575,7 @@ namespace QC_Management.ViewModels
                 if (SelectedResultType == "CALIB")
                     return CalibInputList != null && CalibInputList.Any(x => x.Result != null);
                 else
-                    return ResutlViewList != null && ResutlViewList.Any(x => !string.IsNullOrEmpty(x.TempResult));
+                    return !_savingQc && ResutlViewList != null && ResutlViewList.Any(x => !string.IsNullOrWhiteSpace(x.TempResult));
             }, async (p) =>
             {
                 var DB = DataProvider.Ins.DB;
@@ -695,7 +695,17 @@ namespace QC_Management.ViewModels
             CalGroupResult = new ObservableCollection<CalGroup>(groupedCalResults);
         }
 
+        private bool _savingQc;
         private async Task<bool> SaveQC()
+        {
+            if (_savingQc) return false;
+            _savingQc = true;
+            CommandManager.InvalidateRequerySuggested();
+            try { return await SaveQcCoreAsync(); }
+            finally { _savingQc = false; CommandManager.InvalidateRequerySuggested(); }
+        }
+
+        private async Task<bool> SaveQcCoreAsync()
         {
             if (ResutlViewList == null || !ResutlViewList.Any(x => !string.IsNullOrEmpty(x.TempResult)))
             {
@@ -709,13 +719,46 @@ namespace QC_Management.ViewModels
                 return false;
             }
 
+            // Recheck every populated row before persisting, including cells just edited by mouse/paste.
+            var inputRows = ResutlViewList;
+            var deviceId = SelectedDevice.Id;
+            var levelId = SelectedLevel.Id;
+            var runDate = SelectedDateTime;
+            var index = SelectedIndex;
+            var entries = inputRows.Where(r => !string.IsNullOrWhiteSpace(r.TempResult))
+                .Select(r => (Row: r, Value: r.TempResult)).ToList();
+            try
+            {
+                foreach (var entry in entries)
+                {
+                    if (entry.Row.ResultType == 2 && !double.TryParse(entry.Value, out _))
+                    {
+                        MessageBox.Show($"Kết quả {entry.Row.TestName} không phải là số hợp lệ.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return false;
+                    }
+                    await CheckWestgardForItemAsync(entry.Row);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể kiểm tra QC trước khi lưu: {ex.Message}", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+            if (!ReferenceEquals(inputRows, ResutlViewList) || SelectedDevice?.Id != deviceId || SelectedLevel?.Id != levelId
+                || SelectedDateTime != runDate || SelectedIndex != index
+                || entries.Any(e => e.Row.TempResult != e.Value)
+                || inputRows.Count(r => !string.IsNullOrWhiteSpace(r.TempResult)) != entries.Count)
+            {
+                MessageBox.Show("Dữ liệu đã thay đổi trong khi kiểm tra. Vui lòng bấm lưu lại.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+
             var DB = DataProvider.Ins.DB;
             var results = new ObservableCollection<Result>();
             var mapping = new List<(Result result, ResultReView view)>();
 
-            foreach (var item in ResutlViewList)
+            foreach (var (item, _) in entries)
             {
-                if (string.IsNullOrEmpty(item.TempResult)) continue;
 
                 // Use user-selected date+time (SelectedDateTime) rather than current time
                 var combinedDateTime = SelectedDateTime;
@@ -770,7 +813,7 @@ namespace QC_Management.ViewModels
                     {
                         try
                         {
-                            result.IsOutRange = !ctrl.IsQualitativeResultAcceptable(result.TempResult);
+                            result.IsOutRange = !ctrl.IsQualitativeResultAcceptable(result.TempResult.Trim());
                         }
                         catch
                         {
@@ -787,7 +830,7 @@ namespace QC_Management.ViewModels
 
                 // copy UI-detected Westgard state into entity prior to save
                 result.WestgardRule = string.IsNullOrWhiteSpace(item.WestgardRule) ? null : item.WestgardRule;
-                result.IsOutRange = item.isOutRange;
+                if (result.ResultType == 2) result.IsOutRange = item.isOutRange;
 
                 result.IsCorrected = (!string.IsNullOrWhiteSpace(result.WestgardRule) || result.IsOutRange == true)
                     ? (bool?)false
@@ -1046,12 +1089,31 @@ namespace QC_Management.ViewModels
             int testId = item.idTest;
             int deviceId = SelectedDevice.Id;
             int levelId = SelectedLevel.Id;
+            var inputValue = item.TempResult;
+            var runDate = SelectedDateTime;
+            var runIndex = SelectedIndex;
+            bool StillCurrent() => item.TempResult == inputValue && SelectedDevice?.Id == deviceId
+                && SelectedLevel?.Id == levelId && SelectedDateTime == runDate && SelectedIndex == runIndex;
+
+            if (string.IsNullOrWhiteSpace(inputValue))
+            {
+                item.isOutRange = false;
+                item.WestgardRule = null;
+                return;
+            }
+            if (item.ResultType == 1)
+            {
+                item.isOutRange = item.IdControlDetailNavigation != null
+                    && !item.IdControlDetailNavigation.IsQualitativeResultAcceptable(inputValue.Trim());
+                item.WestgardRule = null;
+                return;
+            }
 
             // Load history (existing code)
             var (sameLevelPrev, crossLevelPrev) = await GetRecentHistoryAsync(testId, deviceId, levelId, take: 10);
 
             // Use user-selected date+time (SelectedDateTime) for the temporary current result
-            var combinedDateTime = SelectedDateTime;
+            var combinedDateTime = runDate;
 
             var current = new Result
             {
@@ -1064,16 +1126,16 @@ namespace QC_Management.ViewModels
                 Time = combinedDateTime.TimeOfDay,
                 // Use SelectedUser if set; otherwise fallback to logged-in user
                 IdUser = SelectedUser?.Id ?? UserManager.Instance.CurrentUser.Id,
-                IndexQc = SelectedIndex,
+                IndexQc = runIndex,
                 IdControlDetail = item.IdControlDetailNavigation?.Id,
                 IdControlDetailNavigation = item.IdControlDetailNavigation,
-                TempResult = item.TempResult
+                TempResult = inputValue
             };
 
             // compute ZScore if quantitative and numeric (existing logic)
             if (current.ResultType == 2)
             {
-                if (double.TryParse(item.TempResult, out var parsed))
+                if (double.TryParse(inputValue, out var parsed))
                 {
                     current.Result1 = parsed;
                     var ctrl = item.IdControlDetailNavigation;
@@ -1162,6 +1224,8 @@ namespace QC_Management.ViewModels
             levey.IsOut2SD = aggIsOut2SD;
             levey.IsOutRange = aggIsOutRange;
 
+            // Ignore a stale evaluation if the user has changed the value or context.
+            if (!StillCurrent()) return;
             // Update UI item
             item.isOutRange = levey.IsOutRange;
             item.WestgardRule = levey.ViolatedRules.Count > 0 ? string.Join(", ", levey.ViolatedRules) : null;
@@ -1203,7 +1267,7 @@ namespace QC_Management.ViewModels
             {
                 try
                 {
-                    var DB = DataProvider.Ins.DB;
+                    using var DB = new QcManagmentContext();
                     var recent = await DB.Results
                         .AsNoTracking()
                         .Include(r => r.IdControlDetailNavigation)
@@ -1227,8 +1291,8 @@ namespace QC_Management.ViewModels
                 }
                 catch
                 {
-                    // non-fatal: return empty lists
-                    return (new List<Result>(), new List<Result>());
+                    // A failed history query must not silently classify QC as passing.
+                    throw;
                 }
             }
 
