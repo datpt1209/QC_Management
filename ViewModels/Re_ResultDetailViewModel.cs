@@ -290,6 +290,7 @@ namespace QC_Management.ViewModels
                     var db = DataProvider.Ins.DB;
 
                     var expirationWarnings = new List<string>();
+                    var missingQcTests = new List<string>();
                     foreach (var item in Results)
                     {
                         var qcInfor = await db.ControlInfoDetails
@@ -303,7 +304,7 @@ namespace QC_Management.ViewModels
 
                         if (qcInfor == null)
                         {
-                            MessageBox.Show($"Không tìm thấy thông tin QC {item.IdTestNavigation.Name}", "Thông báo", MessageBoxButton.OK);
+                            missingQcTests.Add(item.IdTestNavigation?.Name ?? $"XN {item.IdTest}");
                             continue;
                         }
 
@@ -459,6 +460,13 @@ namespace QC_Management.ViewModels
                         if (QcLotValidity.ExpirationWarning(qcInfor.IdControlInfoNavigation, CombineDateAndTime(item.Date, item.Time)) is string warning)
                             expirationWarnings.Add($"{item.IdTestNavigation.Name} - {warning}");
                         ResutlViewList.Add(viewModelItem);
+                    }
+                    if (missingQcTests.Any())
+                    {
+                        var names = missingQcTests.Distinct().ToList();
+                        MessageBox.Show($"Không tìm thấy LOT QC cho {names.Count} xét nghiệm:\n\n" + string.Join("\n", names.Select(name => "• " + name)) +
+                            "\n\nCác xét nghiệm này chưa được tải. Vui lòng kiểm tra cấu hình LOT QC.",
+                            "Thiếu thông tin LOT QC", MessageBoxButton.OK, MessageBoxImage.Warning);
                     }
                     if (expirationWarnings.Any())
                         MessageBox.Show("Cảnh báo hạn dùng LOT QC:\n" + string.Join("\n", expirationWarnings), "Cảnh báo hạn sử dụng", MessageBoxButton.OK, MessageBoxImage.Warning);
