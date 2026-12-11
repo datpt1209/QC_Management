@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using QC_Management.Models;
+using QC_Management.Services;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -145,6 +146,7 @@ namespace QC_Management.ViewModels
             get => _selectedExistingIncident;
             set
             {
+                SelectedResolvingResult = null;
                 _selectedExistingIncident = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(SelectedExistingIncidentRange));
@@ -297,7 +299,7 @@ namespace QC_Management.ViewModels
                     _suppressCauseDetailAppend = false;
                 }
 
-                // Evaluate current ResultValue against the newly selected incident's range
+                // Evaluate only the selected post-correction result.
                 EvaluateCorrectiveResult();
 
                 // If evaluation yields true (in-range), auto-check MarkResolved.
@@ -407,6 +409,7 @@ namespace QC_Management.ViewModels
         {
             try
             {
+                SelectedResolvingResult = null;
                 ResolvingResults.Clear();
                 if (incident == null) return;
 
@@ -460,6 +463,7 @@ namespace QC_Management.ViewModels
                 // populate collection on UI thread to avoid cross-thread issues
                 Application.Current?.Dispatcher.Invoke(() =>
                 {
+                    if (!ReferenceEquals(incident, SelectedExistingIncident)) return;
                     foreach (var r in list) ResolvingResults.Add(r);
 
                     // select initial resolving result when available
@@ -607,34 +611,10 @@ namespace QC_Management.ViewModels
             }
         }
 
-        public string RangeText
-        {
-            get
-            {
-                // If qualitative, prefer showing qualitative-mean/list from available control detail
-                if (IsQualitative)
-                {
-                    var cid = SelectedExistingIncident?.ControlInfoDetail
-                              ?? SelectedExistingIncident?.ErroneousResult?.IdControlDetailNavigation
-                              ?? SelectedResolvingResult?.IdControlDetailNavigation;
-
-                    if (cid != null && !string.IsNullOrWhiteSpace(cid.QualitativeMean))
-                        return cid.QualitativeMean.Trim();
-                }
-
-                // Numeric range display (existing behavior)
-                if (RangeMin.HasValue || RangeMax.HasValue)
-                {
-                    if (RangeMin.HasValue && RangeMax.HasValue)
-                        return $"{RangeMin.Value.ToString("N2")} - {RangeMax.Value.ToString("N2")}";
-                    if (RangeMin.HasValue)
-                        return RangeMin.Value.ToString("N2");
-                    return RangeMax.Value.ToString("N2");
-                }
-
-                return string.Empty;
-            }
-        }
+        public string RangeText => CorrectiveQcEvaluation.RangeText(SelectedResolvingResult);
+        public string ResolvingLot => SelectedResolvingResult?.IdControlDetailNavigation?.Lot
+            ?? SelectedResolvingResult?.IdControlDetailNavigation?.IdControlInfoNavigation?.Lot
+            ?? string.Empty;
 
         private double? _rangeMin;
         public double? RangeMin
@@ -861,7 +841,7 @@ namespace QC_Management.ViewModels
         }
 
         public string CorrectiveResultStatus
-            => IsCorrectiveResultInRange.HasValue ? (IsCorrectiveResultInRange.Value ? "Đạt" : "Không đạt") : string.Empty;
+            => IsCorrectiveResultInRange.HasValue ? (IsCorrectiveResultInRange.Value ? "Đạt" : "Không đạt") : SelectedResolvingResult != null ? "Chưa đủ dữ liệu đánh giá" : string.Empty;
 
         public ICommand SaveCommand { get; }
         public ICommand CancelCommand { get; }
@@ -1045,6 +1025,7 @@ namespace QC_Management.ViewModels
                 // Cập nhật IsQualitative nếu biết TestType từ InternalError
                 if (ca.InternalError?.Test?.TestType != null)
                     IsQualitative = ca.InternalError.Test.TestType == 1;
+                EvaluateCorrectiveResult();
             }
             catch
             {
@@ -1054,198 +1035,17 @@ namespace QC_Management.ViewModels
 
         private void EvaluateCorrectiveResult()
         {
-            // Định tính: đánh giá bằng chuỗi so với qualitative mean list (if available)
-            if (IsQualitative)
-            {
-                if (string.IsNullOrWhiteSpace(ResultValue))
-                {
-                    IsCorrectiveResultInRange = null;
-                    MarkResolved = false;
-                    return;
-                }
-
-                var candidate = ResultValue.Trim();
-                bool accepted = false;
-
-                // prefer explicit control detail on selected incident
-                var cid = SelectedExistingIncident?.ControlInfoDetail ?? SelectedExistingIncident?.ErroneousResult?.IdControlDetailNavigation;
-                if (cid != null)
-                {
-                    try
-                    {
-                        accepted = cid.IsQualitativeResultAcceptable(candidate);
-                    }
-                    catch
-                    {
-                        accepted = false;
-                    }
-                }
-
-                IsCorrectiveResultInRange = accepted;
-                MarkResolved = IsCorrectiveResultInRange == true;
-                return;
-            }
-
-            // Quantitative path (existing behavior)
-            bool? newVal = null;
-
-            if (string.IsNullOrWhiteSpace(ResultValue))
-            {
-                IsCorrectiveResultInRange = null;
-                MarkResolved = false;
-                return;
-            }
-
-            if (!double.TryParse(ResultValue, System.Globalization.NumberStyles.Float | System.Globalization.NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var parsed))
-            {
-                IsCorrectiveResultInRange = null;
-                MarkResolved = false;
-                return;
-            }
-
-            if (!RangeMin.HasValue && !RangeMax.HasValue)
-            {
-                newVal = null;
-            }
-            else
-            {
-                var min = RangeMin;
-                var max = RangeMax;
-                bool meetsMin = !min.HasValue || parsed >= min.Value;
-                bool meetsMax = !max.HasValue || parsed <= max.Value;
-                newVal = meetsMin && meetsMax;
-            }
-
-            IsCorrectiveResultInRange = newVal;
+            IsCorrectiveResultInRange = CorrectiveQcEvaluation.Evaluate(SelectedResolvingResult, SelectedResolvingResult?.ResultType == 1 || IsQualitative);
             MarkResolved = IsCorrectiveResultInRange == true;
         }
 
-        // Replace the existing EvaluateResolvingResult method with this updated version.
         private void EvaluateResolvingResult()
         {
             var r = SelectedResolvingResult;
-            if (r == null)
-            {
-                EvaluateCorrectiveResult();
-                return;
-            }
-
-            // If the selected resolving Result is explicitly marked out-of-range or has a Westgard violation,
-            // treat the corrective outcome as "not achieved" immediately.
-            if (r.IsOutRange == true || !string.IsNullOrWhiteSpace(r.WestgardRule))
-            {
-                // Reflect the resolving result value in the UI
-                if (IsQualitative)
-                    ResultValue = r.TempResult ?? string.Empty;
-                else
-                    ResultValue = r.Result1.HasValue ? r.Result1.Value.ToString("0.###") : (r.TempResult ?? string.Empty);
-
-                IsCorrectiveResultInRange = false;
-                MarkResolved = false;
-                return;
-            }
-
-            // Qualitative path: use TempResult and the control detail acceptance list
-            if (IsQualitative)
-            {
-                if (!string.IsNullOrWhiteSpace(r.TempResult))
-                    ResultValue = r.TempResult;
-                else
-                    ResultValue = string.Empty;
-
-                bool accepted = false;
-                // prefer resolving result's control detail if present, fallback to selected incident control detail
-                var cid = r.IdControlDetailNavigation ?? SelectedExistingIncident?.ControlInfoDetail ?? SelectedExistingIncident?.ErroneousResult?.IdControlDetailNavigation;
-                if (cid != null && !string.IsNullOrWhiteSpace(r.TempResult))
-                {
-                    try
-                    {
-                        accepted = cid.IsQualitativeResultAcceptable(r.TempResult.Trim());
-                    }
-                    catch
-                    {
-                        accepted = false;
-                    }
-                }
-
-                IsCorrectiveResultInRange = accepted ? true : (bool?)false;
-                MarkResolved = IsCorrectiveResultInRange == true;
-                return;
-            }
-
-            // Numeric path
-            double? numeric = null;
-
-            if (r.Result1.HasValue)
-            {
-                numeric = r.Result1.Value;
-            }
-            else if (!string.IsNullOrWhiteSpace(r.TempResult))
-            {
-                if (double.TryParse(r.TempResult.Trim(), NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var parsed))
-                    numeric = parsed;
-            }
-
-            if (!numeric.HasValue)
-            {
-                IsCorrectiveResultInRange = null;
-                MarkResolved = false;
-                return;
-            }
-
-            // Determine range to use for evaluation
-            double? minRange = null;
-            double? maxRange = null;
-
-            // 1) prefer explicit range provided to the view (RangeMin/RangeMax)
-            if (RangeMin.HasValue || RangeMax.HasValue)
-            {
-                minRange = RangeMin;
-                maxRange = RangeMax;
-            }
-            else
-            {
-                // 2) try resolving result's control detail navigation
-                var resCtrl = r.IdControlDetailNavigation;
-                if (resCtrl != null)
-                {
-                    var mean = resCtrl.CurMean ?? resCtrl.MeanNsx;
-                    var sd = resCtrl.CurSd ?? resCtrl.SdNsx;
-                    if (mean.HasValue && sd.HasValue)
-                    {
-                        minRange = mean.Value - 2 * sd.Value;
-                        maxRange = mean.Value + 2 * sd.Value;
-                    }
-                }
-
-                // 3) fallback: try selected incident's control detail
-                if (!minRange.HasValue && !maxRange.HasValue && SelectedExistingIncident?.ControlInfoDetail != null)
-                {
-                    var cid = SelectedExistingIncident.ControlInfoDetail;
-                    var mean2 = cid?.CurMean ?? cid?.MeanNsx;
-                    var sd2 = cid?.CurSd ?? cid?.SdNsx;
-                    if (mean2.HasValue && sd2.HasValue)
-                    {
-                        minRange = mean2.Value - 2 * sd2.Value;
-                        maxRange = mean2.Value + 2 * sd2.Value;
-                    }
-                }
-            }
-
-            // If we still don't have a range, treat as unknown
-            if (!minRange.HasValue && !maxRange.HasValue)
-            {
-                IsCorrectiveResultInRange = null;
-                MarkResolved = false;
-                return;
-            }
-
-            bool meetsMin = !minRange.HasValue || numeric.Value >= minRange.Value;
-            bool meetsMax = !maxRange.HasValue || numeric.Value <= maxRange.Value;
-            IsCorrectiveResultInRange = meetsMin && meetsMax;
-
-            // Set checkbox: checked when in-range, unchecked otherwise (including unknown/null)
-            MarkResolved = IsCorrectiveResultInRange == true;
+            ResultValue = r == null ? string.Empty : (IsQualitative ? r.TempResult ?? string.Empty : r.Result1?.ToString("0.###") ?? r.TempResult ?? string.Empty);
+            OnPropertyChanged(nameof(RangeText));
+            OnPropertyChanged(nameof(ResolvingLot));
+            OnPropertyChanged(nameof(CorrectiveResultStatus));
         }
 
         private bool _saveBusy;
@@ -1296,7 +1096,13 @@ namespace QC_Management.ViewModels
 
                     // decide whether corrective action is considered completed:
                     // MarkResolved may be set by UI, or IsCorrectiveResultInRange may be true from evaluation.
-                    bool caCompleted = MarkResolved && IsCorrectiveResultInRange == true && SelectedResolvingResult != null;
+                    var selectedResultId = SelectedResolvingResult?.Id;
+                    var savedResult = selectedResultId.HasValue
+                        ? await db.Results.AsNoTracking().Include(r => r.IdControlDetailNavigation)
+                            .FirstOrDefaultAsync(r => r.Id == selectedResultId.Value)
+                        : null;
+                    bool caCompleted = MarkResolved && IsCorrectiveResultInRange == true
+                        && CorrectiveQcEvaluation.Evaluate(savedResult, savedResult?.ResultType == 1 || IsQualitative) == true;
 
                     if (_editingCorrectiveActionId.HasValue)
                     {
@@ -1315,7 +1121,7 @@ namespace QC_Management.ViewModels
                         }
                         // update fields
                         caEntity.InternalErrorId = internalError.Id;
-                        caEntity.ResolvingResultId = SelectedResolvingResult?.Id ?? _resolvingResultId;
+                        caEntity.ResolvingResultId = SelectedResolvingResult?.Id;
                         caEntity.ActionDescription = !string.IsNullOrWhiteSpace(CorrectiveAction)
                                                     ? CorrectiveAction
                                                     : (SelectedAction != null && SelectedAction != "Khác" ? SelectedAction : caEntity.ActionDescription);
@@ -1341,7 +1147,7 @@ namespace QC_Management.ViewModels
                         {
                             InternalErrorId = internalError.Id,
                             // Prefer user's selected resolving result if present, otherwise use constructor-provided id
-                            ResolvingResultId = SelectedResolvingResult?.Id ?? _resolvingResultId,
+                            ResolvingResultId = SelectedResolvingResult?.Id,
                             // Prefer user-typed CorrectiveAction (textbox). If empty, fall back to selected option (unless "Khác").
                             ActionDescription = !string.IsNullOrWhiteSpace(CorrectiveAction)
                                                 ? CorrectiveAction

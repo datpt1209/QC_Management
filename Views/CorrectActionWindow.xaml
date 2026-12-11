@@ -73,6 +73,7 @@
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>
                                         </ComboBox>
+       <TextBlock Margin="0,4,0,0" Foreground="#64748B" TextWrapping="Wrap"><Run Text="LOT QC: "/><Run Text="{Binding ResolvingLot, Mode=OneWay}"/><Run Text="   |   Khoảng chấp nhận: "/><Run Text="{Binding RangeText, Mode=OneWay}"/></TextBlock>
        <DockPanel Margin="0,4,0,0" LastChildFill="True">
        <TextBlock DockPanel.Dock="Right" Text="{Binding CorrectiveResultStatus}"
                                                FontWeight="SemiBold" 

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows;
 using Microsoft.Reporting.WinForms;
 using QC_Management.Models;
+using QC_Management.Services;
 
 namespace QC_Management.Views
 {
@@ -173,7 +174,7 @@ namespace QC_Management.Views
 
                             // ReferenceRangeBefore: derive from pre result's control detail first,
                             // then fall back to InternalError.ControlInfoDetail (we no longer use InternalError.RangeMin/RangeMax)
-                            var rr = BuildRangeFromControlDetail(preRes.IdControlDetailNavigation);
+                            var rr = CorrectiveQcEvaluation.RangeText(preRes);
                             if (string.IsNullOrEmpty(rr))
                             {
                                 rr = BuildRangeFromControlDetail(ca.InternalError.ControlInfoDetail);
@@ -208,13 +209,7 @@ namespace QC_Management.Views
                         var post = ca.ResolvingResult;
                         row["PostCorrectResult"] = post.Result1?.ToString("G") ?? post.TempResult ?? string.Empty;
 
-                        // ReferenceRangeAfter: derive from resolving result's control detail first; fallback to InternalError control detail
-                        var rrAfter = BuildRangeFromControlDetail(post.IdControlDetailNavigation);
-                        if (string.IsNullOrEmpty(rrAfter))
-                        {
-                            rrAfter = BuildRangeFromControlDetail(ca.InternalError?.ControlInfoDetail);
-                        }
-                        row["ReferenceRangeAfter"] = rrAfter;
+                        row["ReferenceRangeAfter"] = CorrectiveQcEvaluation.RangeText(post);
 
                         // If level not set yet, take level from resolving result
                         if (string.IsNullOrEmpty(levelName))

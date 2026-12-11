@@ -595,52 +595,8 @@ namespace QC_Management.ViewModels
                     {
                         foreach (var ca in ie.CorrectiveActions.OrderBy(c => c.CreatedAt))
                         {
-                            // compute ReferenceRangeAfter from corrective action's resolving result control detail if available
-                            string rangeAfter = string.Empty;
                             var resolvingResult = ca.ResolvingResult;
-                            ControlInfoDetail? afterControl = resolvingResult?.IdControlDetailNavigation;
-
-                            if (afterControl != null)
-                            {
-                                // prefer qualitative description when present
-                                if (!string.IsNullOrWhiteSpace(afterControl.QualitativeMean))
-                                {
-                                    rangeAfter = afterControl.QualitativeMean.Trim();
-                                }
-                                else
-                                {
-                                    double? meanA = afterControl.CurMean ?? afterControl.MeanNsx;
-                                    double? sdA = afterControl.CurSd ?? afterControl.SdNsx;
-                                    if (meanA.HasValue && sdA.HasValue)
-                                    {
-                                        var lowerA = meanA.Value - 2 * sdA.Value;
-                                        var upperA = meanA.Value + 2 * sdA.Value;
-                                        rangeAfter = $"{lowerA:0.###} - {upperA:0.###}";
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                // fallback: if original error had a qualitative mean, show that
-                                if (ie.ControlInfoDetail != null)
-                                {
-                                    if (!string.IsNullOrWhiteSpace(ie.ControlInfoDetail.QualitativeMean))
-                                    {
-                                        rangeAfter = ie.ControlInfoDetail.QualitativeMean.Trim();
-                                    }
-                                    else
-                                    {
-                                        double? meanA = ie.ControlInfoDetail.CurMean ?? ie.ControlInfoDetail.MeanNsx;
-                                        double? sdA = ie.ControlInfoDetail.CurSd ?? ie.ControlInfoDetail.SdNsx;
-                                        if (meanA.HasValue && sdA.HasValue)
-                                        {
-                                            var lowerA = meanA.Value - 2 * sdA.Value;
-                                            var upperA = meanA.Value + 2 * sdA.Value;
-                                            rangeAfter = $"{lowerA:0.###} - {upperA:0.###}";
-                                        }
-                                    }
-                                }
-                            }
+                            string rangeAfter = CorrectiveQcEvaluation.RangeText(resolvingResult);
 
                             // Post-correction result: take from corrective action's resolving Result (if available)
                             var postCorrect = resolvingResult?.Result1.HasValue == true
