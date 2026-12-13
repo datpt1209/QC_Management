@@ -1,5 +1,8 @@
 ﻿using QC_Management.Models;
 using System;
+using System.ComponentModel;
+using System.Windows.Data;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
@@ -10,7 +13,97 @@ namespace QC_Management.ViewModels
     public class TestViewModel : BaseViewModel
     {
         private ObservableCollection<Test> _List;
-        public ObservableCollection<Test> List { get => _List; set { _List = value; OnPropertyChanged(); } }
+        public ObservableCollection<Test> List
+        {
+            get => _List;
+            set
+            {
+                _List = value;
+                Catalog = CollectionViewSource.GetDefaultView(value);
+                Catalog.Filter = item => item is Test test && MatchesFilter(test);
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Catalog));
+            }
+        }
+
+        public ICollectionView Catalog { get; private set; }
+
+        private string _searchText = "";
+        public string SearchText
+        {
+            get => _searchText;
+            set { _searchText = value ?? ""; OnPropertyChanged(); Catalog?.Refresh(); }
+        }
+
+        private int? _filterCategoryId;
+        public int? FilterCategoryId
+        {
+            get => _filterCategoryId;
+            set { _filterCategoryId = value; OnPropertyChanged(); Catalog?.Refresh(); }
+        }
+
+        private int _typeFilterIndex;
+        public int TypeFilterIndex
+        {
+            get => _typeFilterIndex;
+            set { _typeFilterIndex = value; OnPropertyChanged(); Catalog?.Refresh(); }
+        }
+
+        private bool MatchesFilter(Test test)
+        {
+            if (FilterCategoryId.HasValue && test.IdCategory != FilterCategoryId) return false;
+            if (TypeFilterIndex == 1 && test.TestType != 2) return false;
+            if (TypeFilterIndex == 2 && test.TestType != 1) return false;
+            var query = SearchText.Trim();
+            return query.Length == 0 || new[] { test.Name, test.ParameterName, test.ExternalParameter, test.OnlineNumber?.ToString() }
+                .Any(value => value?.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0);
+        }
+
+        private bool _isEditing;
+        private bool _isAdding;
+        private bool _groupsOpen;
+        public bool IsEditing => _isEditing;
+        public bool IsAdding => _isAdding;
+        public bool CanBrowse => !_isEditing && !_groupsOpen;
+        public bool GroupsOpen
+        {
+            get => _groupsOpen;
+            private set { _groupsOpen = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanBrowse)); }
+        }
+
+        private void SetEditMode(bool editing, bool adding = false)
+        {
+            _isEditing = editing;
+            _isAdding = adding;
+            OnPropertyChanged(nameof(IsEditing));
+            OnPropertyChanged(nameof(IsAdding));
+            OnPropertyChanged(nameof(CanBrowse));
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        private void LoadDraft(Test test)
+        {
+            Index = test?.Index ?? 0;
+            DisplayName = test?.Name ?? "";
+            SelectedUnitTable = test?.IdUnitTableNavigation;
+            SelectedCategoryByTest = test?.IdCategoryNavigation
+                ?? (test == null ? CategoryByTestList?.FirstOrDefault(c => c.Id == FilterCategoryId) : null);
+            ParameterName = test?.ParameterName;
+            ExternalParameter = test?.ExternalParameter;
+            OnlineNumber = test?.OnlineNumber;
+            TEaPercent = test?.TEaPercent;
+            IsQualitative = test?.TestType == 1;
+            SelectedTestType = test?.TestTypeNavigation
+                ?? TestTypeList?.FirstOrDefault(t => t.Id == (IsQualitative ? QualitativeTypeId : QuantitativeTypeId));
+        }
+
+        public ICommand SaveTestCommand { get; }
+        public ICommand NewTestCommand { get; }
+        public ICommand BeginEditCommand { get; }
+        public ICommand CancelEditCommand { get; }
+        public ICommand OpenGroupsCommand { get; }
+        public ICommand CloseGroupsCommand { get; }
+        public ICommand ClearFiltersCommand { get; }
 
         private ObservableCollection<Category> _CategoryList;
         public ObservableCollection<Category> CategoryList { get => _CategoryList; set { _CategoryList = value; OnPropertyChanged(); } }
@@ -34,6 +127,7 @@ namespace QC_Management.ViewModels
             set
             {
                 _SelectedCategory = value;
+                CategoryDisplayName = value?.Name ?? "";
                 OnPropertyChanged();
 
             }
@@ -70,25 +164,8 @@ namespace QC_Management.ViewModels
             {
                 _SelectedItem = value;
                 OnPropertyChanged();
-                if (SelectedItem != null)
-                {
-                    if (SelectedItem.Index != null) Index = (int)SelectedItem.Index;
-                    DisplayName = SelectedItem.Name;
-                    SelectedUnitTable = SelectedItem.IdUnitTableNavigation;
-                    SelectedCategory = SelectedItem.IdCategoryNavigation;
-                    SelectedCategoryByTest = SelectedItem.IdCategoryNavigation; // sync combobox
-                    SelectedTestType = SelectedItem.TestTypeNavigation;
-                    ParameterName = SelectedItem.ParameterName;
-                    TEaPercent = SelectedItem.TEaPercent;
-                    OnlineNumber = SelectedItem.OnlineNumber;
-                    ExternalParameter = SelectedItem.ExternalParameter;
-
-                    // simple integer check per requirement
-                    IsQualitative = SelectedItem.TestType == 1;
-
-                    // refresh buttons
-                    System.Windows.Input.CommandManager.InvalidateRequerySuggested();
-                }
+                if (!IsEditing) LoadDraft(value);
+                CommandManager.InvalidateRequerySuggested();
             }
         }
         private UnitTable _SelectedUnitTable;
@@ -189,26 +266,26 @@ namespace QC_Management.ViewModels
             // optionally ensure TestTypeList is present (not required if you only use ints)
             TestTypeList = new ObservableCollection<TestType>(DB.TestTypes.ToList());
 
-            LoadedCommand = new RelayCommand<Object>((p) =>
+            NewTestCommand = new RelayCommand<object>(_ => CanBrowse, _ =>
             {
-                return true;
-            }, (p) =>
-            {
-                List = new ObservableCollection<Test>(DB.Tests.OrderBy(s => s.Index));
-                UnitList = new ObservableCollection<UnitTable>(DataProvider.Ins.DB.UnitTables);
-                DeviceList = new ObservableCollection<Device>(DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
-                CategoryList = new ObservableCollection<Category>(DB.Categories);
-                CategoryByTestList = new ObservableCollection<Category>(DB.Categories);
-
-
-                // Prefer explicit mapping -- if you know Qualitative has Id == 1 use that,
-                // otherwise match by name.
-                QualitativeTypeId = DB.TestTypes.FirstOrDefault(t => t.Id == 1)?.Id
-                    ?? DB.TestTypes.FirstOrDefault(t => (t.Name ?? "").ToLower().Contains("qual"))?.Id;
-
-                QuantitativeTypeId = DB.TestTypes.FirstOrDefault(t => t.Id != QualitativeTypeId)?.Id
-                    ?? DB.TestTypes.FirstOrDefault(t => (t.Name ?? "").ToLower().Contains("quant"))?.Id;
+                LoadDraft(null);
+                SetEditMode(true, true);
             });
+            BeginEditCommand = new RelayCommand<object>(_ => CanBrowse && SelectedItem != null, _ => SetEditMode(true));
+            CancelEditCommand = new RelayCommand<object>(_ => IsEditing, _ =>
+            {
+                SetEditMode(false);
+                LoadDraft(SelectedItem);
+            });
+            OpenGroupsCommand = new RelayCommand<object>(_ => CanBrowse, _ => GroupsOpen = true);
+            CloseGroupsCommand = new RelayCommand<object>(_ => GroupsOpen, _ => GroupsOpen = false);
+            ClearFiltersCommand = new RelayCommand<object>(_ => CanBrowse, _ =>
+            {
+                SearchText = "";
+                FilterCategoryId = null;
+                TypeFilterIndex = 0;
+            });
+            LoadedCommand = new RelayCommand<object>(_ => true, _ => ReLoad(DB));
             RefreshCommand = new RelayCommand<Object>((p) =>
             {
                 return true;
@@ -220,7 +297,7 @@ namespace QC_Management.ViewModels
 
             AddCommand = new RelayCommand<Test>((p) =>
             {
-                if (SelectedUnitTable == null || string.IsNullOrEmpty(DisplayName) || SelectedCategoryByTest == null)
+                if (!IsAdding || SelectedUnitTable == null || string.IsNullOrWhiteSpace(DisplayName) || SelectedCategoryByTest == null)
                     return false;
                 return true;
             }, (p) =>
@@ -238,7 +315,8 @@ namespace QC_Management.ViewModels
                     IdUnitTable = SelectedUnitTable.Id,
                     TestType = chosenTypeId,
                     ParameterName = ParameterName,
-                    TEaPercent = TEaPercent,
+                    ExternalParameter = ExternalParameter,
+                    TEaPercent = IsQualitative ? null : TEaPercent,
                     OnlineNumber = OnlineNumber
                 };
 
@@ -247,7 +325,8 @@ namespace QC_Management.ViewModels
                     DataProvider.Ins.DB.Tests.Add(test);
                     DataProvider.Ins.DB.SaveChanges();
                     MessageBox.Show("Thêm Test thành công!");
-                    List.Add(test);
+                    SetEditMode(false);
+                    ReloadTests(DB, test.Id);
                 }
                 catch (Exception ex)
                 {
@@ -259,7 +338,7 @@ namespace QC_Management.ViewModels
             EditCommand = new RelayCommand<Test>((p) =>
             {
                 // require selection + required references
-                if (SelectedItem == null || SelectedUnitTable == null || SelectedCategoryByTest == null)
+                if (!IsEditing || IsAdding || SelectedItem == null || SelectedUnitTable == null || SelectedCategoryByTest == null || string.IsNullOrWhiteSpace(DisplayName))
                     return false;
 
                 // detect any difference (null-safe comparisons)
@@ -291,14 +370,15 @@ namespace QC_Management.ViewModels
                 testEditor.TestType = IsQualitative ? QualitativeTypeId : QuantitativeTypeId;
                 testEditor.ParameterName = ParameterName;
                 testEditor.ExternalParameter = ExternalParameter;
-                testEditor.TEaPercent = TEaPercent;
+                if (!IsQualitative) testEditor.TEaPercent = TEaPercent;
                 testEditor.OnlineNumber = OnlineNumber;
 
                 try
                 {
                     DataProvider.Ins.DB.SaveChanges();
                     MessageBox.Show("Cập nhật Test thành công!");
-                    List = new ObservableCollection<Test>(DB.Tests.Where(s=> s.IdCategory == SelectedCategory.Id));
+                    SetEditMode(false);
+                    ReloadTests(DB, testEditor.Id);
 
                 }
                 catch (Exception ex)
@@ -336,6 +416,10 @@ namespace QC_Management.ViewModels
                 else return;
             });
 
+            SaveTestCommand = new RelayCommand<object>(
+                _ => IsEditing && (IsAdding ? AddCommand : EditCommand).CanExecute(null),
+                _ => (IsAdding ? AddCommand : EditCommand).Execute(null));
+
             CategoryChangedCommand = new RelayCommand<Category>((p) =>
             {
                 if (SelectedCategory == null) return false;
@@ -366,6 +450,7 @@ namespace QC_Management.ViewModels
                     DB.SaveChanges();
                     MessageBox.Show("Thêm Nhóm xét nghiệm thành công!");
                     CategoryList.Add(category);
+                    CategoryByTestList.Add(category);
 
                 }
                 catch (Exception ex)
@@ -376,12 +461,7 @@ namespace QC_Management.ViewModels
 
             CategoryEditCommand = new RelayCommand<Category>((p) =>
             {
-                if (SelectedCategory == null)
-                    return false;
-
-                else
-
-                    return true;
+                return SelectedCategory != null && !string.IsNullOrWhiteSpace(CategoryDisplayName);
 
             }, (p) =>
             {
@@ -398,10 +478,7 @@ namespace QC_Management.ViewModels
                     MessageBox.Show("Cập nhật Nhóm thành công!");
                     CategoryList = new ObservableCollection<Category>(DB.Categories);
                     CategoryByTestList = new ObservableCollection<Category>(DB.Categories);
-                    if (category != null)
-                    {
-                        SelectedCategoryByTest = category;
-                    }
+                    ReloadTests(DB, SelectedItem?.Id);
                 }
                 catch (Exception ex)
                 {
@@ -426,12 +503,11 @@ namespace QC_Management.ViewModels
                 {
                     try
                     {
-                        List = new ObservableCollection<Test>(DB.Tests);
-
                         DB.Categories.Remove(SelectedCategory);
                         DB.SaveChanges();
                         CategoryByTestList.Remove(SelectedCategory);
                         CategoryList = new ObservableCollection<Category>(DB.Categories);
+                        ReloadTests(DB, SelectedItem?.Id);
 
                     }
                     catch (Exception ex)
@@ -444,7 +520,10 @@ namespace QC_Management.ViewModels
         }
         public void ReLoad(QcManagmentContext DB)
         {
-            List = new ObservableCollection<Test>(DB.Tests.OrderBy(s => s.Index));
+            SetEditMode(false);
+            GroupsOpen = false;
+            var selectedId = SelectedItem?.Id;
+            var categoryFilter = FilterCategoryId;
             UnitList = new ObservableCollection<UnitTable>(DataProvider.Ins.DB.UnitTables);
             DeviceList = new ObservableCollection<Device>(DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
             CategoryList = new ObservableCollection<Category>(DB.Categories);
@@ -461,6 +540,17 @@ namespace QC_Management.ViewModels
 
             QuantitativeTypeId = types.FirstOrDefault(t => t.Id != QualitativeTypeId)?.Id
                 ?? types.FirstOrDefault(t => (t.Name ?? "").ToLower().Contains("quant"))?.Id;
+            FilterCategoryId = CategoryList.Any(c => c.Id == categoryFilter) ? categoryFilter : null;
+            ReloadTests(DB, selectedId);
+        }
+
+        private void ReloadTests(QcManagmentContext db, int? selectedId)
+        {
+            List = new ObservableCollection<Test>(db.Tests.Include(t => t.IdCategoryNavigation)
+                .Include(t => t.IdUnitTableNavigation).Include(t => t.TestTypeNavigation)
+                .OrderBy(t => t.Index).ThenBy(t => t.Name));
+            var selected = List.FirstOrDefault(t => t.Id == selectedId);
+            SelectedItem = selected != null && Catalog.Contains(selected) ? selected : null;
         }
     }
 }
