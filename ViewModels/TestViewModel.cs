@@ -1,6 +1,8 @@
 ﻿using QC_Management.Models;
 using System;
 using System.ComponentModel;
+using System.Collections.Generic;
+using System.Data;
 using System.Windows.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
@@ -23,6 +25,7 @@ namespace QC_Management.ViewModels
                 Catalog.Filter = item => item is Test test && MatchesFilter(test);
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(Catalog));
+                OnPropertyChanged(nameof(IntegrationWarning));
             }
         }
 
@@ -49,11 +52,50 @@ namespace QC_Management.ViewModels
             set { _typeFilterIndex = value; OnPropertyChanged(); Catalog?.Refresh(); }
         }
 
+        private bool _missingTeaOnly;
+        public bool MissingTeaOnly
+        {
+            get => _missingTeaOnly;
+            set { _missingTeaOnly = value; OnPropertyChanged(); Catalog?.Refresh(); }
+        }
+
+        public string IntegrationWarning
+        {
+            get
+            {
+                if (List == null || (!IsAdding && SelectedItem == null))
+                    return "";
+
+                var currentId = IsAdding ? null : SelectedItem?.Id;
+                var otherTests = List.Where(t => t.Id != currentId);
+                var warnings = new[]
+                {
+                    DescribeDuplicate("Mã tham số", otherTests.Where(t => SameCode(ParameterName, t.ParameterName))),
+                    DescribeDuplicate("Mã online", otherTests.Where(t => OnlineNumber.HasValue && OnlineNumber == t.OnlineNumber)),
+                    DescribeDuplicate("Mã ngoại kiểm", otherTests.Where(t => SameCode(ExternalParameter, t.ExternalParameter)))
+                };
+                return string.Join(Environment.NewLine, warnings.Where(w => w != null));
+            }
+        }
+
+        private static bool SameCode(string code, string otherCode)
+        {
+            return !string.IsNullOrWhiteSpace(code) &&
+                string.Equals(code.Trim(), otherCode?.Trim(), StringComparison.CurrentCultureIgnoreCase);
+        }
+
+        private static string DescribeDuplicate(string label, IEnumerable<Test> matches)
+        {
+            var names = matches.Select(t => t.Name).ToList();
+            return names.Count == 0 ? null : $"{label} trùng với: {string.Join(", ", names)}";
+        }
+
         private bool MatchesFilter(Test test)
         {
             if (FilterCategoryId.HasValue && test.IdCategory != FilterCategoryId) return false;
             if (TypeFilterIndex == 1 && test.TestType != 2) return false;
             if (TypeFilterIndex == 2 && test.TestType != 1) return false;
+            if (MissingTeaOnly && (test.TestType != 2 || test.TEaPercent.HasValue)) return false;
             var query = SearchText.Trim();
             return query.Length == 0 || new[] { test.Name, test.ParameterName, test.ExternalParameter, test.OnlineNumber?.ToString() }
                 .Any(value => value?.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0);
@@ -77,6 +119,7 @@ namespace QC_Management.ViewModels
             _isAdding = adding;
             OnPropertyChanged(nameof(IsEditing));
             OnPropertyChanged(nameof(IsAdding));
+            OnPropertyChanged(nameof(IntegrationWarning));
             OnPropertyChanged(nameof(CanBrowse));
             CommandManager.InvalidateRequerySuggested();
         }
@@ -220,15 +263,15 @@ namespace QC_Management.ViewModels
 
         // add property
         private int? _OnlineNumber;
-        public int? OnlineNumber { get => _OnlineNumber; set { _OnlineNumber = value; OnPropertyChanged(); } }
+        public int? OnlineNumber { get => _OnlineNumber; set { _OnlineNumber = value; OnPropertyChanged(); OnPropertyChanged(nameof(IntegrationWarning)); } }
 
         // field/property (rename)
         private string _ParameterName;
-        public string ParameterName { get => _ParameterName; set { _ParameterName = value; OnPropertyChanged(); } }
+        public string ParameterName { get => _ParameterName; set { _ParameterName = value; OnPropertyChanged(); OnPropertyChanged(nameof(IntegrationWarning)); } }
 
         // Ngoại kiểm
         private string _ExternalParameter;
-        public string ExternalParameter { get => _ExternalParameter; set { _ExternalParameter = value; OnPropertyChanged(); } }
+        public string ExternalParameter { get => _ExternalParameter; set { _ExternalParameter = value; OnPropertyChanged(); OnPropertyChanged(nameof(IntegrationWarning)); } }
         // fields
         private int? QualitativeTypeId;
         private int? QuantitativeTypeId;
@@ -284,6 +327,7 @@ namespace QC_Management.ViewModels
                 SearchText = "";
                 FilterCategoryId = null;
                 TypeFilterIndex = 0;
+                MissingTeaOnly = false;
             });
             LoadedCommand = new RelayCommand<object>(_ => true, _ => ReLoad(DB));
             RefreshCommand = new RelayCommand<Object>((p) =>
@@ -388,33 +432,9 @@ namespace QC_Management.ViewModels
 
             });
 
-            DeleteCommand = new RelayCommand<Test>((p) =>
-            {
-                if (SelectedItem == null)
-                    return false;
-                else
-                {
-                    return true;
-                }
-
-            }, (p) =>
-            {
-                MessageBoxResult result = MessageBox.Show($"Bạn có muốn xóa Test: {SelectedItem.Name}?", "Confirmation", MessageBoxButton.YesNo);
-                if (result == MessageBoxResult.Yes)
-                {
-                    try
-                    {
-                        DB.Tests.Remove(SelectedItem);
-                        DataProvider.Ins.DB.SaveChanges();
-                        List.Remove(SelectedItem);
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Error: {ex}");
-                    }
-                }
-                else return;
-            });
+            DeleteCommand = new RelayCommand<Test>(
+                _ => CanBrowse && SelectedItem != null,
+                _ => DeleteSelectedTest(DB));
 
             SaveTestCommand = new RelayCommand<object>(
                 _ => IsEditing && (IsAdding ? AddCommand : EditCommand).CanExecute(null),
@@ -518,6 +538,83 @@ namespace QC_Management.ViewModels
                 else return;
             });
         }
+        private void DeleteSelectedTest(QcManagmentContext catalogDb)
+        {
+            var selected = SelectedItem;
+            try
+            {
+                using var db = new QcManagmentContext();
+                var links = GetTestLinks(db, selected.Id);
+                if (links.Count != 0)
+                {
+                    ShowTestLinks(selected.Name, links);
+                    return;
+                }
+
+                if (MessageBox.Show($"Bạn có muốn xóa xét nghiệm {selected.Name}?", "Xóa xét nghiệm",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+                    return;
+
+                using var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable);
+                links = GetTestLinks(db, selected.Id);
+                if (links.Count != 0)
+                {
+                    transaction.Rollback();
+                    ShowTestLinks(selected.Name, links);
+                    return;
+                }
+
+                var test = db.Tests.Find(selected.Id);
+                if (test != null)
+                {
+                    db.Tests.Remove(test);
+                    db.SaveChanges();
+                }
+
+                transaction.Commit();
+                catalogDb.Entry(selected).State = EntityState.Detached;
+                ReloadTests(catalogDb, null);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể xóa xét nghiệm. {ex.GetBaseException().Message}",
+                    "Xóa xét nghiệm", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private static List<string> GetTestLinks(QcManagmentContext db, int testId)
+        {
+            var devices = db.DeviceTests.Where(d => d.IdTest == testId)
+                .Select(d => d.IdDeviceNavigation.Name).Distinct().OrderBy(name => name).ToList();
+            var links = new List<string>();
+            if (devices.Count != 0)
+                links.Add($"Thiết bị: {string.Join(", ", devices)}");
+
+            void AddCount(string label, int count)
+            {
+                if (count > 0)
+                    links.Add($"{label}: {count}");
+            }
+
+            AddCount("Cấu hình khoảng nội kiểm", db.ControlInfoDetails.Count(d => d.IdTest == testId));
+            AddCount("Cấu hình khoảng Calib", db.CalDetails.Count(d => d.IdTest == testId));
+            AddCount("Kết quả nội kiểm", db.Results.Count(r => r.IdTest == testId));
+            AddCount("Kết quả chạy lại nội kiểm", db.ReResults.Count(r => r.IdTest == testId));
+            AddCount("Kết quả Calib", db.CalResults.Count(r => r.IdTest == testId));
+            AddCount("Kết quả chạy lại Calib", db.ReCalResults.Count(r => r.IdTest == testId));
+            AddCount("Kết quả ngoại kiểm", db.ExternalResults.Count(r => r.IdTest == testId));
+            AddCount("Lỗi nội kiểm", db.InternalErrors.Count(r => r.TestId == testId));
+            AddCount("Kết quả Sigma", db.SigmaMetrics.Count(r => r.IdTest == testId));
+            return links;
+        }
+
+        private static void ShowTestLinks(string testName, List<string> links)
+        {
+            MessageBox.Show($"Xét nghiệm {testName} còn các liên kết sau và chưa thể xóa.\n\n" +
+                string.Join(Environment.NewLine, links), "Liên kết xét nghiệm",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
         public void ReLoad(QcManagmentContext DB)
         {
             SetEditMode(false);

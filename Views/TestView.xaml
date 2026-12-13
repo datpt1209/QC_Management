@@ -27,6 +27,16 @@
     <Style x:Key="QC.AdminText" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}"><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="8,3"/><Setter Property="FontSize" Value="12"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
     <Style x:Key="QC.AdminCombo" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}"><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="8,3"/><Setter Property="FontSize" Value="12"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
         <BooleanToVisibilityConverter x:Key="ShowWhenTrue"/>
+        <Style x:Key="CatalogActionButton" TargetType="Button" BasedOn="{StaticResource QC.ActionButton}">
+            <Setter Property="Width" Value="120"/>
+            <Setter Property="Margin" Value="0,0,8,6"/>
+        </Style>
+        <Style x:Key="CatalogCellText" TargetType="TextBlock">
+            <Setter Property="Margin" Value="4,2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        </Style>
         <Style x:Key="SectionTitle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource QC.Navy}"/>
@@ -61,11 +71,34 @@
                         <ComboBoxItem Content="Tất cả"/><ComboBoxItem Content="Định lượng"/><ComboBoxItem Content="Định tính"/>
                     </ComboBox>
                 </StackPanel>
+                <CheckBox Content="Chưa cấu hình TEa" IsChecked="{Binding MissingTeaOnly}"
+                          ToolTip="Chỉ hiện xét nghiệm định lượng chưa có TEa trong danh mục"
+                          VerticalAlignment="Bottom" Margin="0,0,12,10"/>
                 <WrapPanel VerticalAlignment="Bottom">
-                    <Button Content="Bỏ lọc" Command="{Binding ClearFiltersCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" />
-                    <Button Content="Thêm xét nghiệm" Command="{Binding NewTestCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" />
-                    <Button Content="Quản lý nhóm" Command="{Binding OpenGroupsCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" />
-                    <Button Content="Làm mới" Command="{Binding RefreshCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" />
+                    <Button ToolTip="Bỏ lọc" Command="{Binding ClearFiltersCommand}" Style="{StaticResource CatalogActionButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FilterRemove" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Bỏ lọc" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button ToolTip="Thêm xét nghiệm" Command="{Binding NewTestCommand}" Style="{StaticResource CatalogActionButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Plus" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Thêm xét nghiệm" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button ToolTip="Quản lý nhóm" Command="{Binding OpenGroupsCommand}" Style="{StaticResource CatalogActionButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FormatListBulleted" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Quản lý nhóm" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button ToolTip="Làm mới" Command="{Binding RefreshCommand}" Style="{StaticResource CatalogActionButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Refresh" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Làm mới" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </WrapPanel>
             </WrapPanel>
             <Grid Grid.Row="2">
@@ -77,13 +110,13 @@
                               AlternatingRowBackground="#F8FAFC" RowBackground="White"
                               GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="42"/>
-                            <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Name}" Width="*" MinWidth="110"/>
-                            <DataGridTextColumn Header="Nhóm" Binding="{Binding IdCategoryNavigation.Name}" Width="100"/>
-                            <DataGridTemplateColumn Header="Loại" SortMemberPath="TestType" Width="82">
+                            <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="42" ElementStyle="{StaticResource CatalogCellText}"/>
+                            <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Name}" Width="100" ElementStyle="{StaticResource CatalogCellText}"/>
+                            <DataGridTextColumn Header="Nhóm" Binding="{Binding IdCategoryNavigation.Name}" Width="1.3*" MinWidth="106" ElementStyle="{StaticResource CatalogCellText}"/>
+                            <DataGridTemplateColumn Header="Loại" SortMemberPath="TestType" Width="*" MinWidth="88">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate>
                                     <TextBlock>
-                                        <TextBlock.Style><Style TargetType="TextBlock">
+                                        <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource CatalogCellText}">
                                             <Setter Property="Text" Value="—"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding TestType}" Value="1"><Setter Property="Text" Value="Định tính"/></DataTrigger>
@@ -93,11 +126,11 @@
                                     </TextBlock>
                                 </DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Đơn vị" Binding="{Binding IdUnitTableNavigation.Name}" Width="65"/>
-                            <DataGridTemplateColumn Header="TEa (%)" SortMemberPath="TEaPercent" Width="112">
+                            <DataGridTextColumn Header="Đơn vị" Binding="{Binding IdUnitTableNavigation.Name}" Width="*" MinWidth="76" ElementStyle="{StaticResource CatalogCellText}"/>
+                            <DataGridTemplateColumn Header="TEa (%)" SortMemberPath="TEaPercent" Width="1.35*" MinWidth="112">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate>
                                     <TextBlock>
-                                        <TextBlock.Style><Style TargetType="TextBlock">
+                                        <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource CatalogCellText}">
                                             <Setter Property="Text" Value="{Binding TEaPercent, StringFormat={}{0:0.###}, TargetNullValue='Chưa cấu hình'}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding TestType}" Value="1"><Setter Property="Text" Value="Không áp dụng"/></DataTrigger>
@@ -106,7 +139,7 @@
                                     </TextBlock>
                                 </DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Mã online" Binding="{Binding OnlineNumber}" Width="78"/>
+                            <DataGridTextColumn Header="Mã online" Binding="{Binding OnlineNumber}" Width="*" MinWidth="84" ElementStyle="{StaticResource CatalogCellText}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>
@@ -114,11 +147,16 @@
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Top" Text="Thông tin xét nghiệm" Style="{StaticResource SectionTitle}"/>
                         <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                            <Button Content="Chỉnh sửa" Command="{Binding BeginEditCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" />
-                            <Button Content="Lưu" Command="{Binding SaveTestCommand}" Margin="0,0,8,6"
+                            <Button ToolTip="Chỉnh sửa" Command="{Binding BeginEditCommand}" Style="{StaticResource CatalogActionButton}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Chỉnh sửa" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button ToolTip="Lưu" Command="{Binding SaveTestCommand}" Foreground="#166534"
                                     Visibility="{Binding IsEditing, Converter={StaticResource ShowWhenTrue}}">
                                 <Button.Style>
-                                    <Style TargetType="Button" BasedOn="{StaticResource QC.ActionButton}">
+                                    <Style TargetType="Button" BasedOn="{StaticResource CatalogActionButton}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding ElementName=TestIndexInput, Path=(Validation.HasError)}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
                                             <DataTrigger Binding="{Binding ElementName=TeaInput, Path=(Validation.HasError)}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
@@ -126,54 +164,82 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Button.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="ContentSave" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Lưu" VerticalAlignment="Center"/>
+                                </StackPanel>
                             </Button>
-                            <Button Content="Hủy" Command="{Binding CancelEditCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" Visibility="{Binding IsEditing, Converter={StaticResource ShowWhenTrue}}"/>
-                            <Button Content="Xóa" Command="{Binding DeleteCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" IsEnabled="{Binding CanBrowse}" Foreground="{StaticResource QC.Danger}"/>
+                            <Button ToolTip="Hủy" Command="{Binding CancelEditCommand}" Style="{StaticResource CatalogActionButton}" Visibility="{Binding IsEditing, Converter={StaticResource ShowWhenTrue}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Close" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Hủy" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button ToolTip="Xóa" Command="{Binding DeleteCommand}" Style="{StaticResource CatalogActionButton}" IsEnabled="{Binding CanBrowse}" Foreground="{StaticResource QC.Danger}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Delete" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Xóa" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </WrapPanel>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
-                          <StackPanel IsEnabled="{Binding IsEditing}" Margin="0,0,6,0">
-                            <TextBlock Text="Thông tin chung" Style="{StaticResource SectionTitle}"/>
-                            <StackPanel Margin="0,0,0,8">
-                            <TextBlock Text="Tên xét nghiệm" Style="{StaticResource QC.AdminLabel}"/>
-                            <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
+                          <StackPanel Margin="0,0,6,0">
+                            <TextBlock Text="{Binding IntegrationWarning}" Foreground="{StaticResource QC.Danger}" TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Margin" Value="0,4,0,6"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IntegrationWarning}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <StackPanel IsEnabled="{Binding IsEditing}">
+                              <TextBlock Text="Thông tin chung" Style="{StaticResource SectionTitle}"/>
+                              <StackPanel Margin="0,0,0,8">
+                              <TextBlock Text="Tên xét nghiệm" Style="{StaticResource QC.AdminLabel}"/>
+                              <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
                         </StackPanel>
-                            <StackPanel Margin="0,0,0,8">
-                            <TextBlock Text="Nhóm xét nghiệm" Style="{StaticResource QC.AdminLabel}"/>
-                            <ComboBox ItemsSource="{Binding CategoryByTestList}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCategoryByTest, Mode=TwoWay}" Style="{StaticResource QC.AdminCombo}"/>
+                              <StackPanel Margin="0,0,0,8">
+                              <TextBlock Text="Nhóm xét nghiệm" Style="{StaticResource QC.AdminLabel}"/>
+                              <ComboBox ItemsSource="{Binding CategoryByTestList}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCategoryByTest, Mode=TwoWay}" Style="{StaticResource QC.AdminCombo}"/>
                         </StackPanel>
-                            <UniformGrid Columns="2">
-                                <StackPanel Margin="0,0,0,8">
-                            <TextBlock Text="Đơn vị" Style="{StaticResource QC.AdminLabel}"/>
-                            <ComboBox ItemsSource="{Binding UnitList}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedUnitTable, Mode=TwoWay}" Style="{StaticResource QC.AdminCombo}"/>
+                              <UniformGrid Columns="2">
+                                  <StackPanel Margin="0,0,0,8">
+                              <TextBlock Text="Đơn vị" Style="{StaticResource QC.AdminLabel}"/>
+                              <ComboBox ItemsSource="{Binding UnitList}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedUnitTable, Mode=TwoWay}" Style="{StaticResource QC.AdminCombo}"/>
                         </StackPanel>
-                                <StackPanel Margin="0,0,0,8">
-                            <TextBlock Text="Thứ tự hiển thị" Style="{StaticResource QC.AdminLabel}"/>
-                            <TextBox x:Name="TestIndexInput" Text="{Binding Index, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
+                                  <StackPanel Margin="0,0,0,8">
+                              <TextBlock Text="Thứ tự hiển thị" Style="{StaticResource QC.AdminLabel}"/>
+                              <TextBox x:Name="TestIndexInput" Text="{Binding Index, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
                         </StackPanel>
-                            </UniformGrid>
-                            <CheckBox Content="Xét nghiệm định tính" IsChecked="{Binding IsQualitative}"/>
-                            <TextBlock Text="Cấu hình QC" Style="{StaticResource SectionTitle}"/>
-                            <StackPanel Margin="0,0,0,8">
-                            <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
-                                <DataTrigger Binding="{Binding IsQualitative}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                            </Style.Triggers></Style></StackPanel.Style>
-                            <TextBlock Text="TEa (%)" Style="{StaticResource QC.AdminLabel}"/>
-                            <TextBox x:Name="TeaInput" Text="{Binding TEaPercent, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
+                              </UniformGrid>
+                              <CheckBox Content="Xét nghiệm định tính" IsChecked="{Binding IsQualitative}"/>
+                              <TextBlock Text="Cấu hình QC" Style="{StaticResource SectionTitle}"/>
+                              <StackPanel Margin="0,0,0,8">
+                              <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
+                                  <DataTrigger Binding="{Binding IsQualitative}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                              </Style.Triggers></Style></StackPanel.Style>
+                              <TextBlock Text="TEa (%)" Style="{StaticResource QC.AdminLabel}"/>
+                              <TextBox x:Name="TeaInput" Text="{Binding TEaPercent, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
                         </StackPanel>
-                            <TextBlock Text="Mã tích hợp" Style="{StaticResource SectionTitle}"/>
-                            <StackPanel Margin="0,0,0,8">
-                            <TextBlock Text="Mã tham số" Style="{StaticResource QC.AdminLabel}"/>
-                            <TextBox Text="{Binding ParameterName, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
+                              <TextBlock Text="Mã tích hợp" Style="{StaticResource SectionTitle}"/>
+                              <StackPanel Margin="0,0,0,8">
+                              <TextBlock Text="Mã tham số" Style="{StaticResource QC.AdminLabel}"/>
+                              <TextBox Text="{Binding ParameterName, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
                         </StackPanel>
-                            <StackPanel Margin="0,0,0,8">
-                            <TextBlock Text="Mã online" Style="{StaticResource QC.AdminLabel}"/>
-                            <TextBox x:Name="OnlineInput" Text="{Binding OnlineNumber, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
+                              <StackPanel Margin="0,0,0,8">
+                              <TextBlock Text="Mã online" Style="{StaticResource QC.AdminLabel}"/>
+                              <TextBox x:Name="OnlineInput" Text="{Binding OnlineNumber, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
                         </StackPanel>
-                            <StackPanel Margin="0,0,0,8">
-                            <TextBlock Text="Mã ngoại kiểm" Style="{StaticResource QC.AdminLabel}"/>
-                            <TextBox Text="{Binding ExternalParameter, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
+                              <StackPanel Margin="0,0,0,8">
+                              <TextBlock Text="Mã ngoại kiểm" Style="{StaticResource QC.AdminLabel}"/>
+                              <TextBox Text="{Binding ExternalParameter, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
                         </StackPanel>
-                          </StackPanel>
+                            </StackPanel>
+                            </StackPanel>
                         </ScrollViewer>
                     </DockPanel>
                 </Border>
@@ -190,10 +256,30 @@
                         </StackPanel>
                     </StackPanel>
                     <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <Button Content="Thêm nhóm" Command="{Binding CategoryAddCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" />
-                        <Button Content="Đổi tên" Command="{Binding CategoryEditCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" />
-                        <Button Content="Xóa nhóm" Command="{Binding CategoryDeleteCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" />
-                        <Button Content="Đóng" Command="{Binding CloseGroupsCommand}" Style="{StaticResource QC.ActionButton}" Margin="0,0,8,6" />
+                        <Button ToolTip="Thêm nhóm" Command="{Binding CategoryAddCommand}" Style="{StaticResource CatalogActionButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Plus" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Thêm nhóm" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button ToolTip="Đổi tên" Command="{Binding CategoryEditCommand}" Style="{StaticResource CatalogActionButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Pencil" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Đổi tên" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button ToolTip="Xóa nhóm" Command="{Binding CategoryDeleteCommand}" Style="{StaticResource CatalogActionButton}" Foreground="{StaticResource QC.Danger}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Delete" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Xóa nhóm" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button ToolTip="Đóng" Command="{Binding CloseGroupsCommand}" Style="{StaticResource CatalogActionButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Close" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Đóng" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </WrapPanel>
                     <ListBox ItemsSource="{Binding CategoryList}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
                              DisplayMemberPath="Name" MaxHeight="200" MinHeight="100"/>
