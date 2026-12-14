@@ -14,12 +14,20 @@ namespace QC_Management.Views
         public QualityDashboardView()
         {
             InitializeComponent();
+            SigmaTab.Checked += ChangeMode;
+            ZTab.Checked += ChangeMode;
+            PeriodPicker.SelectionChanged += (_, _) =>
+            {
+                ScoreScroll.ScrollToLeftEnd();
+                DrawScores();
+            };
             Plot.SizeChanged += (_, _) => DrawPlot();
             Plot.DataContextChanged += (_, _) => { DrawPlot(); SetScoreDevices(); };
             ScorePicker.SelectionChanged += (_, _) =>
             {
                 if (ScorePicker.SelectedItem is ScoreDevice device) _preferredDevice = device.Id;
                 DrawPlot();
+                SetPeriods();
                 ScoreScroll.ScrollToLeftEnd();
                 DrawScores();
             };
@@ -54,6 +62,7 @@ namespace QC_Management.Views
             if (DataContext is not ViewModels.QualityDashboardViewModel vm || vm.Snapshot is not Dashboard data) return;
             var (title, lines) = ((Button)sender).Tag switch
             {
+                "Sigma" => ("Sigma < 3 · Kỳ gần nhất từng máy · Theo xét nghiệm và mức QC", data.Sigma.Details),
                 "Snapshot.OpenCount" => ("Lỗi IQC chưa đóng · Tất cả các ngày", vm.OpenDetails),
                 "Snapshot.Approval" => ("Phiếu chờ duyệt · Tất cả các ngày", vm.ApprovalDetails),
                 "LotCount" => ("LOT sắp hết hạn · 7 ngày tới", vm.LotSummary.Split('\n')),
@@ -79,6 +88,98 @@ namespace QC_Management.Views
             DrawScores();
         }
 
+        private void ChangeMode(object sender, RoutedEventArgs e)
+        {
+            bool sigma = SigmaTab.IsChecked == true;
+            AllRuns.Visibility = sigma ? Visibility.Collapsed : Visibility.Visible;
+            PeriodPicker.Visibility = sigma ? Visibility.Visible : Visibility.Collapsed;
+            ScoreScroll.ScrollToLeftEnd();
+            DrawScores();
+        }
+
+        private void SetPeriods()
+        {
+            PeriodPicker.ItemsSource = Plot.DataContext is Dashboard d &&
+                ScorePicker.SelectedItem is ScoreDevice device && device.Id is int id &&
+                d.Sigma.Periods.TryGetValue(id, out var periods) ? periods : null;
+            PeriodPicker.SelectedIndex = PeriodPicker.Items.Count > 0 ? 0 : -1;
+        }
+
+        private void DrawSigma(Dashboard data)
+        {
+            if (PeriodPicker.SelectedItem is not ViewModels.QualityDashboardViewModel.SigmaPeriod period)
+            {
+                ScoreLegend.Visibility = Visibility.Collapsed;
+                ScoreSummary.Text = data.Sigma.Periods.Count == 0 ? data.Sigma.Details[0] : "Máy này chưa có kỳ Sigma đã lưu.";
+                ScoreSummary.ToolTip = ScoreSummary.Text;
+                return;
+            }
+            var groups = period.Points.GroupBy(p => p.Metric.IdTest).OrderBy(g => g.Min(p => p.Metric.Sigma)).ToArray();
+            ScoreLegend.Visibility = Visibility.Visible;
+            ScoreSummary.Text = $"{groups.Length} XN · {period.Missing.Length} chưa có Sigma     ";
+            ScoreSummary.ToolTip = period.Missing.Length == 0 ? period.Name :
+                period.Name + "\nChưa có Sigma: " + string.Join(", ", period.Missing);
+            Brush ColorFor(double s) => s >= 6 ? Brushes.SeaGreen : s >= 5 ? Brushes.RoyalBlue :
+                s >= 4 ? Brushes.Goldenrod : s >= 3 ? Brushes.DarkOrange : Brushes.Crimson;
+            string[] bands = { "<3", "3–<4", "4–<5", "5–<6", "≥6" };
+            for (int i = 0; i < bands.Length; i++)
+                ScoreSummary.Inlines.Add(new System.Windows.Documents.Run($"● {bands[i]}   ") { Foreground = ColorFor(i + 2) });
+
+            double pitch = _largeZ ? 60 : 36;
+            double Span(int n) => Math.Max(_largeZ ? 95 : 60, pitch * n + 8);
+            double minimum = groups.Sum(g => Span(g.Count()));
+            ScorePlot.MinWidth = minimum;
+            double width = Math.Max(minimum, ScorePlot.ActualWidth);
+            double extra = (width - minimum) / groups.Length;
+            double high = Math.Max(6, Math.Ceiling(period.Points.Max(p => p.Metric.Sigma)));
+            double low = Math.Min(0, Math.Floor(period.Points.Min(p => p.Metric.Sigma)));
+            double Y(double value) => 16 + (high - value) / (high - low) * (ScorePlot.Height - 65);
+            void Put(Canvas host, FrameworkElement element, double x, double y)
+            {
+                Canvas.SetLeft(element, x);
+                Canvas.SetTop(element, y);
+                host.Children.Add(element);
+            }
+            void Label(Canvas host, string label, double x, double y, double w, Brush color)
+            {
+                Put(host, new TextBlock { Text = label, Width = w, TextAlignment = TextAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = label, FontSize = 11,
+                    Foreground = color, FontWeight = FontWeights.SemiBold }, x - w / 2, y);
+            }
+            foreach (var tick in new[] { 0d, 3d, 6d, low, high }.Distinct())
+            {
+                var color = tick == 3 ? Brushes.Crimson : tick == 6 ? Brushes.SeaGreen : Brushes.SlateGray;
+                if (tick == 0 || tick == 3 || tick == 6 || new[] { 0d, 3d, 6d }.All(t => Math.Abs(Y(tick) - Y(t)) > 13))
+                    Label(ScoreAxis, tick.ToString("0"), 14, Y(tick) - 8, 28, color);
+                Put(ScorePlot, new Line { X2 = width, Stroke = color, StrokeThickness = 1,
+                    StrokeDashArray = tick == 0 ? null : new DoubleCollection { 4, 3 } }, 0, Y(tick));
+            }
+
+            double left = 0;
+            foreach (var group in groups)
+            {
+                double span = Span(group.Count()) + extra;
+                double center = left + span / 2;
+                Label(ScorePlot, group.First().Test, center, ScorePlot.Height - 16, span - 2, Brushes.MidnightBlue);
+                double x = center - (group.Count() - 1) * pitch / 2;
+                foreach (var p in group)
+                {
+                    double value = p.Metric.Sigma;
+                    double y = Y(value);
+                    var color = ColorFor(value);
+                    Put(ScorePlot, new Rectangle { Width = 14, Height = Math.Max(1, Math.Abs(Y(0) - y)),
+                        Fill = color, RadiusX = 2, RadiusY = 2 }, x - 7, Math.Min(y, Y(0)));
+                    Label(ScorePlot, value.ToString("0.00"), x, value >= 0 ? y - 15 : y + 1, pitch, color);
+                    string level = _largeZ ? p.Level : p.Level.Replace("Level ", "L", StringComparison.OrdinalIgnoreCase);
+                    Label(ScorePlot, level, x, ScorePlot.Height - 32, pitch - 1, Brushes.SlateGray);
+                    Put(ScorePlot, new Border { Background = Brushes.Transparent, Height = ScorePlot.Height - 16,
+                        Width = pitch, ToolTip = p.Details }, x - pitch / 2, 0);
+                    x += pitch;
+                }
+                left += span;
+            }
+        }
+
         private void DrawScores()
         {
             ScorePlot.Children.Clear();
@@ -89,6 +190,12 @@ namespace QC_Management.Views
                 ScoreLegend.Visibility = Visibility.Collapsed;
                 return;
             }
+            if (SigmaTab.IsChecked == true)
+            {
+                DrawSigma(data);
+                return;
+            }
+            ScoreSummary.ToolTip = "↑ ↓ vượt ±3 · — thiếu Z-score";
             var points = AllRuns.IsChecked == true ? device.Points : device.Points
                 .GroupBy(p => (p.TestId, p.LevelId, p.ControlId))
                 .Select(g => g.OrderByDescending(p => p.Run).ThenByDescending(p => p.RunIndex)

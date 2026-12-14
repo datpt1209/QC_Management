@@ -10,6 +10,25 @@
         </i:EventTrigger>
     </i:Interaction.Triggers>
     <UserControl.Resources>
+        <Style x:Key="ChartTab" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="TabBorder" Background="Transparent" CornerRadius="5" Padding="7,5">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#DEECFF"/>
+                                <Setter Property="Foreground" Value="#1554AF"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="DeviceFilter" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}">
             <Setter Property="Height" Value="34"/>
             <Setter Property="Padding" Value="8,3"/>
@@ -124,7 +143,7 @@
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
             <TextBlock Text="{Binding LoadStatus}" Foreground="#52677B" Margin="0,1,0,4"/>
-            <UniformGrid Columns="6">
+            <UniformGrid Columns="7">
                 <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Snapshot.Total" ToolTip="Xem chi tiết · Kết quả IQC">
                     <DockPanel>
                         <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE9F9;" Foreground="#087D83" Margin="0,0,7,0" VerticalAlignment="Center"/>
@@ -158,6 +177,16 @@
                         <StackPanel>
                             <TextBlock Text="Chờ duyệt" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
                             <TextBlock Text="{Binding Snapshot.Approval}" Foreground="RoyalBlue" Style="{StaticResource Metric}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Sigma"
+                        ToolTip="Đếm theo máy, xét nghiệm và mức QC ở kỳ mới nhất của từng máy. Bấm xem chi tiết và các xét nghiệm thiếu dữ liệu.">
+                    <DockPanel>
+                        <TextBlock Text="σ" FontSize="21" Foreground="Crimson" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="Sigma &lt; 3" FontSize="12" Foreground="#394D65"/>
+                            <TextBlock Text="{Binding Snapshot.Sigma.Count}" Foreground="Crimson" Style="{StaticResource Metric}"/>
                         </StackPanel>
                     </DockPanel>
                 </Button>
@@ -207,9 +236,14 @@
                     <StackPanel>
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource Expand}" Click="ToggleChart" Tag="Z"/>
+                            <ComboBox x:Name="PeriodPicker" DockPanel.Dock="Right" Width="181" Margin="4,0" Visibility="Collapsed"
+                                      DisplayMemberPath="Name" Style="{StaticResource DeviceFilter}" ToolTip="Kỳ Sigma đã lưu · Chỉ áp dụng cho biểu đồ"/>
                             <CheckBox DockPanel.Dock="Right" x:Name="AllRuns" Content="Tất cả lần chạy" FontSize="11" VerticalAlignment="Center" Margin="8,0" ToolTip="Mặc định lấy lần cuối theo xét nghiệm, mức QC và LOT"/>
-                            <ComboBox DockPanel.Dock="Right" x:Name="ScorePicker" Style="{StaticResource DeviceFilter}" Width="150" DisplayMemberPath="Name"/>
-                            <TextBlock Text="Z-score theo xét nghiệm" TextTrimming="CharacterEllipsis" Style="{StaticResource Title}" Margin="0,3"/>
+                            <ComboBox DockPanel.Dock="Right" x:Name="ScorePicker" Style="{StaticResource DeviceFilter}" Width="128" DisplayMemberPath="Name"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <RadioButton x:Name="ZTab" GroupName="IqcMode" Content="Z-score" Style="{StaticResource ChartTab}" IsChecked="True"/>
+                                <RadioButton x:Name="SigmaTab" GroupName="IqcMode" Content="Six Sigma" Style="{StaticResource ChartTab}"/>
+                            </StackPanel>
                         </DockPanel>
                         <TextBlock x:Name="ScoreSummary" FontSize="11" Foreground="#52677B" Margin="0,1" TextTrimming="CharacterEllipsis" ToolTip="↑ ↓ vượt ±3 · — thiếu Z-score"/>
                         <StackPanel x:Name="ScoreLegend" Visibility="Collapsed">

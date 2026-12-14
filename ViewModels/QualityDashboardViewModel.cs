@@ -28,9 +28,75 @@ namespace QC_Management.ViewModels
                 $"{Name} · {Total} kết quả · Gần nhất {Last}\n{Passed} đạt · {Warning} cảnh báo · {Failed} không đạt · {Pending} chưa đánh giá";
         }
 
+        public sealed record SigmaPoint(SigmaMetric Metric, string Device, string Test, string Level)
+        {
+            public string Details => $"{Device} · {Test} · {Level} · Sigma {Metric.Sigma:0.####}\n" +
+                $"{Metric.PeriodStart:dd/MM/yyyy} – {Metric.PeriodEnd:dd/MM/yyyy} · TEa {Metric.TEaPercent:0.##}% · " +
+                $"Bias {Metric.BiasPercent:0.##}% (n={Metric.BiasN}) · CV {Metric.CvPercent:0.##}% · QGI {Metric.Qgi?.ToString("0.##") ?? "—"}";
+        }
+
+        public sealed record SigmaPeriod(string Name, SigmaPoint[] Points, string[] Missing);
+        public sealed record SigmaData(Dictionary<int, SigmaPeriod[]> Periods, string Count, string[] Details)
+        {
+            public static SigmaData Empty(string message) => new(new(), "—", new[] { message });
+        }
+
+        private static async Task<SigmaData> ReadSigmaAsync(QcManagmentContext db, Dictionary<int, string> devices, int? filter)
+        {
+            try
+            {
+                var metrics = await db.SigmaMetrics.AsNoTracking()
+                    .Where(m => !filter.HasValue || m.IdDevice == filter.Value).ToListAsync();
+                var tests = await db.Tests.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Name);
+                var levels = await db.LevelQcs.AsNoTracking().ToDictionaryAsync(l => l.Id, l => l.Name);
+                var mapped = await db.DeviceTests.AsNoTracking()
+                    .Where(d => d.IdTestNavigation.TestType == 2 && (!filter.HasValue || d.IdDevice == filter.Value))
+                    .Select(d => new { d.IdDevice, d.IdTest }).Distinct().ToListAsync();
+                var byDevice = metrics.Where(m => double.IsFinite(m.Sigma)).ToLookup(m => m.IdDevice);
+                var configured = mapped.ToLookup(d => d.IdDevice, d => d.IdTest);
+                var periods = new Dictionary<int, SigmaPeriod[]>();
+                var missing = new List<string>();
+                foreach (var device in devices)
+                {
+                    string[] Missing(IEnumerable<int> present) => configured[device.Key].Except(present)
+                        .Select(id => tests.GetValueOrDefault(id, $"#{id}")).OrderBy(n => n).ToArray();
+                    var history = byDevice[device.Key].GroupBy(m => (Start: m.PeriodStart.Date, End: m.PeriodEnd.Date))
+                        .OrderByDescending(g => g.Key.End).ThenByDescending(g => g.Max(m => m.ComputedAt))
+                        .Select(g =>
+                        {
+                            var points = g.GroupBy(m => (m.IdTest, m.IdLevel))
+                                .Select(set => set.OrderByDescending(m => m.ComputedAt).ThenByDescending(m => m.Id).First())
+                                .Select(m => new SigmaPoint(m, device.Value, tests.GetValueOrDefault(m.IdTest, $"#{m.IdTest}"),
+                                    m.IdLevel is int id ? levels.GetValueOrDefault(id, $"#{id}") : "Chung"))
+                                .OrderBy(p => p.Test).ThenBy(p => p.Metric.IdLevel).ToArray();
+                            return new SigmaPeriod($"{g.Key.Start:dd/MM/yyyy} – {g.Key.End:dd/MM/yyyy}", points,
+                                Missing(points.Select(p => p.Metric.IdTest)));
+                        }).ToArray();
+                    periods[device.Key] = history;
+                    var latest = history.FirstOrDefault();
+                    var absent = latest?.Missing ?? Missing(Array.Empty<int>());
+                    if (absent.Length > 0)
+                        missing.Add($"{device.Value} · {latest?.Name ?? "Chưa có kỳ"} · {absent.Length} XN chưa có Sigma\n{string.Join(", ", absent)}");
+                }
+                var current = periods.Values.Where(p => p.Length > 0).SelectMany(p => p[0].Points).ToArray();
+                var low = current.Where(p => p.Metric.Sigma < 3).OrderBy(p => p.Metric.Sigma).ToArray();
+                var lines = low.Select(p => p.Details).ToList();
+                if (current.Length == 0) lines.Add("Chưa có dữ liệu Sigma đã lưu.");
+                else if (low.Length == 0) lines.Add("Không có kết quả Sigma dưới 3 trong các kỳ gần nhất.");
+                if (missing.Count > 0) lines.Add("Xét nghiệm định lượng chưa có dữ liệu · Không tính vào Sigma < 3");
+                lines.AddRange(missing);
+                return new SigmaData(periods, current.Length == 0 ? "—" : low.Length.ToString(), lines.ToArray());
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning(ex.ToString());
+                return SigmaData.Empty("Không tải được dữ liệu Sigma.");
+            }
+        }
+
         public sealed record Dashboard(Column[] Columns, Bar[] Errors, int Waiting, int Approval,
             int WithoutForm, SeriesCollection Actions, int OpenCount, Bar[] ViolatingTests,
-            SeriesCollection Trend, string[] Dates, ScoreDevice[] ScoreDevices, DateTime Day)
+            SeriesCollection Trend, string[] Dates, ScoreDevice[] ScoreDevices, DateTime Day, SigmaData Sigma)
         {
             public int Total => Columns.Sum(c => c.Total);
             public string Rate => Columns.Sum(c => c.Evaluated) == 0 ? "—" :
@@ -199,7 +265,8 @@ namespace QC_Management.ViewModels
                 AddSlice(chart, "Chờ thực hiện", waiting, Brushes.DarkOrange);
                 AddSlice(chart, "Chờ phê duyệt", approval, Brushes.DodgerBlue);
                 Snapshot = new Dashboard(columns, bars, waiting, approval, withoutForm, chart,
-                    incidents.Count, testBars, trend, dates.Select(d => d.ToString("dd/MM")).ToArray(), scoreDevices, start);
+                    incidents.Count, testBars, trend, dates.Select(d => d.ToString("dd/MM")).ToArray(), scoreDevices, start,
+                    await ReadSigmaAsync(db, deviceNames, deviceId));
                 OnPropertyChanged(nameof(Snapshot));
                 LoadStatus = $"Kết quả ngày {start:dd/MM/yyyy} · Cập nhật {DateTime.Now:HH:mm:ss}" + Snapshot.Note;
                 await LoadSecondaryAsync(db, DateTime.Today, deviceId);
