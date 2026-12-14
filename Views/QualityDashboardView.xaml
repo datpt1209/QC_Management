@@ -10,6 +10,15 @@
         </i:EventTrigger>
     </i:Interaction.Triggers>
     <UserControl.Resources>
+        <Style x:Key="DeviceFilter" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="ToolTip" Value="{Binding SelectedItem.Name, RelativeSource={RelativeSource Self}}"/>
+        </Style>
         <Style x:Key="Panel" TargetType="Border" BasedOn="{StaticResource QC.Card}">
             <Setter Property="Margin" Value="0,0,7,7"/>
             <Setter Property="Padding" Value="10,6"/>
@@ -42,12 +51,12 @@
             </Setter>
         </Style>
         <DataTemplate x:Key="CountBar">
-            <StackPanel Margin="0,0,0,7">
+            <StackPanel Margin="0,0,0,7" Background="Transparent" ToolTip="{Binding Detail}">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Margin="10,0,0,0"/>
                     <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
                 </DockPanel>
-                <ProgressBar Style="{StaticResource Bar}" Minimum="0" Maximum="{Binding Maximum, Mode=OneWay}"
+                <ProgressBar Foreground="{Binding Color}" Style="{StaticResource Bar}" Minimum="0" Maximum="{Binding Maximum, Mode=OneWay}"
                              Value="{Binding Count, Mode=OneWay}" Margin="0,3,0,0"/>
             </StackPanel>
         </DataTemplate>
@@ -96,13 +105,24 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="10,7,3,0">
-            <WrapPanel IsEnabled="{Binding CanChangeFilters}">
-                <TextBlock Text="Tổng quan chất lượng" FontSize="20" FontWeight="SemiBold" Foreground="#172B4D" Margin="0,0,25,0"/>
-                <DatePicker SelectedDate="{Binding SelectedDate}" Width="145" Margin="0,0,10,0"/>
-                <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
-                          DisplayMemberPath="Name" MinWidth="185" Margin="0,0,12,0"/>
-                <Button Content="Làm mới" Command="{Binding LoadCommand}" Style="{StaticResource QC.ActionButton}"/>
-            </WrapPanel>
+            <DockPanel Margin="0,0,7,2" IsEnabled="{Binding CanChangeFilters}">
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                        <TextBlock Text="Ngày" VerticalAlignment="Center" Foreground="#475569" Margin="0,0,6,0"/>
+                        <DatePicker SelectedDate="{Binding SelectedDate}" Width="145" Height="34" Language="vi-VN"
+                                    Style="{StaticResource MaterialDesignOutlinedDatePicker}" Padding="8,3" FontSize="12"
+                                    VerticalContentAlignment="Center" Background="White" BorderBrush="{StaticResource QC.Border}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                        <TextBlock Text="Thiết bị" VerticalAlignment="Center" Foreground="#475569" Margin="0,0,6,0"/>
+                        <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
+                                  Style="{StaticResource DeviceFilter}" DisplayMemberPath="Name" Width="190"/>
+                    </StackPanel>
+                    <Button Content="Làm mới" Command="{Binding LoadCommand}" Style="{StaticResource QC.ActionButton}" Margin="0"/>
+                </WrapPanel>
+                <TextBlock Text="Tổng quan chất lượng" FontSize="20" FontWeight="SemiBold" Foreground="#172B4D"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
             <TextBlock Text="{Binding LoadStatus}" Foreground="#52677B" Margin="0,1,0,4"/>
             <UniformGrid Columns="6">
                 <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Snapshot.Total" ToolTip="Xem chi tiết · Kết quả IQC">
@@ -188,7 +208,7 @@
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource Expand}" Click="ToggleChart" Tag="Z"/>
                             <CheckBox DockPanel.Dock="Right" x:Name="AllRuns" Content="Tất cả lần chạy" FontSize="11" VerticalAlignment="Center" Margin="8,0" ToolTip="Mặc định lấy lần cuối theo xét nghiệm, mức QC và LOT"/>
-                            <ComboBox DockPanel.Dock="Right" x:Name="ScorePicker" Width="140" DisplayMemberPath="Name"/>
+                            <ComboBox DockPanel.Dock="Right" x:Name="ScorePicker" Style="{StaticResource DeviceFilter}" Width="150" DisplayMemberPath="Name"/>
                             <TextBlock Text="Z-score theo xét nghiệm" TextTrimming="CharacterEllipsis" Style="{StaticResource Title}" Margin="0,3"/>
                         </DockPanel>
                         <TextBlock x:Name="ScoreSummary" FontSize="11" Foreground="#52677B" Margin="0,1" TextTrimming="CharacterEllipsis" ToolTip="↑ ↓ vượt ±3 · — thiếu Z-score"/>
@@ -228,9 +248,9 @@
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource Panel}">
                     <StackPanel>
-                        <TextBlock Text="Vi phạm Westgard" Style="{StaticResource Title}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Xét nghiệm vi phạm Westgard" ToolTip="Số kết quả có vi phạm theo ngày và thiết bị đã chọn. Màu cam nếu chỉ có cảnh báo." Style="{StaticResource Title}" TextWrapping="Wrap"/>
                         <ScrollViewer MaxHeight="115" VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding Snapshot.Rules}" Style="{StaticResource BarList}"/>
+                            <ItemsControl ItemsSource="{Binding Snapshot.ViolatingTests}" Style="{StaticResource BarList}"/>
                         </ScrollViewer>
                     </StackPanel>
                 </Border>

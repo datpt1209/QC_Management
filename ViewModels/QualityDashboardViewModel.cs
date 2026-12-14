@@ -14,7 +14,10 @@ namespace QC_Management.ViewModels
     public sealed class QualityDashboardViewModel : BaseViewModel
     {
         public sealed record DeviceFilter(int? Id, string Name);
-        public sealed record Bar(string Label, int Count, int Maximum);
+        public sealed record Bar(string Label, int Count, int Maximum, string? Detail = null, bool WarningOnly = false)
+        {
+            public Brush Color => WarningOnly ? Brushes.DarkOrange : Brushes.Crimson;
+        }
         public enum State { Failed, Warning, Pending, Passed }
         public sealed record Column(string Name, int Passed, int Warning, int Failed, int Pending, string Last)
         {
@@ -26,7 +29,7 @@ namespace QC_Management.ViewModels
         }
 
         public sealed record Dashboard(Column[] Columns, Bar[] Errors, int Waiting, int Approval,
-            int WithoutForm, SeriesCollection Actions, int OpenCount, Bar[] Rules,
+            int WithoutForm, SeriesCollection Actions, int OpenCount, Bar[] ViolatingTests,
             SeriesCollection Trend, string[] Dates, ScoreDevice[] ScoreDevices, DateTime Day)
         {
             public int Total => Columns.Sum(c => c.Total);
@@ -153,12 +156,24 @@ namespace QC_Management.ViewModels
                         Values = new ChartValues<int>(dates.Select(day => week.Count(e => e.CreatedAt.Date == day)))
                     }
                 };
-                var rules = results.SelectMany(r => (r.Rule ?? "").Split(',',
-                        StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-                        .Distinct(StringComparer.OrdinalIgnoreCase))
-                    .GroupBy(rule => rule, StringComparer.OrdinalIgnoreCase)
-                    .OrderByDescending(g => g.Count()).ToArray();
-                var ruleBars = rules.Select(g => new Bar(g.Key, g.Count(), rules[0].Count())).ToArray();
+                // Count a result once even when multiple Westgard rules fired.
+                var tests = results.Where(r => !string.IsNullOrWhiteSpace(r.Rule))
+                    .GroupBy(r => r.Point.TestId)
+                    .OrderByDescending(g => g.Count()).ThenBy(g => g.First().Point.Test).ToArray();
+                var deviceNames = scope.ToDictionary(d => d.Id!.Value, d => d.Name);
+                var testBars = tests.Select(group =>
+                {
+                    var name = group.First().Point.Test;
+                    int warnings = group.Count(r => r.Status == State.Warning);
+                    var details = group.GroupBy(r => r.DeviceId)
+                        .Select(g => $"{deviceNames.GetValueOrDefault(g.Key)} · {g.Count()} KQ · " +
+                            string.Join(", ", g.SelectMany(r => r.Rule!.Split(',',
+                                StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                                .Distinct(StringComparer.OrdinalIgnoreCase)));
+                    string tip = $"{name} · {group.Count() - warnings} không đạt · {warnings} cảnh báo\n"
+                        + string.Join("\n", details);
+                    return new Bar(name, group.Count(), tests[0].Count(), tip, warnings == group.Count());
+                }).ToArray();
                 var groups = week.Where(e => e.CreatedAt >= start).GroupBy(e => e.Id).OrderByDescending(g => g.Count()).ToArray();
                 var bars = groups.Select(g => new Bar(g.First().Name ?? "Chưa rõ thiết bị",
                     g.Count(), groups[0].Count())).ToArray();
@@ -184,7 +199,7 @@ namespace QC_Management.ViewModels
                 AddSlice(chart, "Chờ thực hiện", waiting, Brushes.DarkOrange);
                 AddSlice(chart, "Chờ phê duyệt", approval, Brushes.DodgerBlue);
                 Snapshot = new Dashboard(columns, bars, waiting, approval, withoutForm, chart,
-                    incidents.Count, ruleBars, trend, dates.Select(d => d.ToString("dd/MM")).ToArray(), scoreDevices, start);
+                    incidents.Count, testBars, trend, dates.Select(d => d.ToString("dd/MM")).ToArray(), scoreDevices, start);
                 OnPropertyChanged(nameof(Snapshot));
                 LoadStatus = $"Kết quả ngày {start:dd/MM/yyyy} · Cập nhật {DateTime.Now:HH:mm:ss}" + Snapshot.Note;
                 await LoadSecondaryAsync(db, DateTime.Today, deviceId);
