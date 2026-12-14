@@ -68,11 +68,15 @@ namespace QC_Management.ViewModels
 
                 var currentId = IsAdding ? null : SelectedItem?.Id;
                 var otherTests = List.Where(t => t.Id != currentId);
+                var deviceIds = SelectedItem?.DeviceTests.Select(link => link.IdDevice).ToHashSet()
+                    ?? new HashSet<int>();
+                var testsOnSameDevice = otherTests.Where(t => !IsAdding &&
+                    t.DeviceTests.Any(link => deviceIds.Contains(link.IdDevice)));
                 var warnings = new[]
                 {
-                    DescribeDuplicate("Mã tham số", otherTests.Where(t => SameCode(ParameterName, t.ParameterName))),
+                    DescribeDuplicate("Mã tham số trên cùng thiết bị", testsOnSameDevice.Where(t => SameCode(ParameterName, t.ParameterName))),
                     DescribeDuplicate("Mã online", otherTests.Where(t => OnlineNumber.HasValue && OnlineNumber == t.OnlineNumber)),
-                    DescribeDuplicate("Mã ngoại kiểm", otherTests.Where(t => SameCode(ExternalParameter, t.ExternalParameter)))
+                    DescribeDuplicate("Mã ngoại kiểm trên cùng thiết bị", testsOnSameDevice.Where(t => SameCode(ExternalParameter, t.ExternalParameter)))
                 };
                 return string.Join(Environment.NewLine, warnings.Where(w => w != null));
             }
@@ -645,6 +649,7 @@ namespace QC_Management.ViewModels
         {
             List = new ObservableCollection<Test>(db.Tests.Include(t => t.IdCategoryNavigation)
                 .Include(t => t.IdUnitTableNavigation).Include(t => t.TestTypeNavigation)
+                .Include(t => t.DeviceTests)
                 .OrderBy(t => t.Index).ThenBy(t => t.Name));
             var selected = List.FirstOrDefault(t => t.Id == selectedId);
             SelectedItem = selected != null && Catalog.Contains(selected) ? selected : null;
