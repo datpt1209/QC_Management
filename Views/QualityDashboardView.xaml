@@ -137,12 +137,16 @@
                         <CheckBox x:Name="AllRuns" Content="Tất cả lần chạy" VerticalAlignment="Center" Margin="18,0"/>
                         <TextBlock x:Name="ScoreSummary" VerticalAlignment="Center" Foreground="#52677B"/>
                     </WrapPanel>
-                    <TextBlock Margin="0,7" Foreground="#52677B" TextWrapping="Wrap"
-                               Text="Mặc định lấy lần cuối theo xét nghiệm, mức QC và LOT. Vạch cam ±2, đỏ ±3. Điểm vượt ±4 nằm ở mép, nhãn ghi giá trị thực."/>
-                    <Canvas x:Name="ScoreAxis" Height="24"/>
-                    <ScrollViewer x:Name="ScoreScroll" MaxHeight="320" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled">
-                        <Canvas x:Name="ScorePlot" Background="White" ClipToBounds="True"/>
-                    </ScrollViewer>
+                    <StackPanel x:Name="ScoreLegend" Visibility="Collapsed">
+                        <TextBlock Margin="0,7" Foreground="#52677B" TextWrapping="Wrap"
+                                   Text="Mặc định hiển thị lần cuối theo xét nghiệm, mức QC và LOT. Vạch cam ±2, đỏ ±3. ↑ ↓ vượt thang đo · — thiếu Z-score."/>
+                        <DockPanel>
+                            <Canvas x:Name="ScoreAxis" Width="34" Height="296" VerticalAlignment="Top"/>
+                            <ScrollViewer x:Name="ScoreScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto">
+                                <Canvas x:Name="ScorePlot" Height="296" Background="White" ClipToBounds="True"/>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </StackPanel>
                 </StackPanel>
             </Border>
             <Grid>

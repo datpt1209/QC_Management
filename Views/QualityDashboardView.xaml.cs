@@ -19,10 +19,10 @@ namespace QC_Management.Views
             ScorePicker.SelectionChanged += (_, _) =>
             {
                 if (ScorePicker.SelectedItem is ScoreDevice device) _preferredDevice = device.Id;
-                ScoreScroll.ScrollToTop();
+                ScoreScroll.ScrollToLeftEnd();
                 DrawScores();
             };
-            AllRuns.Click += (_, _) => { ScoreScroll.ScrollToTop(); DrawScores(); };
+            AllRuns.Click += (_, _) => { ScoreScroll.ScrollToLeftEnd(); DrawScores(); };
             ScorePlot.SizeChanged += (_, e) => { if (e.WidthChanged) DrawScores(); };
             SetScoreDevices();
             DrawPlot();
@@ -44,8 +44,11 @@ namespace QC_Management.Views
             ScorePlot.Children.Clear();
             ScoreAxis.Children.Clear();
             ScoreSummary.Text = "";
-            ScorePlot.Height = 0;
-            if (ScorePicker.SelectedItem is not ScoreDevice device || Plot.DataContext is not Dashboard data) return;
+            if (ScorePicker.SelectedItem is not ScoreDevice device || Plot.DataContext is not Dashboard data)
+            {
+                ScoreLegend.Visibility = Visibility.Collapsed;
+                return;
+            }
             var points = AllRuns.IsChecked == true ? device.Points : device.Points
                 .GroupBy(p => (p.TestId, p.LevelId, p.ControlId))
                 .Select(g => g.OrderByDescending(p => p.Run).ThenByDescending(p => p.RunIndex)
@@ -55,60 +58,73 @@ namespace QC_Management.Views
             int count = rows.Count(p => p.Z is double z && double.IsFinite(z));
             ScoreSummary.Text = $"{data.Day:dd/MM/yyyy} · " + (rows.Length == 0 ? "Chưa có kết quả IQC" :
                 $"{rows.Select(p => p.TestId).Distinct().Count()} xét nghiệm · {count}/{rows.Length} kết quả có Z-score");
-            double width = ScorePlot.ActualWidth;
-            if (rows.Length == 0 || width < 300) return;
+            ScoreLegend.Visibility = rows.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            var groups = rows.GroupBy(p => p.TestId).ToArray();
+            const double pitch = 46, barWidth = 14, zero = 127, unit = 35;
+            double Y(double value) => zero - Math.Clamp(value, -3, 3) * unit;
+            double GroupWidth(int size) => Math.Max(80, size * pitch + 12);
+            double minimum = groups.Sum(g => GroupWidth(g.Count()));
+            ScorePlot.MinWidth = minimum;
+            if (groups.Length == 0) return;
+            double width = Math.Max(minimum, ScorePlot.ActualWidth);
+            double extra = (width - minimum) / groups.Length;
 
-            const double row = 29;
-            double left = Math.Min(235, width * .34), right = width - 78;
-            double X(double z) => left + (Math.Clamp(z, -4, 4) + 4) * (right - left) / 8;
-            ScorePlot.Height = rows.Length * row;
             void Put(Canvas panel, FrameworkElement item, double x, double y)
             {
                 Canvas.SetLeft(item, x);
                 Canvas.SetTop(item, y);
                 panel.Children.Add(item);
             }
-            void TextAt(Canvas panel, string value, double x, double y, double w, Brush color)
+            void Label(Canvas panel, string text, double x, double y, double w, Brush color)
             {
-                Put(panel, new TextBlock { Text = value, Foreground = color, Width = w, FontSize = 12,
-                    TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = FontWeights.SemiBold }, x, y);
+                Put(panel, new TextBlock { Text = text, Width = w, Foreground = color, FontSize = 11,
+                    FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = text }, x - w / 2, y);
             }
-            TextAt(ScoreAxis, "Xét nghiệm", 4, 2, left * .6, Brushes.SlateGray);
-            TextAt(ScoreAxis, "Mức QC", left * .6, 2, left * .4, Brushes.SlateGray);
-            for (int tick = -4; tick <= 4; tick++)
+            for (int tick = -3; tick <= 3; tick++)
             {
                 var color = Math.Abs(tick) switch
                 {
                     3 => Brushes.Crimson, 2 => Brushes.DarkOrange, 0 => Brushes.MidnightBlue,
-                    _ => Brushes.LightSlateGray
+                    _ => Brushes.SlateGray
                 };
-                TextAt(ScoreAxis, tick.ToString("+0;-0;0"), X(tick) - 7, 2, 30, color);
-                Put(ScorePlot, new Rectangle { Width = tick == 0 ? 2 : 1, Height = ScorePlot.Height,
-                    Fill = color, Opacity = .55 }, X(tick), 0);
+                Label(ScoreAxis, tick.ToString("+0;-0;0"), 16, Y(tick) - 8, 32, color);
+                Put(ScorePlot, new Rectangle { Width = width, Height = tick == 0 ? 1.5 : 1,
+                    Fill = color, Opacity = Math.Abs(tick) == 1 ? .18 : .55 }, 0, Y(tick));
             }
 
             Brush[] palette = { Brushes.RoyalBlue, Brushes.Teal, Brushes.DarkViolet, Brushes.SaddleBrown };
             var levels = rows.Select(p => p.LevelId).Distinct().OrderBy(id => id)
                 .Select((id, i) => (id, color: palette[i % palette.Length])).ToDictionary(l => l.id, l => l.color);
-            for (int i = 0; i < rows.Length; i++)
+            double left = 0;
+            foreach (var group in groups)
             {
-                var p = rows[i];
-                double y = i * row;
-                var color = levels[p.LevelId];
-                TextAt(ScorePlot, p.Test, 4, y + 6, left * .6 - 8, Brushes.MidnightBlue);
-                TextAt(ScorePlot, p.Level, left * .6, y + 6, left * .4 - 12, color);
-                if (p.Z is double z && double.IsFinite(z))
+                double span = GroupWidth(group.Count()) + extra;
+                double center = left + span / 2;
+                Label(ScorePlot, group.First().Test, center, 276, span - 4, Brushes.MidnightBlue);
+                double x = center - (group.Count() - 1) * pitch / 2;
+                foreach (var p in group)
                 {
-                    double x = X(z);
-                    Put(ScorePlot, new Ellipse { Width = 11, Height = 11, Fill = color }, x - 5.5, y + 9);
-                    TextAt(ScorePlot, z.ToString("+0.00;-0.00;0.00"), x + 8, y + 6,
-                        Math.Min(width - x - 8, 85), color);
+                    var color = levels[p.LevelId];
+                    Label(ScorePlot, p.Level, x, 258, pitch - 2, color);
+                    if (p.Z is double z && double.IsFinite(z))
+                    {
+                        double y = Y(z);
+                        Put(ScorePlot, new Rectangle { Width = barWidth, Fill = color, RadiusX = 2, RadiusY = 2,
+                            Height = Math.Max(1, Math.Abs(zero - y)) }, x - barWidth / 2, Math.Min(zero, y));
+                        string marker = z > 3 ? "↑" : z < -3 ? "↓" : "";
+                        Label(ScorePlot, marker + z.ToString("0.00"), x, z >= 0 ? y - 18 : y + 2,
+                            pitch, marker.Length == 0 ? color : Brushes.Crimson);
+                    }
+                    else Label(ScorePlot, "—", x, zero - 20, pitch, Brushes.SlateGray);
+
+                    string tip = $"{p.Test} · {p.Level} · LOT {p.Lot ?? "—"} · {p.Run:HH:mm:ss}"
+                        + $" · Lần {p.RunIndex?.ToString() ?? "—"}\nZ-score: {p.Z?.ToString() ?? "—"} · Westgard: {p.Rule ?? "—"}";
+                    Put(ScorePlot, new Border { Width = pitch, Height = 274, Background = Brushes.Transparent,
+                        ToolTip = tip }, x - pitch / 2, 0);
+                    x += pitch;
                 }
-                else TextAt(ScorePlot, "Không có Z-score", left + 10, y + 6, 130, Brushes.SlateGray);
-                string tip = $"{p.Test} · {p.Level} · LOT {p.Lot ?? "—"} · {p.Run:HH:mm:ss}"
-                    + $" · Lần {p.RunIndex?.ToString() ?? "—"}\nZ-score: {p.Z?.ToString() ?? "—"} · Westgard: {p.Rule ?? "—"}";
-                Put(ScorePlot, new Border { Width = width, Height = row, Background = Brushes.Transparent,
-                    BorderBrush = Brushes.Gainsboro, BorderThickness = new Thickness(0, 0, 0, 1), ToolTip = tip }, 0, y);
+                left += span;
             }
         }
 
@@ -149,7 +165,7 @@ namespace QC_Management.Views
                 Connect(left, y, width - right, y, Brushes.Gainsboro, 1);
             }
 
-            double bar = Math.Min(74, step * .58);
+            double bar = Math.Min(34, step * .29);
             for (int i = 0; i < columns.Length; i++)
             {
                 var c = columns[i];
@@ -160,7 +176,7 @@ namespace QC_Management.Views
                     double h = height * count / scale;
                     bottom -= h;
                     Place(new Rectangle { Width = bar, Height = h, Fill = fill }, x - bar / 2, bottom);
-                    if (h >= 22) Label(count.ToString(), x, bottom + h / 2 - 8, bar, Brushes.White);
+                    if (h >= 22 && count < 1000) Label(count.ToString(), x, bottom + h / 2 - 8, bar, Brushes.White);
                 }
                 Stack(c.Passed, Brushes.SeaGreen);
                 Stack(c.Pending, Brushes.SteelBlue);
