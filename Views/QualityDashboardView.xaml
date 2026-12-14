@@ -28,7 +28,7 @@
         <Style x:Key="Bar" TargetType="ProgressBar">
             <Setter Property="Height" Value="8"/>
             <Setter Property="Background" Value="#E6EDF4"/>
-            <Setter Property="Foreground" Value="#4779AC"/>
+            <Setter Property="Foreground" Value="#DC143C"/>
             <Setter Property="IsHitTestVisible" Value="False"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -68,136 +68,139 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="18,14,8,8">
-            <TextBlock Text="Dashboard tổng quan" FontSize="26" FontWeight="SemiBold" Foreground="#172B4D"/>
-            <TextBlock Text="Nội kiểm · Khoa Xét nghiệm" Foreground="#52677B" Margin="0,2,0,8"/>
-            <WrapPanel Margin="0,0,0,6" IsEnabled="{Binding CanChangeFilters}">
-                <TextBlock Text="Thiết bị" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <WrapPanel IsEnabled="{Binding CanChangeFilters}">
+                <TextBlock Text="Tổng quan nội kiểm" FontSize="23" FontWeight="SemiBold" Foreground="#172B4D" Margin="0,0,25,0"/>
+                <DatePicker SelectedDate="{Binding SelectedDate}" Width="145" Margin="0,0,10,0"/>
                 <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
-                          DisplayMemberPath="Name" MinWidth="185" Margin="0,0,12,5"/>
-                <TextBlock Text="Xu hướng" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}"
-                          DisplayMemberPath="Name" MinWidth="95" Margin="0,0,12,5"/>
-                <Button Content="Làm mới" Command="{Binding LoadCommand}" Style="{StaticResource QC.ActionButton}"
-                        Margin="0,0,0,5"/>
+                          DisplayMemberPath="Name" MinWidth="185" Margin="0,0,12,0"/>
+                <Button Content="Làm mới" Command="{Binding LoadCommand}" Style="{StaticResource QC.ActionButton}"/>
             </WrapPanel>
-            <TextBlock Text="{Binding LoadStatus}" Foreground="#52677B" TextWrapping="Wrap"/>
-            <StackPanel>
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Snapshot}" Value="{x:Null}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </StackPanel.Style>
-                <UniformGrid Columns="3">
-                    <Border Style="{StaticResource Panel}">
-                        <StackPanel>
-                            <TextBlock Text="Lượt QC hôm nay" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding Snapshot.Total}" Style="{StaticResource Metric}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Panel}">
-                        <StackPanel>
-                            <TextBlock Text="Tỷ lệ đạt hôm nay" TextWrapping="Wrap" ToolTip="Tính trên số lượt đã được đánh giá"/>
-                            <TextBlock Text="{Binding Snapshot.PassRate}" Style="{StaticResource Metric}" Foreground="#087F75"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Panel}">
-                        <StackPanel>
-                            <TextBlock Text="Hồ sơ lỗi IQC chưa đóng" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding Snapshot.OpenIncidents}" Style="{StaticResource Metric}" Foreground="#AA3451"/>
-                        </StackPanel>
-                    </Border>
-                </UniformGrid>
-                <TextBlock Text="{Binding Snapshot.Hint}" Foreground="#52677B" TextWrapping="Wrap"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*"/>
-                        <ColumnDefinition Width="3*"/>
-                    </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource Panel}">
-                        <StackPanel>
-                            <TextBlock Text="Kết quả IQC hôm nay" Style="{StaticResource Title}"/>
-                            <lvc:PieChart Series="{Binding Snapshot.Outcome}" Height="145" InnerRadius="39" DisableAnimations="True"/>
-                            <WrapPanel>
-                                <TextBlock Text="{Binding Snapshot.Passed, StringFormat='Đạt: {0}'}" Foreground="#087F75" Margin="0,0,10,0"/>
-                                <TextBlock Text="{Binding Snapshot.Failed, StringFormat='Có lỗi: {0}'}" Foreground="#AA3451" Margin="0,0,10,0"/>
-                                <TextBlock Text="{Binding Snapshot.Pending, StringFormat='Chưa đánh giá: {0}'}" Foreground="#52677B"/>
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="1" Style="{StaticResource Panel}">
-                        <StackPanel>
-                            <TextBlock Text="Tình trạng QC theo thiết bị hôm nay" Style="{StaticResource Title}" TextWrapping="Wrap"/>
-                            <ItemsControl ItemsSource="{Binding Snapshot.Devices}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Margin="0,0,0,8">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                            <TextBlock Text="{Binding Summary}" Foreground="#52677B" TextWrapping="Wrap"/>
-                                            <Grid Margin="0,4,0,0">
-                                                <ProgressBar Style="{StaticResource Bar}" Maximum="{Binding Total, Mode=OneWay}"
-                                                             Value="{Binding Evaluated, Mode=OneWay}" Foreground="#C04F6A"/>
-                                                <ProgressBar Style="{StaticResource Bar}" Maximum="{Binding Total, Mode=OneWay}"
-                                                             Value="{Binding Passed, Mode=OneWay}" Foreground="#087F75" Background="Transparent"/>
-                                            </Grid>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="3*"/>
-                        <ColumnDefinition Width="2*"/>
-                    </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource Panel}">
-                        <StackPanel>
-                            <TextBlock Text="Lượt QC có lỗi theo ngày" Style="{StaticResource Title}"/>
-                            <lvc:CartesianChart Series="{Binding Snapshot.Trend}" Height="188" DisableAnimations="True">
-                                <lvc:CartesianChart.AxisX>
-                                    <lvc:Axis Labels="{Binding Snapshot.Dates}" LabelsRotation="45" FontSize="10"/>
-                                </lvc:CartesianChart.AxisX>
-                                <lvc:CartesianChart.AxisY>
-                                    <lvc:Axis MinValue="0"/>
-                                </lvc:CartesianChart.AxisY>
-                            </lvc:CartesianChart>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="1" Style="{StaticResource Panel}">
-                        <StackPanel>
-                            <TextBlock Text="Xét nghiệm có nhiều lỗi QC" Style="{StaticResource Title}" TextWrapping="Wrap"/>
-                            <ItemsControl ItemsSource="{Binding Snapshot.Tests}" Style="{StaticResource BarList}"/>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-                <UniformGrid Columns="2">
-                    <Border Style="{StaticResource Panel}">
-                        <StackPanel>
-                            <TextBlock Text="Vi phạm theo quy tắc Westgard" Style="{StaticResource Title}" TextWrapping="Wrap"/>
-                            <ItemsControl ItemsSource="{Binding Snapshot.Rules}" Style="{StaticResource BarList}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Panel}">
-                        <StackPanel>
-                            <TextBlock Text="Trạng thái hồ sơ lỗi IQC đang mở" Style="{StaticResource Title}" TextWrapping="Wrap"/>
-                            <ItemsControl ItemsSource="{Binding Snapshot.Statuses}" Style="{StaticResource BarList}"/>
-                        </StackPanel>
-                    </Border>
-                </UniformGrid>
-                <Border Style="{StaticResource Panel}">
-                    <WrapPanel>
-                        <TextBlock Text="LOT QC sắp hết hạn" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                        <TextBlock Text="{Binding LotSummary}" Margin="0,0,20,0"/>
-                        <TextBlock Text="Ngoại kiểm" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                        <TextBlock Text="{Binding EqaSummary}" TextWrapping="Wrap"/>
-                    </WrapPanel>
+            <TextBlock Text="{Binding LoadStatus}" Foreground="#52677B" Margin="0,5,0,8"/>
+            <UniformGrid Columns="5">
+                <Border Style="{StaticResource Panel}" Padding="12,7">
+                    <StackPanel>
+                        <TextBlock Text="Tổng thiết bị" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Snapshot.Total}" Foreground="#164979" Style="{StaticResource Metric}"/>
+                    </StackPanel>
                 </Border>
-            </StackPanel>
+                <Border Style="{StaticResource Panel}" Padding="12,7">
+                    <StackPanel>
+                        <TextBlock Text="Đạt" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Snapshot.Passed}" Foreground="SeaGreen" Style="{StaticResource Metric}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}" Padding="12,7">
+                    <StackPanel>
+                        <TextBlock Text="Cảnh báo" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Snapshot.Warning}" Foreground="#BC6400" Style="{StaticResource Metric}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}" Padding="12,7">
+                    <StackPanel>
+                        <TextBlock Text="Có lỗi" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Snapshot.Failed}" Foreground="Crimson" Style="{StaticResource Metric}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}" Padding="12,7">
+                    <StackPanel>
+                        <TextBlock Text="Chưa QC" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Snapshot.Missing}" Foreground="SlateGray" Style="{StaticResource Metric}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+            <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBlock Text="Kết quả IQC theo thiết bị" Style="{StaticResource Title}" Margin="0,0,24,10"/>
+                        <TextBlock Text="● Đạt    " Foreground="SeaGreen"/>
+                        <TextBlock Text="● Cảnh báo    " Foreground="DarkOrange"/>
+                        <TextBlock Text="● Không đạt    " Foreground="Crimson"/>
+                        <TextBlock Text="● Chưa đánh giá    " Foreground="SteelBlue"/>
+                        <TextBlock Text="● Chưa QC" Foreground="SlateGray"/>
+                    </WrapPanel>
+                    <DockPanel Margin="0,6,0,0">
+                        <StackPanel DockPanel.Dock="Left" Margin="0,-9,6,0" VerticalAlignment="Top">
+                            <TextBlock Height="50" Text="100%"/>
+                            <TextBlock Height="50" Text="75%"/>
+                            <TextBlock Height="50" Text="50%"/>
+                            <TextBlock Height="50" Text="25%"/>
+                            <TextBlock Text="0%"/>
+                        </StackPanel>
+                        <Grid>
+                            <UniformGrid Rows="4" Columns="1" Height="200" VerticalAlignment="Top">
+                                <Border BorderBrush="#DCE5ED" BorderThickness="0,1,0,0"/>
+                                <Border BorderBrush="#DCE5ED" BorderThickness="0,1,0,0"/>
+                                <Border BorderBrush="#DCE5ED" BorderThickness="0,1,0,0"/>
+                                <Border BorderBrush="#DCE5ED" BorderThickness="0,1,0,1"/>
+                            </UniformGrid>
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding Snapshot.Columns}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel MinWidth="86" ToolTip="{Binding Summary}" Background="Transparent">
+                                                <ItemsControl ItemsSource="{Binding Parts}" Height="200" MaxWidth="96" Margin="8,0">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Height="{Binding Height}" Background="{Binding Color}">
+                                                                <TextBlock Text="{Binding Label}" Foreground="White" FontWeight="SemiBold"
+                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center"
+                                                           Margin="3,6" MaxWidth="110" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="1.15*"/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Hồ sơ lỗi nội kiểm trong ngày" Style="{StaticResource Title}"/>
+                        <TextBlock Text="{Binding Snapshot.ErrorCount, StringFormat={}{0} hồ sơ}" Foreground="Crimson" Style="{StaticResource Metric}"/>
+                        <ItemsControl ItemsSource="{Binding Snapshot.Errors}" Style="{StaticResource BarList}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Phiếu khắc phục đang mở · Tất cả các ngày" Style="{StaticResource Title}" TextWrapping="Wrap"/>
+                        <DockPanel>
+                            <Grid Width="145" Height="135">
+                                <lvc:PieChart Series="{Binding Snapshot.Actions}" InnerRadius="39" DisableAnimations="True"/>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock Text="{Binding Snapshot.Forms}" Style="{StaticResource Metric}" TextAlignment="Center"/>
+                                    <TextBlock Text="phiếu"/>
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center" Margin="10,0">
+                                <DockPanel ToolTip="Phiếu chưa gửi duyệt hoặc được yêu cầu bổ sung">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Snapshot.Waiting}" FontSize="19" FontWeight="Bold"/>
+                                    <TextBlock Text="● Chờ thực hiện" Foreground="DarkOrange" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,8">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Snapshot.Approval}" FontSize="19" FontWeight="Bold"/>
+                                    <TextBlock Text="● Chờ phê duyệt" Foreground="DodgerBlue" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBlock Text="{Binding Snapshot.WithoutForm, StringFormat={}{0} lỗi chưa lập phiếu}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <WrapPanel>
+                <TextBlock Text="{Binding LotSummary}" Margin="0,0,24,0"/>
+                <TextBlock Text="{Binding EqaSummary}"/>
+            </WrapPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

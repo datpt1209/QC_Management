@@ -14,32 +14,35 @@ namespace QC_Management.ViewModels
     public sealed class QualityDashboardViewModel : BaseViewModel
     {
         public sealed record DeviceFilter(int? Id, string Name);
-        public sealed record PeriodFilter(int Days, string Name);
         public sealed record Bar(string Label, int Count, int Maximum);
-        public sealed record DeviceBar(string Name, int Passed, int Failed, int Pending)
+        public enum State { Failed, Warning, Pending, Missing, Passed }
+        public sealed record Segment(double Height, Brush Color, string Label);
+        public sealed record Column(string Name, State Status, Segment[] Parts, string Summary);
+        public sealed record Dashboard(Column[] Columns, Bar[] Errors, int Waiting, int Approval,
+            int WithoutForm, SeriesCollection Actions)
         {
-            public int Evaluated => Passed + Failed;
-            public int Total => Evaluated + Pending;
-            public string Summary => $"{Passed} đạt · {Failed} có lỗi · {Pending} chưa đánh giá";
+            public int Total => Columns.Length;
+            public int Passed => Columns.Count(c => c.Status == State.Passed);
+            public int Failed => Columns.Count(c => c.Status == State.Failed);
+            public int Warning => Columns.Count(c => c.Status == State.Warning);
+            public int Missing => Columns.Count(c => c.Status == State.Missing);
+            public int Pending => Columns.Count(c => c.Status == State.Pending);
+            public int ErrorCount => Errors.Sum(e => e.Count);
+            public int Forms => Waiting + Approval;
+            public string PendingNote => Pending == 0 ? "" : $" · {Pending} máy chưa đánh giá đủ";
         }
 
-        public sealed record Dashboard(
-            int Total, string PassRate, int OpenIncidents,
-            int Passed, int Failed, int Pending,
-            SeriesCollection Outcome, SeriesCollection Trend, string[] Dates,
-            DeviceBar[] Devices, Bar[] Tests, Bar[] Rules, Bar[] Statuses, string Hint);
-
-        private sealed record QcRow(int DeviceId, string Device, int TestId, string Test,
-            DateTime Date, bool? OutOfRange, string? Westgard)
+        private sealed record QcRow(int DeviceId, DateTime Date, bool? OutOfRange, string? Rule)
         {
-            public bool Failed => OutOfRange == true || !string.IsNullOrWhiteSpace(Westgard);
-            public bool Passed => OutOfRange == false && !Failed;
+            public State Status => OutOfRange == true ? State.Failed
+                : !string.IsNullOrWhiteSpace(Rule) ? (string.Equals(Rule.Trim(), "1_2S",
+                    StringComparison.OrdinalIgnoreCase) ? State.Warning : State.Failed)
+                : OutOfRange == false ? State.Passed : State.Pending;
         }
 
+        public DateTime SelectedDate { get; set; } = DateTime.Today;
         public DeviceFilter[] Devices { get; private set; } = new DeviceFilter[] { new(null, "Tất cả thiết bị") };
-        public PeriodFilter[] Periods { get; } = new PeriodFilter[] { new(7, "7 ngày"), new(14, "14 ngày"), new(30, "30 ngày") };
         public DeviceFilter? SelectedDevice { get; set; }
-        public PeriodFilter? SelectedPeriod { get; set; }
         public Dashboard? Snapshot { get; private set; }
         public string LotSummary { get; private set; } = "";
         public string EqaSummary { get; private set; } = "";
@@ -51,7 +54,6 @@ namespace QC_Management.ViewModels
         public QualityDashboardViewModel()
         {
             SelectedDevice = Devices[0];
-            SelectedPeriod = Periods[0];
             LoadCommand = new RelayCommand<object>(_ => true, async _ => await LoadAsync());
         }
 
@@ -64,10 +66,8 @@ namespace QC_Management.ViewModels
             OnPropertyChanged(nameof(LoadStatus));
 
             var deviceId = SelectedDevice?.Id;
-            var days = SelectedPeriod?.Days ?? 7;
-            var today = DateTime.Today;
-            var start = today.AddDays(1 - days);
-            var end = today.AddDays(1);
+            var start = SelectedDate.Date;
+            var end = start.AddDays(1);
 
             try
             {
@@ -82,20 +82,40 @@ namespace QC_Management.ViewModels
                 deviceId = SelectedDevice?.Id;
                 var resultsQuery = db.Results.AsNoTracking()
                     .Where(r => r.DateRun >= start && r.DateRun < end && r.IsExclude != true
-                        && (r.Result1.HasValue || (r.TempResult != null && r.TempResult.Trim() != "")));
+                        && (r.Result1.HasValue || !string.IsNullOrWhiteSpace(r.QualitativeResult) || (r.TempResult != null && r.TempResult.Trim() != "")));
                 if (deviceId is int id) resultsQuery = resultsQuery.Where(r => r.IdDevice == id);
-                var results = await resultsQuery.Select(r => new QcRow(r.IdDevice, r.IdDeviceNavigation.Name, r.IdTest,
-                        r.IdTestNavigation.Name, r.DateRun, r.IsOutRange, r.WestgardRule))
-                    .ToListAsync();
-                var openQuery = db.InternalErrors.AsNoTracking().Where(e => !e.IsResolved);
-                if (deviceId is int openDeviceId)
-                    openQuery = openQuery.Where(e => (e.DeviceId ?? (int?)e.ErroneousResult!.IdDevice) == openDeviceId);
-                var openStatuses = await openQuery.Select(e => e.Status).ToListAsync();
+                var results = await resultsQuery.Select(r => new QcRow(r.IdDevice, r.DateRun,
+                    r.IsOutRange, r.WestgardRule)).ToListAsync();
+                var byDevice = results.ToLookup(r => r.DeviceId);
+                var columns = deviceList.Where(d => deviceId == null || d.Id == deviceId)
+                    .Select(d => BuildColumn(d.Name, byDevice[d.Id!.Value].ToArray()))
+                    .OrderBy(c => c.Status).ThenBy(c => c.Name).ToArray();
 
-                Snapshot = BuildDashboard(results, openStatuses, today, start, days);
+                var errors = db.InternalErrors.AsNoTracking();
+                if (deviceId is int filter)
+                    errors = errors.Where(e => (e.DeviceId ?? (int?)e.ErroneousResult!.IdDevice) == filter);
+                var daily = await errors.Where(e => e.CreatedAt >= start && e.CreatedAt < end)
+                    .Select(e => new { Id = e.DeviceId ?? (int?)e.ErroneousResult!.IdDevice,
+                        Name = e.Device!.Name ?? e.ErroneousResult!.IdDeviceNavigation.Name })
+                    .ToListAsync();
+                var groups = daily.GroupBy(e => e.Id).OrderByDescending(g => g.Count()).ToArray();
+                var bars = groups.Select(g => new Bar(g.First().Name ?? "Chưa rõ thiết bị",
+                    g.Count(), groups[0].Count())).ToArray();
+
+                // Open work spans all dates. An error with no form is not a draft form.
+                var open = errors.Where(e => !e.IsResolved);
+                var withoutForm = await open.CountAsync(e => !e.CorrectiveActions.Any());
+                var forms = await open.SelectMany(e => e.CorrectiveActions)
+                    .Select(a => a.ApprovalStatus).ToListAsync();
+                var waiting = forms.Count(a => a == "Chưa gửi duyệt" || a == "Yêu cầu bổ sung");
+                var approval = forms.Count(a => a == "Chờ phê duyệt");
+                var chart = new SeriesCollection();
+                AddSlice(chart, "Chờ thực hiện", waiting, Brushes.DarkOrange);
+                AddSlice(chart, "Chờ phê duyệt", approval, Brushes.DodgerBlue);
+                Snapshot = new Dashboard(columns, bars, waiting, approval, withoutForm, chart);
                 OnPropertyChanged(nameof(Snapshot));
-                LoadStatus = "";
-                await LoadSecondaryAsync(db, today, deviceId);
+                LoadStatus = $"Kết quả ngày {start:dd/MM/yyyy} · Cập nhật {DateTime.Now:HH:mm:ss}" + Snapshot.PendingNote;
+                await LoadSecondaryAsync(db, DateTime.Today, deviceId);
             }
             catch (Exception ex)
             {
@@ -150,69 +170,29 @@ namespace QC_Management.ViewModels
             }
         }
 
-        private static Dashboard BuildDashboard(List<QcRow> results, List<string?> openStatuses,
-            DateTime today, DateTime start, int days)
+        private static Column BuildColumn(string name, QcRow[] rows)
         {
-            var todayRows = results.Where(r => r.Date.Date == today).ToArray();
-            var failed = todayRows.Count(r => r.Failed);
-            var passed = todayRows.Count(r => r.Passed);
-            var pending = todayRows.Length - failed - passed;
-            var failures = results.Where(r => r.Failed).ToArray();
-            var dailyFailures = failures.GroupBy(r => r.Date.Date)
-                .ToDictionary(group => group.Key, group => group.Count());
-            var dates = Enumerable.Range(0, days).Select(offset => start.AddDays(offset)).ToArray();
-            var trend = new SeriesCollection
+            const double height = 200;
+            if (rows.Length == 0)
+                return new Column(name, State.Missing,
+                    new[] { new Segment(height, Brushes.SlateGray, "Chưa QC") }, name + " · Chưa có kết quả");
+
+            var counts = rows.ToLookup(r => r.Status);
+            var parts = new List<Segment>();
+            void Add(State state, Brush color)
             {
-                new LineSeries
-                {
-                    Title = "Lượt QC có lỗi",
-                    Values = new ChartValues<int>(dates.Select(date => dailyFailures.GetValueOrDefault(date))),
-                    Stroke = Brushes.MediumVioletRed,
-                    Fill = Brushes.Transparent,
-                    LineSmoothness = 0
-                }
-            };
-
-            var outcome = new SeriesCollection();
-            AddSlice(outcome, "Đạt", passed, Brushes.Teal);
-            AddSlice(outcome, "Có lỗi", failed, Brushes.MediumVioletRed);
-            AddSlice(outcome, "Chưa đánh giá", pending, Brushes.LightSlateGray);
-
-            var byDevice = todayRows.GroupBy(r => new { r.DeviceId, r.Device })
-                .OrderBy(group => group.Key.Device)
-                .Select(group =>
-                {
-                    var devicePassed = group.Count(r => r.Passed);
-                    var deviceFailed = group.Count(r => r.Failed);
-                    return new DeviceBar(group.Key.Device, devicePassed, deviceFailed,
-                        group.Count() - devicePassed - deviceFailed);
-                }).ToArray();
-
-            var tests = failures.GroupBy(r => new { r.TestId, r.Test })
-                .Select(group => (Label: group.Key.Test, Count: group.Count()));
-            var rules = failures.SelectMany(r => (r.Westgard ?? "").Split(',',
-                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .Distinct(StringComparer.OrdinalIgnoreCase))
-                .GroupBy(rule => rule, StringComparer.OrdinalIgnoreCase)
-                .Select(group => (Label: group.Key, Count: group.Count()));
-            var statuses = openStatuses.GroupBy(status => string.IsNullOrWhiteSpace(status)
-                    ? "Đang chờ" : status.Trim())
-                .Select(group => (Label: group.Key, Count: group.Count()));
-
-            return new Dashboard(todayRows.Length,
-                passed + failed == 0 ? "—" : $"{(double)passed / (passed + failed):P1}",
-                openStatuses.Count, passed, failed, pending, outcome, trend,
-                dates.Select(date => date.ToString("dd/MM")).ToArray(),
-                byDevice, BuildBars(tests, 5), BuildBars(rules, int.MaxValue),
-                BuildBars(statuses, int.MaxValue),
-                results.Count == 0 ? "Chưa có kết quả IQC trong phạm vi đã chọn." : "");
-        }
-
-        private static Bar[] BuildBars(IEnumerable<(string Label, int Count)> counts, int limit)
-        {
-            var ranked = counts.OrderByDescending(item => item.Count).ThenBy(item => item.Label)
-                .Take(limit).ToArray();
-            return ranked.Select(item => new Bar(item.Label, item.Count, ranked[0].Count)).ToArray();
+                double ratio = (double)counts[state].Count() / rows.Length;
+                if (ratio > 0)
+                    parts.Add(new Segment(height * ratio, color, ratio >= 0.09 ? $"{ratio:P0}" : ""));
+            }
+            Add(State.Failed, Brushes.Crimson);
+            Add(State.Warning, Brushes.DarkOrange);
+            Add(State.Pending, Brushes.SteelBlue);
+            Add(State.Passed, Brushes.SeaGreen);
+            var summary = $"{name} · {rows.Length} kết quả · Gần nhất {rows.Max(r => r.Date):HH:mm}\n"
+                + $"{counts[State.Passed].Count()} đạt · {counts[State.Warning].Count()} cảnh báo · "
+                + $"{counts[State.Failed].Count()} không đạt · {counts[State.Pending].Count()} chưa đánh giá";
+            return new Column(name, counts.OrderBy(g => g.Key).First().Key, parts.ToArray(), summary);
         }
 
         private static void AddSlice(SeriesCollection chart, string title, int count, Brush fill)

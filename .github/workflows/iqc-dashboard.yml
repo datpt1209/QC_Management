@@ -1,0 +1,22 @@
+name: Build IQC dashboard
+on:
+  push:
+    branches: [feature/external-quality-nonconformity]
+    paths:
+      - 'Views/QualityDashboardView.xaml'
+      - 'ViewModels/QualityDashboardViewModel.cs'
+      - '.github/workflows/iqc-dashboard.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+      - run: dotnet build QC_Management.csproj -c Release
