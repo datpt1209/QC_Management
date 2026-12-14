@@ -612,9 +612,7 @@ namespace QC_Management.ViewModels
         }
 
         public string RangeText => CorrectiveQcEvaluation.RangeText(SelectedResolvingResult);
-        public string ResolvingLot => SelectedResolvingResult?.IdControlDetailNavigation?.Lot
-            ?? SelectedResolvingResult?.IdControlDetailNavigation?.IdControlInfoNavigation?.Lot
-            ?? string.Empty;
+        public string ResolvingLot => CorrectiveQcEvaluation.LotText(SelectedResolvingResult);
 
         private double? _rangeMin;
         public double? RangeMin

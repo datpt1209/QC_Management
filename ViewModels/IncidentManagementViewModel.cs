@@ -22,7 +22,20 @@ namespace QC_Management.ViewModels
         public ObservableCollection<Device> Devices { get; } = new();
 
         private InternalError? _selectedInternalError;
-        public InternalError? SelectedInternalError { get => _selectedInternalError; set { _selectedInternalError = value; OnPropertyChanged(); OnPropertyChanged(nameof(SelectedActions)); SelectedCorrectiveAction = value?.CorrectiveActions.OrderByDescending(c => c.Id).FirstOrDefault(); } }
+        public InternalError? SelectedInternalError
+        {
+            get => _selectedInternalError;
+            set
+            {
+                _selectedInternalError = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SelectedActions));
+                OnPropertyChanged(nameof(SelectedErrorRange));
+                SelectedCorrectiveAction = value?.CorrectiveActions.OrderByDescending(c => c.Id).FirstOrDefault();
+            }
+        }
+
+        public string SelectedErrorRange => CorrectiveQcEvaluation.RangeText(SelectedInternalError?.ErroneousResult);
         public IEnumerable<CorrectiveAction> SelectedActions => SelectedInternalError == null ? Enumerable.Empty<CorrectiveAction>() : SelectedInternalError.CorrectiveActions.OrderByDescending(c => c.Id);
         public string TestFilter { get; set; } = "";
         public string LevelFilter { get; set; } = "";
@@ -107,7 +120,22 @@ namespace QC_Management.ViewModels
         }
 
         private CorrectiveAction? _selectedCorrectiveAction;
-        public CorrectiveAction? SelectedCorrectiveAction { get => _selectedCorrectiveAction; set { _selectedCorrectiveAction = value; ReviewComment = value?.ReviewComment ?? ""; OnPropertyChanged(); OnPropertyChanged(nameof(ReviewComment)); } }
+        public CorrectiveAction? SelectedCorrectiveAction
+        {
+            get => _selectedCorrectiveAction;
+            set
+            {
+                _selectedCorrectiveAction = value;
+                ReviewComment = value?.ReviewComment ?? "";
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ReviewComment));
+                OnPropertyChanged(nameof(ResolvingResultLot));
+                OnPropertyChanged(nameof(ResolvingResultRange));
+            }
+        }
+
+        public string ResolvingResultLot => CorrectiveQcEvaluation.LotText(SelectedCorrectiveAction?.ResolvingResult);
+        public string ResolvingResultRange => CorrectiveQcEvaluation.RangeText(SelectedCorrectiveAction?.ResolvingResult);
 
         private Device? _selectedDevice;
         public Device? SelectedDevice
@@ -299,12 +327,16 @@ namespace QC_Management.ViewModels
                     .Include(i => i.Test)
                     .Include(i => i.Device)
                     .Include(i => i.ControlInfoDetail)
-                    .Include(i => i.ErroneousResult) // <-- ensure ErroneousResult is loaded
-                        .ThenInclude(r => r.IdLevelNavigation) // <-- ensure level navigation is loaded
-                                                               // include corrective actions and their resolving result + control detail for post-range
+                    .Include(i => i.ErroneousResult).ThenInclude(r => r.IdLevelNavigation)
+                    .Include(i => i.ErroneousResult).ThenInclude(r => r.IdControlDetailNavigation)
+                    .Include(i => i.ErroneousResult).ThenInclude(r => r.IdTestNavigation)
                     .Include(i => i.CorrectiveActions)
                         .ThenInclude(c => c.ResolvingResult)
                             .ThenInclude(r => r.IdControlDetailNavigation)
+                                .ThenInclude(d => d.IdControlInfoNavigation)
+                    .Include(i => i.CorrectiveActions)
+                        .ThenInclude(c => c.ResolvingResult)
+                            .ThenInclude(r => r.IdTestNavigation)
                     .OrderByDescending(i => i.CreatedAt)
                     .AsQueryable();
 

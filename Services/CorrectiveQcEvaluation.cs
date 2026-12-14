@@ -19,6 +19,11 @@ namespace QC_Management.Services
             return (mean.Value - 2 * sd.Value, mean.Value + 2 * sd.Value);
         }
 
+        public static string LotText(Result? result)
+            => result?.IdControlDetailNavigation?.Lot
+                ?? result?.IdControlDetailNavigation?.IdControlInfoNavigation?.Lot
+                ?? string.Empty;
+
         public static string RangeText(Result? result)
         {
             if (result == null) return string.Empty;
