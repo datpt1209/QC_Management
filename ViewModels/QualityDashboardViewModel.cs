@@ -15,21 +15,26 @@ namespace QC_Management.ViewModels
     {
         public sealed record DeviceFilter(int? Id, string Name);
         public sealed record Bar(string Label, int Count, int Maximum);
-        public enum State { Failed, Warning, Pending, Missing, Passed }
-        public sealed record Segment(double Height, Brush Color, string Label);
-        public sealed record Column(string Name, State Status, Segment[] Parts, string Summary);
-        public sealed record Dashboard(Column[] Columns, Bar[] Errors, int Waiting, int Approval,
-            int WithoutForm, SeriesCollection Actions)
+        public enum State { Failed, Warning, Pending, Passed }
+        public sealed record Column(string Name, int Passed, int Warning, int Failed, int Pending, string Last)
         {
-            public int Total => Columns.Length;
-            public int Passed => Columns.Count(c => c.Status == State.Passed);
-            public int Failed => Columns.Count(c => c.Status == State.Failed);
-            public int Warning => Columns.Count(c => c.Status == State.Warning);
-            public int Missing => Columns.Count(c => c.Status == State.Missing);
-            public int Pending => Columns.Count(c => c.Status == State.Pending);
+            public int Total => Passed + Warning + Failed + Pending;
+            public int Evaluated => Total - Pending;
+            public double? Rate => Evaluated == 0 ? null : (double)Passed / Evaluated;
+            public string Summary => Total == 0 ? Name + " · Chưa có kết quả" :
+                $"{Name} · {Total} kết quả · Gần nhất {Last}\n{Passed} đạt · {Warning} cảnh báo · {Failed} không đạt · {Pending} chưa đánh giá";
+        }
+
+        public sealed record Dashboard(Column[] Columns, Bar[] Errors, int Waiting, int Approval,
+            int WithoutForm, SeriesCollection Actions, int OpenCount, Bar[] Rules,
+            SeriesCollection Trend, string[] Dates)
+        {
+            public int Total => Columns.Sum(c => c.Total);
+            public string Rate => Columns.Sum(c => c.Evaluated) == 0 ? "—" :
+                $"{(double)Columns.Sum(c => c.Passed) / Columns.Sum(c => c.Evaluated):P1}";
             public int ErrorCount => Errors.Sum(e => e.Count);
             public int Forms => Waiting + Approval;
-            public string PendingNote => Pending == 0 ? "" : $" · {Pending} máy chưa đánh giá đủ";
+            public string Note => $" · {Columns.Length} máy · {Columns.Count(c => c.Total == 0)} chưa QC · {Columns.Sum(c => c.Pending)} kết quả chưa đánh giá";
         }
 
         private sealed record QcRow(int DeviceId, DateTime Date, bool? OutOfRange, string? Rule)
@@ -44,6 +49,9 @@ namespace QC_Management.ViewModels
         public DeviceFilter[] Devices { get; private set; } = new DeviceFilter[] { new(null, "Tất cả thiết bị") };
         public DeviceFilter? SelectedDevice { get; set; }
         public Dashboard? Snapshot { get; private set; }
+        public string LotCount { get; private set; } = "—";
+        public string RoundCount { get; private set; } = "—";
+        public string EqaResults { get; private set; } = "";
         public string LotSummary { get; private set; } = "";
         public string EqaSummary { get; private set; } = "";
         public string LoadStatus { get; private set; } = "";
@@ -61,6 +69,11 @@ namespace QC_Management.ViewModels
         {
             if (_loading) return;
             _loading = true;
+            LotCount = RoundCount = "—";
+            EqaResults = LotSummary = EqaSummary = "";
+            OnPropertyChanged(nameof(LotCount));
+            OnPropertyChanged(nameof(RoundCount));
+            OnPropertyChanged(nameof(EqaResults));
             OnPropertyChanged(nameof(CanChangeFilters));
             LoadStatus = "Đang tải dữ liệu QC…";
             OnPropertyChanged(nameof(LoadStatus));
@@ -89,16 +102,33 @@ namespace QC_Management.ViewModels
                 var byDevice = results.ToLookup(r => r.DeviceId);
                 var columns = deviceList.Where(d => deviceId == null || d.Id == deviceId)
                     .Select(d => BuildColumn(d.Name, byDevice[d.Id!.Value].ToArray()))
-                    .OrderBy(c => c.Status).ThenBy(c => c.Name).ToArray();
+                    .ToArray();
 
                 var errors = db.InternalErrors.AsNoTracking();
                 if (deviceId is int filter)
                     errors = errors.Where(e => (e.DeviceId ?? (int?)e.ErroneousResult!.IdDevice) == filter);
-                var daily = await errors.Where(e => e.CreatedAt >= start && e.CreatedAt < end)
-                    .Select(e => new { Id = e.DeviceId ?? (int?)e.ErroneousResult!.IdDevice,
+                var first = start.AddDays(-6);
+                var week = await errors.Where(e => e.CreatedAt >= first && e.CreatedAt < end)
+                    .Select(e => new { e.CreatedAt, Id = e.DeviceId ?? (int?)e.ErroneousResult!.IdDevice,
                         Name = e.Device!.Name ?? e.ErroneousResult!.IdDeviceNavigation.Name })
                     .ToListAsync();
-                var groups = daily.GroupBy(e => e.Id).OrderByDescending(g => g.Count()).ToArray();
+                var dates = Enumerable.Range(0, 7).Select(i => first.AddDays(i)).ToArray();
+                var trend = new SeriesCollection
+                {
+                    new LineSeries
+                    {
+                        Title = "Hồ sơ lỗi", LineSmoothness = 0, Stroke = Brushes.Crimson,
+                        Fill = Brushes.Transparent, DataLabels = true,
+                        Values = new ChartValues<int>(dates.Select(day => week.Count(e => e.CreatedAt.Date == day)))
+                    }
+                };
+                var rules = results.SelectMany(r => (r.Rule ?? "").Split(',',
+                        StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                        .Distinct(StringComparer.OrdinalIgnoreCase))
+                    .GroupBy(rule => rule, StringComparer.OrdinalIgnoreCase)
+                    .OrderByDescending(g => g.Count()).ToArray();
+                var ruleBars = rules.Select(g => new Bar(g.Key, g.Count(), rules[0].Count())).ToArray();
+                var groups = week.Where(e => e.CreatedAt >= start).GroupBy(e => e.Id).OrderByDescending(g => g.Count()).ToArray();
                 var bars = groups.Select(g => new Bar(g.First().Name ?? "Chưa rõ thiết bị",
                     g.Count(), groups[0].Count())).ToArray();
 
@@ -112,9 +142,10 @@ namespace QC_Management.ViewModels
                 var chart = new SeriesCollection();
                 AddSlice(chart, "Chờ thực hiện", waiting, Brushes.DarkOrange);
                 AddSlice(chart, "Chờ phê duyệt", approval, Brushes.DodgerBlue);
-                Snapshot = new Dashboard(columns, bars, waiting, approval, withoutForm, chart);
+                Snapshot = new Dashboard(columns, bars, waiting, approval, withoutForm, chart,
+                    await open.CountAsync(), ruleBars, trend, dates.Select(d => d.ToString("dd/MM")).ToArray());
                 OnPropertyChanged(nameof(Snapshot));
-                LoadStatus = $"Kết quả ngày {start:dd/MM/yyyy} · Cập nhật {DateTime.Now:HH:mm:ss}" + Snapshot.PendingNote;
+                LoadStatus = $"Kết quả ngày {start:dd/MM/yyyy} · Cập nhật {DateTime.Now:HH:mm:ss}" + Snapshot.Note;
                 await LoadSecondaryAsync(db, DateTime.Today, deviceId);
             }
             catch (Exception ex)
@@ -141,22 +172,45 @@ namespace QC_Management.ViewModels
             LotSummary = await ReadSummaryAsync(async () =>
             {
                 var limit = today.AddDays(8);
-                var count = await db.ControlInfos.AsNoTracking().CountAsync(lot =>
+                var lots = await db.ControlInfos.AsNoTracking().Where(lot =>
                     lot.Status && lot.ExpirationDate >= today && lot.ExpirationDate < limit
                     && lot.ControlInfoDetails.Any(d => d.Status == true
-                        && (!deviceId.HasValue || d.IdDevice == deviceId)));
-                return $"{count} LOT hết hạn trong 7 ngày tới";
+                        && (!deviceId.HasValue || d.IdDevice == deviceId)))
+                    .OrderBy(l => l.ExpirationDate).Select(l => new { l.Lot, l.ExpirationDate }).ToListAsync();
+                LotCount = lots.Count.ToString();
+                return lots.Count == 0 ? "Không có LOT sắp hết hạn" : string.Join("\n",
+                    lots.Select(l => $"{l.Lot} · {l.ExpirationDate:dd/MM} · còn {(l.ExpirationDate.Date - today).Days} ngày"));
             });
             OnPropertyChanged(nameof(LotSummary));
 
             EqaSummary = await ReadSummaryAsync(async () =>
             {
                 var limit = today.AddDays(15);
-                var count = await db.ExternalRounds.AsNoTracking().CountAsync(round =>
+                var rounds = await db.ExternalRounds.AsNoTracking().Where(round =>
                     round.Status == 0 && round.SubmittedAt == null
-                    && round.SubmissionDeadline >= today && round.SubmissionDeadline < limit);
-                return $"{count} đợt sắp tới hạn gửi trong 14 ngày tới · Toàn khoa";
+                    && round.SubmissionDeadline >= today && round.SubmissionDeadline < limit)
+                    .OrderBy(r => r.SubmissionDeadline)
+                    .Select(r => new { r.ExternalProgram.Name, r.RoundCode, r.SubmissionDeadline }).ToListAsync();
+                RoundCount = rounds.Count.ToString();
+                return rounds.Count == 0 ? "Không có đợt sắp đến hạn" : string.Join("\n",
+                    rounds.Select(r => $"{r.SubmissionDeadline:dd/MM} · {r.Name} · {r.RoundCode}"));
             });
+            EqaResults = await ReadSummaryAsync(async () =>
+            {
+                var month = new DateTime(today.Year, today.Month, 1);
+                var next = month.AddMonths(1);
+                var values = await db.ExternalResults.AsNoTracking()
+                    .Where(r => r.DateRun >= month && r.DateRun < next)
+                    .Select(r => r.Evaluation).ToListAsync();
+                if (values.Count == 0) return "Chưa có kết quả";
+                var passed = values.Count(v => v == "Đạt");
+                var failed = values.Count(v => v == "Không đạt");
+                var review = values.Count(v => v == "Xem xét");
+                return $"Đạt   {passed} / {values.Count} ({(double)passed / values.Count:P1})\nKhông đạt   {failed}\nXem xét   {review}\nKhác hoặc chưa đánh giá   {values.Count - passed - failed - review}";
+            });
+            OnPropertyChanged(nameof(EqaResults));
+            OnPropertyChanged(nameof(LotCount));
+            OnPropertyChanged(nameof(RoundCount));
             OnPropertyChanged(nameof(EqaSummary));
         }
 
@@ -172,27 +226,10 @@ namespace QC_Management.ViewModels
 
         private static Column BuildColumn(string name, QcRow[] rows)
         {
-            const double height = 200;
-            if (rows.Length == 0)
-                return new Column(name, State.Missing,
-                    new[] { new Segment(height, Brushes.SlateGray, "Chưa QC") }, name + " · Chưa có kết quả");
-
             var counts = rows.ToLookup(r => r.Status);
-            var parts = new List<Segment>();
-            void Add(State state, Brush color)
-            {
-                double ratio = (double)counts[state].Count() / rows.Length;
-                if (ratio > 0)
-                    parts.Add(new Segment(height * ratio, color, ratio >= 0.09 ? $"{ratio:P0}" : ""));
-            }
-            Add(State.Failed, Brushes.Crimson);
-            Add(State.Warning, Brushes.DarkOrange);
-            Add(State.Pending, Brushes.SteelBlue);
-            Add(State.Passed, Brushes.SeaGreen);
-            var summary = $"{name} · {rows.Length} kết quả · Gần nhất {rows.Max(r => r.Date):HH:mm}\n"
-                + $"{counts[State.Passed].Count()} đạt · {counts[State.Warning].Count()} cảnh báo · "
-                + $"{counts[State.Failed].Count()} không đạt · {counts[State.Pending].Count()} chưa đánh giá";
-            return new Column(name, counts.OrderBy(g => g.Key).First().Key, parts.ToArray(), summary);
+            return new Column(name, counts[State.Passed].Count(), counts[State.Warning].Count(),
+                counts[State.Failed].Count(), counts[State.Pending].Count(),
+                rows.Length == 0 ? "" : rows.Max(r => r.Date).ToString("HH:mm"));
         }
 
         private static void AddSlice(SeriesCollection chart, string title, int count, Brush fill)
