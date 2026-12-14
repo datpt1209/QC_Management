@@ -55,6 +55,26 @@ namespace QC_Management.ViewModels
         public Dashboard? Snapshot { get; private set; }
         public string LotCount { get; private set; } = "—";
         public string RoundCount { get; private set; } = "—";
+        public string[] OpenDetails { get; private set; } = Array.Empty<string>();
+        public string[] ApprovalDetails { get; private set; } = Array.Empty<string>();
+        public System.Windows.GridLength EqaPass { get; private set; }
+        public System.Windows.GridLength EqaReview { get; private set; }
+        public System.Windows.GridLength EqaFail { get; private set; }
+        public System.Windows.GridLength EqaOther { get; private set; }
+
+        private void SetEqaCounts(int passed, int review, int failed, int other)
+        {
+            System.Windows.GridLength Weight(int n) => new(n, System.Windows.GridUnitType.Star);
+            EqaPass = Weight(passed);
+            EqaReview = Weight(review);
+            EqaFail = Weight(failed);
+            EqaOther = Weight(other);
+            OnPropertyChanged(nameof(EqaPass));
+            OnPropertyChanged(nameof(EqaReview));
+            OnPropertyChanged(nameof(EqaFail));
+            OnPropertyChanged(nameof(EqaOther));
+        }
+
         public string EqaResults { get; private set; } = "";
         public string LotSummary { get; private set; } = "";
         public string EqaSummary { get; private set; } = "";
@@ -73,6 +93,7 @@ namespace QC_Management.ViewModels
         {
             if (_loading) return;
             _loading = true;
+            SetEqaCounts(0, 0, 0, 0);
             LotCount = RoundCount = "—";
             EqaResults = LotSummary = EqaSummary = "";
             OnPropertyChanged(nameof(LotCount));
@@ -144,16 +165,26 @@ namespace QC_Management.ViewModels
 
                 // Open work spans all dates. An error with no form is not a draft form.
                 var open = errors.Where(e => !e.IsResolved);
-                var withoutForm = await open.CountAsync(e => !e.CorrectiveActions.Any());
+                var incidents = await open.OrderByDescending(e => e.CreatedAt)
+                    .Select(e => new { e.Id, e.CreatedAt, e.Status, e.Lot, e.WestgardDescription,
+                        Device = e.Device!.Name ?? e.ErroneousResult!.IdDeviceNavigation.Name,
+                        Test = e.Test!.Name ?? e.ErroneousResult!.IdTestNavigation.Name }).ToListAsync();
                 var forms = await open.SelectMany(e => e.CorrectiveActions)
-                    .Select(a => a.ApprovalStatus).ToListAsync();
-                var waiting = forms.Count(a => a == "Chưa gửi duyệt" || a == "Yêu cầu bổ sung");
-                var approval = forms.Count(a => a == "Chờ phê duyệt");
+                    .Select(a => new { a.Id, a.InternalErrorId, a.ApprovalStatus }).ToListAsync();
+                var linked = forms.Select(a => a.InternalErrorId).ToHashSet();
+                var withoutForm = incidents.Count(e => !linked.Contains(e.Id));
+                var waiting = forms.Count(a => a.ApprovalStatus == "Chưa gửi duyệt" || a.ApprovalStatus == "Yêu cầu bổ sung");
+                var descriptions = incidents.ToDictionary(e => e.Id, e =>
+                    $"{e.CreatedAt:dd/MM/yyyy HH:mm} · {e.Device} · {e.Test} · LOT {e.Lot} · {e.WestgardDescription} · {e.Status}");
+                OpenDetails = incidents.Select(e => $"#{e.Id} · {descriptions[e.Id]}").ToArray();
+                ApprovalDetails = forms.Where(a => a.ApprovalStatus == "Chờ phê duyệt")
+                    .Select(a => $"Phiếu {a.Id:D4} · {descriptions.GetValueOrDefault(a.InternalErrorId)}").ToArray();
+                var approval = ApprovalDetails.Length;
                 var chart = new SeriesCollection();
                 AddSlice(chart, "Chờ thực hiện", waiting, Brushes.DarkOrange);
                 AddSlice(chart, "Chờ phê duyệt", approval, Brushes.DodgerBlue);
                 Snapshot = new Dashboard(columns, bars, waiting, approval, withoutForm, chart,
-                    await open.CountAsync(), ruleBars, trend, dates.Select(d => d.ToString("dd/MM")).ToArray(), scoreDevices, start);
+                    incidents.Count, ruleBars, trend, dates.Select(d => d.ToString("dd/MM")).ToArray(), scoreDevices, start);
                 OnPropertyChanged(nameof(Snapshot));
                 LoadStatus = $"Kết quả ngày {start:dd/MM/yyyy} · Cập nhật {DateTime.Now:HH:mm:ss}" + Snapshot.Note;
                 await LoadSecondaryAsync(db, DateTime.Today, deviceId);
@@ -216,7 +247,10 @@ namespace QC_Management.ViewModels
                 var passed = values.Count(v => v == "Đạt");
                 var failed = values.Count(v => v == "Không đạt");
                 var review = values.Count(v => v == "Xem xét");
-                return $"Đạt   {passed} / {values.Count} ({(double)passed / values.Count:P1})\nKhông đạt   {failed}\nXem xét   {review}\nKhác hoặc chưa đánh giá   {values.Count - passed - failed - review}";
+                int other = values.Count - passed - failed - review;
+                SetEqaCounts(passed, review, failed, other);
+                return $"Đạt {passed} ({(double)passed / values.Count:P1}) · Xem xét {review} · Không đạt {failed}"
+                    + (other > 0 ? $" · Khác hoặc chưa đánh giá {other}" : "");
             });
             OnPropertyChanged(nameof(EqaResults));
             OnPropertyChanged(nameof(LotCount));

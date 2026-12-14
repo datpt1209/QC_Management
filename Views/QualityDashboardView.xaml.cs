@@ -19,6 +19,7 @@ namespace QC_Management.Views
             ScorePicker.SelectionChanged += (_, _) =>
             {
                 if (ScorePicker.SelectedItem is ScoreDevice device) _preferredDevice = device.Id;
+                DrawPlot();
                 ScoreScroll.ScrollToLeftEnd();
                 DrawScores();
             };
@@ -26,6 +27,45 @@ namespace QC_Management.Views
             ScorePlot.SizeChanged += (_, e) => { if (e.WidthChanged) DrawScores(); };
             SetScoreDevices();
             DrawPlot();
+        }
+
+        private bool _largeIqc, _largeZ;
+
+        private void ToggleChart(object sender, RoutedEventArgs e)
+        {
+            var button = (Button)sender;
+            if ((string)button.Tag == "IQC") _largeIqc = !_largeIqc;
+            else _largeZ = !_largeZ;
+            bool expanded = _largeIqc || _largeZ;
+            button.Content = expanded ? "↙" : "⤢";
+            IqcCard.Visibility = _largeZ ? Visibility.Collapsed : Visibility.Visible;
+            ZCard.Visibility = _largeIqc ? Visibility.Collapsed : Visibility.Visible;
+            Grid.SetColumn(ZCard, _largeZ ? 0 : 1);
+            Grid.SetColumnSpan(IqcCard, _largeIqc ? 2 : 1);
+            Grid.SetColumnSpan(ZCard, _largeZ ? 2 : 1);
+            Plot.Height = _largeIqc ? 310 : 162;
+            ScoreAxis.Height = ScorePlot.Height = _largeZ ? 310 : 162;
+            DrawScores();
+            DrawPlot();
+        }
+
+        private void ShowDetails(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is not ViewModels.QualityDashboardViewModel vm || vm.Snapshot is not Dashboard data) return;
+            var (title, lines) = ((Button)sender).Tag switch
+            {
+                "Snapshot.OpenCount" => ("Lỗi IQC chưa đóng · Tất cả các ngày", vm.OpenDetails),
+                "Snapshot.Approval" => ("Phiếu chờ duyệt · Tất cả các ngày", vm.ApprovalDetails),
+                "LotCount" => ("LOT sắp hết hạn · 7 ngày tới", vm.LotSummary.Split('\n')),
+                "RoundCount" => ("Hạn gửi ngoại kiểm · 14 ngày tới · Toàn khoa", vm.EqaSummary.Split('\n')),
+                _ => ($"IQC theo thiết bị · {data.Day:dd/MM/yyyy}", data.Columns.Select(c =>
+                    c.Summary + (c.Rate.HasValue ? $" · Đạt {c.Rate:P1}" : "")).ToArray())
+            };
+            var list = new ListBox { Margin = new Thickness(14), FontSize = 14,
+                ItemsSource = lines.Length == 0 ? new[] { "Không có dữ liệu" } : lines };
+            new Window { Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Title = title, Width = Math.Min(820, SystemParameters.WorkArea.Width),
+                Height = Math.Min(440, SystemParameters.WorkArea.Height), Content = list }.ShowDialog();
         }
 
         private int? _preferredDevice;
@@ -60,9 +100,12 @@ namespace QC_Management.Views
                 $"{rows.Select(p => p.TestId).Distinct().Count()} xét nghiệm · {count}/{rows.Length} kết quả có Z-score");
             ScoreLegend.Visibility = rows.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             var groups = rows.GroupBy(p => p.TestId).ToArray();
-            const double pitch = 46, barWidth = 14, zero = 127, unit = 35;
+            double pitch = _largeZ ? 46 : 17, barWidth = _largeZ ? 14 : 10;
+            double bottom = ScorePlot.Height - (_largeZ ? 55 : 27);
+            double top = _largeZ ? 22 : 15;
+            double zero = (top + bottom) / 2, unit = (bottom - top) / 6;
             double Y(double value) => zero - Math.Clamp(value, -3, 3) * unit;
-            double GroupWidth(int size) => Math.Max(80, size * pitch + 12);
+            double GroupWidth(int size) => Math.Max(_largeZ ? 80 : 46, size * pitch + 10);
             double minimum = groups.Sum(g => GroupWidth(g.Count()));
             ScorePlot.MinWidth = minimum;
             if (groups.Length == 0) return;
@@ -96,31 +139,35 @@ namespace QC_Management.Views
             Brush[] palette = { Brushes.RoyalBlue, Brushes.Teal, Brushes.DarkViolet, Brushes.SaddleBrown };
             var levels = rows.Select(p => p.LevelId).Distinct().OrderBy(id => id)
                 .Select((id, i) => (id, color: palette[i % palette.Length])).ToDictionary(l => l.id, l => l.color);
+            ScoreSummary.Inlines.Add("    ");
+            foreach (var level in rows.DistinctBy(p => p.LevelId))
+                ScoreSummary.Inlines.Add(new System.Windows.Documents.Run($"● {level.Level}   ") { Foreground = levels[level.LevelId] });
             double left = 0;
             foreach (var group in groups)
             {
                 double span = GroupWidth(group.Count()) + extra;
                 double center = left + span / 2;
-                Label(ScorePlot, group.First().Test, center, 276, span - 4, Brushes.MidnightBlue);
+                Label(ScorePlot, group.First().Test, center, ScorePlot.Height - 18, span - 4, Brushes.MidnightBlue);
                 double x = center - (group.Count() - 1) * pitch / 2;
                 foreach (var p in group)
                 {
                     var color = levels[p.LevelId];
-                    Label(ScorePlot, p.Level, x, 258, pitch - 2, color);
+                    if (_largeZ) Label(ScorePlot, p.Level, x, ScorePlot.Height - 35, pitch - 2, color);
                     if (p.Z is double z && double.IsFinite(z))
                     {
                         double y = Y(z);
                         Put(ScorePlot, new Rectangle { Width = barWidth, Fill = color, RadiusX = 2, RadiusY = 2,
                             Height = Math.Max(1, Math.Abs(zero - y)) }, x - barWidth / 2, Math.Min(zero, y));
                         string marker = z > 3 ? "↑" : z < -3 ? "↓" : "";
-                        Label(ScorePlot, marker + z.ToString("0.00"), x, z >= 0 ? y - 18 : y + 2,
+                        if (!_largeZ && marker.Length > 0) Label(ScorePlot, marker, x, z > 0 ? y - 15 : y, pitch, Brushes.Crimson);
+                        if (_largeZ) Label(ScorePlot, marker + z.ToString("0.00"), x, z >= 0 ? y - 18 : y + 2,
                             pitch, marker.Length == 0 ? color : Brushes.Crimson);
                     }
                     else Label(ScorePlot, "—", x, zero - 20, pitch, Brushes.SlateGray);
 
                     string tip = $"{p.Test} · {p.Level} · LOT {p.Lot ?? "—"} · {p.Run:HH:mm:ss}"
                         + $" · Lần {p.RunIndex?.ToString() ?? "—"}\nZ-score: {p.Z?.ToString() ?? "—"} · Westgard: {p.Rule ?? "—"}";
-                    Put(ScorePlot, new Border { Width = pitch, Height = 274, Background = Brushes.Transparent,
+                    Put(ScorePlot, new Border { Width = pitch, Height = ScorePlot.Height - 19, Background = Brushes.Transparent,
                         ToolTip = tip }, x - pitch / 2, 0);
                     x += pitch;
                 }
@@ -132,9 +179,10 @@ namespace QC_Management.Views
         {
             Plot.Children.Clear();
             if (Plot.DataContext is not Dashboard data || data.Columns.Length == 0) return;
-            const double left = 44, top = 30, height = 180, right = 52;
+            double left = 32, right = 38, top = _largeIqc ? 28 : 12;
+            double height = Plot.Height - top - (_largeIqc ? 50 : 39);
             var columns = data.Columns;
-            Plot.MinWidth = left + right + 112 * columns.Length;
+            Plot.MinWidth = left + right + (_largeIqc ? 110 : 48) * columns.Length;
             double width = Math.Max(Plot.MinWidth, Plot.ActualWidth);
             double step = (width - left - right) / columns.Length;
             double scale = 4 * Math.Max(1, Math.Ceiling(columns.Max(c => c.Total) / 4.0));
@@ -149,7 +197,7 @@ namespace QC_Management.Views
             void Label(string text, double x, double y, double w, Brush brush)
             {
                 Place(new TextBlock { Text = text, Width = w, TextAlignment = TextAlignment.Center,
-                    Foreground = brush, FontSize = 12, FontWeight = FontWeights.SemiBold,
+                    Foreground = brush, FontSize = _largeIqc ? 12 : 10, FontWeight = FontWeights.SemiBold,
                     TextTrimming = TextTrimming.CharacterEllipsis }, x - w / 2, y);
             }
             void Connect(double x, double y, double x2, double y2, Brush color, double thickness)
@@ -157,6 +205,10 @@ namespace QC_Management.Views
                 Place(new Line { X1 = x, Y1 = y, X2 = x2, Y2 = y2, Stroke = color,
                     StrokeThickness = thickness, IsHitTestVisible = false }, 0, 0);
             }
+            int selected = ScorePicker.SelectedIndex;
+            if (selected >= 0 && selected < columns.Length)
+                Place(new Rectangle { Width = step, Height = Plot.Height, Fill = Brushes.AliceBlue },
+                    left + selected * step, 0);
             for (int i = 0; i <= 4; i++)
             {
                 double y = top + height * (4 - i) / 4;
@@ -176,7 +228,7 @@ namespace QC_Management.Views
                     double h = height * count / scale;
                     bottom -= h;
                     Place(new Rectangle { Width = bar, Height = h, Fill = fill }, x - bar / 2, bottom);
-                    if (h >= 22 && count < 1000) Label(count.ToString(), x, bottom + h / 2 - 8, bar, Brushes.White);
+                    if (_largeIqc && h >= 22 && count < 1000) Label(count.ToString(), x, bottom + h / 2 - 8, bar, Brushes.White);
                 }
                 Stack(c.Passed, Brushes.SeaGreen);
                 Stack(c.Pending, Brushes.SteelBlue);
@@ -187,7 +239,7 @@ namespace QC_Management.Views
                     c.Warning > 0 ? $"{c.Warning} cảnh báo" : c.Pending > 0 ? "Chưa đánh giá" : "Đạt";
                 var color = c.Total == 0 ? Brushes.SlateGray : c.Failed > 0 ? Brushes.Crimson :
                     c.Warning > 0 ? Brushes.DarkGoldenrod : c.Pending > 0 ? Brushes.SteelBlue : Brushes.SeaGreen;
-                Label(c.Total == 0 ? status : $"{c.Total} KQ · {status}", x, top + height + 25, step, color);
+                Label(!_largeIqc || c.Total == 0 ? status : $"{c.Total} KQ · {status}", x, top + height + 21, step, color);
             }
 
             // Missing evaluations leave a gap, never a zero-percent point.
@@ -203,13 +255,17 @@ namespace QC_Management.Views
                     previous = y;
                     Place(new Ellipse { Width = 10, Height = 10, Fill = blue, Stroke = Brushes.White },
                         x - 5, y - 5);
-                    Place(new TextBlock { Text = rate.ToString("P1"), Background = Brushes.White,
+                    if (_largeIqc) Place(new TextBlock { Text = rate.ToString("P1"), Background = Brushes.White,
                         Width = 64, TextAlignment = TextAlignment.Center, Foreground = blue,
-                        FontWeight = FontWeights.Bold, FontSize = 12 }, x - 32, y - 24);
+                        FontWeight = FontWeights.Bold, FontSize = _largeIqc ? 12 : 10 }, x - 32, y - 24);
                 }
                 else previous = null;
-                Place(new Border { Width = step, Height = Plot.Height, Background = Brushes.Transparent,
-                    ToolTip = c.Summary }, x - step / 2, 0);
+                int index = i;
+                var hit = new Border { Width = step, Height = Plot.Height, Background = Brushes.Transparent,
+                    Cursor = System.Windows.Input.Cursors.Hand,
+                    ToolTip = c.Summary + (c.Rate.HasValue ? $" · Đạt {c.Rate:P1}" : "") };
+                hit.MouseLeftButtonUp += (_, _) => ScorePicker.SelectedIndex = index;
+                Place(hit, x - step / 2, 0);
             }
         }
     }

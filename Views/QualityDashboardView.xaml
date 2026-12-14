@@ -11,17 +11,17 @@
     </i:Interaction.Triggers>
     <UserControl.Resources>
         <Style x:Key="Panel" TargetType="Border" BasedOn="{StaticResource QC.Card}">
-            <Setter Property="Margin" Value="0,0,10,10"/>
-            <Setter Property="Padding" Value="14"/>
+            <Setter Property="Margin" Value="0,0,7,7"/>
+            <Setter Property="Padding" Value="10,6"/>
         </Style>
         <Style x:Key="Title" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="#172B4D"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
         <Style x:Key="Metric" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="25"/>
+            <Setter Property="FontSize" Value="21"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="#172B4D"/>
         </Style>
@@ -65,100 +65,154 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="Expand" TargetType="Button">
+            <Setter Property="Width" Value="27"/>
+            <Setter Property="Height" Value="25"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Content" Value="⤢"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTip" Value="Phóng to / Thu gọn"/>
+            <Setter Property="Background" Value="#EDF4FC"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style x:Key="Kpi" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="IsEnabled" Value="{Binding CanChangeFilters}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Card" Style="{StaticResource Panel}" Padding="8,4">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="Background" Value="#EDF5FF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="18,14,8,8">
+        <StackPanel Margin="10,7,3,0">
             <WrapPanel IsEnabled="{Binding CanChangeFilters}">
-                <TextBlock Text="Tổng quan chất lượng" FontSize="23" FontWeight="SemiBold" Foreground="#172B4D" Margin="0,0,25,0"/>
+                <TextBlock Text="Tổng quan chất lượng" FontSize="20" FontWeight="SemiBold" Foreground="#172B4D" Margin="0,0,25,0"/>
                 <DatePicker SelectedDate="{Binding SelectedDate}" Width="145" Margin="0,0,10,0"/>
                 <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
                           DisplayMemberPath="Name" MinWidth="185" Margin="0,0,12,0"/>
                 <Button Content="Làm mới" Command="{Binding LoadCommand}" Style="{StaticResource QC.ActionButton}"/>
             </WrapPanel>
-            <TextBlock Text="{Binding LoadStatus}" Foreground="#52677B" Margin="0,5,0,8"/>
+            <TextBlock Text="{Binding LoadStatus}" Foreground="#52677B" Margin="0,1,0,4"/>
             <UniformGrid Columns="6">
-                <Border Style="{StaticResource Panel}" Padding="10,7">
-                    <StackPanel>
-                        <TextBlock Text="Kết quả IQC" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding Snapshot.Total}" Foreground="#164979" Style="{StaticResource Metric}"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource Panel}" Padding="10,7">
-                    <StackPanel>
-                        <TextBlock Text="Tỷ lệ đạt IQC" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding Snapshot.Rate}" Foreground="SeaGreen" Style="{StaticResource Metric}"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource Panel}" Padding="10,7">
-                    <StackPanel>
-                        <TextBlock Text="Lỗi IQC chưa đóng" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding Snapshot.OpenCount}" Foreground="Crimson" Style="{StaticResource Metric}"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource Panel}" Padding="10,7">
-                    <StackPanel>
-                        <TextBlock Text="Phiếu chờ duyệt" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding Snapshot.Approval}" Foreground="RoyalBlue" Style="{StaticResource Metric}"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource Panel}" Padding="10,7">
-                    <StackPanel>
-                        <TextBlock Text="LOT sắp hết hạn" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding LotCount}" Foreground="#BC6400" Style="{StaticResource Metric}"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource Panel}" Padding="10,7">
-                    <StackPanel>
-                        <TextBlock Text="Đợt EQA sắp hạn" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding RoundCount}" Foreground="#7850A5" Style="{StaticResource Metric}"/>
-                    </StackPanel>
-                </Border>
+                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Snapshot.Total" ToolTip="Xem chi tiết · Kết quả IQC">
+                    <DockPanel>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE9F9;" Foreground="#087D83" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="Kết quả IQC" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
+                            <TextBlock Text="{Binding Snapshot.Total}" Foreground="#087D83" Style="{StaticResource Metric}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Snapshot.Rate" ToolTip="Xem chi tiết · Tỷ lệ đạt">
+                    <DockPanel>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE9D9;" Foreground="SeaGreen" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="Tỷ lệ đạt" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
+                            <TextBlock Text="{Binding Snapshot.Rate}" Foreground="SeaGreen" Style="{StaticResource Metric}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Snapshot.OpenCount" ToolTip="Xem chi tiết · Lỗi chưa đóng">
+                    <DockPanel>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE7BA;" Foreground="Crimson" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="Lỗi chưa đóng" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
+                            <TextBlock Text="{Binding Snapshot.OpenCount}" Foreground="Crimson" Style="{StaticResource Metric}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Snapshot.Approval" ToolTip="Xem chi tiết · Chờ duyệt">
+                    <DockPanel>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE8A1;" Foreground="RoyalBlue" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="Chờ duyệt" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
+                            <TextBlock Text="{Binding Snapshot.Approval}" Foreground="RoyalBlue" Style="{StaticResource Metric}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="LotCount" ToolTip="Xem chi tiết · LOT sắp hết hạn">
+                    <DockPanel>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE823;" Foreground="#BC6400" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="LOT sắp hết hạn" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
+                            <TextBlock Text="{Binding LotCount}" Foreground="#BC6400" Style="{StaticResource Metric}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="RoundCount" ToolTip="Xem chi tiết · EQA sắp hạn">
+                    <DockPanel>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE787;" Foreground="#7850A5" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="EQA sắp hạn" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
+                            <TextBlock Text="{Binding RoundCount}" Foreground="#7850A5" Style="{StaticResource Metric}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
             </UniformGrid>
-            <Border Style="{StaticResource Panel}">
-                <StackPanel>
-                    <WrapPanel>
-                        <TextBlock Text="Kết quả IQC theo thiết bị" Style="{StaticResource Title}" Margin="0,0,24,10"/>
-                        <TextBlock Text="● Đạt    " Foreground="SeaGreen"/>
-                        <TextBlock Text="● Cảnh báo    " Foreground="DarkOrange"/>
-                        <TextBlock Text="● Không đạt    " Foreground="Crimson"/>
-                        <TextBlock Text="● Chưa đánh giá    " Foreground="SteelBlue"/>
-                        <TextBlock Text="● Tỷ lệ đạt (trục phải)" Foreground="RoyalBlue" ToolTip="Đạt / (Đạt + Cảnh báo + Không đạt)"/>
-                    </WrapPanel>
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                        <Canvas x:Name="Plot" Height="260" DataContext="{Binding Snapshot}"/>
-                    </ScrollViewer>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Panel}">
-                <StackPanel>
-                    <WrapPanel>
-                        <TextBlock Text="Z-score theo xét nghiệm" Style="{StaticResource Title}" Margin="0,4,16,0"/>
-                        <ComboBox x:Name="ScorePicker" Width="205" DisplayMemberPath="Name" ToolTip="Chọn máy riêng cho biểu đồ Z-score"/>
-                        <CheckBox x:Name="AllRuns" Content="Tất cả lần chạy" VerticalAlignment="Center" Margin="18,0"/>
-                        <TextBlock x:Name="ScoreSummary" VerticalAlignment="Center" Foreground="#52677B"/>
-                    </WrapPanel>
-                    <StackPanel x:Name="ScoreLegend" Visibility="Collapsed">
-                        <TextBlock Margin="0,7" Foreground="#52677B" TextWrapping="Wrap"
-                                   Text="Mặc định hiển thị lần cuối theo xét nghiệm, mức QC và LOT. Vạch cam ±2, đỏ ±3. ↑ ↓ vượt thang đo · — thiếu Z-score."/>
-                        <DockPanel>
-                            <Canvas x:Name="ScoreAxis" Width="34" Height="296" VerticalAlignment="Top"/>
-                            <ScrollViewer x:Name="ScoreScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto">
-                                <Canvas x:Name="ScorePlot" Height="296" Background="White" ClipToBounds="True"/>
-                            </ScrollViewer>
-                        </DockPanel>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.2*"/>
-                    <ColumnDefinition Width=".85*"/>
-                    <ColumnDefinition Width="1.4*"/>
+                    <ColumnDefinition Width="45*"/>
+                    <ColumnDefinition Width="55*"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="IqcCard" Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Expand}" Click="ToggleChart" Tag="IQC"/>
+                            <TextBlock Text="IQC theo thiết bị" Style="{StaticResource Title}" ToolTip="Bấm cột để xem Z-score của máy"/>
+                        </DockPanel>
+                        <WrapPanel Margin="0,2" TextElement.FontSize="11">
+                            <TextBlock Text="● Đạt    " Foreground="SeaGreen"/>
+                            <TextBlock Text="● Cảnh báo    " Foreground="DarkOrange"/>
+                            <TextBlock Text="● Lỗi    " Foreground="Crimson"/>
+                            <TextBlock Text="● Chưa đánh giá    " Foreground="SteelBlue"/>
+                            <TextBlock Text="━ Tỷ lệ đạt" Foreground="RoyalBlue" ToolTip="Đạt / (Đạt + Cảnh báo + Không đạt)"/>
+                        </WrapPanel>
+                        <ScrollViewer x:Name="IqcScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <Canvas x:Name="Plot" Height="162" DataContext="{Binding Snapshot}"/>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="ZCard" Grid.Column="1" Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Expand}" Click="ToggleChart" Tag="Z"/>
+                            <CheckBox DockPanel.Dock="Right" x:Name="AllRuns" Content="Tất cả lần chạy" FontSize="11" VerticalAlignment="Center" Margin="8,0" ToolTip="Mặc định lấy lần cuối theo xét nghiệm, mức QC và LOT"/>
+                            <ComboBox DockPanel.Dock="Right" x:Name="ScorePicker" Width="140" DisplayMemberPath="Name"/>
+                            <TextBlock Text="Z-score theo xét nghiệm" TextTrimming="CharacterEllipsis" Style="{StaticResource Title}" Margin="0,3"/>
+                        </DockPanel>
+                        <TextBlock x:Name="ScoreSummary" FontSize="11" Foreground="#52677B" Margin="0,1" TextTrimming="CharacterEllipsis" ToolTip="↑ ↓ vượt ±3 · — thiếu Z-score"/>
+                        <StackPanel x:Name="ScoreLegend" Visibility="Collapsed">
+                            <DockPanel>
+                                <Canvas x:Name="ScoreAxis" Width="28" Height="162" VerticalAlignment="Top"/>
+                                <ScrollViewer x:Name="ScoreScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto">
+                                    <Canvas x:Name="ScorePlot" Height="162" Background="White" ClipToBounds="True"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="1.1*"/>
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource Panel}">
                     <StackPanel>
                         <TextBlock Text="Hồ sơ lỗi IQC · 7 ngày" Style="{StaticResource Title}"/>
-                        <lvc:CartesianChart Series="{Binding Snapshot.Trend}" Height="135" DisableAnimations="True">
+                        <lvc:CartesianChart Series="{Binding Snapshot.Trend}" Height="100" DisableAnimations="True">
                             <lvc:CartesianChart.AxisX>
                                 <lvc:Axis Labels="{Binding Snapshot.Dates}" FontSize="10">
                                     <lvc:Axis.Separator><lvc:Separator Step="1" IsEnabled="False"/></lvc:Axis.Separator>
@@ -174,18 +228,18 @@
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource Panel}">
                     <StackPanel>
-                        <TextBlock Text="Westgard · Ngày chọn" Style="{StaticResource Title}" TextWrapping="Wrap"/>
-                        <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
+                        <TextBlock Text="Vi phạm Westgard" Style="{StaticResource Title}" TextWrapping="Wrap"/>
+                        <ScrollViewer MaxHeight="115" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Snapshot.Rules}" Style="{StaticResource BarList}"/>
                         </ScrollViewer>
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource Panel}">
                     <StackPanel>
-                        <TextBlock Text="Phiếu khắc phục đang mở · Tất cả các ngày" Style="{StaticResource Title}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Phiếu khắc phục · Tất cả các ngày" Style="{StaticResource Title}" TextWrapping="Wrap"/>
                         <DockPanel>
-                            <Grid Width="120" Height="135">
-                                <lvc:PieChart Series="{Binding Snapshot.Actions}" InnerRadius="39" DisableAnimations="True"/>
+                            <Grid Width="102" Height="100">
+                                <lvc:PieChart Series="{Binding Snapshot.Actions}" InnerRadius="30" DisableAnimations="True"/>
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
                                     <TextBlock Text="{Binding Snapshot.Forms}" Style="{StaticResource Metric}" TextAlignment="Center"/>
                                     <TextBlock Text="phiếu"/>
@@ -209,25 +263,37 @@
             <UniformGrid Columns="3">
                 <Border Style="{StaticResource Panel}">
                     <StackPanel>
-                        <TextBlock Text="LOT QC · 7 ngày tới" Style="{StaticResource Title}" TextWrapping="Wrap"/>
-                        <ScrollViewer MaxHeight="105" VerticalScrollBarVisibility="Auto">
-                            <TextBlock Text="{Binding LotSummary}" TextWrapping="Wrap" LineHeight="22"/>
+                        <TextBlock Text="LOT QC sắp hết hạn · 7 ngày" Style="{StaticResource Title}" TextWrapping="Wrap"/>
+                        <ScrollViewer MaxHeight="64" VerticalScrollBarVisibility="Auto">
+                            <TextBlock Text="{Binding LotSummary}" TextWrapping="Wrap" LineHeight="19"/>
                         </ScrollViewer>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Panel}">
                     <StackPanel>
-                        <TextBlock Text="Hạn gửi EQA · 14 ngày tới · Toàn khoa" Style="{StaticResource Title}" TextWrapping="Wrap"/>
-                        <ScrollViewer MaxHeight="105" VerticalScrollBarVisibility="Auto">
-                            <TextBlock Text="{Binding EqaSummary}" TextWrapping="Wrap" LineHeight="22"/>
+                        <TextBlock Text="Hạn gửi EQA · 14 ngày tới" Style="{StaticResource Title}" TextWrapping="Wrap"/>
+                        <ScrollViewer MaxHeight="64" VerticalScrollBarVisibility="Auto">
+                            <TextBlock Text="{Binding EqaSummary}" TextWrapping="Wrap" LineHeight="19"/>
                         </ScrollViewer>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Panel}">
                     <StackPanel>
                         <TextBlock Text="EQA tháng này · Toàn khoa" Style="{StaticResource Title}" TextWrapping="Wrap"/>
-                        <ScrollViewer MaxHeight="105" VerticalScrollBarVisibility="Auto">
-                            <TextBlock Text="{Binding EqaResults}" TextWrapping="Wrap" LineHeight="22"/>
+                        <Grid Height="9" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{Binding EqaPass}"/>
+                                <ColumnDefinition Width="{Binding EqaReview}"/>
+                                <ColumnDefinition Width="{Binding EqaFail}"/>
+                                <ColumnDefinition Width="{Binding EqaOther}"/>
+                            </Grid.ColumnDefinitions>
+                            <Rectangle Fill="SeaGreen"/>
+                            <Rectangle Grid.Column="1" Fill="DarkOrange"/>
+                            <Rectangle Grid.Column="2" Fill="Crimson"/>
+                            <Rectangle Grid.Column="3" Fill="LightSlateGray"/>
+                        </Grid>
+                        <ScrollViewer MaxHeight="49" VerticalScrollBarVisibility="Auto">
+                            <TextBlock Text="{Binding EqaResults}" TextWrapping="Wrap" LineHeight="19"/>
                         </ScrollViewer>
                     </StackPanel>
                 </Border>
