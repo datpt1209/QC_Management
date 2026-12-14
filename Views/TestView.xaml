@@ -110,8 +110,8 @@
                               GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="42" ElementStyle="{StaticResource CatalogCellText}"/>
-                            <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Name}" Width="86" ElementStyle="{StaticResource CatalogCellText}"/>
+                            <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="Auto" MinWidth="62" ElementStyle="{StaticResource CatalogCellText}"/>
+                            <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Name}" Width="1.8*" MinWidth="150" ElementStyle="{StaticResource CatalogCellText}"/>
                             <DataGridTextColumn Header="Nhóm" Binding="{Binding IdCategoryNavigation.Name}" Width="1.5*" MinWidth="118" ElementStyle="{StaticResource CatalogCellText}"/>
                             <DataGridTemplateColumn Header="Loại" SortMemberPath="TestType" Width="*" MinWidth="94">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate>
@@ -211,7 +211,7 @@
                               <ComboBox ItemsSource="{Binding CategoryByTestList}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCategoryByTest, Mode=TwoWay}" Style="{StaticResource QC.AdminCombo}"/>
                         </StackPanel>
                               <UniformGrid Columns="2">
-                                  <StackPanel Margin="0,0,0,8">
+                                  <StackPanel Margin="0,0,10,8">
                               <TextBlock Text="Đơn vị" Style="{StaticResource QC.AdminLabel}"/>
                               <ComboBox ItemsSource="{Binding UnitList}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedUnitTable, Mode=TwoWay}" Style="{StaticResource QC.AdminCombo}"/>
                         </StackPanel>
