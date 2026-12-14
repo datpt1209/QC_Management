@@ -27,7 +27,7 @@ namespace QC_Management.ViewModels
 
         public sealed record Dashboard(Column[] Columns, Bar[] Errors, int Waiting, int Approval,
             int WithoutForm, SeriesCollection Actions, int OpenCount, Bar[] Rules,
-            SeriesCollection Trend, string[] Dates)
+            SeriesCollection Trend, string[] Dates, ScoreDevice[] ScoreDevices, DateTime Day)
         {
             public int Total => Columns.Sum(c => c.Total);
             public string Rate => Columns.Sum(c => c.Evaluated) == 0 ? "—" :
@@ -37,7 +37,11 @@ namespace QC_Management.ViewModels
             public string Note => $" · {Columns.Length} máy · {Columns.Count(c => c.Total == 0)} chưa QC · {Columns.Sum(c => c.Pending)} kết quả chưa đánh giá";
         }
 
-        private sealed record QcRow(int DeviceId, DateTime Date, bool? OutOfRange, string? Rule)
+        public sealed record ScoreDevice(int? Id, string Name, Score[] Points);
+        public sealed record Score(int Id, int TestId, string Test, int LevelId, string Level,
+            int? ControlId, string? Lot, DateTime Run, int? RunIndex, double? Z, string? Rule);
+
+        private sealed record QcRow(int DeviceId, DateTime Date, bool? OutOfRange, string? Rule, Score Point)
         {
             public State Status => OutOfRange == true ? State.Failed
                 : !string.IsNullOrWhiteSpace(Rule) ? (string.Equals(Rule.Trim(), "1_2S",
@@ -98,9 +102,15 @@ namespace QC_Management.ViewModels
                         && (r.Result1.HasValue || !string.IsNullOrWhiteSpace(r.QualitativeResult) || (r.TempResult != null && r.TempResult.Trim() != "")));
                 if (deviceId is int id) resultsQuery = resultsQuery.Where(r => r.IdDevice == id);
                 var results = await resultsQuery.Select(r => new QcRow(r.IdDevice, r.DateRun,
-                    r.IsOutRange, r.WestgardRule)).ToListAsync();
+                    r.IsOutRange, r.WestgardRule, new Score(r.Id, r.IdTest, r.IdTestNavigation.Name,
+                        r.IdLevel, r.IdLevelNavigation.Name, r.IdControlDetail,
+                        r.IdControlDetailNavigation!.Lot ?? r.IdControlDetailNavigation.IdControlInfoNavigation.Lot,
+                        r.DateRun, r.IndexQc, r.ZScore, r.WestgardRule))).ToListAsync();
                 var byDevice = results.ToLookup(r => r.DeviceId);
-                var columns = deviceList.Where(d => deviceId == null || d.Id == deviceId)
+                var scope = deviceList.Where(d => deviceId == null || d.Id == deviceId).ToArray();
+                var scoreDevices = scope.Select(d => new ScoreDevice(d.Id, d.Name,
+                    byDevice[d.Id!.Value].Select(r => r.Point).ToArray())).ToArray();
+                var columns = scope
                     .Select(d => BuildColumn(d.Name, byDevice[d.Id!.Value].ToArray()))
                     .ToArray();
 
@@ -143,7 +153,7 @@ namespace QC_Management.ViewModels
                 AddSlice(chart, "Chờ thực hiện", waiting, Brushes.DarkOrange);
                 AddSlice(chart, "Chờ phê duyệt", approval, Brushes.DodgerBlue);
                 Snapshot = new Dashboard(columns, bars, waiting, approval, withoutForm, chart,
-                    await open.CountAsync(), ruleBars, trend, dates.Select(d => d.ToString("dd/MM")).ToArray());
+                    await open.CountAsync(), ruleBars, trend, dates.Select(d => d.ToString("dd/MM")).ToArray(), scoreDevices, start);
                 OnPropertyChanged(nameof(Snapshot));
                 LoadStatus = $"Kết quả ngày {start:dd/MM/yyyy} · Cập nhật {DateTime.Now:HH:mm:ss}" + Snapshot.Note;
                 await LoadSecondaryAsync(db, DateTime.Today, deviceId);

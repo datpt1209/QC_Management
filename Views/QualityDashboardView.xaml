@@ -129,6 +129,22 @@
                     </ScrollViewer>
                 </StackPanel>
             </Border>
+            <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBlock Text="Z-score theo xét nghiệm" Style="{StaticResource Title}" Margin="0,4,16,0"/>
+                        <ComboBox x:Name="ScorePicker" Width="205" DisplayMemberPath="Name" ToolTip="Chọn máy riêng cho biểu đồ Z-score"/>
+                        <CheckBox x:Name="AllRuns" Content="Tất cả lần chạy" VerticalAlignment="Center" Margin="18,0"/>
+                        <TextBlock x:Name="ScoreSummary" VerticalAlignment="Center" Foreground="#52677B"/>
+                    </WrapPanel>
+                    <TextBlock Margin="0,7" Foreground="#52677B" TextWrapping="Wrap"
+                               Text="Mặc định lấy lần cuối theo xét nghiệm, mức QC và LOT. Vạch cam ±2, đỏ ±3. Điểm vượt ±4 nằm ở mép, nhãn ghi giá trị thực."/>
+                    <Canvas x:Name="ScoreAxis" Height="24"/>
+                    <ScrollViewer x:Name="ScoreScroll" MaxHeight="320" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled">
+                        <Canvas x:Name="ScorePlot" Background="White" ClipToBounds="True"/>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.2*"/>

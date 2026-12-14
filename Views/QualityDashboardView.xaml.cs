@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using ScoreDevice = QC_Management.ViewModels.QualityDashboardViewModel.ScoreDevice;
 using Dashboard = QC_Management.ViewModels.QualityDashboardViewModel.Dashboard;
 
 namespace QC_Management.Views
@@ -14,8 +15,101 @@ namespace QC_Management.Views
         {
             InitializeComponent();
             Plot.SizeChanged += (_, _) => DrawPlot();
-            Plot.DataContextChanged += (_, _) => DrawPlot();
+            Plot.DataContextChanged += (_, _) => { DrawPlot(); SetScoreDevices(); };
+            ScorePicker.SelectionChanged += (_, _) =>
+            {
+                if (ScorePicker.SelectedItem is ScoreDevice device) _preferredDevice = device.Id;
+                ScoreScroll.ScrollToTop();
+                DrawScores();
+            };
+            AllRuns.Click += (_, _) => { ScoreScroll.ScrollToTop(); DrawScores(); };
+            ScorePlot.SizeChanged += (_, e) => { if (e.WidthChanged) DrawScores(); };
+            SetScoreDevices();
             DrawPlot();
+        }
+
+        private int? _preferredDevice;
+        private void SetScoreDevices()
+        {
+            var devices = (Plot.DataContext as Dashboard)?.ScoreDevices;
+            ScorePicker.ItemsSource = devices;
+            ScorePicker.SelectedItem = devices?.FirstOrDefault(d => d.Id == _preferredDevice)
+                ?? devices?.FirstOrDefault(d => d.Points.Any(p => p.Z.HasValue))
+                ?? devices?.FirstOrDefault();
+            DrawScores();
+        }
+
+        private void DrawScores()
+        {
+            ScorePlot.Children.Clear();
+            ScoreAxis.Children.Clear();
+            ScoreSummary.Text = "";
+            ScorePlot.Height = 0;
+            if (ScorePicker.SelectedItem is not ScoreDevice device || Plot.DataContext is not Dashboard data) return;
+            var points = AllRuns.IsChecked == true ? device.Points : device.Points
+                .GroupBy(p => (p.TestId, p.LevelId, p.ControlId))
+                .Select(g => g.OrderByDescending(p => p.Run).ThenByDescending(p => p.RunIndex)
+                    .ThenByDescending(p => p.Id).First()).ToArray();
+            var rows = points.OrderBy(p => p.Test).ThenBy(p => p.TestId).ThenBy(p => p.LevelId)
+                .ThenBy(p => p.Run).ThenBy(p => p.Id).ToArray();
+            int count = rows.Count(p => p.Z is double z && double.IsFinite(z));
+            ScoreSummary.Text = $"{data.Day:dd/MM/yyyy} · " + (rows.Length == 0 ? "Chưa có kết quả IQC" :
+                $"{rows.Select(p => p.TestId).Distinct().Count()} xét nghiệm · {count}/{rows.Length} kết quả có Z-score");
+            double width = ScorePlot.ActualWidth;
+            if (rows.Length == 0 || width < 300) return;
+
+            const double row = 29;
+            double left = Math.Min(235, width * .34), right = width - 78;
+            double X(double z) => left + (Math.Clamp(z, -4, 4) + 4) * (right - left) / 8;
+            ScorePlot.Height = rows.Length * row;
+            void Put(Canvas panel, FrameworkElement item, double x, double y)
+            {
+                Canvas.SetLeft(item, x);
+                Canvas.SetTop(item, y);
+                panel.Children.Add(item);
+            }
+            void TextAt(Canvas panel, string value, double x, double y, double w, Brush color)
+            {
+                Put(panel, new TextBlock { Text = value, Foreground = color, Width = w, FontSize = 12,
+                    TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = FontWeights.SemiBold }, x, y);
+            }
+            TextAt(ScoreAxis, "Xét nghiệm", 4, 2, left * .6, Brushes.SlateGray);
+            TextAt(ScoreAxis, "Mức QC", left * .6, 2, left * .4, Brushes.SlateGray);
+            for (int tick = -4; tick <= 4; tick++)
+            {
+                var color = Math.Abs(tick) switch
+                {
+                    3 => Brushes.Crimson, 2 => Brushes.DarkOrange, 0 => Brushes.MidnightBlue,
+                    _ => Brushes.LightSlateGray
+                };
+                TextAt(ScoreAxis, tick.ToString("+0;-0;0"), X(tick) - 7, 2, 30, color);
+                Put(ScorePlot, new Rectangle { Width = tick == 0 ? 2 : 1, Height = ScorePlot.Height,
+                    Fill = color, Opacity = .55 }, X(tick), 0);
+            }
+
+            Brush[] palette = { Brushes.RoyalBlue, Brushes.Teal, Brushes.DarkViolet, Brushes.SaddleBrown };
+            var levels = rows.Select(p => p.LevelId).Distinct().OrderBy(id => id)
+                .Select((id, i) => (id, color: palette[i % palette.Length])).ToDictionary(l => l.id, l => l.color);
+            for (int i = 0; i < rows.Length; i++)
+            {
+                var p = rows[i];
+                double y = i * row;
+                var color = levels[p.LevelId];
+                TextAt(ScorePlot, p.Test, 4, y + 6, left * .6 - 8, Brushes.MidnightBlue);
+                TextAt(ScorePlot, p.Level, left * .6, y + 6, left * .4 - 12, color);
+                if (p.Z is double z && double.IsFinite(z))
+                {
+                    double x = X(z);
+                    Put(ScorePlot, new Ellipse { Width = 11, Height = 11, Fill = color }, x - 5.5, y + 9);
+                    TextAt(ScorePlot, z.ToString("+0.00;-0.00;0.00"), x + 8, y + 6,
+                        Math.Min(width - x - 8, 85), color);
+                }
+                else TextAt(ScorePlot, "Không có Z-score", left + 10, y + 6, 130, Brushes.SlateGray);
+                string tip = $"{p.Test} · {p.Level} · LOT {p.Lot ?? "—"} · {p.Run:HH:mm:ss}"
+                    + $" · Lần {p.RunIndex?.ToString() ?? "—"}\nZ-score: {p.Z?.ToString() ?? "—"} · Westgard: {p.Rule ?? "—"}";
+                Put(ScorePlot, new Border { Width = width, Height = row, Background = Brushes.Transparent,
+                    BorderBrush = Brushes.Gainsboro, BorderThickness = new Thickness(0, 0, 0, 1), ToolTip = tip }, 0, y);
+            }
         }
 
         private void DrawPlot()
