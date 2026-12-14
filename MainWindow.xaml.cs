@@ -18,7 +18,7 @@ namespace QC_Management
             if (DataContext is not MainViewModel)
                 DataContext = new MainViewModel();
 
-            LV.SelectedIndex = 1;
+            LV.SelectedItem = QualityDashboardNav;
         }
 
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)

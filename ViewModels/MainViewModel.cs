@@ -30,6 +30,7 @@ namespace QC_Management.ViewModels
         private bool CanAccessCatalog => UserManager.Instance.CurrentUser?.Role != null && UserManager.Instance.CurrentUser.Role != 2;
         private bool CanAccessAccounts => CanAccessCatalog && UserManager.Instance.CurrentUser.Role != 1;
 
+        public ICommand LoadQualityDashboardCommand { get; }
         public ICommand LoadHomePageCommand { get; set; }
         public ICommand LoadResultViewCommand { get; set; }
         public ICommand LoadViewResultViewCommand { get; set; }
@@ -87,7 +88,8 @@ namespace QC_Management.ViewModels
         {
             LoadedWindowCommand = new RelayCommand<Window>((p) => true, (p) => LoadWindow(p));
             CurrentUser = UserManager.Instance.CurrentUser;
-            CurrentView = new HomeViewModel_V2();
+            CurrentView = new QualityDashboardViewModel();
+            LoadQualityDashboardCommand = new RelayCommand<object>(_ => true, _ => LoadView(new QualityDashboardViewModel()));
 
             OpenSystemSettingsCommand = new RelayCommand<object>(_ => QC_Management.Services.SystemAdministration.IsAdmin, _ => { if (!QC_Management.Services.SystemAdministration.IsAdmin) return; var dialog = new SystemSettingsWindow(); dialog.Owner = System.Windows.Application.Current.MainWindow; dialog.ShowDialog(); });
             LoadSystemViewCommand = new RelayCommand<object>(_ => CanAccessCatalog, _ => { if (CanAccessCatalog) LoadView(new SystemOverviewViewModel(this)); });

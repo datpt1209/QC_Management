@@ -71,6 +71,13 @@
                         <materialDesign:PackIcon Kind="Menu" Width="24" Height="24" Foreground="White"/>
                     </ToggleButton>
                     <ListView x:Name="LV" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource NavItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionMode="Single">
+                    <ListViewItem x:Name="QualityDashboardNav" Tag="Dashboard tổng quan" ToolTip="Dashboard tổng quan">
+                        <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadQualityDashboardCommand}"/></i:EventTrigger></i:Interaction.Triggers>
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <materialDesign:PackIcon Kind="ChartLine" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="Dashboard tổng quan" Style="{StaticResource NavLabel}"/>
+                        </Grid>
+                    </ListViewItem>
                     <ListViewItem Focusable="False" IsHitTestVisible="False" >
                         <ListViewItem.Template><ControlTemplate TargetType="ListViewItem"><ContentPresenter/></ControlTemplate></ListViewItem.Template>
                         <StackPanel Margin="8,9,8,3">
