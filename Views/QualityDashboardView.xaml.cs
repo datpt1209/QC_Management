@@ -263,12 +263,19 @@ namespace QC_Management.Views
                     if (p.Z is double z && double.IsFinite(z))
                     {
                         double y = Y(z);
-                        Put(ScorePlot, new Rectangle { Width = barWidth, Fill = color, RadiusX = 2, RadiusY = 2,
+                        // Only the visual emphasis changes. Westgard status comes from the saved result.
+                        double distance = Math.Abs(z);
+                        Brush fill = distance > 3 ? Brushes.Crimson :
+                            distance > 2 ? Brushes.DarkOrange : color;
+                        Put(ScorePlot, new Rectangle { Width = barWidth, Fill = fill, RadiusX = 2, RadiusY = 2,
                             Height = Math.Max(1, Math.Abs(zero - y)) }, x - barWidth / 2, Math.Min(zero, y));
+                        if (distance > 2)
+                            Put(ScorePlot, new Rectangle { Width = barWidth, Height = 3, Fill = color },
+                                x - barWidth / 2, z > 0 ? zero - 3 : zero);
                         string marker = z > 3 ? "↑" : z < -3 ? "↓" : "";
                         if (!_largeZ && marker.Length > 0) Label(ScorePlot, marker, x, z > 0 ? y - 15 : y, pitch, Brushes.Crimson);
                         if (_largeZ) Label(ScorePlot, marker + z.ToString("0.00"), x, z >= 0 ? y - 18 : y + 2,
-                            pitch, marker.Length == 0 ? color : Brushes.Crimson);
+                            pitch, fill);
                     }
                     else Label(ScorePlot, "—", x, zero - 20, pitch, Brushes.SlateGray);
 

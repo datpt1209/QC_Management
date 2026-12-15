@@ -245,7 +245,23 @@
                                 <RadioButton x:Name="SigmaTab" GroupName="IqcMode" Content="Six Sigma" Style="{StaticResource ChartTab}"/>
                             </StackPanel>
                         </DockPanel>
-                        <TextBlock x:Name="ScoreSummary" FontSize="11" Foreground="#52677B" Margin="0,1" TextTrimming="CharacterEllipsis" ToolTip="↑ ↓ vượt ±3 · — thiếu Z-score"/>
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" TextElement.FontSize="11"
+                                        ToolTip="Màu cột theo độ lệch tuyệt đối. Màu Level được giữ ở chân cột.">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecked, ElementName=SigmaTab}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="● 2 &lt; |Z| ≤ 3   " Foreground="#C05A00"/>
+                                <TextBlock Text="● |Z| &gt; 3" Foreground="Crimson"/>
+                            </StackPanel>
+                            <TextBlock x:Name="ScoreSummary" FontSize="11" Foreground="#52677B" Margin="0,1" TextTrimming="CharacterEllipsis" ToolTip="↑ ↓ vượt ±3 · — thiếu Z-score"/>
+                        </DockPanel>
                         <StackPanel x:Name="ScoreLegend" Visibility="Collapsed">
                             <DockPanel>
                                 <Canvas x:Name="ScoreAxis" Width="28" Height="162" VerticalAlignment="Top"/>
