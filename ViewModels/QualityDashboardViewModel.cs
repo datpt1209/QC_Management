@@ -41,16 +41,22 @@ namespace QC_Management.ViewModels
             public static SigmaData Empty(string message) => new(new(), "—", new[] { message });
         }
 
+        // Dashboard scope only. Keep maintenance and unassigned records visible.
+        private static IQueryable<int> InactiveDeviceIds(QcManagmentContext db) =>
+            db.Devices.Where(d => d.DeviceStatus == Device.Inactive).Select(d => d.Id);
+
         private static async Task<SigmaData> ReadSigmaAsync(QcManagmentContext db, Dictionary<int, string> devices, int? filter)
         {
             try
             {
+                var inactive = InactiveDeviceIds(db);
                 var metrics = await db.SigmaMetrics.AsNoTracking()
+                    .Where(m => !inactive.Contains(m.IdDevice))
                     .Where(m => !filter.HasValue || m.IdDevice == filter.Value).ToListAsync();
                 var tests = await db.Tests.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Name);
                 var levels = await db.LevelQcs.AsNoTracking().ToDictionaryAsync(l => l.Id, l => l.Name);
                 var mapped = await db.DeviceTests.AsNoTracking()
-                    .Where(d => d.IdTestNavigation.TestType == 2 && (!filter.HasValue || d.IdDevice == filter.Value))
+                    .Where(d => !inactive.Contains(d.IdDevice) && d.IdTestNavigation.TestType == 2 && (!filter.HasValue || d.IdDevice == filter.Value))
                     .Select(d => new { d.IdDevice, d.IdTest }).Distinct().ToListAsync();
                 var byDevice = metrics.Where(m => double.IsFinite(m.Sigma)).ToLookup(m => m.IdDevice);
                 var configured = mapped.ToLookup(d => d.IdDevice, d => d.IdTest);
@@ -179,7 +185,9 @@ namespace QC_Management.ViewModels
             try
             {
                 using var db = new QcManagmentContext();
+                var inactive = InactiveDeviceIds(db);
                 var deviceList = await db.Devices.AsNoTracking()
+                    .Where(d => !inactive.Contains(d.Id))
                     .OrderBy(d => d.Name).Select(d => new DeviceFilter(d.Id, d.Name)).ToListAsync();
                 Devices = deviceList.Prepend(new DeviceFilter(null, "Tất cả thiết bị")).ToArray();
                 SelectedDevice = Devices.FirstOrDefault(d => d.Id == deviceId) ?? Devices[0];
@@ -188,7 +196,7 @@ namespace QC_Management.ViewModels
 
                 deviceId = SelectedDevice?.Id;
                 var resultsQuery = db.Results.AsNoTracking()
-                    .Where(r => r.DateRun >= start && r.DateRun < end && r.IsExclude != true
+                    .Where(r => !inactive.Contains(r.IdDevice) && r.DateRun >= start && r.DateRun < end && r.IsExclude != true
                         && (r.Result1.HasValue || !string.IsNullOrWhiteSpace(r.QualitativeResult) || (r.TempResult != null && r.TempResult.Trim() != "")));
                 if (deviceId is int id) resultsQuery = resultsQuery.Where(r => r.IdDevice == id);
                 var results = await resultsQuery.Select(r => new QcRow(r.IdDevice, r.DateRun,
@@ -204,7 +212,8 @@ namespace QC_Management.ViewModels
                     .Select(d => BuildColumn(d.Name, byDevice[d.Id!.Value].ToArray()))
                     .ToArray();
 
-                var errors = db.InternalErrors.AsNoTracking();
+                var errors = db.InternalErrors.AsNoTracking()
+                    .Where(e => !inactive.Any(retiredId => retiredId == (e.DeviceId ?? (int?)e.ErroneousResult!.IdDevice)));
                 if (deviceId is int filter)
                     errors = errors.Where(e => (e.DeviceId ?? (int?)e.ErroneousResult!.IdDevice) == filter);
                 var first = start.AddDays(-6);
@@ -292,12 +301,14 @@ namespace QC_Management.ViewModels
 
         private async Task LoadSecondaryAsync(QcManagmentContext db, DateTime today, int? deviceId)
         {
+            var inactive = InactiveDeviceIds(db);
             LotSummary = await ReadSummaryAsync(async () =>
             {
                 var limit = today.AddDays(8);
                 var lots = await db.ControlInfos.AsNoTracking().Where(lot =>
                     lot.Status && lot.ExpirationDate >= today && lot.ExpirationDate < limit
                     && lot.ControlInfoDetails.Any(d => d.Status == true
+                        && (!d.IdDevice.HasValue || !inactive.Contains(d.IdDevice.Value))
                         && (!deviceId.HasValue || d.IdDevice == deviceId)))
                     .OrderBy(l => l.ExpirationDate).Select(l => new { l.Lot, l.ExpirationDate }).ToListAsync();
                 LotCount = lots.Count.ToString();
@@ -323,6 +334,7 @@ namespace QC_Management.ViewModels
                 var month = new DateTime(today.Year, today.Month, 1);
                 var next = month.AddMonths(1);
                 var values = await db.ExternalResults.AsNoTracking()
+                    .Where(r => !r.IdDevice.HasValue || !inactive.Contains(r.IdDevice.Value))
                     .Where(r => r.DateRun >= month && r.DateRun < next)
                     .Select(r => r.Evaluation).ToListAsync();
                 if (values.Count == 0) return "Chưa có kết quả";
