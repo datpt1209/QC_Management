@@ -144,21 +144,21 @@
             </DockPanel>
             <TextBlock Text="{Binding LoadStatus}" Foreground="#52677B" Margin="0,1,0,4"/>
             <UniformGrid Columns="7">
-                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Snapshot.Total" ToolTip="Xem chi tiết · Kết quả IQC">
+                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Snapshot.Coverage" ToolTip="Xem chi tiết · Máy đã QC">
                     <DockPanel>
                         <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE9F9;" Foreground="#087D83" Margin="0,0,7,0" VerticalAlignment="Center"/>
                         <StackPanel>
-                            <TextBlock Text="Kết quả IQC" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
-                            <TextBlock Text="{Binding Snapshot.Total}" Foreground="#087D83" Style="{StaticResource Metric}"/>
+                            <TextBlock Text="Máy đã QC" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
+                            <TextBlock Text="{Binding Snapshot.Coverage}" Foreground="#087D83" Style="{StaticResource Metric}"/>
                         </StackPanel>
                     </DockPanel>
                 </Button>
-                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Snapshot.Rate" ToolTip="Xem chi tiết · Tỷ lệ đạt">
+                <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Snapshot.ErrorRate" ToolTip="Xem chi tiết · Tỷ lệ lỗi IQC">
                     <DockPanel>
-                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE9D9;" Foreground="SeaGreen" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE9D9;" Foreground="Crimson" Margin="0,0,7,0" VerticalAlignment="Center"/>
                         <StackPanel>
-                            <TextBlock Text="Tỷ lệ đạt" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
-                            <TextBlock Text="{Binding Snapshot.Rate}" Foreground="SeaGreen" Style="{StaticResource Metric}"/>
+                            <TextBlock Text="Tỷ lệ lỗi IQC" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#394D65"/>
+                            <TextBlock Text="{Binding Snapshot.ErrorRate}" Foreground="Crimson" Style="{StaticResource Metric}"/>
                         </StackPanel>
                     </DockPanel>
                 </Button>
@@ -218,15 +218,13 @@
                     <StackPanel>
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource Expand}" Click="ToggleChart" Tag="IQC"/>
-                            <TextBlock Text="IQC theo thiết bị" Style="{StaticResource Title}" ToolTip="Bấm cột để xem Z-score của máy"/>
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="RateTab" GroupName="DeviceMode" Content="Tỷ lệ lỗi" IsChecked="True" Style="{StaticResource ChartTab}"/>
+                                <RadioButton x:Name="RecoveryTab" GroupName="DeviceMode" Content="Khắc phục" Style="{StaticResource ChartTab}"/>
+                                <RadioButton x:Name="BandsTab" GroupName="DeviceMode" Content="Phân bố Z" Style="{StaticResource ChartTab}"/>
+                            </StackPanel>
                         </DockPanel>
-                        <WrapPanel Margin="0,2" TextElement.FontSize="11">
-                            <TextBlock Text="● Đạt    " Foreground="SeaGreen"/>
-                            <TextBlock Text="● Cảnh báo    " Foreground="DarkOrange"/>
-                            <TextBlock Text="● Lỗi    " Foreground="Crimson"/>
-                            <TextBlock Text="● Chưa đánh giá    " Foreground="SteelBlue"/>
-                            <TextBlock Text="━ Tỷ lệ đạt" Foreground="RoyalBlue" ToolTip="Đạt / (Đạt + Cảnh báo + Không đạt)"/>
-                        </WrapPanel>
+                        <TextBlock x:Name="PlotLegend" Margin="0,3" FontSize="11" TextWrapping="Wrap"/>
                         <ScrollViewer x:Name="IqcScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                             <Canvas x:Name="Plot" Height="162" DataContext="{Binding Snapshot}"/>
                         </ScrollViewer>

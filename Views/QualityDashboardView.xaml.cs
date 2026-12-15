@@ -21,6 +21,8 @@ namespace QC_Management.Views
                 ScoreScroll.ScrollToLeftEnd();
                 DrawScores();
             };
+            foreach (var tab in new[] { RateTab, RecoveryTab, BandsTab })
+                tab.Checked += (_, _) => DrawPlot();
             Plot.SizeChanged += (_, _) => DrawPlot();
             Plot.DataContextChanged += (_, _) => { DrawPlot(); SetScoreDevices(); };
             ScorePicker.SelectionChanged += (_, _) =>
@@ -68,7 +70,7 @@ namespace QC_Management.Views
                 "LotCount" => ("LOT sắp hết hạn · 7 ngày tới", vm.LotSummary.Split('\n')),
                 "RoundCount" => ("Hạn gửi ngoại kiểm · 14 ngày tới · Toàn khoa", vm.EqaSummary.Split('\n')),
                 _ => ($"IQC theo thiết bị · {data.Day:dd/MM/yyyy}", data.Columns.Select(c =>
-                    c.Summary + (c.Rate.HasValue ? $" · Đạt {c.Rate:P1}" : "")).ToArray())
+                    c.Summary + (c.ErrorRate.HasValue ? $" · Lỗi {c.ErrorRate:P1}" : "")).ToArray())
             };
             var list = new ListBox { Margin = new Thickness(14), FontSize = 14,
                 ItemsSource = lines.Length == 0 ? new[] { "Không có dữ liệu" } : lines };
@@ -293,13 +295,42 @@ namespace QC_Management.Views
         {
             Plot.Children.Clear();
             if (Plot.DataContext is not Dashboard data || data.Columns.Length == 0) return;
-            double left = 32, right = 38, top = _largeIqc ? 28 : 12;
+            double left = 40, right = 6, top = _largeIqc ? 28 : 12;
             double height = Plot.Height - top - (_largeIqc ? 50 : 39);
             var columns = data.Columns;
             Plot.MinWidth = left + right + (_largeIqc ? 110 : 48) * columns.Length;
             double width = Math.Max(Plot.MinWidth, Plot.ActualWidth);
             double step = (width - left - right) / columns.Length;
-            double scale = 4 * Math.Max(1, Math.Ceiling(columns.Max(c => c.Total) / 4.0));
+            bool recovery = RecoveryTab.IsChecked == true, bands = BandsTab.IsChecked == true;
+            int ticks = recovery ? Math.Clamp(columns.Max(c => c.FirstFailures), 1, 4) : 4;
+            double peak = columns.Max(c => Math.Max(c.Baseline ?? 0, (c.ErrorRate ?? 0) + c.WarningRate)) * 100;
+            double scale = bands ? 100 : recovery
+                ? ticks * Math.Max(1, Math.Ceiling(columns.Max(c => c.FirstFailures) / (double)ticks))
+                : new double[] { 1, 2, 4, 8, 12, 20, 40, 60, 80, 100 }.First(n => n + .000001 >= peak);
+            Brush[] colors = { Brushes.SeaGreen, Brushes.SteelBlue, Brushes.DarkOrange, Brushes.Crimson };
+            string[] ranges = { "|Z| ≤ 1", "1 < |Z| ≤ 2", "2 < |Z| ≤ 3", "|Z| > 3" };
+            PlotLegend.Inlines.Clear();
+            void Key(string text, Brush brush) =>
+                PlotLegend.Inlines.Add(new System.Windows.Documents.Run(text + "    ") { Foreground = brush });
+            if (bands)
+            {
+                for (int i = 0; i < ranges.Length; i++) Key("● " + ranges[i], colors[i]);
+                PlotLegend.ToolTip = "Tính trên kết quả có Z-score. Dưới mỗi máy là số có Z-score / tổng số.";
+            }
+            else if (recovery)
+            {
+                Key("● Lỗi lần đầu", Brushes.SlateBlue);
+                Key("● Còn lỗi", Brushes.Crimson);
+                Key("* Chưa xác nhận đạt", Brushes.DarkOrange);
+                PlotLegend.ToolTip = "Theo dõi nhóm xét nghiệm, mức QC và LOT có lần đầu không đạt. Dấu * chỉ lần cuối cảnh báo hoặc chưa đánh giá. Không phản ánh phê duyệt.";
+            }
+            else
+            {
+                Key("● Lỗi", Brushes.Crimson);
+                Key("● Cảnh báo", Brushes.DarkOrange);
+                Key("━ Tỷ lệ lỗi 30 ngày trước", Brushes.RoyalBlue);
+                PlotLegend.ToolTip = "Tỷ lệ lỗi = số không đạt / số đã đánh giá. Cảnh báo được tính riêng.";
+            }
             var blue = Brushes.RoyalBlue;
 
             void Place(FrameworkElement item, double x, double y)
@@ -323,63 +354,85 @@ namespace QC_Management.Views
             if (selected >= 0 && selected < columns.Length)
                 Place(new Rectangle { Width = step, Height = Plot.Height, Fill = Brushes.AliceBlue },
                     left + selected * step, 0);
-            for (int i = 0; i <= 4; i++)
+            double Y(double value) => top + height * (1 - value / scale);
+            for (int i = 0; i <= ticks; i++)
             {
-                double y = top + height * (4 - i) / 4;
-                Label($"{scale * i / 4:0}", left / 2, y - 8, left, Brushes.SlateGray);
-                Label($"{25 * i}%", width - right / 2, y - 8, right, blue);
+                double value = scale * i / ticks;
+                double y = Y(value);
+                Label(recovery ? $"{value:0}" : $"{value:0.##}%", left / 2, y - 7, left, Brushes.SlateGray);
                 Connect(left, y, width - right, y, Brushes.Gainsboro, 1);
             }
-
-            double bar = Math.Min(34, step * .29);
-            for (int i = 0; i < columns.Length; i++)
-            {
-                var c = columns[i];
-                double x = left + step * (i + .5), bottom = top + height;
-                void Stack(int count, Brush fill)
-                {
-                    if (count == 0) return;
-                    double h = height * count / scale;
-                    bottom -= h;
-                    Place(new Rectangle { Width = bar, Height = h, Fill = fill }, x - bar / 2, bottom);
-                    if (_largeIqc && h >= 22 && count < 1000) Label(count.ToString(), x, bottom + h / 2 - 8, bar, Brushes.White);
-                }
-                Stack(c.Passed, Brushes.SeaGreen);
-                Stack(c.Pending, Brushes.SteelBlue);
-                Stack(c.Warning, Brushes.DarkOrange);
-                Stack(c.Failed, Brushes.Crimson);
-                Label(c.Name, x, top + height + 6, step - 4, Brushes.MidnightBlue);
-                string status = c.Total == 0 ? "Chưa QC" : c.Failed > 0 ? $"{c.Failed} lỗi" :
-                    c.Warning > 0 ? $"{c.Warning} cảnh báo" : c.Pending > 0 ? "Chưa đánh giá" : "Đạt";
-                var color = c.Total == 0 ? Brushes.SlateGray : c.Failed > 0 ? Brushes.Crimson :
-                    c.Warning > 0 ? Brushes.DarkGoldenrod : c.Pending > 0 ? Brushes.SteelBlue : Brushes.SeaGreen;
-                Label(!_largeIqc || c.Total == 0 ? status : $"{c.Total} KQ · {status}", x, top + height + 21, step, color);
-            }
-
-            // Missing evaluations leave a gap, never a zero-percent point.
-            double? previous = null;
+            double bar = Math.Min(30, step * .4);
             for (int i = 0; i < columns.Length; i++)
             {
                 var c = columns[i];
                 double x = left + step * (i + .5);
-                if (c.Rate is double rate)
+                string tip = c.Summary;
+                string caption;
+                Brush ink = Brushes.SlateGray;
+                void Block(double center, double w, double offset, double amount, Brush fill)
                 {
-                    double y = top + height * (1 - rate);
-                    if (previous.HasValue) Connect(x - step, previous.Value, x, y, blue, 2);
-                    previous = y;
-                    Place(new Ellipse { Width = 10, Height = 10, Fill = blue, Stroke = Brushes.White },
-                        x - 5, y - 5);
-                    if (_largeIqc) Place(new TextBlock { Text = rate.ToString("P1"), Background = Brushes.White,
-                        Width = 64, TextAlignment = TextAlignment.Center, Foreground = blue,
-                        FontWeight = FontWeights.Bold, FontSize = _largeIqc ? 12 : 10 }, x - 32, y - 24);
+                    if (amount <= 0) return;
+                    double y = Y(offset + amount);
+                    Place(new Rectangle { Width = w, Height = Y(offset) - y, Fill = fill }, center - w / 2, y);
                 }
-                else previous = null;
+                if (c.Total == 0 || (bands ? c.Scored : c.Evaluated) == 0)
+                {
+                    caption = c.Total == 0 ? "Chưa QC" : bands ? "Thiếu Z" : "Chờ ĐG";
+                    Place(new Rectangle { Width = bar, Height = height, Fill = Brushes.LightSlateGray, Opacity = .16 },
+                        x - bar / 2, top);
+                }
+                else if (recovery)
+                {
+                    double w = bar * .46;
+                    Block(x - w * .6, w, 0, c.FirstFailures, Brushes.SlateBlue);
+                    Block(x + w * .6, w, 0, c.Remaining, Brushes.Crimson);
+                    caption = $"{c.FirstFailures} → {c.Remaining}" + (c.Unconfirmed > 0 ? " *" : "");
+                    ink = c.Remaining > 0 ? Brushes.Crimson : c.Unconfirmed > 0 ? Brushes.DarkOrange : Brushes.SeaGreen;
+                    tip += $"\nLỗi lần đầu: {c.FirstFailures} · Còn lỗi: {c.Remaining} · Cảnh báo hoặc chờ đánh giá: {c.Unconfirmed}";
+                }
+                else if (bands)
+                {
+                    double offset = 0;
+                    for (int b = 0; b < 4; b++)
+                    {
+                        double percent = 100.0 * c.Bands[b] / c.Scored;
+                        Block(x, bar, offset, percent, colors[b]);
+                        offset += percent;
+                        tip += $"\n{ranges[b]}: {c.Bands[b]} ({percent:0.#}%)";
+                    }
+                    caption = $"{c.Scored}/{c.Total} Z";
+                    tip += $"\nThiếu Z-score: {c.Total - c.Scored}";
+                }
+                else
+                {
+                    double failed = 100 * c.ErrorRate!.Value;
+                    Block(x, bar, 0, failed, Brushes.Crimson);
+                    Block(x, bar, failed, 100 * c.WarningRate, Brushes.DarkOrange);
+                    caption = $"{failed:0.#}%";
+                    ink = failed > 0 ? Brushes.Crimson : Brushes.SeaGreen;
+                    tip += $"\nLỗi: {c.ErrorRate:P2} · Cảnh báo: {c.WarningRate:P2}";
+                }
+                if (!recovery && !bands)
+                    tip += "\nTỷ lệ lỗi 30 ngày trước: " + (c.Baseline?.ToString("P2") ?? "Chưa có dữ liệu");
+                Label(c.Name, x, top + height + 4, step - 3, Brushes.MidnightBlue);
+                Label(caption, x, top + height + 20, step, ink);
                 int index = i;
                 var hit = new Border { Width = step, Height = Plot.Height, Background = Brushes.Transparent,
-                    Cursor = System.Windows.Input.Cursors.Hand,
-                    ToolTip = c.Summary + (c.Rate.HasValue ? $" · Đạt {c.Rate:P1}" : "") };
+                    Cursor = System.Windows.Input.Cursors.Hand, ToolTip = tip };
                 hit.MouseLeftButtonUp += (_, _) => ScorePicker.SelectedIndex = index;
                 Place(hit, x - step / 2, 0);
+            }
+            if (bands || recovery) return;
+            double? previous = null;
+            for (int i = 0; i < columns.Length; i++)
+            {
+                if (columns[i].Baseline is not double rate) { previous = null; continue; }
+                double x = left + step * (i + .5), y = Y(rate * 100);
+                if (previous.HasValue) Connect(x - step, previous.Value, x, y, blue, 2);
+                Place(new Ellipse { Width = 8, Height = 8, Fill = blue, Stroke = Brushes.White,
+                    IsHitTestVisible = false }, x - 4, y - 4);
+                previous = y;
             }
         }
     }

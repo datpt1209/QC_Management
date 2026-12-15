@@ -19,11 +19,14 @@ namespace QC_Management.ViewModels
             public Brush Color => WarningOnly ? Brushes.DarkOrange : Brushes.Crimson;
         }
         public enum State { Failed, Warning, Pending, Passed }
-        public sealed record Column(string Name, int Passed, int Warning, int Failed, int Pending, string Last)
+        public sealed record Column(string Name, int Passed, int Warning, int Failed, int Pending, string Last,
+            double? Baseline, int FirstFailures, int Remaining, int Unconfirmed, int[] Bands)
         {
             public int Total => Passed + Warning + Failed + Pending;
             public int Evaluated => Total - Pending;
-            public double? Rate => Evaluated == 0 ? null : (double)Passed / Evaluated;
+            public double? ErrorRate => Evaluated == 0 ? null : (double)Failed / Evaluated;
+            public double WarningRate => Evaluated == 0 ? 0 : (double)Warning / Evaluated;
+            public int Scored => Bands.Sum();
             public string Summary => Total == 0 ? Name + " · Chưa có kết quả" :
                 $"{Name} · {Total} kết quả · Gần nhất {Last}\n{Passed} đạt · {Warning} cảnh báo · {Failed} không đạt · {Pending} chưa đánh giá";
         }
@@ -104,9 +107,9 @@ namespace QC_Management.ViewModels
             int WithoutForm, SeriesCollection Actions, int OpenCount, Bar[] ViolatingTests,
             SeriesCollection Trend, string[] Dates, ScoreDevice[] ScoreDevices, DateTime Day, SigmaData Sigma)
         {
-            public int Total => Columns.Sum(c => c.Total);
-            public string Rate => Columns.Sum(c => c.Evaluated) == 0 ? "—" :
-                $"{(double)Columns.Sum(c => c.Passed) / Columns.Sum(c => c.Evaluated):P1}";
+            public string Coverage => $"{Columns.Count(c => c.Total > 0)}/{Columns.Length}";
+            public string ErrorRate => Columns.Sum(c => c.Evaluated) == 0 ? "—" :
+                $"{(double)Columns.Sum(c => c.Failed) / Columns.Sum(c => c.Evaluated):P1}";
             public int ErrorCount => Errors.Sum(e => e.Count);
             public int Forms => Waiting + Approval;
             public string Note => $" · {Columns.Length} máy · {Columns.Count(c => c.Total == 0)} chưa QC · {Columns.Sum(c => c.Pending)} kết quả chưa đánh giá";
@@ -118,11 +121,14 @@ namespace QC_Management.ViewModels
 
         private sealed record QcRow(int DeviceId, DateTime Date, bool? OutOfRange, string? Rule, Score Point)
         {
-            public State Status => OutOfRange == true ? State.Failed
-                : !string.IsNullOrWhiteSpace(Rule) ? (string.Equals(Rule.Trim(), "1_2S",
-                    StringComparison.OrdinalIgnoreCase) ? State.Warning : State.Failed)
-                : OutOfRange == false ? State.Passed : State.Pending;
+            public State Status => Classify(OutOfRange, Rule);
         }
+
+        private static State Classify(bool? outside, string? rule) =>
+            outside == true ? State.Failed
+            : !string.IsNullOrWhiteSpace(rule) ? (string.Equals(rule.Trim(), "1_2S",
+                StringComparison.OrdinalIgnoreCase) ? State.Warning : State.Failed)
+            : outside == false ? State.Passed : State.Pending;
 
         public DateTime SelectedDate { get; set; } = DateTime.Today;
         public DeviceFilter[] Devices { get; private set; } = new DeviceFilter[] { new(null, "Tất cả thiết bị") };
@@ -196,10 +202,19 @@ namespace QC_Management.ViewModels
 
                 deviceId = SelectedDevice?.Id;
                 var resultsQuery = db.Results.AsNoTracking()
-                    .Where(r => !inactive.Contains(r.IdDevice) && r.DateRun >= start && r.DateRun < end && r.IsExclude != true
+                    .Where(r => !inactive.Contains(r.IdDevice) && r.DateRun < end && r.IsExclude != true
                         && (r.Result1.HasValue || !string.IsNullOrWhiteSpace(r.QualitativeResult) || (r.TempResult != null && r.TempResult.Trim() != "")));
                 if (deviceId is int id) resultsQuery = resultsQuery.Where(r => r.IdDevice == id);
-                var results = await resultsQuery.Select(r => new QcRow(r.IdDevice, r.DateRun,
+                // Pooled failure rate over the preceding 30 calendar days, excluding the selected date.
+                var since = start.AddDays(-30);
+                var history = await resultsQuery.Where(r => r.DateRun >= since && r.DateRun < start)
+                    .GroupBy(r => new { r.IdDevice, r.IsOutRange, r.WestgardRule })
+                    .Select(g => new { g.Key.IdDevice, g.Key.IsOutRange, g.Key.WestgardRule, N = g.Count() })
+                    .ToListAsync();
+                var baseline = history.Select(h => new { h.IdDevice, h.N, Status = Classify(h.IsOutRange, h.WestgardRule) })
+                    .Where(h => h.Status != State.Pending).GroupBy(h => h.IdDevice)
+                    .ToDictionary(g => g.Key, g => (double?)g.Where(h => h.Status == State.Failed).Sum(h => h.N) / g.Sum(h => h.N));
+                var results = await resultsQuery.Where(r => r.DateRun >= start).Select(r => new QcRow(r.IdDevice, r.DateRun,
                     r.IsOutRange, r.WestgardRule, new Score(r.Id, r.IdTest, r.IdTestNavigation.Name,
                         r.IdLevel, r.IdLevelNavigation.Name, r.IdControlDetail,
                         r.IdControlDetailNavigation!.Lot ?? r.IdControlDetailNavigation.IdControlInfoNavigation.Lot,
@@ -209,7 +224,7 @@ namespace QC_Management.ViewModels
                 var scoreDevices = scope.Select(d => new ScoreDevice(d.Id, d.Name,
                     byDevice[d.Id!.Value].Select(r => r.Point).ToArray())).ToArray();
                 var columns = scope
-                    .Select(d => BuildColumn(d.Name, byDevice[d.Id!.Value].ToArray()))
+                    .Select(d => BuildColumn(d.Name, byDevice[d.Id!.Value].ToArray(), baseline.GetValueOrDefault(d.Id.Value)))
                     .ToArray();
 
                 var errors = db.InternalErrors.AsNoTracking()
@@ -362,12 +377,33 @@ namespace QC_Management.ViewModels
             }
         }
 
-        private static Column BuildColumn(string name, QcRow[] rows)
+        private static Column BuildColumn(string name, QcRow[] rows, double? baseline)
         {
             var counts = rows.ToLookup(r => r.Status);
+            var bands = new int[4];
+            foreach (var row in rows)
+            {
+                if (row.Point.Z is not double z || !double.IsFinite(z)) continue;
+                double distance = Math.Abs(z);
+                bands[distance <= 1 ? 0 : distance <= 2 ? 1 : distance <= 3 ? 2 : 3]++;
+            }
+
+            // Only follow groups whose first evaluated run failed. Do not pair unknown lots.
+            int firstFailures = 0, remaining = 0, unconfirmed = 0;
+            var series = rows.GroupBy(r => (r.Point.TestId, r.Point.LevelId, r.Point.ControlId,
+                r.Point.Lot, Unknown: r.Point.ControlId == null ? r.Point.Id : 0));
+            foreach (var group in series)
+            {
+                var ordered = group.OrderBy(r => r.Date).ThenBy(r => r.Point.RunIndex).ThenBy(r => r.Point.Id).ToArray();
+                if (ordered.FirstOrDefault(r => r.Status != State.Pending)?.Status != State.Failed) continue;
+                firstFailures++;
+                if (ordered[^1].Status == State.Failed) remaining++;
+                if (ordered[^1].Status is State.Pending or State.Warning) unconfirmed++;
+            }
             return new Column(name, counts[State.Passed].Count(), counts[State.Warning].Count(),
                 counts[State.Failed].Count(), counts[State.Pending].Count(),
-                rows.Length == 0 ? "" : rows.Max(r => r.Date).ToString("HH:mm"));
+                rows.Length == 0 ? "" : rows.Max(r => r.Date).ToString("HH:mm"),
+                baseline, firstFailures, remaining, unconfirmed, bands);
         }
 
         private static void AddSlice(SeriesCollection chart, string title, int count, Brush fill)
