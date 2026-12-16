@@ -742,6 +742,7 @@ namespace QC_Management.ViewModels
                     Excellent = counts[6], VeryGood = counts[5], Good = counts[4],
                     Fair = counts[3], Low = counts[2]
                 };
+                var configured = _rules.GetValueOrDefault(key, "Chưa cấu hình");
                 foreach (var row in rows)
                 {
                     var item = Create();
@@ -756,7 +757,9 @@ namespace QC_Management.ViewModels
                     item.Sigma = row.SigmaText;
                     item.Qgi = row.QgiText;
                     item.Grade = row.DisplayGrade;
-                    item.QcRules = row.SuggestedRulesText;
+                    item.Score = m.Sigma;
+                    item.ReviewHint = row.QgiCheck;
+                    item.QcRules = $"Hiện tại: {configured}\nĐề xuất: {row.SuggestedRulesText}";
                     item.Band = row.Band.ToString();
                     items.Add(item);
                 }

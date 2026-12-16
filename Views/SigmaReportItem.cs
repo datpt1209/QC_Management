@@ -16,6 +16,8 @@ namespace QC_Management.Views
         public string Qgi { get; set; } = string.Empty;
         public string Grade { get; set; } = string.Empty;
         public string QcRules { get; set; } = string.Empty;
+        public double? Score { get; set; }
+        public string ReviewHint { get; set; } = string.Empty;
         public string Band { get; set; } = string.Empty;
         public string Scope { get; set; } = string.Empty;
         public string Trace { get; set; } = string.Empty;

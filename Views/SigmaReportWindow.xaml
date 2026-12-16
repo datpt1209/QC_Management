@@ -8,11 +8,12 @@
         WindowStartupLocation="CenterOwner">
 
     <DockPanel>
-        <StackPanel DockPanel.Dock="Top"
+        <StackPanel x:Name="Toolbar" DockPanel.Dock="Top"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     Margin="8">
 
+            <Button Content="Nhận xét và cải tiến" Height="30" Padding="12,0" Margin="0,0,8,0" Click="EditReview_Click"/>
             <Button Content="In báo cáo"
                     Width="100"
                     Height="30"
@@ -31,8 +32,48 @@
                     Click="Close_Click"/>
         </StackPanel>
 
-        <WindowsFormsHost>
+        <Grid>
+        <Grid x:Name="ReviewPanel" Visibility="Collapsed" Margin="18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <TextBlock FontWeight="SemiBold" FontSize="18" Text="Nhận xét và kế hoạch cải tiến"/>
+                <TextBlock Margin="0,5,0,10" TextWrapping="Wrap" Text="Nội dung chỉ giữ trong cửa sổ này. Chọn Cập nhật bản in rồi xuất PDF để lưu. Các đề xuất không thay đổi cấu hình IQC."/>
+                <TextBlock Text="Nhận xét chung" FontWeight="SemiBold"/>
+                <TextBox x:Name="Notes" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="65" Padding="5" Margin="0,4,0,8"/>
+                <TextBlock Text="Chiến lược IQC · ghi rõ số Level, tần suất hiện tại và đề xuất theo SOP" FontWeight="SemiBold"/>
+                <TextBox x:Name="Strategy" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="62" Padding="5" Margin="0,4,0,8"/>
+                <TextBlock Text="Kế hoạch theo máy và xét nghiệm · chỉ in các dòng có nội dung nhập" FontWeight="SemiBold"/>
+            </StackPanel>
+            <DataGrid Grid.Row="1" x:Name="Plans" Margin="0,6,0,8" AutoGenerateColumns="False" CanUserAddRows="False"
+                      CanUserDeleteRows="False" HeadersVisibility="Column" IsReadOnly="False" MinRowHeight="40" ColumnHeaderHeight="48">
+                <DataGrid.Resources>
+                    <Style x:Key="WrapCell" TargetType="TextBlock">
+                        <Setter Property="TextWrapping" Value="Wrap"/>
+                        <Setter Property="Margin" Value="4"/>
+                    </Style>
+                </DataGrid.Resources>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Máy / Xét nghiệm" Binding="{Binding Identity, Mode=OneWay}" Width="1.4*" MinWidth="155" IsReadOnly="True" ElementStyle="{StaticResource WrapCell}"/>
+                    <DataGridTextColumn Header="Gợi ý xem xét" Binding="{Binding Hint, Mode=OneWay}" Width="1.4*" MinWidth="145" IsReadOnly="True" ElementStyle="{StaticResource WrapCell}"/>
+                    <DataGridTextColumn Header="Hành động" Binding="{Binding Action, UpdateSourceTrigger=PropertyChanged}" Width="2*" MinWidth="155" ElementStyle="{StaticResource WrapCell}"/>
+                    <DataGridTextColumn Header="Phụ trách" Binding="{Binding Owner, UpdateSourceTrigger=PropertyChanged}" Width="*" MinWidth="125" ElementStyle="{StaticResource WrapCell}"/>
+                    <DataGridTextColumn Header="Thời hạn" Binding="{Binding Deadline, UpdateSourceTrigger=PropertyChanged}" Width="115"/>
+                    <DataGridTextColumn Header="Mã phiếu" Binding="{Binding Ticket, UpdateSourceTrigger=PropertyChanged}" Width="115"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            <StackPanel Grid.Row="2">
+                <TextBlock Text="Kết luận của người xem xét" FontWeight="SemiBold"/>
+                <TextBox x:Name="Conclusion" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="62" Padding="5" Margin="0,4,0,8"/>
+                <Button HorizontalAlignment="Right" Content="Cập nhật bản in" Click="ApplyReview_Click" Padding="14,4"/>
+            </StackPanel>
+        </Grid>
+        <WindowsFormsHost x:Name="PreviewHost">
             <winforms:ReportViewer x:Name="ReportViewer"/>
         </WindowsFormsHost>
+        </Grid>
     </DockPanel>
 </Window>
