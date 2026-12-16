@@ -14,6 +14,27 @@ namespace QC_Management.Views
     {
         public SixSigmaView() => InitializeComponent();
 
+        private void ShowInputs(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is not SixSigmaViewModel vm || vm.SelectedMetric?.Inputs == null) return;
+            new Window
+            {
+                Title = "Six Sigma · Nguồn dữ liệu",
+                Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Width = Math.Min(970, SystemParameters.WorkArea.Width),
+                Height = Math.Min(660, SystemParameters.WorkArea.Height),
+                Background = Brushes.White,
+                Content = new ContentControl
+                {
+                    Content = vm.SelectedMetric,
+                    ContentTemplate = (DataTemplate)Resources["SigmaInputsTemplate"],
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                    VerticalContentAlignment = VerticalAlignment.Stretch,
+                    Margin = new Thickness(20)
+                }
+            }.ShowDialog();
+        }
+
         private void ExpandDecision(object sender, RoutedEventArgs e)
         {
             var host = new ContentControl

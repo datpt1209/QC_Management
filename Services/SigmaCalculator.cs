@@ -7,6 +7,52 @@ using System.Linq;
 
 namespace QC_Management.Services
 {
+    public sealed record IqcInput(int Id, DateTime Date, string? Lot, double? Value, bool Excluded)
+    {
+        public bool Used => !Excluded && Value.HasValue;
+        public string Status => Excluded ? "Đã loại" : Value.HasValue ? "Đã dùng" : "Thiếu giá trị";
+    }
+
+    public sealed record EqaInput(int Id, DateTime Date, string? Round, string? Sample,
+        string? Result, double? Target, double? Bias)
+    {
+        public string Status => Target is null or 0 ? "Thiếu đích hoặc đích = 0" :
+            Bias.HasValue ? "Đã dùng" : "Kết quả không hợp lệ";
+    }
+
+    public sealed record CvGroup(DateTime Month, string? Lot, int Count, double? Cv)
+    {
+        public string Status => string.IsNullOrWhiteSpace(Lot) ? "Thiếu LOT" : Count < 2 ? "Dưới 2 kết quả" : Cv == null ? "Mean bằng 0" : "Đủ dữ liệu";
+    }
+
+    public sealed record SigmaInputs(double? DefaultTea, double? OverrideTea, double MeanBias,
+        IqcInput[] Iqc, EqaInput[] Eqa)
+    {
+        public string TeaSource => OverrideTea.HasValue ? "Cấu hình riêng của thiết bị" : "Danh mục xét nghiệm";
+        public string TeaDetails => $"Danh mục {Percent(DefaultTea)}   ·   Thiết bị {Percent(OverrideTea)}";
+        private static string Percent(double? n) => n.HasValue ? $"{n:0.####}%" : "chưa đặt";
+        public string BiasInfo => $"Bias trung bình có dấu {MeanBias:0.####}%   ·   Dùng {Eqa.Count(x => x.Bias.HasValue)}/{Eqa.Length} kết quả EQA cho mọi Level";
+        public string CvInfo => $"Dùng {Iqc.Count(x => x.Used)}/{Iqc.Length} kết quả IQC của Level này   ·   CV = SD mẫu / |Mean| × 100%";
+        public CvGroup[] Groups => Iqc.Where(x => x.Used)
+            .GroupBy(x => new { Month = new DateTime(x.Date.Year, x.Date.Month, 1), x.Lot })
+            .OrderBy(g => g.Key.Month).ThenBy(g => g.Key.Lot)
+            .Select(g => new CvGroup(g.Key.Month, g.Key.Lot, g.Count(),
+                SigmaCalculator.CvPercent(g.Select(x => x.Value!.Value).ToArray()))).ToArray();
+        public string LongTerm
+        {
+            get
+            {
+                var groups = Groups;
+                var valid = groups.Where(g => g.Cv.HasValue && !string.IsNullOrWhiteSpace(g.Lot)).ToArray();
+                string coverage = $"{valid.Length}/{groups.Length} nhóm tháng × LOT có CV và xác định được LOT";
+                if (valid.Select(g => g.Month).Distinct().Count() < 2)
+                    return $"Chưa tính CVlt · cần ít nhất 2 tháng hợp lệ · {coverage}";
+                double rms = Math.Sqrt(valid.Average(g => Math.Pow(g.Cv!.Value, 2)));
+                return $"CVlt tham khảo {rms:0.####}%   ·   {coverage}";
+            }
+        }
+    }
+
     public static class SigmaCalculator
     {
         public static string Grade(double s) =>
@@ -37,7 +83,8 @@ namespace QC_Management.Services
 
         public static List<SigmaMetric> Compute(QcManagmentContext db, int deviceId, int testId,
                                                 DateTime from, DateTime to, Action<int?, string>? missing = null,
-                                                IEnumerable<int>? configuredLevels = null)
+                                                IEnumerable<int>? configuredLevels = null,
+                                                Action<SigmaMetric, SigmaInputs>? capture = null)
         {
             var list = new List<SigmaMetric>();
             var test = db.Tests.AsNoTracking().First(t => t.Id == testId);
@@ -49,18 +96,26 @@ namespace QC_Management.Services
             if (tea == null) { missing?.Invoke(null, "Chưa cấu hình TEa"); return list; }
 
             // --- Bias từ ngoại kiểm ---
-            var biases = new List<double>();
             var eqa = db.ExternalResults.AsNoTracking()
                 .Where(r => r.IdDevice == deviceId && r.IdTest == testId
-                         && r.DateRun >= from && r.DateRun < to
-                         && r.ReferenceValue != null && r.ReferenceValue != 0)
-                .ToList();
-            foreach (var r in eqa)
+                         && r.DateRun >= from && r.DateRun < to)
+                .Select(r => new { r.Id, r.DateRun, r.TempResult, r.ReferenceValue, r.Sample,
+                    Round = r.ExternalRound != null ? r.ExternalRound.RoundCode : r.Batch })
+                .ToList().Select(r =>
+                {
+                    var x = ParseNum(r.TempResult);
+                    double? bias = r.ReferenceValue is null or 0 || !x.HasValue || !double.IsFinite(x.Value)
+                        ? null : (x.Value - r.ReferenceValue.Value) / r.ReferenceValue.Value * 100.0;
+                    return new EqaInput(r.Id, r.DateRun, r.Round, r.Sample, r.TempResult, r.ReferenceValue,
+                        bias.HasValue && double.IsFinite(bias.Value) ? bias : null);
+                }).ToArray();
+            var biases = eqa.Where(x => x.Bias.HasValue).Select(x => x.Bias!.Value).ToList();
+            if (biases.Count == 0)
             {
-                var x = ParseNum(r.TempResult);
-                if (x.HasValue) biases.Add((x.Value - r.ReferenceValue!.Value) / r.ReferenceValue.Value * 100.0);
+                missing?.Invoke(null, eqa.Any(x => x.Target is not null and not 0)
+                    ? "Không đọc được kết quả EQA dạng số" : "Không có giá trị ấn định EQA hợp lệ trong kỳ");
+                return list;
             }
-            if (biases.Count == 0) { missing?.Invoke(null, eqa.Count == 0 ? "Không có giá trị ấn định EQA hợp lệ trong kỳ" : "Không đọc được kết quả EQA dạng số"); return list; }
             var meanBias = biases.Average();
             var absBias = Math.Abs(meanBias);
 
@@ -68,7 +123,8 @@ namespace QC_Management.Services
             var iqc = db.Results.AsNoTracking()
                 .Where(r => r.IdDevice == deviceId && r.IdTest == testId
                          && r.DateRun >= from && r.DateRun < to)
-                .Select(r => new { r.IdLevel, r.Result1, r.IsExclude })
+                .Select(r => new { r.Id, r.DateRun, r.IdLevel, r.Result1, r.IsExclude,
+                    Lot = r.IdControlDetailNavigation!.Lot ?? r.IdControlDetailNavigation.IdControlInfoNavigation.Lot })
                 .ToList();
 
             var byLevel = iqc.ToLookup(r => r.IdLevel);
@@ -77,8 +133,8 @@ namespace QC_Management.Services
             foreach (int level in levels)
             {
                 var source = byLevel[level];
-                var vals = source.Where(r => r.Result1.HasValue && r.IsExclude != true)
-                    .Select(r => r.Result1!.Value).ToList();
+                var inputs = source.Select(r => new IqcInput(r.Id, r.DateRun, r.Lot, r.Result1, r.IsExclude == true)).ToArray();
+                var vals = inputs.Where(r => r.Used).Select(r => r.Value!.Value).ToList();
                 var cv = CvPercent(vals);
                 if (cv is null or <= 0 || !double.IsFinite(cv.Value))
                 {
@@ -94,7 +150,7 @@ namespace QC_Management.Services
                 }
 
                 var sigma = (tea.Value - absBias) / cv.Value;
-                list.Add(new SigmaMetric
+                var metric = new SigmaMetric
                 {
                     IdDevice = deviceId,
                     IdTest = testId,
@@ -111,7 +167,9 @@ namespace QC_Management.Services
                     Grade = Grade(sigma),
                     ComputedAt = DateTime.Now,
                     ComputedBy = UserManager.Instance?.CurrentUser?.DisplayName
-                });
+                };
+                list.Add(metric);
+                capture?.Invoke(metric, new SigmaInputs(test.TEaPercent, dt?.TEaPercentOverride, meanBias, inputs, eqa));
             }
             return list;
         }

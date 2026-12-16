@@ -494,9 +494,11 @@ namespace QC_Management.ViewModels
                         catch (JsonException) { _rules[key] = "Không đọc được cấu hình"; }
                     }
                     var issues = new List<string>();
+                    var sources = new Dictionary<SigmaMetric, SigmaInputs>();
                     var calculated = SigmaCalculator.Compute(db, key.IdDevice, key.IdTest, PeriodStart.Date, toExclusive,
                         (level, reason) => issues.Add(level is int levelId
-                            ? $"{levels.GetValueOrDefault(levelId, $"Level {levelId}")} · {reason}" : reason), controls[key]);
+                            ? $"{levels.GetValueOrDefault(levelId, $"Level {levelId}")} · {reason}" : reason), controls[key],
+                        (metric, inputs) => sources.Add(metric, inputs));
                     string note = string.Join(Environment.NewLine, issues);
                     if (issues.Count > 0)
                     {
@@ -509,6 +511,7 @@ namespace QC_Management.ViewModels
                     foreach (var metric in calculated)
                         Metrics.Add(new SigmaMetricRow(metric, name, deviceTest.Name)
                         {
+                            Inputs = sources[metric],
                             MissingNote = note,
                             LevelName = metric.IdLevel is int id ? levels.GetValueOrDefault(id) : null
                         });
@@ -738,6 +741,8 @@ namespace QC_Management.ViewModels
     public sealed class SigmaMetricRow
     {
         public SigmaMetric Metric { get; }
+        public SigmaInputs? Inputs { get; init; }
+        public string SourceTitle => $"{DeviceName}  ·  {TestName}  ·  {DisplayLevel}  ·  {PeriodText}";
 
         public string DeviceName { get; }
 
