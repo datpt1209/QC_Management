@@ -36,7 +36,8 @@ namespace QC_Management.Services
                          new[] { "1_2S", "1_3S", "2_2S", "R-4s", "4_1S", "10X" };
 
         public static List<SigmaMetric> Compute(QcManagmentContext db, int deviceId, int testId,
-                                                DateTime from, DateTime to, Action<string>? missing = null)
+                                                DateTime from, DateTime to, Action<int?, string>? missing = null,
+                                                IEnumerable<int>? configuredLevels = null)
         {
             var list = new List<SigmaMetric>();
             var test = db.Tests.AsNoTracking().First(t => t.Id == testId);
@@ -45,7 +46,7 @@ namespace QC_Management.Services
             var dt = db.DeviceTests.AsNoTracking()
                        .FirstOrDefault(d => d.IdDevice == deviceId && d.IdTest == testId);
             double? tea = dt?.TEaPercentOverride ?? test.TEaPercent;
-            if (tea == null) { missing?.Invoke("Chưa cấu hình TEa"); return list; }
+            if (tea == null) { missing?.Invoke(null, "Chưa cấu hình TEa"); return list; }
 
             // --- Bias từ ngoại kiểm ---
             var biases = new List<double>();
@@ -59,30 +60,45 @@ namespace QC_Management.Services
                 var x = ParseNum(r.TempResult);
                 if (x.HasValue) biases.Add((x.Value - r.ReferenceValue!.Value) / r.ReferenceValue.Value * 100.0);
             }
-            if (biases.Count == 0) { missing?.Invoke("Không có cặp kết quả và giá trị ấn định EQA hợp lệ"); return list; }
+            if (biases.Count == 0) { missing?.Invoke(null, eqa.Count == 0 ? "Không có giá trị ấn định EQA hợp lệ trong kỳ" : "Không đọc được kết quả EQA dạng số"); return list; }
             var meanBias = biases.Average();
             var absBias = Math.Abs(meanBias);
 
             // --- CV từ nội kiểm, tách theo level ---
             var iqc = db.Results.AsNoTracking()
                 .Where(r => r.IdDevice == deviceId && r.IdTest == testId
-                         && r.DateRun >= from && r.DateRun < to
-                         && r.Result1 != null && r.IsExclude != true)
-                .Select(r => new { r.IdLevel, Value = r.Result1.Value })
+                         && r.DateRun >= from && r.DateRun < to)
+                .Select(r => new { r.IdLevel, r.Result1, r.IsExclude })
                 .ToList();
 
-            foreach (var g in iqc.GroupBy(x => x.IdLevel))
+            var byLevel = iqc.ToLookup(r => r.IdLevel);
+            var levels = byLevel.Select(g => g.Key).Union(configuredLevels ?? Array.Empty<int>()).OrderBy(id => id).ToArray();
+            if (levels.Length == 0) missing?.Invoke(null, "Không có kết quả IQC và không xác định được Level trong kỳ");
+            foreach (int level in levels)
             {
-                var vals = g.Select(x => x.Value).ToList();
+                var source = byLevel[level];
+                var vals = source.Where(r => r.Result1.HasValue && r.IsExclude != true)
+                    .Select(r => r.Result1!.Value).ToList();
                 var cv = CvPercent(vals);
-                if (cv is null or <= 0) continue;
+                if (cv is null or <= 0 || !double.IsFinite(cv.Value))
+                {
+                    var reason = !source.Any() ? "Không có kết quả IQC trong kỳ"
+                        : source.All(r => r.IsExclude == true) ? "Tất cả kết quả IQC đã bị loại"
+                        : vals.Count == 0 ? "Không có giá trị IQC dạng số hợp lệ"
+                        : vals.Count == 1 ? "Chỉ có 1 kết quả IQC hợp lệ, cần ít nhất 2 để tính SD"
+                        : cv == null ? "Mean bằng 0, không tính được CV"
+                        : cv == 0 ? "CV bằng 0, không thể chia để tính Sigma"
+                        : "CV không hợp lệ";
+                    missing?.Invoke(level, reason);
+                    continue;
+                }
 
                 var sigma = (tea.Value - absBias) / cv.Value;
                 list.Add(new SigmaMetric
                 {
                     IdDevice = deviceId,
                     IdTest = testId,
-                    IdLevel = g.Key,
+                    IdLevel = level,
                     PeriodStart = from,
                     PeriodEnd = to.Date.AddDays(-1),
                     TEaPercent = tea.Value,
@@ -97,8 +113,6 @@ namespace QC_Management.Services
                     ComputedBy = UserManager.Instance?.CurrentUser?.DisplayName
                 });
             }
-            if (list.Count == 0)
-                missing?.Invoke(iqc.Count == 0 ? "Không có kết quả IQC hợp lệ" : "Không đủ điểm cùng Level hoặc CV không tính được hay bằng 0");
             return list;
         }
     }

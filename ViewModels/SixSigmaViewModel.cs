@@ -95,7 +95,54 @@ namespace QC_Management.ViewModels
             }
         }
 
-        public sealed record MissingRow(string Device, string Test, string Reason);
+        public sealed record MissingRow(int DeviceId, int TestId, string Device, string Test,
+            string Reason, string Advice, int ValidLevels)
+        {
+            public string Coverage => ValidLevels == 0 ? "Chưa tính được" : $"Đã tính {ValidLevels} Level";
+        }
+
+        private MissingRow? _selectedMissing;
+        public MissingRow? SelectedMissing
+        {
+            get => _selectedMissing;
+            set
+            {
+                if (!SetProperty(ref _selectedMissing, value)) return;
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+        public ICommand ShowLevelsCommand { get; }
+        private (int Device, int Test)? _focus;
+        private static (int Device, int Test) Pair(SigmaMetricRow row) => (row.Metric.IdDevice, row.Metric.IdTest);
+        private string _search = "";
+        public string Search
+        {
+            get => _search;
+            set { if (SetProperty(ref _search, value ?? "")) UpdatePage(0); }
+        }
+        private bool Matches(string test, string device) =>
+            test.Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase) ||
+            device.Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase);
+
+        private void ShowLevels()
+        {
+            if (Mode == 2 && SelectedMissing != null)
+                _focus = (SelectedMissing.DeviceId, SelectedMissing.TestId);
+            else if (SelectedMetric != null)
+                _focus = Pair(SelectedMetric);
+            else return;
+            _mode = 1;
+            _band = -1;
+            _search = "";
+            OnPropertyChanged(nameof(Search));
+            OnPropertyChanged(nameof(Mode));
+            UpdatePage(0);
+        }
+        public ICommand ClearScope { get; }
+        public Visibility DrillVisibility => _focus.HasValue ? Visibility.Collapsed : Visibility.Visible;
+        public Visibility FocusVisibility => _focus.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        public string MissingSummary => _missing.Count == 0 ? "Không có xét nghiệm thiếu dữ liệu" :
+            $"{_missing.Count(m => m.ValidLevels == 0)} chưa tính được · {_missing.Count(m => m.ValidLevels > 0)} thiếu một phần";
         public sealed record Tile(string Title, int Count, int Band, Brush Color);
         public string[] Periods { get; } = new[] { "Tùy chọn", "1 tháng", "3 tháng", "6 tháng", "12 tháng" };
         private int _period;
@@ -138,6 +185,7 @@ namespace QC_Management.ViewModels
             {
                 if (value < 0 || !SetProperty(ref _mode, value)) return;
                 _band = -1;
+                _focus = null;
                 UpdatePage(0);
             }
         }
@@ -153,6 +201,9 @@ namespace QC_Management.ViewModels
 
         private void ResetResults()
         {
+            _focus = null;
+            _search = "";
+            OnPropertyChanged(nameof(Search));
             Metrics.Clear();
             _missing.Clear();
             _rules.Clear();
@@ -167,12 +218,13 @@ namespace QC_Management.ViewModels
                 new(label, _summary.Count(r => r.Band == band), band, color);
             Tiles = new[]
             {
-                new Tile("Tổng xét nghiệm", _summary.Length + _missing.Count, -1, Brushes.MidnightBlue),
+                new Tile("Tổng xét nghiệm", _summary.Length + _missing.Count(m => m.ValidLevels == 0), -1, Brushes.MidnightBlue),
                 Bucket(6, "σ ≥ 6", Brushes.SeaGreen), Bucket(5, "5 ≤ σ < 6", Brushes.RoyalBlue),
                 Bucket(4, "4 ≤ σ < 5", Brushes.DarkGoldenrod), Bucket(3, "3 ≤ σ < 4", Brushes.DarkOrange),
                 Bucket(2, "σ < 3", Brushes.Crimson), new Tile("Thiếu dữ liệu", _missing.Count, 0, Brushes.SlateGray)
             };
             OnPropertyChanged(nameof(Tiles));
+            OnPropertyChanged(nameof(MissingSummary));
             _mode = _summary.Length == 0 && _missing.Count > 0 ? 2 : 0;
             _band = -1;
             OnPropertyChanged(nameof(Mode));
@@ -181,19 +233,25 @@ namespace QC_Management.ViewModels
 
         private void UpdatePage(int page)
         {
-            var source = Mode == 1 ? Metrics.OrderBy(r => r.Metric.Sigma).ThenBy(r => r.TestName).ToArray()
-                : _summary.Where(r => _band < 0 || r.Band == _band).ToArray();
-            int total = Mode == 2 ? _missing.Count : source.Length;
+            IEnumerable<SigmaMetricRow> candidates = Mode == 1
+                ? Metrics.OrderBy(r => r.Metric.Sigma).ThenBy(r => r.TestName)
+                : _summary.Where(r => _band < 0 || r.Band == _band);
+            var source = candidates.Where(r => (!_focus.HasValue || Pair(r) == _focus.Value)
+                && Matches(r.TestName, r.DeviceName)).ToArray();
+            var issues = _missing.Where(m => Matches(m.Test, m.Device))
+                .OrderBy(m => m.ValidLevels > 0).ThenBy(m => m.Test).ThenBy(m => m.Device).ToArray();
+            int total = Mode == 2 ? issues.Length : source.Length;
             _page = Math.Clamp(page, 0, Math.Max(0, (total - 1) / PageSize));
             int skip = _page * PageSize;
             CanNext = skip + PageSize < total;
             Rows = Mode == 2 ? Array.Empty<SigmaMetricRow>() : source.Skip(skip).Take(PageSize).ToArray();
-            Missing = _missing.Skip(skip).Take(PageSize).ToArray();
+            Missing = issues.Skip(skip).Take(PageSize).ToArray();
             var filter = _band > 0 ? Tiles.First(t => t.Band == _band).Title + " · " : "";
             PageText = total == 0 ? "Không có kết quả" : $"{filter}{skip + 1}–{Math.Min(skip + PageSize, total)} / {total}";
-            foreach (string key in new[] { nameof(Rows), nameof(Missing), nameof(CanBack), nameof(CanNext),
+            foreach (string key in new[] { nameof(Rows), nameof(Missing), nameof(FocusVisibility), nameof(DrillVisibility), nameof(CanBack), nameof(CanNext),
                 nameof(PageText), nameof(ResultsVisibility), nameof(MissingVisibility) }) OnPropertyChanged(key);
             SelectedMetric = Rows.FirstOrDefault();
+            SelectedMissing = Mode == 2 ? Missing.FirstOrDefault() : null;
             CommandManager.InvalidateRequerySuggested();
         }
 
@@ -241,12 +299,17 @@ namespace QC_Management.ViewModels
                 parameter => Metrics.Any(),
                 parameter => ViewReport());
 
+            ShowLevelsCommand = new RelayCommand<object>(_ => Mode == 2 ? SelectedMissing?.ValidLevels > 0 : SelectedMetric != null, _ => ShowLevels());
+            ClearScope = new RelayCommand<object>(_ => true, _ => { _focus = null; UpdatePage(0); });
             ClearDevice = new RelayCommand<object>(_ => true, _ => SelectedDevice = null);
             ClearTest = new RelayCommand<object>(_ => true, _ => SelectedTest = null);
             PageCommand = new RelayCommand<object>(_ => true, p => UpdatePage(_page + ((string)p == "Next" ? 1 : -1)));
             FilterCommand = new RelayCommand<Tile>(t => t != null, t =>
             {
-                _mode = t.Band == 0 ? 2 : 0;
+                _focus = null;
+                _search = "";
+                OnPropertyChanged(nameof(Search));
+                _mode = t.Band == 0 || (t.Band < 0 && _summary.Length == 0 && _missing.Count > 0) ? 2 : 0;
                 _band = t.Band;
                 OnPropertyChanged(nameof(Mode));
                 UpdatePage(0);
@@ -327,14 +390,14 @@ namespace QC_Management.ViewModels
 
                 using var db = new QcManagmentContext();
 
+                var deviceId = SelectedDevice?.Id;
+                var testId = SelectedTest?.Id;
                 var deviceTests = db.DeviceTests
                     .AsNoTracking()
                     .Where(mapping => db.Devices.Any(d => d.Id == mapping.IdDevice && d.DeviceStatus == Device.Active))
                     .Where(mapping =>
-                        (SelectedDevice == null ||
-                         mapping.IdDevice == SelectedDevice.Id) &&
-                        (SelectedTest == null ||
-                         mapping.IdTest == SelectedTest.Id))
+                        (!deviceId.HasValue || mapping.IdDevice == deviceId) &&
+                        (!testId.HasValue || mapping.IdTest == testId))
                     .Select(mapping => new
                     {
                         mapping.IdDevice,
@@ -352,6 +415,14 @@ namespace QC_Management.ViewModels
 
                 var toExclusive = PeriodEnd.Date.AddDays(1);
 
+                // Configuration supplies missing levels only. Actual historical runs remain eligible.
+                var controls = db.ControlInfoDetails.AsNoTracking()
+                    .Where(c => c.Status == true && c.IdDevice.HasValue && c.IdControlInfoNavigation.Status
+                        && (!deviceId.HasValue || c.IdDevice == deviceId) && (!testId.HasValue || c.IdTest == testId)
+                        && c.IdControlInfoNavigation.ProductionDate < toExclusive
+                        && c.IdControlInfoNavigation.ExpirationDate >= PeriodStart.Date)
+                    .Select(c => new { c.IdDevice, c.IdTest, c.IdLevel })
+                    .Distinct().ToList().ToLookup(c => (c.IdDevice!.Value, c.IdTest), c => c.IdLevel);
                 foreach (var deviceTest in deviceTests.DistinctBy(t => (t.IdDevice, t.IdTest)))
                 {
                     if (deviceTest.Type != 2) continue;
@@ -366,11 +437,23 @@ namespace QC_Management.ViewModels
                         }
                         catch (JsonException) { _rules[key] = "Không đọc được cấu hình"; }
                     }
+                    var issues = new List<string>();
                     var calculated = SigmaCalculator.Compute(db, key.IdDevice, key.IdTest, PeriodStart.Date, toExclusive,
-                        reason => _missing.Add(new MissingRow(name, deviceTest.Name, reason)));
+                        (level, reason) => issues.Add(level is int levelId
+                            ? $"{levels.GetValueOrDefault(levelId, $"Level {levelId}")} · {reason}" : reason), controls[key]);
+                    string note = string.Join(Environment.NewLine, issues);
+                    if (issues.Count > 0)
+                    {
+                        string advice = note.Contains("TEa") ? "Kiểm tra TEa của xét nghiệm và cấu hình riêng trên thiết bị."
+                            : note.Contains("EQA") ? "Kiểm tra kết quả ngoại kiểm, giá trị ấn định và ngày chạy trong kỳ."
+                            : "Đối chiếu kỳ đánh giá, Level, LOT và các kết quả IQC bị loại.";
+                        _missing.Add(new MissingRow(key.IdDevice, key.IdTest, name, deviceTest.Name,
+                            note, advice, calculated.Count));
+                    }
                     foreach (var metric in calculated)
                         Metrics.Add(new SigmaMetricRow(metric, name, deviceTest.Name)
                         {
+                            MissingNote = note,
                             LevelName = metric.IdLevel is int id ? levels.GetValueOrDefault(id) : null
                         });
                 }
@@ -627,6 +710,8 @@ namespace QC_Management.ViewModels
         public string PeriodText =>
             $"{Metric.PeriodStart:dd/MM/yyyy} - {Metric.PeriodEnd:dd/MM/yyyy}";
 
+        public string MissingNote { get; init; } = "";
+        public Visibility PartialVisibility => MissingNote.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         public string? LevelName { get; init; }
         public string DisplayLevel => LevelName ?? LevelText;
         public int Band => Metric.Sigma switch { >= 6 => 6, >= 5 => 5, >= 4 => 4, >= 3 => 3, _ => 2 };

@@ -157,7 +157,7 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            <ItemsControl Grid.Row="2" ItemsSource="{Binding Tiles}" ToolTip="Mỗi cặp thiết bị và xét nghiệm được xếp theo Sigma thấp nhất trong các Level tính được.">
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding Tiles}" ToolTip="Mỗi cặp máy và xét nghiệm tính một lần theo Sigma thấp nhất có dữ liệu. Thẻ Thiếu dữ liệu gồm cả xét nghiệm thiếu một phần, không cộng vào các nhóm Sigma.">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -185,7 +185,10 @@
                                     </Style>
                                 </ListBox.ItemContainerStyle>
                             </ListBox>
-                            <TextBlock Text="Kết quả theo xét nghiệm" Style="{StaticResource Heading}"/>
+                            <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Height="31"
+                                     Padding="8,2" VerticalContentAlignment="Center" Margin="0,0,8,0" FontSize="12"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" md:HintAssist.Hint="Tìm xét nghiệm hoặc thiết bị"
+                                     md:TextFieldAssist.HasClearButton="True"/>
                         </DockPanel>
                         <DataGrid Grid.Row="1" Style="{StaticResource Table}" ItemsSource="{Binding Rows}" Visibility="{Binding ResultsVisibility}" SelectedItem="{Binding SelectedMetric}">
                             <DataGrid.Columns>
@@ -193,7 +196,11 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel ToolTip="{Binding DetailTitle}">
-                                                <TextBlock Text="{Binding TestName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text=" ⚠" Foreground="#B45309" FontWeight="Bold"
+                                                               Visibility="{Binding PartialVisibility}" ToolTip="{Binding MissingNote}"/>
+                                                    <TextBlock Text="{Binding TestName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                                                </DockPanel>
                                                 <TextBlock Text="{Binding DeviceName}" TextTrimming="CharacterEllipsis" Foreground="#64748B" FontSize="10"/>
                                             </StackPanel>
                                         </DataTemplate>
@@ -218,18 +225,25 @@
                                 </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
-                        <DataGrid Grid.Row="1" Style="{StaticResource Table}" ItemsSource="{Binding Missing}" Visibility="{Binding MissingVisibility}" RowHeight="48">
+                        <DataGrid Grid.Row="1" Style="{StaticResource Table}" ItemsSource="{Binding Missing}" Visibility="{Binding MissingVisibility}" SelectedItem="{Binding SelectedMissing}" RowHeight="52">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Thiết bị" Binding="{Binding Device}" Width="*"/>
                                 <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Test}" Width="*"/>
-                                <DataGridTemplateColumn Header="Lý do chưa tính được Sigma" Width="2.6*">
-                                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Reason}" TextWrapping="Wrap"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                <DataGridTextColumn Header="Trạng thái" Binding="{Binding Coverage}" Width="1.2*" MinWidth="104"/>
+                                <DataGridTemplateColumn Header="Lý do thiếu dữ liệu" Width="2.6*">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Reason}" TextWrapping="Wrap" ToolTip="{Binding Reason}" TextTrimming="CharacterEllipsis"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                         <DockPanel Grid.Row="2" Margin="0,6,0,0">
                             <Button DockPanel.Dock="Right" Style="{StaticResource QC.ActionButton}" Content="Sau ›" Command="{Binding PageCommand}" CommandParameter="Next" IsEnabled="{Binding CanNext}"/>
                             <Button DockPanel.Dock="Right" Style="{StaticResource QC.ActionButton}" Content="‹ Trước" Command="{Binding PageCommand}" CommandParameter="Back" IsEnabled="{Binding CanBack}"/>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource QC.ActionButton}" Content="Xem các Level"
+                                    Command="{Binding ShowLevelsCommand}" ToolTip="Chỉ xem các Level tính được của xét nghiệm trên máy đã chọn">
+                                <Button.Visibility><Binding Path="DrillVisibility"/></Button.Visibility>
+                            </Button>
+                            <Button DockPanel.Dock="Right" Content="Bỏ lọc XN" Style="{StaticResource QC.ActionButton}"
+                                    Command="{Binding ClearScope}" Visibility="{Binding FocusVisibility}"/>
                             <TextBlock Text="{Binding PageText}" VerticalAlignment="Center" Foreground="#475569"/>
                         </DockPanel>
                     </Grid>
@@ -237,7 +251,23 @@
                 <Border Grid.Column="1" Style="{StaticResource Card}">
                     <Grid>
                         <TextBlock Text="Chọn một kết quả để so sánh các Level" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#64748B"/>
+                        <ScrollViewer Background="White" VerticalScrollBarVisibility="Auto" Visibility="{Binding MissingVisibility}">
+                            <StackPanel>
+                                <TextBlock Text="Kiểm tra dữ liệu" Style="{StaticResource Heading}"/>
+                                <TextBlock Text="{Binding MissingSummary}" Margin="0,5,0,12" Foreground="#475569" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SelectedMissing.Test}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SelectedMissing.Device}" Foreground="#007E83" Margin="0,3,0,8"/>
+                                <TextBlock Text="{Binding SelectedMissing.Coverage}" FontWeight="SemiBold"/>
+                                <TextBlock Background="#FFF7ED" Foreground="#92400E" Padding="9" Margin="0,6,0,10"
+                                           Text="{Binding SelectedMissing.Reason}" TextWrapping="Wrap" LineHeight="21"/>
+                                <TextBlock Text="{Binding SelectedMissing.Advice}" TextWrapping="Wrap" LineHeight="19"/>
+                            </StackPanel>
+                        </ScrollViewer>
                         <DockPanel Background="White" Visibility="{Binding SelectedPointVisibility}">
+                            <TextBlock DockPanel.Dock="Top" Visibility="{Binding SelectedMetric.PartialVisibility, FallbackValue=Collapsed}"
+                                       Text="⚠ Thiếu Level · Sigma thấp nhất chỉ tính trên các Level có dữ liệu"
+                                       ToolTip="{Binding SelectedMetric.MissingNote}" TextWrapping="Wrap" Foreground="#92400E"
+                                       Background="#FFF7ED" Padding="6" Margin="0,0,0,5"/>
                             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                                 <Border DockPanel.Dock="Right" Background="#D6F5F4" CornerRadius="6" Padding="8,4" MaxWidth="140">
                                     <TextBlock Text="{Binding SelectedMetric.DeviceName}" Foreground="#006F71" TextTrimming="CharacterEllipsis"/>
