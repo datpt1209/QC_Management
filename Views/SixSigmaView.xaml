@@ -106,13 +106,12 @@
             <Setter Property="FontSize" Value="12"/>
         </Style>
         <Style x:Key="SourceTable" TargetType="DataGrid" BasedOn="{StaticResource Table}">
-            <Setter Property="ColumnHeaderHeight" Value="Auto"/>
+            <Setter Property="ColumnHeaderHeight" Value="56"/>
             <Setter Property="UseLayoutRounding" Value="True"/>
             <Setter Property="ColumnHeaderStyle">
                 <Setter.Value>
                     <Style TargetType="DataGridColumnHeader">
                         <Setter Property="MinHeight" Value="40"/>
-                        <Setter Property="Height" Value="Auto"/>
                         <Setter Property="FontWeight" Value="SemiBold"/>
                         <Setter Property="Foreground" Value="#163557"/>
                         <Setter Property="Template">
