@@ -282,6 +282,7 @@
                             Command="{Binding CalculateCommand}" Height="34" Margin="0,0,6,4"/>
                     <Button Content="Lưu kết quả" Style="{StaticResource QC.ActionButton}" Command="{Binding SaveCommand}" ToolTip="Lưu toàn bộ Level đã tính, kể cả các trang khác"/>
                     <Button Content="Lịch sử" Style="{StaticResource QC.ActionButton}" Command="{Binding LoadSigmaHistoryViewCommand, Source={StaticResource MainVM}}"/>
+                    <Button Content="Hồ sơ Sigma" Style="{StaticResource QC.ActionButton}" Click="OpenArchive"/>
                     <Button Content="Xem báo cáo" Style="{StaticResource QC.ActionButton}" Command="{Binding ViewReportCommand}" ToolTip="In tất cả các trang theo bộ lọc, gồm các Level của từng xét nghiệm và lý do thiếu dữ liệu"/>
                     <Button Content="↻" FontSize="18" Style="{StaticResource QC.ActionButton}" Command="{Binding RefreshCommand}" ToolTip="Làm mới"/>
                 </StackPanel>

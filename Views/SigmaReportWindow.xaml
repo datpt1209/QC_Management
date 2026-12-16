@@ -8,12 +8,19 @@
         WindowStartupLocation="CenterOwner">
 
     <DockPanel>
-        <StackPanel x:Name="Toolbar" DockPanel.Dock="Top"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Margin="8">
+        <StackPanel x:Name="Toolbar" DockPanel.Dock="Top" Margin="8">
+            <TextBlock x:Name="StatusLine" FontWeight="SemiBold" Margin="0,0,0,6" TextWrapping="Wrap"/>
+            <WrapPanel>
+            <Button x:Name="DraftButton" Content="Lưu nháp" Tag="Draft" Click="Transition_Click" Margin="0,0,8,0" Height="30"/>
+            <Button x:Name="SendButton" Content="Gửi duyệt" Tag="Pending" Click="Transition_Click" Margin="0,0,8,0" Height="30"/>
+            <Button x:Name="ReviseButton" Content="Tạo phiên bản mới" Click="Revise_Click" Margin="0,0,8,0" Height="30"/>
+            <StackPanel x:Name="Decisions" Orientation="Horizontal">
+                <TextBox x:Name="Comment" Width="235" ToolTip="Ý kiến duyệt hoặc lý do yêu cầu sửa" Margin="0,0,8,0" MaxLength="1000"/>
+                <Button Content="Phê duyệt" Tag="Approved" Click="Transition_Click" Margin="0,0,8,0" Height="30"/>
+                <Button Content="Yêu cầu sửa" Tag="Returned" Click="Transition_Click" Margin="0,0,8,0" Height="30"/>
+            </StackPanel>
 
-            <Button Content="Nhận xét và cải tiến" Height="30" Padding="12,0" Margin="0,0,8,0" Click="EditReview_Click"/>
+            <Button x:Name="EditButton" Content="Nhận xét và cải tiến" Height="30" Padding="12,0" Margin="0,0,8,0" Click="EditReview_Click"/>
             <Button Content="In báo cáo"
                     Width="100"
                     Height="30"
@@ -30,6 +37,7 @@
                     Width="80"
                     Height="30"
                     Click="Close_Click"/>
+            </WrapPanel>
         </StackPanel>
 
         <Grid>
@@ -41,7 +49,7 @@
             </Grid.RowDefinitions>
             <StackPanel>
                 <TextBlock FontWeight="SemiBold" FontSize="18" Text="Nhận xét và kế hoạch cải tiến"/>
-                <TextBlock Margin="0,5,0,10" TextWrapping="Wrap" Text="Nội dung chỉ giữ trong cửa sổ này. Chọn Cập nhật bản in rồi xuất PDF để lưu. Các đề xuất không thay đổi cấu hình IQC."/>
+                <TextBlock Margin="0,5,0,10" TextWrapping="Wrap" Text="Chọn Cập nhật bản in rồi Lưu nháp hoặc Gửi duyệt để lưu vào hồ sơ. Các đề xuất không thay đổi cấu hình IQC."/>
                 <TextBlock Text="Nhận xét chung" FontWeight="SemiBold"/>
                 <TextBox x:Name="Notes" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="65" Padding="5" Margin="0,4,0,8"/>
                 <TextBlock Text="Chiến lược IQC · ghi rõ số Level, tần suất hiện tại và đề xuất theo SOP" FontWeight="SemiBold"/>

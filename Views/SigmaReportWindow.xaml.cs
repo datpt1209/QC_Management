@@ -50,6 +50,83 @@ namespace QC_Management.Views
             };
         }
 
+        private SigmaReview? _record;
+        private bool _latest = true;
+        private bool _editing = true;
+        private bool _dirty;
+        private string Stamp => _dirty ? "BẢN NHÁP CHƯA LƯU" : _record?.Stamp ?? "CHƯA LƯU";
+
+        internal void Restore(SigmaReview row, bool latest, SigmaSnapshot data)
+        {
+            _record = row;
+            _latest = latest;
+            _editing = false;
+            Plans.ItemsSource = null;
+            _plans.Clear();
+            _plans.AddRange(data.Plans);
+            Plans.ItemsSource = _plans;
+            Notes.Text = data.Notes;
+            Strategy.Text = data.Strategy;
+            Conclusion.Text = data.Conclusion;
+            UpdateActions();
+        }
+
+        private void UpdateActions()
+        {
+            var user = QC_Management.Models.UserManager.Instance.CurrentUser;
+            bool author = _latest && (_record == null || _record.AuthorId == user.Id);
+            bool pending = _record?.State == ReviewStage.Pending;
+            bool revise = _record?.State is ReviewStage.Approved or ReviewStage.Returned;
+            bool write = author && !pending && (!revise || _editing);
+            bool decide = _latest && pending && SigmaReviews.Manager(user.RoleNavigation?.DisplayName);
+            EditButton.Visibility = write ? Visibility.Visible : Visibility.Collapsed;
+            DraftButton.Visibility = SendButton.Visibility = EditButton.Visibility;
+            ReviseButton.Visibility = author && revise && !_editing ? Visibility.Visible : Visibility.Collapsed;
+            Decisions.Visibility = decide ? Visibility.Visible : Visibility.Collapsed;
+            StatusLine.Text = (_latest ? "" : "LỊCH SỬ · ") + Stamp;
+            Title = "Báo cáo Six Sigma · " + (_record?.Code ?? "Hồ sơ mới");
+        }
+
+        private void Revise_Click(object sender, RoutedEventArgs e)
+        {
+            _editing = true;
+            _dirty = true;
+            UpdateActions();
+            EditReview_Click(sender, e);
+        }
+
+        private void Transition_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var stage = Enum.Parse<ReviewStage>((string)((FrameworkElement)sender).Tag);
+                string reason = stage is ReviewStage.Returned or ReviewStage.Approved ? Comment.Text.Trim() : "";
+                string? question = stage switch
+                {
+                    ReviewStage.Pending => "Gửi hồ sơ để phê duyệt và khóa chỉnh sửa?",
+                    ReviewStage.Approved => "Phê duyệt và khóa phiên bản này?",
+                    ReviewStage.Returned => "Trả hồ sơ cho người lập để chỉnh sửa?",
+                    _ => null
+                };
+                if (stage == ReviewStage.Returned && reason.Length == 0)
+                {
+                    MessageBox.Show(this, "Nhập lý do yêu cầu sửa.", "Six Sigma");
+                    Comment.Focus();
+                    return;
+                }
+                if (question != null && MessageBox.Show(this, question, "Six Sigma",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                var data = new SigmaSnapshot(_items.ToList(), _plans, Notes.Text, Strategy.Text, Conclusion.Text);
+                _record = SigmaReviews.Append(_record, stage, data, _deviceName, _periodStart, _periodEnd, reason);
+                _dirty = _editing = false;
+                Comment.Clear();
+                UpdateActions();
+                SetReportParameters();
+                ReportViewer.RefreshReport();
+            }
+            catch (Exception ex) { MessageBox.Show(this, SigmaReviews.Error(ex), "Hồ sơ Sigma"); }
+        }
+
         private void EditReview_Click(object sender, RoutedEventArgs e)
         {
             PreviewHost.Visibility = Visibility.Collapsed;
@@ -68,6 +145,8 @@ namespace QC_Management.Views
                 MessageBox.Show($"Vui lòng nhập hành động cho {incomplete.Identity}.", "Kế hoạch cải tiến");
                 return;
             }
+            _dirty = true;
+            UpdateActions();
             SetReportParameters();
             ReviewPanel.Visibility = Visibility.Collapsed;
             Toolbar.Visibility = Visibility.Visible;
@@ -95,6 +174,13 @@ namespace QC_Management.Views
             _periodStart = periodStart;
             _periodEnd = periodEnd;
 
+            UpdateActions();
+            Closing += (_, args) =>
+            {
+                if ((_dirty || ReviewPanel.Visibility == Visibility.Visible) &&
+                    MessageBox.Show(this, "Đóng và bỏ nội dung chưa lưu?", "Six Sigma", MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning) != MessageBoxResult.Yes) args.Cancel = true;
+            };
             Loaded += SigmaReportWindow_Loaded;
         }
 
@@ -134,6 +220,7 @@ namespace QC_Management.Views
                 new ReportParameter(
                     "CalculationInfo",
                     _items[0].Trace),
+                new ReportParameter("ReviewStamp", StatusLine.Text),
                 new ReportParameter("ReviewNotes", TextOrBlank(Notes.Text)),
                 new ReportParameter("StrategyText", TextOrBlank(Strategy.Text)),
                 new ReportParameter("ActionText", TextOrBlank(actions)),

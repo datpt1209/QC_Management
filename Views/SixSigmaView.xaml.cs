@@ -14,6 +14,9 @@ namespace QC_Management.Views
     {
         public SixSigmaView() => InitializeComponent();
 
+        private void OpenArchive(object sender, RoutedEventArgs e) =>
+            new SigmaArchive { Owner = Window.GetWindow(this) }.ShowDialog();
+
         private void ShowInputs(object sender, RoutedEventArgs e)
         {
             if (DataContext is not SixSigmaViewModel vm || vm.SelectedMetric?.Inputs == null) return;

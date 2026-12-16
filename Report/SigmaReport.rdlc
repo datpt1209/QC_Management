@@ -410,7 +410,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>="Phạm vi    " &amp; First(Fields!Scope.Value, "DataSet1") &amp; "    ·    Tất cả các trang trong bộ lọc"</Value>
+                    <Value>=Parameters!ReviewStamp.Value &amp; vbCrLf &amp; "Phạm vi    " &amp; First(Fields!Scope.Value, "DataSet1") &amp; "    ·    Tất cả các trang trong bộ lọc"</Value>
                     <Style>
                       <FontFamily>Arial</FontFamily>
                       <FontSize>9pt</FontSize>
@@ -2206,6 +2206,10 @@ Hiệu lực          ...................</Value>
       <DataType>String</DataType>
       <Prompt>Kết luận</Prompt>
     </ReportParameter>
+    <ReportParameter Name="ReviewStamp">
+      <DataType>String</DataType>
+      <Prompt>Trạng thái hồ sơ</Prompt>
+    </ReportParameter>
   </ReportParameters>
   <ReportParametersLayout>
     <GridLayoutDefinition>
@@ -2246,6 +2250,11 @@ Hiệu lực          ...................</Value>
           <ColumnIndex>2</ColumnIndex>
           <RowIndex>1</RowIndex>
           <ParameterName>ConclusionText</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>3</ColumnIndex>
+          <RowIndex>1</RowIndex>
+          <ParameterName>ReviewStamp</ParameterName>
         </CellDefinition>
       </CellDefinitions>
     </GridLayoutDefinition>

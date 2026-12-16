@@ -1,0 +1,31 @@
+<Window x:Class="QC_Management.Views.SigmaArchive"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hồ sơ đánh giá Six Sigma" Width="1160" Height="650" WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="18">
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBox x:Name="Query" Width="235" VerticalContentAlignment="Center" ToolTip="Tìm theo mã hồ sơ, máy, kỳ, người lập hoặc phạm vi" TextChanged="Filter"/>
+            <CheckBox x:Name="Pending" Content="Chờ duyệt" Margin="16,0" VerticalAlignment="Center" Click="Filter"/>
+            <CheckBox x:Name="History" Content="Mọi phiên bản và thao tác" VerticalAlignment="Center" Click="Reload"/>
+            <Button Content="Làm mới" Margin="16,0,6,0" Click="Reload"/>
+            <Button Content="Mở hồ sơ" Click="Open"/>
+        </WrapPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <TextBlock Text="{Binding SelectedItem.Scope, ElementName=Records}" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding SelectedItem.Reason, ElementName=Records}" TextWrapping="Wrap" Foreground="#962E18"/>
+            <TextBlock x:Name="CountLabel" Margin="0,6,0,0"/>
+        </StackPanel>
+        <DataGrid x:Name="Records" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
+                  HeadersVisibility="Column" ColumnHeaderHeight="48" SelectionMode="Single" MinRowHeight="35">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Hồ sơ / Bản" Binding="{Binding Code}" Width="195"/>
+                <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="148"/>
+                <DataGridTextColumn Header="Kỳ đánh giá" Binding="{Binding Period}" Width="210"/>
+                <DataGridTextColumn Header="Thiết bị" Binding="{Binding Device}" Width="*" MinWidth="165"/>
+                <DataGridTextColumn Header="Người lập" Binding="{Binding Author}" Width="158"/>
+                <DataGridTextColumn Header="Thao tác lúc" Binding="{Binding Time}" SortMemberPath="RecordedAt" Width="165"/>
+                <DataGridTextColumn Header="Người thao tác" Binding="{Binding Actor}" Width="165"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>
