@@ -17,17 +17,28 @@ namespace QC_Management.Views
         private void ShowInputs(object sender, RoutedEventArgs e)
         {
             if (DataContext is not SixSigmaViewModel vm || vm.SelectedMetric?.Inputs == null) return;
+            OpenReport("Nguồn dữ liệu", "SigmaInputsTemplate", vm.SelectedMetric);
+        }
+
+        private void ShowTrend(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is SixSigmaViewModel vm && vm.SelectedMetric is SigmaMetricRow row && row.Inputs != null)
+                OpenReport("Xu hướng theo tháng", "TrendTemplate", new SigmaTrend(row, row.Inputs));
+        }
+
+        private void OpenReport(string title, string template, object data)
+        {
             new Window
             {
-                Title = "Six Sigma · Nguồn dữ liệu",
+                Title = "Six Sigma · " + title,
                 Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Width = Math.Min(970, SystemParameters.WorkArea.Width),
                 Height = Math.Min(660, SystemParameters.WorkArea.Height),
                 Background = Brushes.White,
                 Content = new ContentControl
                 {
-                    Content = vm.SelectedMetric,
-                    ContentTemplate = (DataTemplate)Resources["SigmaInputsTemplate"],
+                    Content = data,
+                    ContentTemplate = (DataTemplate)Resources[template],
                     HorizontalContentAlignment = HorizontalAlignment.Stretch,
                     VerticalContentAlignment = VerticalAlignment.Stretch,
                     Margin = new Thickness(20)
@@ -53,6 +64,73 @@ namespace QC_Management.Views
                 Height = Math.Min(760, SystemParameters.WorkArea.Height),
                 Background = Brushes.White, Content = host
             }.ShowDialog();
+        }
+    }
+
+    public sealed class SigmaTrendCanvas : Canvas
+    {
+        public SigmaTrendCanvas()
+        {
+            Loaded += (_, _) => Draw();
+            SizeChanged += (_, _) => Draw();
+            DataContextChanged += (_, _) => Draw();
+        }
+
+        private void Draw()
+        {
+            Children.Clear();
+            if (DataContext is not SigmaTrend trend || trend.Months.Count == 0) return;
+            var months = trend.Months;
+            MinWidth = 48 + months.Count * 74;
+            if (ActualWidth < MinWidth || ActualHeight < 100) return;
+            var values = months.Where(m => m.Sigma.HasValue).Select(m => m.Sigma!.Value).ToArray();
+            double low = Math.Min(0, Math.Floor(values.DefaultIfEmpty().Min()));
+            double high = Math.Max(7, Math.Ceiling(values.DefaultIfEmpty().Max()));
+            double Y(double v) => 23 + (high - v) / (high - low) * (ActualHeight - 62);
+            void Label(string value, double x, double y, double width, Brush color)
+            {
+                var text = new TextBlock { Text = value, Width = width, TextAlignment = TextAlignment.Center,
+                    FontSize = 12, Foreground = color };
+                SetLeft(text, x - width / 2);
+                SetTop(text, y);
+                Children.Add(text);
+            }
+            double lastY = double.NegativeInfinity;
+            foreach (double tick in new[] { high, 6d, 5d, 4d, 3d, 0d, low }.Distinct())
+            {
+                double y = Y(tick);
+                Brush color = tick == 3 ? Brushes.Crimson : tick == 6 ? Brushes.SeaGreen : Brushes.SlateGray;
+                Children.Add(new Line { X1 = 44, X2 = ActualWidth, Y1 = y, Y2 = y, Stroke = color,
+                    Opacity = tick == 3 || tick == 6 ? .65 : .18 });
+                if (y - lastY < 15) continue;
+                Label(tick.ToString("0"), 21, y - 8, 42, color);
+                lastY = y;
+            }
+            Point? previous = null;
+            for (int i = 0; i < months.Count; i++)
+            {
+                var m = months[i];
+                double x = 44 + (i + .5) * (ActualWidth - 44) / months.Count;
+                Label(m.Label, x, ActualHeight - 26, 74, Brushes.SlateGray);
+                if (m.Sigma is not double value)
+                {
+                    Label("—", x, Y(low) - 19, 60, Brushes.Gray);
+                    previous = null;
+                    continue;
+                }
+                double y = Y(value);
+                if (previous is Point p)
+                    Children.Add(new Line { X1 = p.X, Y1 = p.Y, X2 = x, Y2 = y,
+                        Stroke = Brushes.SteelBlue, StrokeThickness = 2 });
+                previous = new Point(x, y);
+                var color = value < 3 ? Brushes.Crimson : value >= 6 ? Brushes.SeaGreen : Brushes.SteelBlue;
+                var dot = new Ellipse { Width = 10, Height = 10, Fill = m.Partial ? Brushes.White : color,
+                    Stroke = color, StrokeThickness = 2, ToolTip = $"{m.Label} · σ {m.Value} · {m.Status}" };
+                SetLeft(dot, x - 5);
+                SetTop(dot, y - 5);
+                Children.Add(dot);
+                Label(m.Value, x, y - 23, 72, color);
+            }
         }
     }
 

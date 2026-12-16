@@ -738,6 +738,57 @@ namespace QC_Management.ViewModels
                 : Visibility.Visible;
     }
 
+    public sealed record SigmaMonth(DateTime Month, bool Partial, int Iqc, int Eqa,
+        double? Cv, double? Bias, double? Sigma, string Status)
+    {
+        public string Label => Month.ToString("MM/yyyy") + (Partial ? "*" : "");
+        public string Value => Sigma?.ToString("0.##") ?? "—";
+    }
+
+    public sealed class SigmaTrend
+    {
+        public string Title { get; }
+        public string Summary { get; }
+        public List<SigmaMonth> Months { get; } = new();
+
+        public SigmaTrend(SigmaMetricRow row, SigmaInputs inputs)
+        {
+            var metric = row.Metric;
+            Title = $"{row.SourceTitle}   ·   TEa {row.TeaText}%";
+            static DateTime Start(DateTime date) => new DateTime(date.Year, date.Month, 1);
+            var iqc = inputs.Iqc.Where(x => x.Used).ToLookup(x => Start(x.Date), x => x.Value!.Value);
+            var eqa = inputs.Eqa.Where(x => x.Bias.HasValue).ToLookup(x => Start(x.Date), x => x.Bias!.Value);
+            for (var m = Start(metric.PeriodStart); m <= metric.PeriodEnd; m = m.AddMonths(1))
+            {
+                var values = iqc[m].ToArray();
+                var biases = eqa[m].ToArray();
+                double? cv = SigmaCalculator.CvPercent(values);
+                double? bias = biases.Length == 0 ? null : Math.Abs(biases.Average());
+                bool partial = m < metric.PeriodStart || m.AddMonths(1).AddDays(-1) > metric.PeriodEnd;
+                var issues = new List<string>();
+                if (values.Length < 2) issues.Add("IQC dưới 2 kết quả");
+                else if (cv == null || cv <= 0 || !double.IsFinite(cv.Value)) issues.Add("CV không hợp lệ");
+                if (bias == null) issues.Add("Thiếu EQA");
+                if (metric.TEaPercent <= 0 || !double.IsFinite(metric.TEaPercent)) issues.Add("TEa không hợp lệ");
+                double? sigma = null;
+                if (issues.Count == 0)
+                {
+                    double raw = (metric.TEaPercent - bias!.Value) / cv!.Value;
+                    if (double.IsFinite(raw)) sigma = Math.Round(raw, 2);
+                    else issues.Add("Sigma không hợp lệ");
+                }
+                Months.Add(new SigmaMonth(m, partial, values.Length, biases.Length, cv, bias, sigma,
+                    sigma.HasValue ? SigmaCalculator.Grade(sigma.Value) : string.Join(" · ", issues)));
+            }
+            int count = Months.Count(m => m.Sigma.HasValue);
+            string change = "Chưa đủ hai tháng trọn kỳ liên tiếp để so sánh";
+            var full = Months.Where(m => !m.Partial).TakeLast(2).ToArray();
+            if (full.Length == 2 && full[1].Sigma - full[0].Sigma is double delta)
+                change = $"{full[1].Label} so với {full[0].Label}    {delta:+0.##;-0.##;0} σ";
+            Summary = $"{count}/{Months.Count} tháng tính được Sigma    ·    {change}";
+        }
+    }
+
     public sealed class SigmaMetricRow
     {
         public SigmaMetric Metric { get; }
