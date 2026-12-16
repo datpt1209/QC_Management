@@ -238,6 +238,7 @@ namespace QC_Management.ViewModels
                 : _summary.Where(r => _band < 0 || r.Band == _band);
             var source = candidates.Where(r => (!_focus.HasValue || Pair(r) == _focus.Value)
                 && Matches(r.TestName, r.DeviceName)).ToArray();
+            _scopeRows = Mode == 2 ? Array.Empty<SigmaMetricRow>() : source;
             var issues = _missing.Where(m => Matches(m.Test, m.Device))
                 .OrderBy(m => m.ValidLevels > 0).ThenBy(m => m.Test).ThenBy(m => m.Device).ToArray();
             int total = Mode == 2 ? issues.Length : source.Length;
@@ -251,9 +252,62 @@ namespace QC_Management.ViewModels
             foreach (string key in new[] { nameof(Rows), nameof(Missing), nameof(FocusVisibility), nameof(DrillVisibility), nameof(CanBack), nameof(CanNext),
                 nameof(PageText), nameof(ResultsVisibility), nameof(MissingVisibility) }) OnPropertyChanged(key);
             SelectedMetric = Rows.FirstOrDefault();
+            RefreshChart();
             SelectedMissing = Mode == 2 ? Missing.FirstOrDefault() : null;
             CommandManager.InvalidateRequerySuggested();
         }
+
+        public sealed record DecisionData(SigmaMetricRow[] Points, SigmaMetricRow? Selected,
+            Action<SigmaMetricRow> Select)
+        {
+            private static readonly string[] Markers = { "●", "■", "◆", "▲" };
+            public int?[] LevelIds { get; } = Points.Select(r => r.Metric.IdLevel).Distinct().OrderBy(id => id).ToArray();
+            public string LevelLegend => string.Join("    ", LevelIds.Select((id, i) =>
+                $"{Markers[i % Markers.Length]} {Points.First(p => p.Metric.IdLevel == id).DisplayLevel}"));
+        }
+        private SigmaMetricRow[] _scopeRows = Array.Empty<SigmaMetricRow>();
+        private bool _onlySelectedTest;
+        public bool OnlySelectedTest
+        {
+            get => _onlySelectedTest;
+            set { if (SetProperty(ref _onlySelectedTest, value)) RefreshChart(); }
+        }
+
+        public DecisionData? Decision { get; private set; }
+        public string ChartSummary { get; private set; } = "";
+        private void RefreshChart()
+        {
+            var source = OnlySelectedTest ? Levels : _scopeRows;
+            var valid = source.Where(r => r.CanPlot).ToArray();
+            int omitted = source.Length - valid.Length;
+            Decision = new DecisionData(valid, SelectedMetric, SelectPoint);
+            ChartSummary = $"{valid.Length} điểm · " + (OnlySelectedTest ? "Các Level của XN đang chọn" :
+                Mode == 0 ? "Level có Sigma thấp nhất · mọi trang" : "Chi tiết · mọi trang");
+            if (omitted > 0) ChartSummary += $" · {omitted} điểm không hợp lệ";
+            OnPropertyChanged(nameof(Decision));
+            OnPropertyChanged(nameof(ChartSummary));
+        }
+
+        private void SelectPoint(SigmaMetricRow row)
+        {
+            if (!Metrics.Contains(row)) return;
+            int index = Array.IndexOf(_scopeRows, row);
+            if (index < 0)
+            {
+                // A non-minimum level is not a row in the summary.
+                _focus = Pair(row);
+                _mode = 1;
+                _band = -1;
+                OnPropertyChanged(nameof(Mode));
+                UpdatePage(0);
+                index = Array.IndexOf(_scopeRows, row);
+            }
+            if (index < 0) return;
+            if (index / PageSize != _page) UpdatePage(index / PageSize);
+            SelectedMetric = row;
+        }
+
+        public ICommand SelectLevelCommand { get; }
 
         private SigmaMetricRow? _selectedMetric;
 
@@ -275,6 +329,7 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged(nameof(CurrentRules));
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(SelectedPointVisibility));
+                RefreshChart();
 
                 CommandManager.InvalidateRequerySuggested();
             }
@@ -292,6 +347,7 @@ namespace QC_Management.ViewModels
 
         public SixSigmaViewModel()
         {
+            SelectLevelCommand = new RelayCommand<SigmaMetricRow>(row => row != null, SelectPoint);
             CalculateCommand = new RelayCommand<object>(
                 parameter => true,
                 parameter => Calculate());
@@ -757,11 +813,30 @@ namespace QC_Management.ViewModels
                     .SuggestRules(Metric.Sigma)
                     .Select(rule => rule.Replace("_", "-")));
 
-        // Decision chart spans 100% on X and 40% on Y. Keep history coordinates separate.
-        public double PlotX => 41 + 255 * (Metric.TEaPercent > 0 ? Math.Clamp(Metric.BiasPercent / Metric.TEaPercent, 0, 1) : 0);
-        public double PlotY => 201 - 450 * (Metric.TEaPercent > 0 ? Math.Clamp(Metric.CvPercent / Metric.TEaPercent, 0, .4) : 0);
-        public double RingX => PlotX - 4;
-        public double RingY => PlotY - 4;
+        public bool CanPlot => Metric.TEaPercent > 0 && Metric.CvPercent > 0 &&
+            double.IsFinite(Metric.TEaPercent) && double.IsFinite(NormalCv) && double.IsFinite(NormalBias);
+        public double NormalCv => 100 * Metric.CvPercent / Metric.TEaPercent;
+        public double NormalBias => 100 * Math.Abs(Metric.BiasPercent) / Metric.TEaPercent;
+        public string PlotInfo => CanPlot
+            ? $"CV/TEa {NormalCv:0.##}% · |Bias|/TEa {NormalBias:0.##}%"
+            : "Không thể biểu diễn điểm này. Kiểm tra TEa, CV và Bias.";
+        public string PointTip => $"{DeviceName} · {TestName} · {DisplayLevel}\n{PeriodText}\n" +
+            $"Sigma {SigmaText} · QGI {QgiText}\nTEa {TeaText}% · Bias {Metric.BiasPercent:0.##}% · CV {Metric.CvPercent:0.##}%\n" +
+            $"IQC n={Metric.CvN} · EQA n={Metric.BiasN}\n{PlotInfo}";
+        public string QgiFormula => Metric.Qgi.HasValue
+            ? $"|Bias| / (1,5 × CV) = {Math.Abs(Metric.BiasPercent):0.####} / (1,5 × {Metric.CvPercent:0.####})"
+            : "Chưa có QGI";
+        public string QgiContext => $"IQC · {Metric.CvN} kết quả    EQA · {Metric.BiasN} kết quả";
+        public string QgiCheck => Metric.Qgi switch
+        {
+            null => "Kiểm tra dữ liệu Bias và CV trong kỳ.",
+            < 0.8 => "Xem độ phân tán kết quả IQC theo Level và LOT, các thời điểm thay LOT hoặc hiệu chuẩn.",
+            > 1.2 => "Đối chiếu kết quả từng đợt EQA với giá trị ấn định, đơn vị và lịch sử hiệu chuẩn.",
+            _ => "Đối chiếu độ phân tán IQC theo LOT và độ lệch của từng kết quả EQA trong cùng kỳ."
+        };
+        public double QgiPosition => Metric.Qgi is double q && double.IsFinite(q) ? Math.Clamp(q, 0, 2) * 120 : 0;
+        public Visibility QgiVisibility => Metric.Qgi.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        public string LevelLine => $"{DisplayLevel}  ·  σ {SigmaText}  ·  QGI {QgiText}";
 
         public double BiasChartX
         {
