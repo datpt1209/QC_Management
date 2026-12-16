@@ -352,7 +352,8 @@ namespace QC_Management.ViewModels
                 parameter => true,
                 parameter => Calculate());
             ViewReportCommand = new RelayCommand<object>(
-                parameter => Metrics.Any(),
+                parameter => _scopeRows.Length > 0 || ((Mode == 2 || (_band < 0 && !_focus.HasValue))
+                    && _missing.Any(m => Matches(m.Test, m.Device))),
                 parameter => ViewReport());
 
             ShowLevelsCommand = new RelayCommand<object>(_ => Mode == 2 ? SelectedMissing?.ValidLevels > 0 : SelectedMetric != null, _ => ShowLevels());
@@ -690,40 +691,85 @@ namespace QC_Management.ViewModels
 
         private void ViewReport()
         {
-            if (!Metrics.Any())
-            {
-                MessageBox.Show(
-                    "Chưa có dữ liệu Sigma để lập báo cáo.",
-                    "Báo cáo Six Sigma",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+            // Use all pages. A band filter selects device/test pairs by their lowest valid level.
+            var issues = _missing.Where(m => Matches(m.Test, m.Device)).ToArray();
+            var keys = _scopeRows.Select(Pair).ToHashSet();
+            if (Mode == 2 || (_band < 0 && !_focus.HasValue))
+                foreach (var issue in issues) keys.Add((issue.DeviceId, issue.TestId));
 
+            if (keys.Count == 0)
+            {
+                MessageBox.Show("Không có dữ liệu trong phạm vi đang chọn.", "Báo cáo Six Sigma",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            var reportItems = Metrics
-                .Select(row => new SigmaReportItem
-                {
-                    DeviceName = row.DeviceName,
-                    TestName = row.TestName,
-                    Level = row.LevelText,
-                    Tea = row.TeaText,
-                    Bias = row.BiasText,
-                    Cv = row.CvText,
-                    Sigma = row.SigmaText,
-                    Qgi = row.QgiText,
-                    Grade = row.Metric.Grade ?? "-",
-                    SavedDate = row.ComputedAtText,
-                    Period = row.PeriodText,
-                    QcRules = row.SuggestedRulesText
-                })
-                .ToList();
+            var groups = Metrics.ToLookup(Pair);
+            var missing = issues.ToDictionary(m => (m.DeviceId, m.TestId));
+            var minima = _summary.Where(r => keys.Contains(Pair(r))).ToArray();
+            string Distribution(int band)
+            {
+                if (minima.Length == 0) return "0   ·   —";
+                int n = minima.Count(r => r.Band == band);
+                return $"{n}   ·   {100.0 * n / minima.Length:0.#}%";
+            }
 
-            var reportWindow = new SigmaReportWindow(
-                reportItems,
-                SelectedDevice?.Name ?? "Tất cả thiết bị",
-                PeriodStart,
-                PeriodEnd);
+            var counts = Enumerable.Range(2, 5).ToDictionary(i => i, Distribution);
+            int partial = keys.Count(k => missing.TryGetValue(k, out var m) && m.ValidLevels > 0);
+            string coverage = $"{keys.Count} cặp máy–xét nghiệm    |    Tính được {minima.Length} " +
+                $"(trong đó thiếu Level {partial})    |    Chưa tính được {keys.Count - minima.Length}";
+            string scope = Mode == 2 ? "Thiếu dữ liệu" : _focus.HasValue ? "Xét nghiệm đang chọn" :
+                _band >= 0 ? Tiles.First(t => t.Band == _band).Title : "Tất cả nhóm Sigma";
+            if (!string.IsNullOrWhiteSpace(Search)) scope += $" · Tìm “{Search.Trim()}”";
+            if (SelectedTest != null) scope += $" · {SelectedTest.Name}";
+            var first = Metrics.FirstOrDefault()?.Metric;
+            string trace = first == null ? "Không có kết quả Sigma hợp lệ trong kỳ" :
+                $"Lần tính {first.ComputedAt:dd/MM/yyyy HH:mm}    ·    Người tính {first.ComputedBy ?? "—"}";
+
+            var items = new List<SigmaReportItem>();
+            int sequence = 0;
+            foreach (var key in keys.OrderBy(k => k.Device).ThenBy(k => k.Test))
+            {
+                sequence++;
+                var rows = groups[key].OrderBy(r => r.Metric.IdLevel).ToArray();
+                missing.TryGetValue(key, out var issue);
+                var device = rows.FirstOrDefault()?.DeviceName ?? issue!.Device;
+                var test = rows.FirstOrDefault()?.TestName ?? issue!.Test;
+                SigmaReportItem Create() => new SigmaReportItem
+                {
+                    Seq = sequence.ToString(), DeviceName = $"{device} (#{key.Device})",
+                    TestName = $"{test} (#{key.Test})", Scope = scope, Trace = trace, Coverage = coverage,
+                    Excellent = counts[6], VeryGood = counts[5], Good = counts[4],
+                    Fair = counts[3], Low = counts[2]
+                };
+                foreach (var row in rows)
+                {
+                    var item = Create();
+                    var m = row.Metric;
+                    item.Level = row.DisplayLevel;
+                    item.Tea = $"{m.TEaPercent:0.####}";
+                    item.Source = row.Inputs?.OverrideTea.HasValue == true ? "Máy" : "Danh mục";
+                    item.Iqc = m.CvN.ToString();
+                    item.Eqa = m.BiasN.ToString();
+                    item.Bias = $"{m.BiasPercent:0.####}";
+                    item.Cv = $"{m.CvPercent:0.####}";
+                    item.Sigma = row.SigmaText;
+                    item.Qgi = row.QgiText;
+                    item.Grade = row.DisplayGrade;
+                    item.QcRules = row.SuggestedRulesText;
+                    item.Band = row.Band.ToString();
+                    items.Add(item);
+                }
+                if (issue != null)
+                {
+                    var item = Create();
+                    item.Grade = rows.Length == 0 ? "Chưa tính được" : "Thiếu Level";
+                    item.QcRules = issue.Reason;
+                    items.Add(item);
+                }
+            }
+            var reportWindow = new SigmaReportWindow(items, SelectedDevice?.Name ?? "Tất cả thiết bị đang hoạt động",
+                PeriodStart, PeriodEnd);
 
             reportWindow.Owner = Application.Current.Windows
                 .OfType<Window>()

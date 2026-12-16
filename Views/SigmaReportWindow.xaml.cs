@@ -56,8 +56,8 @@ namespace QC_Management.Views
                     $"{_periodStart:dd/MM/yyyy} - {_periodEnd:dd/MM/yyyy}"),
 
                 new ReportParameter(
-                    "ReportYear",
-                    _periodEnd.Year.ToString())
+                    "CalculationInfo",
+                    _items[0].Trace)
             });
 
             ReportViewer.SetDisplayMode(DisplayMode.PrintLayout);
