@@ -36,7 +36,7 @@ namespace QC_Management.Services
                          new[] { "1_2S", "1_3S", "2_2S", "R-4s", "4_1S", "10X" };
 
         public static List<SigmaMetric> Compute(QcManagmentContext db, int deviceId, int testId,
-                                                DateTime from, DateTime to)
+                                                DateTime from, DateTime to, Action<string>? missing = null)
         {
             var list = new List<SigmaMetric>();
             var test = db.Tests.AsNoTracking().First(t => t.Id == testId);
@@ -45,7 +45,7 @@ namespace QC_Management.Services
             var dt = db.DeviceTests.AsNoTracking()
                        .FirstOrDefault(d => d.IdDevice == deviceId && d.IdTest == testId);
             double? tea = dt?.TEaPercentOverride ?? test.TEaPercent;
-            if (tea == null) return list;
+            if (tea == null) { missing?.Invoke("Chưa cấu hình TEa"); return list; }
 
             // --- Bias từ ngoại kiểm ---
             var biases = new List<double>();
@@ -59,7 +59,7 @@ namespace QC_Management.Services
                 var x = ParseNum(r.TempResult);
                 if (x.HasValue) biases.Add((x.Value - r.ReferenceValue!.Value) / r.ReferenceValue.Value * 100.0);
             }
-            if (biases.Count == 0) return list;
+            if (biases.Count == 0) { missing?.Invoke("Không có cặp kết quả và giá trị ấn định EQA hợp lệ"); return list; }
             var meanBias = biases.Average();
             var absBias = Math.Abs(meanBias);
 
@@ -97,6 +97,8 @@ namespace QC_Management.Services
                     ComputedBy = UserManager.Instance?.CurrentUser?.DisplayName
                 });
             }
+            if (list.Count == 0)
+                missing?.Invoke(iqc.Count == 0 ? "Không có kết quả IQC hợp lệ" : "Không đủ điểm cùng Level hoặc CV không tính được hay bằng 0");
             return list;
         }
     }

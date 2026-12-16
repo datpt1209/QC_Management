@@ -34,6 +34,7 @@ namespace QC_Management.ViewModels
                     return;
 
                 _selectedDevice = value;
+                ResetResults();
                 OnPropertyChanged();
 
                 SelectedTest = null;
@@ -52,6 +53,7 @@ namespace QC_Management.ViewModels
                     return;
 
                 _selectedTest = value;
+                ResetResults();
                 OnPropertyChanged();   
             }
         }
@@ -70,6 +72,8 @@ namespace QC_Management.ViewModels
                     return;
 
                 _periodStart = value.Date;
+                Period = 0;
+                ResetResults();
                 OnPropertyChanged();
             }
         }
@@ -85,79 +89,112 @@ namespace QC_Management.ViewModels
                     return;
 
                 _periodEnd = value.Date;
+                if (Period != 0) SetPeriodStart(Period);
+                ResetResults();
                 OnPropertyChanged();
             }
         }
 
-        private string _summaryText = string.Empty;
-
-        public string SummaryText
+        public sealed record MissingRow(string Device, string Test, string Reason);
+        public sealed record Tile(string Title, int Count, int Band, Brush Color);
+        public string[] Periods { get; } = new[] { "Tùy chọn", "1 tháng", "3 tháng", "6 tháng", "12 tháng" };
+        private int _period;
+        public int Period
         {
-            get => _summaryText;
-            private set
+            get => _period;
+            set
             {
-                if (_summaryText == value)
-                    return;
-
-                _summaryText = value;
-                OnPropertyChanged();
+                if (value < 0 || !SetProperty(ref _period, value) || value == 0) return;
+                SetPeriodStart(value);
+                ResetResults();
             }
         }
 
-        private int _excellentCount;
-        public int ExcellentCount
+        private void SetPeriodStart(int index)
         {
-            get => _excellentCount;
-            private set
-            {
-                if (_excellentCount == value)
-                    return;
-
-                _excellentCount = value;
-                OnPropertyChanged();
-            }
+            int months = new[] { 0, 1, 3, 6, 12 }[index];
+            _periodStart = PeriodEnd.AddDays(1).AddMonths(-months);
+            OnPropertyChanged(nameof(PeriodStart));
         }
 
-        private int _goodCount;
-        public int GoodCount
+        private readonly List<MissingRow> _missing = new();
+        private readonly Dictionary<(int, int), string> _rules = new();
+        private SigmaMetricRow[] _summary = Array.Empty<SigmaMetricRow>();
+        public Tile[] Tiles { get; private set; } = Array.Empty<Tile>();
+        public SigmaMetricRow[] Rows { get; private set; } = Array.Empty<SigmaMetricRow>();
+        public MissingRow[] Missing { get; private set; } = Array.Empty<MissingRow>();
+        public SigmaMetricRow[] Levels { get; private set; } = Array.Empty<SigmaMetricRow>();
+        public double BarLimit => Math.Max(6, Levels.Select(l => l.Metric.Sigma).DefaultIfEmpty().Max());
+        public SigmaMetricRow? Worst => Levels.OrderBy(r => r.Metric.Sigma).FirstOrDefault();
+        public string CurrentRules => SelectedMetric == null ? "" :
+            _rules.GetValueOrDefault((SelectedMetric.Metric.IdDevice, SelectedMetric.Metric.IdTest), "Chưa cấu hình");
+        public string[] Modes { get; } = new[] { "Tổng hợp", "Chi tiết", "Thiếu dữ liệu" };
+        private int _mode, _page, _band = -1;
+        private const int PageSize = 10;
+        public int Mode
         {
-            get => _goodCount;
-            private set
+            get => _mode;
+            set
             {
-                if (_goodCount == value)
-                    return;
-
-                _goodCount = value;
-                OnPropertyChanged();
+                if (value < 0 || !SetProperty(ref _mode, value)) return;
+                _band = -1;
+                UpdatePage(0);
             }
         }
+        public Visibility ResultsVisibility => Mode == 2 ? Visibility.Collapsed : Visibility.Visible;
+        public Visibility MissingVisibility => Mode == 2 ? Visibility.Visible : Visibility.Collapsed;
+        public bool CanBack => _page > 0;
+        public bool CanNext { get; private set; }
+        public string PageText { get; private set; } = "";
+        public ICommand FilterCommand { get; }
+        public ICommand PageCommand { get; }
+        public ICommand ClearDevice { get; }
+        public ICommand ClearTest { get; }
 
-        private int _borderlineCount;
-        public int BorderlineCount
+        private void ResetResults()
         {
-            get => _borderlineCount;
-            private set
-            {
-                if (_borderlineCount == value)
-                    return;
-
-                _borderlineCount = value;
-                OnPropertyChanged();
-            }
+            Metrics.Clear();
+            _missing.Clear();
+            _rules.Clear();
+            UpdateSummary();
         }
 
-        private int _failedCount;
-        public int FailedCount
+        private void UpdateSummary()
         {
-            get => _failedCount;
-            private set
+            _summary = Metrics.OrderBy(r => r.Metric.Sigma).ThenBy(r => r.TestName)
+                .GroupBy(r => (r.Metric.IdDevice, r.Metric.IdTest)).Select(g => g.First()).ToArray();
+            Tile Bucket(int band, string label, Brush color) =>
+                new(label, _summary.Count(r => r.Band == band), band, color);
+            Tiles = new[]
             {
-                if (_failedCount == value)
-                    return;
+                new Tile("Tổng xét nghiệm", _summary.Length + _missing.Count, -1, Brushes.MidnightBlue),
+                Bucket(6, "σ ≥ 6", Brushes.SeaGreen), Bucket(5, "5 ≤ σ < 6", Brushes.RoyalBlue),
+                Bucket(4, "4 ≤ σ < 5", Brushes.DarkGoldenrod), Bucket(3, "3 ≤ σ < 4", Brushes.DarkOrange),
+                Bucket(2, "σ < 3", Brushes.Crimson), new Tile("Thiếu dữ liệu", _missing.Count, 0, Brushes.SlateGray)
+            };
+            OnPropertyChanged(nameof(Tiles));
+            _mode = _summary.Length == 0 && _missing.Count > 0 ? 2 : 0;
+            _band = -1;
+            OnPropertyChanged(nameof(Mode));
+            UpdatePage(0);
+        }
 
-                _failedCount = value;
-                OnPropertyChanged();
-            }
+        private void UpdatePage(int page)
+        {
+            var source = Mode == 1 ? Metrics.OrderBy(r => r.Metric.Sigma).ThenBy(r => r.TestName).ToArray()
+                : _summary.Where(r => _band < 0 || r.Band == _band).ToArray();
+            int total = Mode == 2 ? _missing.Count : source.Length;
+            _page = Math.Clamp(page, 0, Math.Max(0, (total - 1) / PageSize));
+            int skip = _page * PageSize;
+            CanNext = skip + PageSize < total;
+            Rows = Mode == 2 ? Array.Empty<SigmaMetricRow>() : source.Skip(skip).Take(PageSize).ToArray();
+            Missing = _missing.Skip(skip).Take(PageSize).ToArray();
+            var filter = _band > 0 ? Tiles.First(t => t.Band == _band).Title + " · " : "";
+            PageText = total == 0 ? "Không có kết quả" : $"{filter}{skip + 1}–{Math.Min(skip + PageSize, total)} / {total}";
+            foreach (string key in new[] { nameof(Rows), nameof(Missing), nameof(CanBack), nameof(CanNext),
+                nameof(PageText), nameof(ResultsVisibility), nameof(MissingVisibility) }) OnPropertyChanged(key);
+            SelectedMetric = Rows.FirstOrDefault();
+            CommandManager.InvalidateRequerySuggested();
         }
 
         private SigmaMetricRow? _selectedMetric;
@@ -171,6 +208,13 @@ namespace QC_Management.ViewModels
                     return;
 
                 _selectedMetric = value;
+                Levels = value == null ? Array.Empty<SigmaMetricRow>() :
+                    Metrics.Where(r => r.Metric.IdTest == value.Metric.IdTest && r.Metric.IdDevice == value.Metric.IdDevice)
+                        .OrderBy(r => r.Metric.IdLevel).ToArray();
+                OnPropertyChanged(nameof(BarLimit));
+                OnPropertyChanged(nameof(Levels));
+                OnPropertyChanged(nameof(Worst));
+                OnPropertyChanged(nameof(CurrentRules));
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(SelectedPointVisibility));
 
@@ -179,8 +223,6 @@ namespace QC_Management.ViewModels
         }
 
         public ICommand CalculateCommand { get; }
-
-        public ICommand LoadSavedCommand { get; }
 
         public ICommand SaveCommand { get; }
 
@@ -196,12 +238,20 @@ namespace QC_Management.ViewModels
                 parameter => true,
                 parameter => Calculate());
             ViewReportCommand = new RelayCommand<object>(
-    parameter => Metrics.Any(),
-    parameter => ViewReport());
+                parameter => Metrics.Any(),
+                parameter => ViewReport());
 
-            LoadSavedCommand = new RelayCommand<object>(
-                parameter => true,
-                async parameter => await LoadSavedAsync());
+            ClearDevice = new RelayCommand<object>(_ => true, _ => SelectedDevice = null);
+            ClearTest = new RelayCommand<object>(_ => true, _ => SelectedTest = null);
+            PageCommand = new RelayCommand<object>(_ => true, p => UpdatePage(_page + ((string)p == "Next" ? 1 : -1)));
+            FilterCommand = new RelayCommand<Tile>(t => t != null, t =>
+            {
+                _mode = t.Band == 0 ? 2 : 0;
+                _band = t.Band;
+                OnPropertyChanged(nameof(Mode));
+                UpdatePage(0);
+            });
+            UpdateSummary();
 
             SaveCommand = new RelayCommand<object>(
                 parameter => Metrics.Any(),
@@ -288,113 +338,50 @@ namespace QC_Management.ViewModels
                     .Select(mapping => new
                     {
                         mapping.IdDevice,
-                        mapping.IdTest
+                        mapping.IdTest,
+                        Name = mapping.IdTestNavigation.Name,
+                        Type = mapping.IdTestNavigation.TestType,
+                        mapping.WestgardRulesJson
                     })
-                    .Distinct()
                     .OrderBy(mapping => mapping.IdDevice)
                     .ThenBy(mapping => mapping.IdTest)
                     .ToList();
 
-                Metrics.Clear();
-                SelectedMetric = null;
+                ResetResults();
+                var levels = db.LevelQcs.AsNoTracking().ToDictionary(l => l.Id, l => l.Name);
 
                 var toExclusive = PeriodEnd.Date.AddDays(1);
 
-                foreach (var deviceTest in deviceTests)
+                foreach (var deviceTest in deviceTests.DistinctBy(t => (t.IdDevice, t.IdTest)))
                 {
-                    var calculated = SigmaCalculator.Compute(
-                        db,
-                        deviceTest.IdDevice,
-                        deviceTest.IdTest,
-                        PeriodStart.Date,
-                        toExclusive)
-                        .OrderBy(metric => metric.Sigma)
-                        .ToList();
-
-                    foreach (var metric in calculated)
+                    if (deviceTest.Type != 2) continue;
+                    var name = Devices.FirstOrDefault(d => d.Id == deviceTest.IdDevice)?.Name ?? $"#{deviceTest.IdDevice}";
+                    var key = (deviceTest.IdDevice, deviceTest.IdTest);
+                    if (!string.IsNullOrWhiteSpace(deviceTest.WestgardRulesJson))
                     {
-                        var device = Devices.FirstOrDefault(
-                            item => item.Id == metric.IdDevice);
-
-                        var test = Tests.FirstOrDefault(
-                            item => item.Id == metric.IdTest);
-
-                        Metrics.Add(new SigmaMetricRow(
-                            metric,
-                            device?.Name ?? $"Device {metric.IdDevice}",
-                            test?.Name ?? $"Test {metric.IdTest}"));
+                        try
+                        {
+                            var saved = JsonSerializer.Deserialize<string[]>(deviceTest.WestgardRulesJson);
+                            if (saved?.Length > 0) _rules[key] = string.Join(", ", saved);
+                        }
+                        catch (JsonException) { _rules[key] = "Không đọc được cấu hình"; }
                     }
+                    var calculated = SigmaCalculator.Compute(db, key.IdDevice, key.IdTest, PeriodStart.Date, toExclusive,
+                        reason => _missing.Add(new MissingRow(name, deviceTest.Name, reason)));
+                    foreach (var metric in calculated)
+                        Metrics.Add(new SigmaMetricRow(metric, name, deviceTest.Name)
+                        {
+                            LevelName = metric.IdLevel is int id ? levels.GetValueOrDefault(id) : null
+                        });
                 }
 
                 UpdateSummary();
             }
             catch (Exception ex)
             {
+                ResetResults();
                 MessageBox.Show(
                     $"Tính Six Sigma thất bại: {ex.Message}",
-                    "Six Sigma",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
-        }
-
-        private async Task LoadSavedAsync()
-        {
-            try
-            {
-                if (PeriodEnd < PeriodStart)
-                    return;
-
-                using var db = new QcManagmentContext();
-
-                var query = db.SigmaMetrics
-                    .AsNoTracking()
-                    .Where(metric => db.Devices.Any(d => d.Id == metric.IdDevice && d.DeviceStatus == Device.Active))
-                    .Where(metric =>
-                        metric.PeriodStart >= PeriodStart.Date &&
-                        metric.PeriodEnd <= PeriodEnd.Date);
-
-                if (SelectedDevice != null)
-                {
-                    query = query.Where(metric =>
-                        metric.IdDevice == SelectedDevice.Id);
-                }
-
-                if (SelectedTest != null)
-                {
-                    query = query.Where(metric =>
-                        metric.IdTest == SelectedTest.Id);
-                }
-
-                var savedMetrics = await query
-                    .OrderBy(metric => metric.Sigma)
-                    .ThenBy(metric => metric.IdDevice)
-                    .ThenBy(metric => metric.IdTest)
-                    .ThenBy(metric => metric.IdLevel)
-                    .ToListAsync();
-
-                Metrics.Clear();
-
-                foreach (var metric in savedMetrics)
-                {
-                    var device = Devices.FirstOrDefault(
-                        item => item.Id == metric.IdDevice);
-
-                    var test = Tests.FirstOrDefault(
-                        item => item.Id == metric.IdTest);
-
-                    Metrics.Add(new SigmaMetricRow(
-                        metric,
-                        device?.Name ?? $"Device {metric.IdDevice}",
-                        test?.Name ?? $"Test {metric.IdTest}"));
-                }
-
-                UpdateSummary();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"Không thể tải kết quả Six Sigma: {ex.Message}",
                     "Six Sigma",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -449,54 +436,6 @@ namespace QC_Management.ViewModels
             }
         }
 
-        private void UpdateSummary()
-        {
-            if (Metrics.Count == 0)
-            {
-                ExcellentCount = 0;
-                GoodCount = 0;
-                BorderlineCount = 0;
-                FailedCount = 0;
-
-                OnPropertyChanged(nameof(ExcellentCount));
-                OnPropertyChanged(nameof(GoodCount));
-                OnPropertyChanged(nameof(BorderlineCount));
-                OnPropertyChanged(nameof(FailedCount));
-
-                SummaryText =
-                    "Không có dữ liệu Six Sigma trong khoảng thời gian đã chọn.";
-
-                return;
-            }
-
-            ExcellentCount = Metrics.Count(row => row.Metric.Sigma >= 5);
-
-            GoodCount = Metrics.Count(row =>
-                row.Metric.Sigma >= 4 &&
-                row.Metric.Sigma < 5);
-
-            BorderlineCount = Metrics.Count(row =>
-                row.Metric.Sigma >= 3 &&
-                row.Metric.Sigma < 4);
-
-            FailedCount = Metrics.Count(row =>
-                row.Metric.Sigma < 3);
-
-            var validCount = Metrics.Count(row =>
-                row.Metric.Sigma >= 0);
-
-            OnPropertyChanged(nameof(ExcellentCount));
-            OnPropertyChanged(nameof(GoodCount));
-            OnPropertyChanged(nameof(BorderlineCount));
-            OnPropertyChanged(nameof(FailedCount));
-
-            SummaryText =
-                $"Tổng: {Metrics.Count} | " +
-                $"Đạt từ 4 Sigma: {ExcellentCount + GoodCount} | " +
-                $"Dưới 3 Sigma: {FailedCount} | " +
-                $"Có dữ liệu hợp lệ: {validCount}";
-        }
-
         private void ApplySuggestedRules()
         {
             if (SelectedMetric == null)
@@ -545,6 +484,8 @@ namespace QC_Management.ViewModels
                     JsonSerializer.Serialize(rules);
 
                 db.SaveChanges();
+                _rules[(metric.IdDevice, metric.IdTest)] = string.Join(", ", rules);
+                OnPropertyChanged(nameof(CurrentRules));
 
                 MessageBox.Show(
                     $"Đã áp dụng Rule cho {SelectedMetric.TestName}:\n{ruleText}",
@@ -562,16 +503,12 @@ namespace QC_Management.ViewModels
             }
         }
 
+        private int _lookupVersion;
         private async Task LoadTestsForDeviceAsync(int? deviceId)
         {
+            int version = ++_lookupVersion;
             Tests.Clear();
             SelectedTest = null;
-
-            if (!deviceId.HasValue)
-            {
-                OnPropertyChanged(nameof(Tests));
-                return;
-            }
 
             try
             {
@@ -579,7 +516,8 @@ namespace QC_Management.ViewModels
 
                 var testIds = db.DeviceTests
                     .AsNoTracking()
-                    .Where(mapping => mapping.IdDevice == deviceId.Value)
+                    .Where(mapping => mapping.IdDeviceNavigation.DeviceStatus == Device.Active &&
+                        (!deviceId.HasValue || mapping.IdDevice == deviceId.Value))
                     .Select(mapping => mapping.IdTest)
                     .Distinct();
 
@@ -592,6 +530,7 @@ namespace QC_Management.ViewModels
                     .ThenBy(test => test.Name)
                     .ToListAsync();
 
+                if (version != _lookupVersion || SelectedDevice?.Id != deviceId) return;
                 foreach (var test in tests)
                     Tests.Add(test);
 
@@ -688,41 +627,23 @@ namespace QC_Management.ViewModels
         public string PeriodText =>
             $"{Metric.PeriodStart:dd/MM/yyyy} - {Metric.PeriodEnd:dd/MM/yyyy}";
 
-        public Brush SigmaBrush =>
-            Metric.Sigma >= 6
-                ? new SolidColorBrush(Color.FromRgb(27, 94, 32))
-                : Metric.Sigma >= 5
-                    ? new SolidColorBrush(Color.FromRgb(76, 142, 52))
-                    : Metric.Sigma >= 4
-                        ? new SolidColorBrush(Color.FromRgb(25, 118, 210))
-                        : Metric.Sigma >= 3
-                            ? new SolidColorBrush(Color.FromRgb(245, 166, 35))
-                            : new SolidColorBrush(Color.FromRgb(214, 40, 40));
-
-        public double SigmaBarWidth =>
-            Math.Clamp(Metric.Sigma / 6.0 * 100.0, 0, 100);
-
-        public Brush GradeBackground =>
-            Metric.Sigma >= 6
-                ? new SolidColorBrush(Color.FromRgb(200, 230, 201))
-                : Metric.Sigma >= 5
-                    ? new SolidColorBrush(Color.FromRgb(220, 239, 209))
-                    : Metric.Sigma >= 4
-                        ? new SolidColorBrush(Color.FromRgb(190, 224, 255))
-                        : Metric.Sigma >= 3
-                            ? new SolidColorBrush(Color.FromRgb(255, 224, 178))
-                            : new SolidColorBrush(Color.FromRgb(255, 205, 205));
-
-        public Brush GradeForeground =>
-            Metric.Sigma >= 6
-                ? new SolidColorBrush(Color.FromRgb(27, 94, 32))
-                : Metric.Sigma >= 5
-                    ? new SolidColorBrush(Color.FromRgb(46, 125, 50))
-                    : Metric.Sigma >= 4
-                        ? new SolidColorBrush(Color.FromRgb(21, 101, 192))
-                        : Metric.Sigma >= 3
-                            ? new SolidColorBrush(Color.FromRgb(164, 91, 0))
-                            : new SolidColorBrush(Color.FromRgb(190, 30, 30));
+        public string? LevelName { get; init; }
+        public string DisplayLevel => LevelName ?? LevelText;
+        public int Band => Metric.Sigma switch { >= 6 => 6, >= 5 => 5, >= 4 => 4, >= 3 => 3, _ => 2 };
+        public string DisplayGrade => SigmaCalculator.Grade(Metric.Sigma);
+        public Brush SigmaBrush => Band switch { 6 => Brushes.SeaGreen, 5 => Brushes.RoyalBlue,
+            4 => Brushes.DarkGoldenrod, 3 => Brushes.DarkOrange, _ => Brushes.Crimson };
+        public Brush GradeForeground => SigmaBrush;
+        public Brush GradeBackground => Band switch { 6 => Brushes.Honeydew, 5 => Brushes.AliceBlue,
+            4 => Brushes.LemonChiffon, 3 => Brushes.PapayaWhip, _ => Brushes.MistyRose };
+        public double SigmaBarWidth => Math.Clamp(Metric.Sigma / 6.0 * 100.0, 0, 100);
+        public string QgiNote => Metric.Qgi switch
+        {
+            null => "Chưa có dữ liệu QGI",
+            < 0.8 => "Ưu tiên xem xét độ chụm",
+            > 1.2 => "Ưu tiên xem xét độ đúng",
+            _ => "Xem xét cả độ chụm và độ đúng"
+        };
 
         public string DetailTitle =>
             $"Chi tiết: {TestName} (Level {LevelText})";
@@ -750,6 +671,12 @@ namespace QC_Management.ViewModels
                 SigmaCalculator
                     .SuggestRules(Metric.Sigma)
                     .Select(rule => rule.Replace("_", "-")));
+
+        // Decision chart spans 100% on X and 40% on Y. Keep history coordinates separate.
+        public double PlotX => 41 + 255 * (Metric.TEaPercent > 0 ? Math.Clamp(Metric.BiasPercent / Metric.TEaPercent, 0, 1) : 0);
+        public double PlotY => 201 - 450 * (Metric.TEaPercent > 0 ? Math.Clamp(Metric.CvPercent / Metric.TEaPercent, 0, .4) : 0);
+        public double RingX => PlotX - 4;
+        public double RingY => PlotY - 4;
 
         public double BiasChartX
         {
