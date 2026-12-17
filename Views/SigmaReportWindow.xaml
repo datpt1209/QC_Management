@@ -8,6 +8,51 @@
         Height="800"
         WindowStartupLocation="CenterOwner">
 
+    <Window.Resources>
+        <Style x:Key="ReviewEntry" TargetType="TextBox">
+            <Setter Property="Height" Value="72"/>
+            <Setter Property="Margin" Value="0,5,0,10"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource QC.Navy}"/>
+            <Setter Property="Background" Value="#F8FAFC"/>
+            <Setter Property="BorderBrush" Value="#94A3B8"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Frame" CornerRadius="6" BorderThickness="1" SnapsToDevicePixels="True"
+                                BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+                            <Grid>
+                                <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
+                                <TextBlock x:Name="Hint" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                           Margin="{TemplateBinding Padding}" Visibility="Collapsed" TextWrapping="Wrap"
+                                           Foreground="{StaticResource QC.Muted}" IsHitTestVisible="False"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="#5286D6"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource QC.Primary}"/>
+                                <Setter TargetName="Frame" Property="BorderThickness" Value="2"/>
+                                <Setter TargetName="Frame" Property="Background" Value="White"/>
+                                <Setter TargetName="Hint" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
     <DockPanel>
         <StackPanel x:Name="Toolbar" DockPanel.Dock="Top" Margin="8">
             <TextBlock x:Name="StatusLine" FontWeight="SemiBold" Margin="0,0,0,6" TextWrapping="Wrap"/>
@@ -95,10 +140,12 @@
                 <TextBlock FontWeight="SemiBold" FontSize="18" Text="Nhận xét và kế hoạch cải tiến"/>
                 <TextBlock Margin="0,5,0,10" TextWrapping="Wrap" Text="Chọn Cập nhật bản in rồi Lưu nháp hoặc Gửi duyệt để lưu vào hồ sơ. Các đề xuất không thay đổi cấu hình IQC."/>
                 <TextBlock Text="Nhận xét chung" FontWeight="SemiBold"/>
-                <TextBox x:Name="Notes" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="65" Padding="5" Margin="0,4,0,8"/>
-                <TextBlock Text="Chiến lược IQC · ghi rõ số Level, tần suất hiện tại và đề xuất theo SOP" FontWeight="SemiBold"/>
-                <TextBox x:Name="Strategy" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="62" Padding="5" Margin="0,4,0,8"/>
-                <TextBlock Text="Kế hoạch theo máy và xét nghiệm · chọn ⇄ để đối chiếu kỳ trước, dấu ✓ cho biết đã liên kết" FontWeight="SemiBold"/>
+                <TextBox x:Name="Notes" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Nhận xét chung"
+                         Tag="Nhập nhận xét về kết quả Sigma và các xét nghiệm cần chú ý…"/>
+                <TextBlock Text="Chiến lược IQC" FontWeight="SemiBold"/>
+                <TextBox x:Name="Strategy" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Chiến lược IQC"
+                         Tag="Nhập số Level, tần suất IQC hiện tại và đề xuất theo SOP…"/>
+                <TextBlock Text="Kế hoạch theo máy và xét nghiệm · chọn biểu tượng biểu đồ để đối chiếu kỳ trước. Dấu ✓ cho biết đã liên kết." FontWeight="SemiBold"/>
             </StackPanel>
             <DataGrid Grid.Row="1" x:Name="Plans" Margin="0,6,0,8" AutoGenerateColumns="False" CanUserAddRows="False"
                       CanUserDeleteRows="False" HeadersVisibility="Column" IsReadOnly="False" MinRowHeight="40" ColumnHeaderHeight="48">
@@ -109,7 +156,7 @@
                     </Style>
                 </DataGrid.Resources>
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="⇄" Width="54" MinWidth="48">
+                    <DataGridTemplateColumn Header="So sánh" Width="88" MinWidth="74">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button Click="Assess_Click" Width="28" Height="28" Padding="0" Margin="2"
@@ -124,26 +171,31 @@
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Assessment}" Value="{x:Null}">
                                                     <Setter Property="ToolTip" Value="Đối chiếu Sigma trước và sau cải tiến"/>
-                                                    <Setter Property="Background" Value="White"/>
-                                                    <Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/>
+                                                    <Setter Property="Background" Value="#EFF6FF"/>
+                                                    <Setter Property="BorderBrush" Value="#BFDBFE"/>
                                                     <Setter Property="Foreground" Value="{StaticResource QC.Primary}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Button.Style>
-                                    <Grid Width="18" Height="18">
-                                        <Path x:Name="CompareArrows" Data="M2,6 H16 M12,2 L16,6 12,10 M16,12 H2 M6,8 L2,12 6,16"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                        <md:PackIcon x:Name="LinkedCheck" Kind="Check" Width="18" Height="18"/>
-                                    </Grid>
+                                    <Canvas Width="20" Height="20" IsHitTestVisible="False">
+                                        <Path Data="M3,8 L9,4 L16,6" StrokeThickness="1.6" StrokeLineJoin="Round"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                        <Path Data="M3,8 h0.01 M9,4 h0.01 M16,6 h0.01" StrokeThickness="3.4"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                        <Path Data="M3,12 V17 M9,9 V17 M15,11 V17" StrokeThickness="3.5"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.8"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                        <Border x:Name="LinkedCheck" Canvas.Left="10" Canvas.Top="10" Width="13" Height="13"
+                                                CornerRadius="7" Background="#047857" BorderBrush="White" BorderThickness="1">
+                                            <md:PackIcon Kind="Check" Width="11" Height="11" Foreground="White"/>
+                                        </Border>
+                                    </Canvas>
                                 </Button>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding Assessment}" Value="{x:Null}">
                                         <Setter TargetName="LinkedCheck" Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding LinkLabel}" Value="Đã liên kết">
-                                        <Setter TargetName="CompareArrows" Property="Visibility" Value="Collapsed"/>
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
@@ -159,7 +211,8 @@
             </DataGrid>
             <StackPanel Grid.Row="2">
                 <TextBlock Text="Kết luận của người xem xét" FontWeight="SemiBold"/>
-                <TextBox x:Name="Conclusion" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="62" Padding="5" Margin="0,4,0,8"/>
+                <TextBox x:Name="Conclusion" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Kết luận của người xem xét"
+                         Tag="Nhập kết luận, quyết định và thời điểm đánh giá lại…"/>
                 <Button HorizontalAlignment="Right" Click="ApplyReview_Click" Style="{StaticResource QC.Button}"
                         Height="34" Padding="10,3" Margin="0" AutomationProperties.Name="Cập nhật bản in">
                     <StackPanel Orientation="Horizontal">
