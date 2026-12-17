@@ -37,8 +37,8 @@
           <DataField>Tea</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
-        <Field Name="Source">
-          <DataField>Source</DataField>
+        <Field Name="ReportSource">
+          <DataField>ReportSource</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
         <Field Name="Iqc">
@@ -455,7 +455,7 @@
                   <Width>1.420cm</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>1.750cm</Width>
+                  <Width>2.650cm</Width>
                 </TablixColumn>
                 <TablixColumn>
                   <Width>1.140cm</Width>
@@ -479,7 +479,7 @@
                   <Width>2.130cm</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>5.090cm</Width>
+                  <Width>4.190cm</Width>
                 </TablixColumn>
               </TablixColumns>
               <TablixRows>
@@ -1218,7 +1218,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Fields!Source.Value</Value>
+                                  <Value>=Fields!ReportSource.Value</Value>
                                   <Style>
                                     <FontFamily>Arial</FontFamily>
                                     <FontSize>8.5pt</FontSize>
@@ -2342,7 +2342,7 @@
                 <Paragraph>
                   <TextRuns>
                     <TextRun>
-                      <Value>N IQC và N EQA là số kết quả sử dụng. QGI = |Bias trung bình| / (1,5 × CV). Nguồn TEa là nơi cấu hình. Quy tắc Westgard chỉ là đề xuất theo từng Level.</Value>
+                      <Value>N IQC và N EQA là số kết quả sử dụng. QGI = |Bias trung bình| / (1,5 × CV). Nguồn TEa ghi tiêu chuẩn và phiên bản áp dụng cho từng xét nghiệm trên từng máy. Quy tắc Westgard chỉ là đề xuất theo từng Level.</Value>
                       <Style>
                         <FontFamily>Arial</FontFamily>
                         <FontSize>8.5pt</FontSize>

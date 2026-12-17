@@ -17,12 +17,13 @@ namespace QC_Management.Views
 
         public sealed class Plan
         {
-            public string? Sequence { get; init; }
+            public string? Sequence { get; set; }
             public SigmaAssessment? Assessment { get; set; }
             [System.Text.Json.Serialization.JsonIgnore]
             public string LinkLabel => Assessment == null ? "Đối chiếu" : "Đã liên kết";
             public string Identity { get; init; } = "";
             public string Hint { get; init; } = "";
+            public string TeaReference { get; set; } = "";
             public string Action { get; set; } = "";
             public string Owner { get; set; } = "";
             public string Deadline { get; set; } = "";
@@ -56,6 +57,7 @@ namespace QC_Management.Views
         }
 
         private SigmaReview? _record;
+        private string _legacyTea = "";
         private bool _latest = true;
         private bool _editing = true;
         private bool _dirty;
@@ -67,10 +69,15 @@ namespace QC_Management.Views
             _latest = latest;
             _editing = false;
             Plans.ItemsSource = null;
+            // Older snapshots may lack Sequence. Only recover an exact identity match.
+            foreach (var plan in data.Plans.Where(p => string.IsNullOrEmpty(p.Sequence)))
+                plan.Sequence = _plans.FirstOrDefault(p => p.Identity == plan.Identity)?.Sequence;
             _plans.Clear();
             _plans.AddRange(data.Plans);
             Plans.ItemsSource = _plans;
-            TeaReference.Text = data.TeaReference;
+            _legacyTea = data.TeaReference ?? "";
+            LegacyTea.Text = $"Nguồn TEa chung của hồ sơ cũ    {_legacyTea}";
+            LegacyTea.Visibility = string.IsNullOrWhiteSpace(_legacyTea) ? Visibility.Collapsed : Visibility.Visible;
             SopReference.Text = data.SopReference;
             Notes.Text = data.Notes;
             Strategy.Text = data.Strategy;
@@ -91,7 +98,7 @@ namespace QC_Management.Views
             ReadHelp.Text = !_latest ? "Bạn đang xem lịch sử. Hãy mở phiên bản hiện hành để chỉnh sửa nếu còn là bản nháp."
                 : draft ? $"Bản nháp chỉ cho phép tài khoản người lập ({_record!.Author}) chỉnh sửa."
                 : "Chế độ chỉ xem. Bạn có thể xem nhận xét, kế hoạch và kết luận đã lưu.";
-            TeaReference.IsReadOnly = SopReference.IsReadOnly = !write;
+            SopReference.IsReadOnly = !write;
             System.Windows.Automation.AutomationProperties.SetName(EditButton, ReviewLabel.Text);
             Notes.IsReadOnly = Strategy.IsReadOnly = Conclusion.IsReadOnly = Plans.IsReadOnly = !write;
             DraftButton.Visibility = SendButton.Visibility = ApplyButton.Visibility = EditHelp.Visibility =
@@ -134,7 +141,7 @@ namespace QC_Management.Views
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
                 var data = new SigmaSnapshot(_items.ToList(), _plans, Notes.Text, Strategy.Text, Conclusion.Text)
                 {
-                    TeaReference = TeaReference.Text.Trim(),
+                    TeaReference = _legacyTea,
                     SopReference = SopReference.Text.Trim()
                 };
                 _record = SigmaReviews.Append(_record, stage, data, _deviceName, _periodStart, _periodEnd, reason);
@@ -257,6 +264,17 @@ namespace QC_Management.Views
 
         private void SetReportParameters()
         {
+            // Sequence identifies a device/test pair across all its QC levels.
+            var sources = _plans.Where(p => !string.IsNullOrEmpty(p.Sequence))
+                .ToDictionary(p => p.Sequence!, p => p.TeaReference?.Trim());
+            foreach (var row in _items)
+            {
+                sources.TryGetValue(row.Seq, out var reference);
+                row.ReportSource = !string.IsNullOrWhiteSpace(reference) ? reference
+                    : !string.IsNullOrWhiteSpace(_legacyTea) ? "Xem nguồn chung"
+                    : string.IsNullOrWhiteSpace(row.Tea) ? "—" : "Chưa ghi";
+            }
+            var legacy = string.IsNullOrWhiteSpace(_legacyTea) ? "" : $"Nguồn TEa chung (hồ sơ cũ)    {_legacyTea}          ";
             string actions = string.Join(Environment.NewLine, _plans.Where(p => p.HasInput));
             var assessments = _plans.Where(p => p.Assessment != null)
                 .Select(p => $"{p.Identity} · {p.Assessment}").ToArray();
@@ -276,7 +294,7 @@ namespace QC_Management.Views
                     "CalculationInfo",
                     _items[0].Trace),
                 new ReportParameter("ReviewStamp", StatusLine.Text),
-                new ReportParameter("ReferencesText", $"Tiêu chuẩn TEa / phiên bản    {TextOrBlank(TeaReference.Text)}          SOP tham chiếu    {TextOrBlank(SopReference.Text)}"),
+                new ReportParameter("ReferencesText", $"{legacy}SOP tham chiếu    {TextOrBlank(SopReference.Text)}"),
                 new ReportParameter("ReviewNotes", TextOrBlank(Notes.Text)),
                 new ReportParameter("StrategyText", TextOrBlank(Strategy.Text)),
                 new ReportParameter("ActionText", TextOrBlank(actions)),

@@ -12,6 +12,8 @@ namespace QC_Management.Views
         public string Level { get; set; } = string.Empty;
         public string Tea { get; set; } = string.Empty;
         public string Source { get; set; } = string.Empty;
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string ReportSource { get; set; } = string.Empty;
         public string Iqc { get; set; } = string.Empty;
         public string Cv { get; set; } = string.Empty;
         public string Eqa { get; set; } = string.Empty;

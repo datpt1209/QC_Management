@@ -142,18 +142,12 @@
                 <TextBlock x:Name="EditHelp" Margin="0,5,0,10" TextWrapping="Wrap" Text="Chọn Cập nhật bản in rồi Lưu nháp hoặc Gửi duyệt để lưu vào hồ sơ. Các đề xuất không thay đổi cấu hình IQC."/>
                 <TextBlock x:Name="ReadHelp" Visibility="Collapsed" Margin="0,5,0,10" TextWrapping="Wrap"
                            Text="Chế độ chỉ xem. Bạn có thể xem nhận xét, kế hoạch và kết luận đã lưu."/>
-                <UniformGrid Rows="1" Columns="2">
-                    <StackPanel Margin="0,0,6,0">
-                        <TextBlock Text="Tiêu chuẩn TEa / phiên bản" FontWeight="SemiBold"/>
-                        <TextBox x:Name="TeaReference" Style="{StaticResource ReviewEntry}" AcceptsReturn="False" TextWrapping="NoWrap"
-                                 Height="36" MaxLength="120" Tag="Nhập nguồn và phiên bản tiêu chuẩn TEa"/>
-                    </StackPanel>
-                    <StackPanel Margin="6,0,0,0">
-                        <TextBlock Text="SOP tham chiếu" FontWeight="SemiBold"/>
-                        <TextBox x:Name="SopReference" Style="{StaticResource ReviewEntry}" AcceptsReturn="False" TextWrapping="NoWrap"
-                                 Height="36" MaxLength="120" Tag="Nhập mã hoặc tên SOP"/>
-                    </StackPanel>
-                </UniformGrid>
+                <TextBlock Text="SOP tham chiếu" FontWeight="SemiBold"/>
+                <TextBox x:Name="SopReference" Style="{StaticResource ReviewEntry}" AcceptsReturn="False" TextWrapping="NoWrap"
+                         Height="36" MaxLength="120" Tag="Nhập mã hoặc tên SOP"/>
+                <TextBlock x:Name="LegacyTea" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock Text="Nguồn TEa • Ghi tiêu chuẩn và phiên bản cho từng máy và xét nghiệm trong bảng dưới. Áp dụng cho mọi Level của dòng đó."
+                           TextWrapping="Wrap" Margin="0,6,0,0"/>
                 <TextBlock Text="Nhận xét chung" FontWeight="SemiBold"/>
                 <TextBox x:Name="Notes" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Nhận xét chung"
                          Tag="Nhập nhận xét về kết quả Sigma và các xét nghiệm cần chú ý…"/>
@@ -225,6 +219,15 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Máy / Xét nghiệm" Binding="{Binding Identity, Mode=OneWay}" Width="1.4*" MinWidth="155" IsReadOnly="True" ElementStyle="{StaticResource WrapCell}"/>
+                    <DataGridTextColumn Header="Nguồn TEa / phiên bản" Binding="{Binding TeaReference, UpdateSourceTrigger=PropertyChanged}"
+                                        Width="1.5*" MinWidth="165" ElementStyle="{StaticResource WrapCell}">
+                        <DataGridTextColumn.EditingElementStyle>
+                            <Style TargetType="TextBox">
+                                <Setter Property="MaxLength" Value="120"/>
+                                <Setter Property="TextWrapping" Value="Wrap"/>
+                            </Style>
+                        </DataGridTextColumn.EditingElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn Header="Gợi ý xem xét" Binding="{Binding Hint, Mode=OneWay}" Width="1.4*" MinWidth="145" IsReadOnly="True" ElementStyle="{StaticResource WrapCell}"/>
                     <DataGridTextColumn Header="Hành động" Binding="{Binding Action, UpdateSourceTrigger=PropertyChanged}" Width="2*" MinWidth="155" ElementStyle="{StaticResource WrapCell}"/>
                     <DataGridTextColumn Header="Phụ trách" Binding="{Binding Owner, UpdateSourceTrigger=PropertyChanged}" Width="*" MinWidth="125" ElementStyle="{StaticResource WrapCell}"/>
