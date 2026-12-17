@@ -1,4 +1,5 @@
-<Window x:Class="QC_Management.Views.SigmaArchive"
+<Window xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+        x:Class="QC_Management.Views.SigmaArchive"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Hồ sơ đánh giá Six Sigma" Width="1160" Height="650" WindowStartupLocation="CenterOwner">
@@ -7,8 +8,20 @@
             <TextBox x:Name="Query" Width="235" VerticalContentAlignment="Center" ToolTip="Tìm theo mã hồ sơ, máy, kỳ, người lập hoặc phạm vi" TextChanged="Filter"/>
             <CheckBox x:Name="Pending" Content="Chờ duyệt" Margin="16,0" VerticalAlignment="Center" Click="Filter"/>
             <CheckBox x:Name="History" Content="Mọi phiên bản và thao tác" VerticalAlignment="Center" Click="Reload"/>
-            <Button Content="Làm mới" Margin="16,0,6,0" Click="Reload"/>
-            <Button Content="Mở hồ sơ" Click="Open"/>
+            <Button Click="Reload" Style="{StaticResource QC.ActionButton}"
+                    Height="34" Padding="10,3" Margin="16,0,6,4" AutomationProperties.Name="Làm mới">
+                <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="Refresh" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBlock Text="Làm mới" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Click="Open" Style="{StaticResource QC.Button}"
+                    Height="34" Padding="10,3" Margin="0,0,6,4" AutomationProperties.Name="Mở hồ sơ">
+                <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="FileDocument" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBlock Text="Mở hồ sơ" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
         </WrapPanel>
         <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
             <TextBlock Text="{Binding SelectedItem.Scope, ElementName=Records}" TextWrapping="Wrap"/>

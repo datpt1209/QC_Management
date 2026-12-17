@@ -1,18 +1,43 @@
-<Window x:Class="QC_Management.Views.SigmaFollowUp"
+<Window xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+        x:Class="QC_Management.Views.SigmaFollowUp"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="Đánh giá hiệu quả cải tiến" Width="980" Height="710" MinWidth="740" MinHeight="550" WindowStartupLocation="CenterOwner">
  <DockPanel Margin="18">
   <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,12,0,0">
-   <Button x:Name="Remove" Content="Gỡ liên kết" Click="Unlink" Margin="0,0,12,0"/>
-   <Button Content="Hủy" IsCancel="True" Margin="0,0,8,0"/>
-   <Button Content="Ghi vào báo cáo" Click="Apply"/>
+   <Button x:Name="Remove" Click="Unlink" Style="{StaticResource QC.ActionButton}" Foreground="{StaticResource QC.Danger}"
+           Height="34" Padding="10,3" Margin="0,0,6,4" AutomationProperties.Name="Gỡ liên kết">
+       <StackPanel Orientation="Horizontal">
+           <md:PackIcon Kind="DeleteOutline" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
+           <TextBlock Text="Gỡ liên kết" FontSize="12" VerticalAlignment="Center"/>
+       </StackPanel>
+   </Button>
+   <Button IsCancel="True" Style="{StaticResource QC.ActionButton}"
+           Height="34" Padding="10,3" Margin="0,0,6,4" AutomationProperties.Name="Hủy">
+       <StackPanel Orientation="Horizontal">
+           <md:PackIcon Kind="Close" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
+           <TextBlock Text="Hủy" FontSize="12" VerticalAlignment="Center"/>
+       </StackPanel>
+   </Button>
+   <Button Click="Apply" Style="{StaticResource QC.Button}"
+           Height="34" Padding="10,3" Margin="0" AutomationProperties.Name="Ghi vào báo cáo">
+       <StackPanel Orientation="Horizontal">
+           <md:PackIcon Kind="Check" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
+           <TextBlock Text="Ghi vào báo cáo" FontSize="12" VerticalAlignment="Center"/>
+       </StackPanel>
+   </Button>
   </WrapPanel>
   <StackPanel DockPanel.Dock="Top">
    <TextBlock x:Name="Heading" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
    <TextBlock Text="Hồ sơ đã duyệt có kế hoạch cho cùng máy và xét nghiệm, kết thúc trước kỳ này" Margin="0,12,0,4"/>
    <DockPanel>
-    <Button Content="Xem hồ sơ gốc" DockPanel.Dock="Right" Click="Inspect" Margin="8,0,0,0"/>
+    <Button DockPanel.Dock="Right" Click="Inspect" Style="{StaticResource QC.ActionButton}"
+            Height="34" Padding="10,3" Margin="8,0,0,0" AutomationProperties.Name="Xem hồ sơ gốc">
+        <StackPanel Orientation="Horizontal">
+            <md:PackIcon Kind="FileDocument" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBlock Text="Xem hồ sơ gốc" FontSize="12" VerticalAlignment="Center"/>
+        </StackPanel>
+    </Button>
     <ComboBox x:Name="Sources" DisplayMemberPath="Label" SelectionChanged="Choose" MinHeight="36"/>
    </DockPanel>
    <TextBlock x:Name="Details" TextWrapping="Wrap" Margin="0,8" MaxHeight="72" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
