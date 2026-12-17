@@ -378,7 +378,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Tiêu chuẩn TEa / phiên bản    ...........................................................          SOP tham chiếu    ...........................................................</Value>
+                    <Value>=Parameters!ReferencesText.Value</Value>
                     <Style>
                       <FontFamily>Arial</FontFamily>
                       <FontSize>9pt</FontSize>
@@ -2210,11 +2210,15 @@ Hiệu lực          ...................</Value>
       <DataType>String</DataType>
       <Prompt>Trạng thái hồ sơ</Prompt>
     </ReportParameter>
+    <ReportParameter Name="ReferencesText">
+      <DataType>String</DataType>
+      <Prompt>Tiêu chuẩn TEa và SOP tham chiếu</Prompt>
+    </ReportParameter>
   </ReportParameters>
   <ReportParametersLayout>
     <GridLayoutDefinition>
       <NumberOfColumns>4</NumberOfColumns>
-      <NumberOfRows>2</NumberOfRows>
+      <NumberOfRows>3</NumberOfRows>
       <CellDefinitions>
         <CellDefinition>
           <ColumnIndex>0</ColumnIndex>
@@ -2255,6 +2259,11 @@ Hiệu lực          ...................</Value>
           <ColumnIndex>3</ColumnIndex>
           <RowIndex>1</RowIndex>
           <ParameterName>ReviewStamp</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>0</ColumnIndex>
+          <RowIndex>2</RowIndex>
+          <ParameterName>ReferencesText</ParameterName>
         </CellDefinition>
       </CellDefinitions>
     </GridLayoutDefinition>

@@ -136,11 +136,24 @@
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="390">
             <StackPanel>
                 <TextBlock FontWeight="SemiBold" FontSize="18" Text="Nhận xét và kế hoạch cải tiến"/>
                 <TextBlock x:Name="EditHelp" Margin="0,5,0,10" TextWrapping="Wrap" Text="Chọn Cập nhật bản in rồi Lưu nháp hoặc Gửi duyệt để lưu vào hồ sơ. Các đề xuất không thay đổi cấu hình IQC."/>
                 <TextBlock x:Name="ReadHelp" Visibility="Collapsed" Margin="0,5,0,10" TextWrapping="Wrap"
                            Text="Chế độ chỉ xem. Bạn có thể xem nhận xét, kế hoạch và kết luận đã lưu."/>
+                <UniformGrid Rows="1" Columns="2">
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock Text="Tiêu chuẩn TEa / phiên bản" FontWeight="SemiBold"/>
+                        <TextBox x:Name="TeaReference" Style="{StaticResource ReviewEntry}" AcceptsReturn="False" TextWrapping="NoWrap"
+                                 Height="36" MaxLength="120" Tag="Nhập nguồn và phiên bản tiêu chuẩn TEa"/>
+                    </StackPanel>
+                    <StackPanel Margin="6,0,0,0">
+                        <TextBlock Text="SOP tham chiếu" FontWeight="SemiBold"/>
+                        <TextBox x:Name="SopReference" Style="{StaticResource ReviewEntry}" AcceptsReturn="False" TextWrapping="NoWrap"
+                                 Height="36" MaxLength="120" Tag="Nhập mã hoặc tên SOP"/>
+                    </StackPanel>
+                </UniformGrid>
                 <TextBlock Text="Nhận xét chung" FontWeight="SemiBold"/>
                 <TextBox x:Name="Notes" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Nhận xét chung"
                          Tag="Nhập nhận xét về kết quả Sigma và các xét nghiệm cần chú ý…"/>
@@ -149,6 +162,7 @@
                          Tag="Nhập số Level, tần suất IQC hiện tại và đề xuất theo SOP…"/>
                 <TextBlock Text="Kế hoạch theo máy và xét nghiệm · chọn biểu tượng biểu đồ để đối chiếu kỳ trước. Dấu ✓ cho biết đã liên kết." FontWeight="SemiBold"/>
             </StackPanel>
+            </ScrollViewer>
             <DataGrid Grid.Row="1" x:Name="Plans" Margin="0,6,0,8" AutoGenerateColumns="False" CanUserAddRows="False"
                       CanUserDeleteRows="False" HeadersVisibility="Column" IsReadOnly="False" MinRowHeight="40" ColumnHeaderHeight="48">
                 <DataGrid.Resources>

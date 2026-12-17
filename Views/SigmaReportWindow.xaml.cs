@@ -70,6 +70,8 @@ namespace QC_Management.Views
             _plans.Clear();
             _plans.AddRange(data.Plans);
             Plans.ItemsSource = _plans;
+            TeaReference.Text = data.TeaReference;
+            SopReference.Text = data.SopReference;
             Notes.Text = data.Notes;
             Strategy.Text = data.Strategy;
             Conclusion.Text = data.Conclusion;
@@ -79,12 +81,17 @@ namespace QC_Management.Views
         private void UpdateActions()
         {
             var user = QC_Management.Models.UserManager.Instance.CurrentUser;
-            bool author = _latest && (_record == null || _record.AuthorId == user.Id);
+            bool author = _latest && (_record == null || _record.IsAuthor(user.Id));
             bool pending = _record?.State == ReviewStage.Pending;
             bool revise = _record?.State is ReviewStage.Approved or ReviewStage.Returned;
             bool write = author && !pending && (!revise || _editing);
             bool decide = _latest && pending && SigmaReviews.Manager(user.RoleNavigation?.DisplayName);
-            ReviewLabel.Text = write ? "Nhận xét và cải tiến" : "Xem nhận xét";
+            bool draft = _record?.State == ReviewStage.Draft;
+            ReviewLabel.Text = !write ? "Xem nhận xét" : draft ? "Sửa bản nháp" : "Nhận xét và cải tiến";
+            ReadHelp.Text = !_latest ? "Bạn đang xem lịch sử. Hãy mở phiên bản hiện hành để chỉnh sửa nếu còn là bản nháp."
+                : draft ? $"Bản nháp chỉ cho phép tài khoản người lập ({_record!.Author}) chỉnh sửa."
+                : "Chế độ chỉ xem. Bạn có thể xem nhận xét, kế hoạch và kết luận đã lưu.";
+            TeaReference.IsReadOnly = SopReference.IsReadOnly = !write;
             System.Windows.Automation.AutomationProperties.SetName(EditButton, ReviewLabel.Text);
             Notes.IsReadOnly = Strategy.IsReadOnly = Conclusion.IsReadOnly = Plans.IsReadOnly = !write;
             DraftButton.Visibility = SendButton.Visibility = ApplyButton.Visibility = EditHelp.Visibility =
@@ -125,7 +132,11 @@ namespace QC_Management.Views
                 }
                 if (question != null && MessageBox.Show(this, question, "Six Sigma",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-                var data = new SigmaSnapshot(_items.ToList(), _plans, Notes.Text, Strategy.Text, Conclusion.Text);
+                var data = new SigmaSnapshot(_items.ToList(), _plans, Notes.Text, Strategy.Text, Conclusion.Text)
+                {
+                    TeaReference = TeaReference.Text.Trim(),
+                    SopReference = SopReference.Text.Trim()
+                };
                 _record = SigmaReviews.Append(_record, stage, data, _deviceName, _periodStart, _periodEnd, reason);
                 _dirty = _editing = false;
                 Comment.Clear();
@@ -265,6 +276,7 @@ namespace QC_Management.Views
                     "CalculationInfo",
                     _items[0].Trace),
                 new ReportParameter("ReviewStamp", StatusLine.Text),
+                new ReportParameter("ReferencesText", $"Tiêu chuẩn TEa / phiên bản    {TextOrBlank(TeaReference.Text)}          SOP tham chiếu    {TextOrBlank(SopReference.Text)}"),
                 new ReportParameter("ReviewNotes", TextOrBlank(Notes.Text)),
                 new ReportParameter("StrategyText", TextOrBlank(Strategy.Text)),
                 new ReportParameter("ActionText", TextOrBlank(actions)),

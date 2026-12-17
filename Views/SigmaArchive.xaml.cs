@@ -34,12 +34,13 @@ namespace QC_Management.Views
         private void Filter(object sender, RoutedEventArgs e)
         {
             if (Records == null) return;
-            var rows = _rows.Where(r => (Pending.IsChecked != true || r.State == ReviewStage.Pending) &&
+            string? stage = (Stage.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag as string;
+            var rows = _rows.Where(r => (stage == null || r.State.ToString() == stage) &&
                 $"{r.Code} {r.Device} {r.Period} {r.Author} {r.Scope}".Contains(Query.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
             Records.ItemsSource = rows;
             Records.SelectedItem = rows.FirstOrDefault();
             CountLabel.Text = $"{rows.Length} dòng · " + (History.IsChecked == true ?
-                "Lịch sử thao tác. Các bản cũ chỉ được xem." : "Hiển thị lần cập nhật mới nhất của mỗi hồ sơ.");
+                "Các dòng có nhãn Lịch sử chỉ được xem." : "Hiển thị lần cập nhật mới nhất của mỗi hồ sơ.");
         }
 
         private void Open(object sender, RoutedEventArgs e)

@@ -5,18 +5,49 @@
         Title="Hồ sơ đánh giá Six Sigma" Width="1160" Height="650" WindowStartupLocation="CenterOwner">
     <DockPanel Margin="18">
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBox x:Name="Query" Width="235" VerticalContentAlignment="Center" ToolTip="Tìm theo mã hồ sơ, máy, kỳ, người lập hoặc phạm vi" TextChanged="Filter"/>
-            <CheckBox x:Name="Pending" Content="Chờ duyệt" Margin="16,0" VerticalAlignment="Center" Click="Filter"/>
-            <CheckBox x:Name="History" Content="Mọi phiên bản và thao tác" VerticalAlignment="Center" Click="Reload"/>
+            <StackPanel Margin="0,0,12,6">
+                <TextBlock Text="Tìm hồ sơ" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <Border CornerRadius="5" BorderThickness="1" BorderBrush="#94A3B8" Background="White" Padding="8,0">
+                    <Grid Width="315" Height="36">
+                        <TextBox x:Name="Query" Style="{x:Null}" BorderThickness="0" VerticalContentAlignment="Center"
+                                 AutomationProperties.Name="Tìm theo mã hồ sơ, thiết bị, kỳ, người lập hoặc phạm vi" TextChanged="Filter"/>
+                        <TextBlock IsHitTestVisible="False" VerticalAlignment="Center" Foreground="{StaticResource QC.Muted}"
+                                   Text="Mã hồ sơ, thiết bị, kỳ, người lập hoặc phạm vi" FontSize="12">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=Query}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+            </StackPanel>
+            <StackPanel Margin="0,0,16,6">
+                <TextBlock Text="Trạng thái" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <ComboBox x:Name="Stage" SelectedIndex="0" SelectionChanged="Filter" Width="160" Height="38"
+                          Padding="8,3" VerticalContentAlignment="Center">
+                    <ComboBoxItem Content="Tất cả trạng thái"/>
+                    <ComboBoxItem Content="Bản nháp" Tag="Draft"/>
+                    <ComboBoxItem Content="Chờ duyệt" Tag="Pending"/>
+                    <ComboBoxItem Content="Đã duyệt" Tag="Approved"/>
+                    <ComboBoxItem Content="Yêu cầu sửa" Tag="Returned"/>
+                </ComboBox>
+            </StackPanel>
+            <CheckBox x:Name="History" Content="Mọi phiên bản và thao tác" VerticalAlignment="Bottom" Margin="0,0,0,14" Click="Reload"/>
             <Button Click="Reload" Style="{StaticResource QC.ActionButton}"
-                    Height="34" Padding="10,3" Margin="16,0,6,4" AutomationProperties.Name="Làm mới">
+                    VerticalAlignment="Bottom" Height="36" Padding="10,3" Margin="10,0,6,7" AutomationProperties.Name="Làm mới">
                 <StackPanel Orientation="Horizontal">
                     <md:PackIcon Kind="Refresh" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
                     <TextBlock Text="Làm mới" FontSize="12" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
             <Button Click="Open" Style="{StaticResource QC.Button}"
-                    Height="34" Padding="10,3" Margin="0,0,6,4" AutomationProperties.Name="Mở hồ sơ">
+                    VerticalAlignment="Bottom" Height="36" Padding="10,3" Margin="0,0,6,7" AutomationProperties.Name="Mở hồ sơ">
                 <StackPanel Orientation="Horizontal">
                     <md:PackIcon Kind="FileDocument" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
                     <TextBlock Text="Mở hồ sơ" FontSize="12" VerticalAlignment="Center"/>
@@ -32,7 +63,7 @@
                   HeadersVisibility="Column" ColumnHeaderHeight="48" SelectionMode="Single" MinRowHeight="35">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Hồ sơ / Bản" Binding="{Binding Code}" Width="195"/>
-                <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="148"/>
+                <DataGridTextColumn Header="Trạng thái" Binding="{Binding ArchiveStatus}" Width="205"/>
                 <DataGridTextColumn Header="Kỳ đánh giá" Binding="{Binding Period}" Width="210"/>
                 <DataGridTextColumn Header="Thiết bị" Binding="{Binding Device}" Width="*" MinWidth="165"/>
                 <DataGridTextColumn Header="Người lập" Binding="{Binding Author}" Width="158"/>

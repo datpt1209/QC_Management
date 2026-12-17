@@ -17,7 +17,11 @@ namespace QC_Management
     public enum ReviewStage { Draft, Pending, Approved, Returned }
 
     public sealed record SigmaSnapshot(List<SigmaReportItem> Rows, List<SigmaReportWindow.Plan> Plans,
-        string Notes, string Strategy, string Conclusion);
+        string Notes, string Strategy, string Conclusion)
+    {
+        public string TeaReference { get; init; } = "";
+        public string SopReference { get; init; } = "";
+    }
 
     [Table("SigmaReview", Schema = "dbo")]
     public sealed class SigmaReview
@@ -43,6 +47,9 @@ namespace QC_Management
         [NotMapped] public string Code => $"SS-{FileId.ToString("N")[..12].ToUpperInvariant()} / v{Revision}";
         [NotMapped] public string Period => $"{PeriodStart:dd/MM/yyyy} – {PeriodEnd:dd/MM/yyyy}";
         [NotMapped] public string Time => DateTime.SpecifyKind(RecordedAt, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+        [NotMapped] public bool Historical { get; set; }
+        [NotMapped] public string ArchiveStatus => Historical ? $"{Status} · Lịch sử" : Status;
+        public bool IsAuthor(int userId) => userId > 0 && AuthorId == userId;
         [NotMapped] public string Status => State switch
         {
             ReviewStage.Draft => "Bản nháp", ReviewStage.Pending => "Chờ duyệt",
@@ -68,12 +75,18 @@ namespace QC_Management
             using var db = new QcManagmentContext();
             var query = db.SigmaReviews.AsNoTracking();
             if (!history) query = query.Where(x => !db.SigmaReviews.Any(y => y.FileId == x.FileId && y.StepNo > x.StepNo));
-            return query.OrderByDescending(x => x.Id).Select(x => new SigmaReview
+            var rows = query.OrderByDescending(x => x.Id).Select(x => new SigmaReview
             {
                 Id = x.Id, FileId = x.FileId, Revision = x.Revision, State = x.State,
-                Author = x.Author, Actor = x.Actor, RecordedAt = x.RecordedAt, Device = x.Device,
+                StepNo = x.StepNo, AuthorId = x.AuthorId, Author = x.Author, Actor = x.Actor, RecordedAt = x.RecordedAt, Device = x.Device,
                 PeriodStart = x.PeriodStart, PeriodEnd = x.PeriodEnd, Scope = x.Scope, Reason = x.Reason
             }).ToList();
+            if (history)
+            {
+                var latest = rows.GroupBy(r => r.FileId).ToDictionary(g => g.Key, g => g.Max(x => x.StepNo));
+                foreach (var row in rows) row.Historical = row.StepNo != latest[row.FileId];
+            }
+            return rows;
         }
 
         public static (SigmaReview Row, bool Latest) Read(int id)
@@ -106,7 +119,7 @@ namespace QC_Management
             }
             else
             {
-                if (last != null && (last.AuthorId != userId || last.State == ReviewStage.Pending))
+                if (last != null && (!last.IsAuthor(userId) || last.State == ReviewStage.Pending))
                     throw new InvalidOperationException("Chỉ người lập được sửa hồ sơ ngoài trạng thái chờ duyệt.");
                 if (target == ReviewStage.Pending && string.IsNullOrWhiteSpace(snapshot.Conclusion))
                     throw new InvalidOperationException("Hãy nhập kết luận trước khi gửi duyệt.");
