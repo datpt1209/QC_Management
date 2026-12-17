@@ -323,8 +323,10 @@ namespace QC_Management.ViewModels
                     .Include(i => i.Test)
                     .Include(i => i.Device)
                     .Include(i => i.ControlInfoDetail)
+                    .Include(i => i.ErroneousResult).ThenInclude(r => r.IdDeviceNavigation)
                     .Include(i => i.ErroneousResult).ThenInclude(r => r.IdLevelNavigation)
                     .Include(i => i.ErroneousResult).ThenInclude(r => r.IdControlDetailNavigation)
+                        .ThenInclude(d => d.IdControlInfoNavigation)
                     .Include(i => i.ErroneousResult).ThenInclude(r => r.IdTestNavigation)
                     .Include(i => i.CorrectiveActions)
                         .ThenInclude(c => c.ResolvingResult)
@@ -569,124 +571,15 @@ namespace QC_Management.ViewModels
         {
             try
             {
-                var rows = new List<InternalErrorReportRow>();
-
-                // For each InternalError, emit one row per corrective action.
-                // If none, emit one row with empty action fields so the error still appears.
-                foreach (var ie in InternalErrors)
+                var rows = InternalErrorReportRow.Build(InternalErrors);
+                var period = (SelectedStartDate.HasValue, SelectedEndDate.HasValue) switch
                 {
-                    // common internal error fields
-                    var deviceName = ie.Device?.Name ?? string.Empty;
-                    var testName = ie.Test?.Name ?? string.Empty;
-                    var level = ie.ErroneousResult?.IdLevelNavigation?.Name ?? string.Empty;
-                    var createdAt = ie.CreatedAt;
-                    var createdBy = ie.CreatedBy ?? string.Empty;
-                    var errorDescription = ie.WestgardDescription ?? string.Empty;
-                    var cause = ie.Cause ?? string.Empty;
-                    // Format numeric/text fields safely
-                    var preCorrect = ie.ErroneousResult?.Result1?.ToString("0.###") ?? string.Empty;
-
-                    // compute rangeBefore: if qualitative mean exists, show that string,
-                    // otherwise compute numeric mean ± 2*sd as before.
-                    string rangeBefore;
-                    if (ie.ControlInfoDetail != null)
-                    {
-                        // prefer qualitative description when present
-                        if (!string.IsNullOrWhiteSpace(ie.ControlInfoDetail.QualitativeMean))
-                        {
-                            rangeBefore = ie.ControlInfoDetail.QualitativeMean.Trim();
-                        }
-                        else
-                        {
-                            double? mean = ie.ControlInfoDetail.CurMean ?? ie.ControlInfoDetail.MeanNsx;
-                            double? sd = ie.ControlInfoDetail.CurSd ?? ie.ControlInfoDetail.SdNsx;
-
-                            if (mean.HasValue && sd.HasValue)
-                            {
-                                var lower = mean.Value - 2 * sd.Value;
-                                var upper = mean.Value + 2 * sd.Value;
-                                rangeBefore = $"{lower:0.###} - {upper:0.###}";
-                            }
-                            else
-                            {
-                                rangeBefore = string.Empty;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        rangeBefore = string.Empty;
-                    }
-
-
-                    if (ie.CorrectiveActions != null && ie.CorrectiveActions.Any())
-                    {
-                        foreach (var ca in ie.CorrectiveActions.OrderBy(c => c.CreatedAt))
-                        {
-                            var resolvingResult = ca.ResolvingResult;
-                            string rangeAfter = CorrectiveQcEvaluation.RangeText(resolvingResult);
-
-                            // Post-correction result: take from corrective action's resolving Result (if available)
-                            var postCorrect = resolvingResult?.Result1.HasValue == true
-                                ? resolvingResult.Result1.Value.ToString("0.###")
-                                : string.Empty;
-
-                            rows.Add(new InternalErrorReportRow
-                            {
-                                InternalErrorId = ie.Id,
-                                Device = deviceName,
-                                TestName = testName,
-                                Level = level,
-                                CreatedAt = createdAt,
-                                CreatedBy = createdBy,
-                                ErrorDescription = errorDescription,
-                                Cause = cause,
-                                // corrective action fields (one row per action)
-                                ActionDescription = ca.ActionDescription ?? string.Empty,
-                                ActionOwner = ca.ActionOwner ?? string.Empty,
-                                ActionCompleteAt = ca.ActionCompletedAt,
-                                Outcome = ca.Outcome ?? string.Empty,
-                                ActionNumber = ca.ActionNumber,
-                                ApprovalStatus = ca.ApprovalStatus,
-                                ApprovedBy = ca.ApprovalStatus == "Đã phê duyệt" ? ca.ApprovedBy : null,
-                                ApprovedAtText = ca.ApprovalStatus == "Đã phê duyệt" ? ca.ApprovedAt?.ToString("dd/MM/yyyy HH:mm") : null,
-                                PreventiveAction = ca.PreventiveAction ?? string.Empty,
-                                // optional fields from error
-                                PreCorrectResult = preCorrect,
-                                PostCorrectResult = postCorrect,
-                                ReferenceRangeBefore = rangeBefore,
-                                ReferenceRangeAfter = rangeAfter
-                            });
-                        }
-                    }
-                    else
-                    {
-                        // no corrective action -> single row with empty action columns
-                        rows.Add(new InternalErrorReportRow
-                        {
-                            InternalErrorId = ie.Id,
-                            Device = deviceName,
-                            TestName = testName,
-                            Level = level,
-                            CreatedAt = createdAt,
-                            CreatedBy = createdBy,
-                            ErrorDescription = errorDescription,
-                            Cause = cause,
-                            ActionDescription = string.Empty,
-                            ActionOwner = string.Empty,
-                            ActionCompleteAt = null,
-                            Outcome = string.Empty,
-                            ApprovalStatus = "Chưa có phiếu",
-                            PreventiveAction = string.Empty,
-                            PreCorrectResult = preCorrect,
-                            PostCorrectResult = string.Empty,
-                            ReferenceRangeBefore = rangeBefore,
-                            ReferenceRangeAfter = string.Empty
-                        });
-                    }
-                }
-
-                var win = new InternalErrorsReportView(rows);
+                    (true, true) => $"Từ ngày {SelectedStartDate:dd/MM/yyyy} đến ngày {SelectedEndDate:dd/MM/yyyy}",
+                    (true, false) => $"Từ ngày {SelectedStartDate:dd/MM/yyyy}",
+                    (false, true) => $"Đến ngày {SelectedEndDate:dd/MM/yyyy}",
+                    _ => "Tất cả thời gian"
+                };
+                var win = new InternalErrorsReportView(rows, period, UserManager.Instance?.CurrentUser?.DisplayName);
 
                 // Guard before setting Owner: Application.Current.MainWindow can be null or not visible
                 var main = System.Windows.Application.Current?.MainWindow;

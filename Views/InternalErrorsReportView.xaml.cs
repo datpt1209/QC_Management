@@ -23,12 +23,15 @@ namespace QC_Management.Views
     public partial class InternalErrorsReportView : Window
     {
         private readonly IEnumerable<InternalErrorReportRow> _rows;
+        private readonly string _period, _author;
         private byte[]? _lastPdfBytes;
         private string? _lastPdfPath;
 
-        public InternalErrorsReportView(IEnumerable<InternalErrorReportRow> rows)
+        public InternalErrorsReportView(IEnumerable<InternalErrorReportRow> rows, string period, string? author)
         {
             InitializeComponent();
+            _period = period;
+            _author = string.IsNullOrWhiteSpace(author) ? "—" : author;
             _rows = rows ?? Enumerable.Empty<InternalErrorReportRow>();
             Loaded += InternalErrorsReportView_Loaded;
         }
@@ -52,6 +55,11 @@ namespace QC_Management.Views
             var rds = new ReportDataSource("DataSet1", _rows);
             PdfViewer.LocalReport.DataSources.Add(rds);
 
+            PdfViewer.LocalReport.SetParameters(new[]
+            {
+                new ReportParameter("Period", _period),
+                new ReportParameter("Author", _author)
+            });
             PdfViewer.RefreshReport();
             // Ensure the viewer shows Print Layout and fits page width AFTER refresh
             PdfViewer.SetDisplayMode(DisplayMode.PrintLayout);
