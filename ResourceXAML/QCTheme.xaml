@@ -86,4 +86,53 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="QC.SigmaTab" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{StaticResource QC.Muted}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabFace" CornerRadius="6" Padding="2,7" Margin="2"
+                                Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabFace" Property="Background" Value="#E3ECF8"/>
+                                <Setter Property="Foreground" Value="{StaticResource QC.Navy}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabFace" Property="Background" Value="White"/>
+                                <Setter TargetName="TabFace" Property="BorderBrush" Value="#BDD5FB"/>
+                                <Setter Property="Foreground" Value="{StaticResource QC.Primary}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="TabFace" Property="BorderBrush" Value="{StaticResource QC.Primary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="QC.SigmaTabs" TargetType="TabControl">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource QC.SigmaTab}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Background="{StaticResource QC.Canvas}" Padding="2" CornerRadius="8" Margin="0,0,0,6">
+                                <UniformGrid Rows="1" IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                            </Border>
+                            <ContentPresenter Grid.Row="1" x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 </ResourceDictionary>

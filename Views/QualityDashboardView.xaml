@@ -181,7 +181,7 @@
                     </DockPanel>
                 </Button>
                 <Button Style="{StaticResource Kpi}" Click="ShowDetails" Tag="Sigma"
-                        ToolTip="Đếm theo máy, xét nghiệm và mức QC ở kỳ mới nhất của từng máy. Bấm xem chi tiết và các xét nghiệm thiếu dữ liệu.">
+                        ToolTip="Đếm theo máy, xét nghiệm và mức QC ở kỳ đã duyệt mới nhất của từng xét nghiệm. Bấm xem chi tiết và các xét nghiệm thiếu dữ liệu.">
                     <DockPanel>
                         <TextBlock Text="σ" FontSize="21" Foreground="Crimson" Margin="0,0,7,0" VerticalAlignment="Center"/>
                         <StackPanel>
@@ -235,7 +235,7 @@
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource Expand}" Click="ToggleChart" Tag="Z"/>
                             <ComboBox x:Name="PeriodPicker" DockPanel.Dock="Right" Width="181" Margin="4,0" Visibility="Collapsed"
-                                      DisplayMemberPath="Name" Style="{StaticResource DeviceFilter}" ToolTip="Kỳ Sigma đã lưu · Chỉ áp dụng cho biểu đồ"/>
+                                      DisplayMemberPath="Name" Style="{StaticResource DeviceFilter}" ToolTip="Kỳ Sigma đã duyệt · Chỉ áp dụng cho biểu đồ"/>
                             <CheckBox DockPanel.Dock="Right" x:Name="AllRuns" Content="Tất cả lần chạy" FontSize="11" VerticalAlignment="Center" Margin="8,0" ToolTip="Mặc định lấy lần cuối theo xét nghiệm, mức QC và LOT"/>
                             <ComboBox DockPanel.Dock="Right" x:Name="ScorePicker" Style="{StaticResource DeviceFilter}" Width="128" DisplayMemberPath="Name"/>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

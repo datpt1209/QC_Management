@@ -337,7 +337,7 @@ namespace QC_Management.ViewModels
 
         public ICommand CalculateCommand { get; }
 
-        public ICommand SaveCommand { get; }
+
 
         public ICommand RefreshCommand { get; }
 
@@ -372,10 +372,6 @@ namespace QC_Management.ViewModels
                 UpdatePage(0);
             });
             UpdateSummary();
-
-            SaveCommand = new RelayCommand<object>(
-                parameter => Metrics.Any(),
-                async parameter => await SaveAsync());
 
             RefreshCommand = new RelayCommand<object>(
                 parameter => true,
@@ -525,54 +521,6 @@ namespace QC_Management.ViewModels
                 ResetResults();
                 MessageBox.Show(
                     $"Tính Six Sigma thất bại: {ex.Message}",
-                    "Six Sigma",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
-        }
-
-        private async Task SaveAsync()
-        {
-            try
-            {
-                if (!Metrics.Any())
-                    return;
-
-                using var db = new QcManagmentContext();
-
-                var metrics = Metrics
-                    .Select(row => row.Metric)
-                    .ToList();
-
-                foreach (var metric in metrics)
-                {
-                    var oldMetrics = await db.SigmaMetrics
-                        .Where(item =>
-                            item.IdDevice == metric.IdDevice &&
-                            item.IdTest == metric.IdTest &&
-                            item.IdLevel == metric.IdLevel &&
-                            item.PeriodStart == metric.PeriodStart &&
-                            item.PeriodEnd == metric.PeriodEnd)
-                        .ToListAsync();
-
-                    if (oldMetrics.Any())
-                        db.SigmaMetrics.RemoveRange(oldMetrics);
-                }
-
-                db.SigmaMetrics.AddRange(metrics);
-
-                await db.SaveChangesAsync();
-
-                MessageBox.Show(
-                    $"Đã lưu {metrics.Count} kết quả Six Sigma.",
-                    "Six Sigma",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"Lưu kết quả Six Sigma thất bại: {ex.Message}",
                     "Six Sigma",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);

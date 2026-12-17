@@ -182,13 +182,6 @@
                         <TextBlock Grid.Column="1" Text="Six Sigma" Style="{StaticResource NavLabel}"/>
                     </Grid>
                 </ListViewItem>
-<ListViewItem  Tag="Lịch sử Six Sigma" ToolTip="Lịch sử Six Sigma">
-                    <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadSigmaHistoryViewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <materialDesign:PackIcon Kind="History" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="Lịch sử Six Sigma" Style="{StaticResource NavLabel}"/>
-                    </Grid>
-                </ListViewItem>
 <ListViewItem Focusable="False" IsHitTestVisible="False" Visibility="{Binding Visibility1}">
                         <ListViewItem.Template><ControlTemplate TargetType="ListViewItem"><ContentPresenter/></ControlTemplate></ListViewItem.Template>
                         <StackPanel Margin="8,9,8,3">

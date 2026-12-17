@@ -1,389 +1,81 @@
-﻿using Microsoft.EntityFrameworkCore;
-using QC_Management.Models;
+using Microsoft.EntityFrameworkCore;
+using QC_Management.Views;
 using System;
-using System.Collections.ObjectModel;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using System.Windows;
-using System.ComponentModel;
-using System.Windows.Input;
 
 namespace QC_Management.ViewModels
 {
-    public class SigmaHistoryViewModel : BaseViewModel
+    public sealed record SigmaResult(int ReviewId, string Source, DateTime Start, DateTime End,
+        int DeviceId, int TestId, string Device, string Test, SigmaReportItem Item)
     {
-        public ObservableCollection<Device> Devices { get; } = new();
+        public string Period => $"{Start:dd/MM/yyyy} – {End:dd/MM/yyyy}";
+        public string Level => Item.Level;
+        public string LevelKey => Item.LevelId?.ToString() ?? "name:" + Level;
+        public string Value => Item.Score?.ToString("0.##") ?? "—";
+        public string Details => $"{Device} · {Test} · {Level} · σ {Value}\n{Period} · {Source}\n" +
+            (Item.Score.HasValue ? $"TEa {Item.Tea}% · Bias {Item.Bias}% (n={Item.Eqa}) · CV {Item.Cv}% (n={Item.Iqc}) · QGI {Item.Qgi}"
+                : Item.QcRules);
+    }
 
-        public ObservableCollection<Test> Tests { get; } = new();
-
-        public ObservableCollection<SigmaMetricRow> Metrics { get; } = new();
-
-        private Device? _selectedDevice;
-
-        public Device? SelectedDevice
+    internal static class SigmaHistoryViewModel
+    {
+        private static int ReadId(int? id, string text)
         {
-            get => _selectedDevice;
-            set
-            {
-                if (_selectedDevice == value)
-                    return;
+            if (id.HasValue) return id.Value;
+            var suffix = Regex.Match(text, @"\(#(\d+)\)$");
+            if (int.TryParse(suffix.Groups[1].Value, out int value)) return value;
+            throw new InvalidOperationException($"Không xác định được mã trong hồ sơ Sigma: {text}");
+        }
 
-                _selectedDevice = value;
-                OnPropertyChanged();
+        public static async Task<List<SigmaResult>> Approved(QcManagmentContext db, DateTime? from = null, DateTime? to = null)
+        {
+            var query = db.SigmaReviews.AsNoTracking().Where(r => r.State == ReviewStage.Approved &&
+                !db.SigmaReviews.Any(v => v.FileId == r.FileId && v.State == ReviewStage.Approved && v.StepNo > r.StepNo));
+            if (from.HasValue) query = query.Where(r => r.PeriodEnd >= from.Value);
+            if (to.HasValue) query = query.Where(r => r.PeriodEnd <= to.Value);
+            var results = new List<SigmaResult>();
+            await foreach (var r in query.OrderByDescending(r => r.Id).AsAsyncEnumerable().ConfigureAwait(false))
+            {
+                var snapshot = JsonSerializer.Deserialize<SigmaSnapshot>(r.Payload)
+                    ?? throw new InvalidOperationException($"Không đọc được {r.Code}");
+                foreach (var row in snapshot.Rows)
+                    results.Add(new SigmaResult(r.Id, r.Code, r.PeriodStart, r.PeriodEnd,
+                        ReadId(row.DeviceId, row.DeviceName), ReadId(row.TestId, row.TestName),
+                        row.DeviceName, row.TestName, row));
             }
+            return results;
         }
 
-        private Test? _selectedTest;
-
-        public Test? SelectedTest
-        {
-            get => _selectedTest;
-            set
+        // Select one complete snapshot per pair. Never fill a missing level from another approval.
+        public static IEnumerable<SigmaResult> Latest(IEnumerable<SigmaResult> rows) =>
+            rows.GroupBy(r => (r.DeviceId, r.TestId)).SelectMany(g =>
             {
-                if (_selectedTest == value)
-                    return;
+                var pick = g.OrderByDescending(x => x.End).ThenByDescending(x => x.ReviewId).First();
+                return g.Where(x => x.ReviewId == pick.ReviewId && x.Start == pick.Start && x.End == pick.End);
+            });
 
-                _selectedTest = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private DateTime _periodStart = new(
-            DateTime.Today.Year,
-            DateTime.Today.Month,
-            1);
-
-        public DateTime PeriodStart
+        public static async Task<List<SigmaResult>> Legacy(QcManagmentContext db, DateTime? from, DateTime? to)
         {
-            get => _periodStart;
-            set
-            {
-                if (_periodStart == value)
-                    return;
-
-                _periodStart = value.Date;
-                OnPropertyChanged();
-            }
-        }
-
-        private DateTime _periodEnd = DateTime.Today;
-
-        public DateTime PeriodEnd
-        {
-            get => _periodEnd;
-            set
-            {
-                if (_periodEnd == value)
-                    return;
-
-                _periodEnd = value.Date;
-                OnPropertyChanged();
-            }
-        }
-
-        private SigmaMetricRow? _selectedMetric;
-
-        public SigmaMetricRow? SelectedMetric
-        {
-            get => _selectedMetric;
-            set
-            {
-                if (_selectedMetric == value)
-                    return;
-
-                _selectedMetric = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(SelectedPointVisibility));
-            }
-        }
-
-        private string _summaryText = string.Empty;
-
-        public string SummaryText
-        {
-            get => _summaryText;
-            private set
-            {
-                if (_summaryText == value)
-                    return;
-
-                _summaryText = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private int _excellentCount;
-        public int ExcellentCount
-        {
-            get => _excellentCount;
-            private set
-            {
-                if (_excellentCount == value)
-                    return;
-
-                _excellentCount = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private int _goodCount;
-        public int GoodCount
-        {
-            get => _goodCount;
-            private set
-            {
-                if (_goodCount == value)
-                    return;
-
-                _goodCount = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private int _borderlineCount;
-        public int BorderlineCount
-        {
-            get => _borderlineCount;
-            private set
-            {
-                if (_borderlineCount == value)
-                    return;
-
-                _borderlineCount = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private int _failedCount;
-        public int FailedCount
-        {
-            get => _failedCount;
-            private set
-            {
-                if (_failedCount == value)
-                    return;
-
-                _failedCount = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public ICommand LoadCommand { get; }
-
-        public ICommand ClearCommand { get; }
-
-        public SigmaHistoryViewModel()
-        {
-            LoadCommand = new RelayCommand<object>(
-                parameter => true,
-                async parameter => await LoadAsync());
-
-            ClearCommand = new RelayCommand<object>(
-                parameter => true,
-                parameter => ClearFilters());
-
-            // Không truy cập database khi Visual Studio đang mở XAML Designer.
-            if (!DesignerProperties.GetIsInDesignMode(new DependencyObject()))
-                _ = LoadLookupsAsync();
-        }
-
-        private async Task LoadLookupsAsync()
-        {
-            try
-            {
-                using var db = new QcManagmentContext();
-
-                var devices = await db.Devices
-                    .AsNoTracking()
-                    .Where(d => d.DeviceStatus == Device.Active)
-                    .OrderBy(device => device.Name)
-                    .ToListAsync();
-
-                var selectedDeviceId = SelectedDevice?.Id;
-
-                Devices.Clear();
-
-                foreach (var device in devices)
-                    Devices.Add(device);
-
-                var selectedDevice = Devices.FirstOrDefault(
-                    device => device.Id == selectedDeviceId);
-
-                if (!ReferenceEquals(_selectedDevice, selectedDevice))
+            var devices = await db.Devices.AsNoTracking().ToDictionaryAsync(d => d.Id, d => d.Name);
+            var tests = await db.Tests.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Name);
+            var levels = await db.LevelQcs.AsNoTracking().ToDictionaryAsync(l => l.Id, l => l.Name);
+            var query = db.SigmaMetrics.AsNoTracking();
+            if (from.HasValue) query = query.Where(r => r.PeriodEnd >= from.Value);
+            if (to.HasValue) query = query.Where(r => r.PeriodEnd < to.Value.AddDays(1));
+            var metrics = await query.OrderByDescending(r => r.ComputedAt).ThenByDescending(r => r.Id).ToListAsync();
+            return metrics.Select(m => new SigmaResult(0, "Cũ · chưa xác nhận", m.PeriodStart.Date, m.PeriodEnd.Date,
+                m.IdDevice, m.IdTest, $"{devices.GetValueOrDefault(m.IdDevice)} (#{m.IdDevice})",
+                $"{tests.GetValueOrDefault(m.IdTest)} (#{m.IdTest})", new SigmaReportItem
                 {
-                    _selectedDevice = selectedDevice;
-                    OnPropertyChanged(nameof(SelectedDevice));
-                }
-
-                await LoadTestsForDeviceAsync(selectedDevice?.Id);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"Không thể tải danh sách thiết bị: {ex.Message}",
-                    "Six Sigma",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
+                    LevelId = m.IdLevel, Level = m.IdLevel is int id ? levels.GetValueOrDefault(id) ?? $"#{id}" : "Chung",
+                    Tea = $"{m.TEaPercent:0.####}", Bias = $"{m.BiasPercent:0.####}", Cv = $"{m.CvPercent:0.####}",
+                    Iqc = m.CvN.ToString(), Eqa = m.BiasN.ToString(), Score = double.IsFinite(m.Sigma) ? m.Sigma : null,
+                    Qgi = m.Qgi?.ToString("0.##") ?? "—", Grade = m.Grade ?? "—"
+                })).ToList();
         }
-        private async Task LoadTestsForDeviceAsync(int? deviceId)
-        {
-            Tests.Clear();
-            SelectedTest = null;
-
-            if (!deviceId.HasValue)
-            {
-                OnPropertyChanged(nameof(Tests));
-                return;
-            }
-
-            try
-            {
-                using var db = new QcManagmentContext();
-
-                var testIds = db.DeviceTests
-                    .AsNoTracking()
-                    .Where(mapping => mapping.IdDevice == deviceId.Value)
-                    .Select(mapping => mapping.IdTest)
-                    .Distinct();
-
-                var tests = await db.Tests
-                    .AsNoTracking()
-                    .Where(test =>
-                        test.TestType == 2 &&
-                        testIds.Contains(test.Id))
-                    .OrderBy(test => test.Index)
-                    .ThenBy(test => test.Name)
-                    .ToListAsync();
-
-                foreach (var test in tests)
-                    Tests.Add(test);
-
-                OnPropertyChanged(nameof(Tests));
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"Không thể tải danh sách xét nghiệm theo thiết bị: {ex.Message}",
-                    "Six Sigma",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
-        }
-        private async Task LoadAsync()
-        {
-            try
-            {
-                if (PeriodEnd < PeriodStart)
-                {
-                    MessageBox.Show(
-                        "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.",
-                        "Lịch sử Six Sigma",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-
-                    return;
-                }
-
-                using var db = new QcManagmentContext();
-
-                var query = db.SigmaMetrics
-                    .AsNoTracking()
-                    .Where(metric => db.Devices.Any(d => d.Id == metric.IdDevice && d.DeviceStatus == Device.Active))
-                    .Where(metric =>
-                        metric.PeriodStart >= PeriodStart.Date &&
-                        metric.PeriodEnd <= PeriodEnd.Date);
-
-                if (SelectedDevice != null)
-                {
-                    query = query.Where(metric =>
-                        metric.IdDevice == SelectedDevice.Id);
-                }
-
-                if (SelectedTest != null)
-                {
-                    query = query.Where(metric =>
-                        metric.IdTest == SelectedTest.Id);
-                }
-
-                var savedMetrics = await query
-                    .OrderBy(metric => metric.Sigma)
-                    .ThenBy(metric => metric.IdDevice)
-                    .ThenBy(metric => metric.IdTest)
-                    .ThenBy(metric => metric.IdLevel)
-                    .ToListAsync();
-
-                Metrics.Clear();
-                SelectedMetric = null;
-
-                foreach (var metric in savedMetrics)
-                {
-                    var device = Devices.FirstOrDefault(
-                        item => item.Id == metric.IdDevice);
-
-                    var test = Tests.FirstOrDefault(
-                        item => item.Id == metric.IdTest);
-
-                    Metrics.Add(new SigmaMetricRow(
-                        metric,
-                        device?.Name ?? $"Device {metric.IdDevice}",
-                        test?.Name ?? $"Test {metric.IdTest}"));
-                }
-
-                UpdateSummary();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"Không thể tải kết quả Sigma đã lưu: {ex.Message}",
-                    "Lịch sử Six Sigma",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
-        }
-
-        private void ClearFilters()
-        {
-            SelectedDevice = null;
-            SelectedTest = null;
-            PeriodStart = new DateTime(
-                DateTime.Today.Year,
-                DateTime.Today.Month,
-                1);
-            PeriodEnd = DateTime.Today;
-
-            Metrics.Clear();
-            SelectedMetric = null;
-            UpdateSummary();
-        }
-
-        private void UpdateSummary()
-        {
-            ExcellentCount = Metrics.Count(
-                row => row.Metric.Sigma >= 5);
-
-            GoodCount = Metrics.Count(
-                row => row.Metric.Sigma >= 4 &&
-                       row.Metric.Sigma < 5);
-
-            BorderlineCount = Metrics.Count(
-                row => row.Metric.Sigma >= 3 &&
-                       row.Metric.Sigma < 4);
-
-            FailedCount = Metrics.Count(
-                row => row.Metric.Sigma < 3);
-
-            SummaryText =
-                $"Tổng: {Metrics.Count} | " +
-                $"Xuất sắc: {ExcellentCount} | " +
-                $"Tốt: {GoodCount} | " +
-                $"Biên: {BorderlineCount} | " +
-                $"Không đạt: {FailedCount}";
-        }
-
-        public Visibility SelectedPointVisibility =>
-            SelectedMetric == null
-                ? Visibility.Collapsed
-                : Visibility.Visible;
     }
 }

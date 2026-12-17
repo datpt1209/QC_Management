@@ -43,9 +43,6 @@ namespace QC_Management.Views
                 "Các dòng có nhãn Lịch sử chỉ được xem." : "Hiển thị lần cập nhật mới nhất của mỗi hồ sơ.");
         }
 
-        private void Summary(object sender, RoutedEventArgs e) =>
-            new SigmaSummaryWindow { Owner = this }.ShowDialog();
-
         private void Open(object sender, RoutedEventArgs e)
         {
             if (Records.SelectedItem is not SigmaReview selected) return;

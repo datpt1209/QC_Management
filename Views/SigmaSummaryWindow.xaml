@@ -1,8 +1,8 @@
-<Window x:Class="QC_Management.Views.SigmaSummaryWindow"
+<UserControl x:Class="QC_Management.Views.SigmaSummaryWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:forms="clr-namespace:Microsoft.Reporting.WinForms;assembly=Microsoft.ReportViewer.WinForms"
- Title="Tổng hợp Six Sigma theo quý và năm" Width="1210" Height="790" WindowStartupLocation="CenterOwner">
+>
  <DockPanel Margin="12">
   <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
    <TextBlock Text="Năm" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -25,4 +25,4 @@
    <forms:ReportViewer x:Name="Viewer"/>
   </WindowsFormsHost>
  </DockPanel>
-</Window>
+</UserControl>

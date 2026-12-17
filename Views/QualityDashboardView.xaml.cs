@@ -64,7 +64,7 @@ namespace QC_Management.Views
             if (DataContext is not ViewModels.QualityDashboardViewModel vm || vm.Snapshot is not Dashboard data) return;
             var (title, lines) = ((Button)sender).Tag switch
             {
-                "Sigma" => ("Sigma < 3 · Kỳ gần nhất từng máy · Theo xét nghiệm và mức QC", data.Sigma.Details),
+                "Sigma" => ("Sigma < 3 · Đã duyệt gần nhất từng xét nghiệm · Theo xét nghiệm và mức QC", data.Sigma.Details),
                 "Snapshot.OpenCount" => ("Lỗi IQC chưa đóng · Tất cả các ngày", vm.OpenDetails),
                 "Snapshot.Approval" => ("Phiếu chờ duyệt · Tất cả các ngày", vm.ApprovalDetails),
                 "LotCount" => ("LOT sắp hết hạn · 7 ngày tới", vm.LotSummary.Split('\n')),
@@ -112,11 +112,11 @@ namespace QC_Management.Views
             if (PeriodPicker.SelectedItem is not ViewModels.QualityDashboardViewModel.SigmaPeriod period)
             {
                 ScoreLegend.Visibility = Visibility.Collapsed;
-                ScoreSummary.Text = data.Sigma.Periods.Count == 0 ? data.Sigma.Details[0] : "Máy này chưa có kỳ Sigma đã lưu.";
+                ScoreSummary.Text = data.Sigma.Periods.Count == 0 ? data.Sigma.Details[0] : "Máy này chưa có kỳ Sigma đã duyệt.";
                 ScoreSummary.ToolTip = ScoreSummary.Text;
                 return;
             }
-            var groups = period.Points.GroupBy(p => p.Metric.IdTest).OrderBy(g => g.Min(p => p.Metric.Sigma)).ToArray();
+            var groups = period.Points.GroupBy(p => p.TestId).OrderBy(g => g.Min(p => p.Item.Score!.Value)).ToArray();
             ScoreLegend.Visibility = Visibility.Visible;
             ScoreSummary.Text = $"{groups.Length} XN · {period.Missing.Length} chưa có Sigma     ";
             ScoreSummary.ToolTip = period.Missing.Length == 0 ? period.Name :
@@ -127,14 +127,20 @@ namespace QC_Management.Views
             for (int i = 0; i < bands.Length; i++)
                 ScoreSummary.Inlines.Add(new System.Windows.Documents.Run($"● {bands[i]}   ") { Foreground = ColorFor(i + 2) });
 
+            if (groups.Length == 0)
+            {
+                ScoreLegend.Visibility = Visibility.Collapsed;
+                ScoreSummary.Text = $"Chưa có Sigma đã duyệt · {period.Missing.Length} xét nghiệm thiếu dữ liệu";
+                return;
+            }
             double pitch = _largeZ ? 60 : 36;
             double Span(int n) => Math.Max(_largeZ ? 95 : 60, pitch * n + 8);
             double minimum = groups.Sum(g => Span(g.Count()));
             ScorePlot.MinWidth = minimum;
             double width = Math.Max(minimum, ScorePlot.ActualWidth);
             double extra = (width - minimum) / groups.Length;
-            double high = Math.Max(6, Math.Ceiling(period.Points.Max(p => p.Metric.Sigma)));
-            double low = Math.Min(0, Math.Floor(period.Points.Min(p => p.Metric.Sigma)));
+            double high = Math.Max(6, Math.Ceiling(period.Points.Max(p => p.Item.Score!.Value)));
+            double low = Math.Min(0, Math.Floor(period.Points.Min(p => p.Item.Score!.Value)));
             double Y(double value) => 16 + (high - value) / (high - low) * (ScorePlot.Height - 65);
             void Put(Canvas host, FrameworkElement element, double x, double y)
             {
@@ -162,11 +168,11 @@ namespace QC_Management.Views
             {
                 double span = Span(group.Count()) + extra;
                 double center = left + span / 2;
-                Label(ScorePlot, group.First().Test, center, ScorePlot.Height - 16, span - 2, Brushes.MidnightBlue);
+                Label(ScorePlot, System.Text.RegularExpressions.Regex.Replace(group.First().Test, @" \(#\d+\)$", ""), center, ScorePlot.Height - 16, span - 2, Brushes.MidnightBlue);
                 double x = center - (group.Count() - 1) * pitch / 2;
                 foreach (var p in group)
                 {
-                    double value = p.Metric.Sigma;
+                    double value = p.Item.Score!.Value;
                     double y = Y(value);
                     var color = ColorFor(value);
                     Put(ScorePlot, new Rectangle { Width = 14, Height = Math.Max(1, Math.Abs(Y(0) - y)),

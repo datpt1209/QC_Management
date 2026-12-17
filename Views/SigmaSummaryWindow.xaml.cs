@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 namespace QC_Management.Views
 {
-    public partial class SigmaSummaryWindow : Window
+    public partial class SigmaSummaryWindow : System.Windows.Controls.UserControl
     {
         private SigmaSummary? _summary;
         private int _request;
@@ -22,7 +22,7 @@ namespace QC_Management.Views
             Year.SelectedItem = year;
             Quarter.SelectedIndex = 0;
             Loaded += Reload;
-            Closed += (_, _) => { _request++; Viewer.Dispose(); };
+            Unloaded += (_, _) => { _request++; };
         }
 
         private void Clear(string message)
@@ -99,13 +99,13 @@ namespace QC_Management.Views
         {
             var dialog = new SaveFileDialog { Filter = "PDF|*.pdf",
                 FileName = $"Sigma_{Year.SelectedItem}_{(Quarter.SelectedIndex == 0 ? "Nam" : "Q" + Quarter.SelectedIndex)}.pdf" };
-            if (dialog.ShowDialog(this) != true) return;
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
             try
             {
                 var bytes = Viewer.LocalReport.Render("PDF", null, out _, out _, out _, out _, out _);
                 File.WriteAllBytes(dialog.FileName, bytes);
             }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Xuất PDF"); }
+            catch (Exception ex) { MessageBox.Show(Window.GetWindow(this), ex.Message, "Xuất PDF"); }
         }
     }
 }

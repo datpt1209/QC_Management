@@ -31,14 +31,7 @@ namespace QC_Management.ViewModels
                 $"{Name} · {Total} kết quả · Gần nhất {Last}\n{Passed} đạt · {Warning} cảnh báo · {Failed} không đạt · {Pending} chưa đánh giá";
         }
 
-        public sealed record SigmaPoint(SigmaMetric Metric, string Device, string Test, string Level)
-        {
-            public string Details => $"{Device} · {Test} · {Level} · Sigma {Metric.Sigma:0.####}\n" +
-                $"{Metric.PeriodStart:dd/MM/yyyy} – {Metric.PeriodEnd:dd/MM/yyyy} · TEa {Metric.TEaPercent:0.##}% · " +
-                $"Bias {Metric.BiasPercent:0.##}% (n={Metric.BiasN}) · CV {Metric.CvPercent:0.##}% · QGI {Metric.Qgi?.ToString("0.##") ?? "—"}";
-        }
-
-        public sealed record SigmaPeriod(string Name, SigmaPoint[] Points, string[] Missing);
+        public sealed record SigmaPeriod(string Name, SigmaResult[] Points, string[] Missing);
         public sealed record SigmaData(Dictionary<int, SigmaPeriod[]> Periods, string Count, string[] Details)
         {
             public static SigmaData Empty(string message) => new(new(), "—", new[] { message });
@@ -53,15 +46,13 @@ namespace QC_Management.ViewModels
             try
             {
                 var inactive = InactiveDeviceIds(db);
-                var metrics = await db.SigmaMetrics.AsNoTracking()
-                    .Where(m => !inactive.Contains(m.IdDevice))
-                    .Where(m => !filter.HasValue || m.IdDevice == filter.Value).ToListAsync();
+                var metrics = await SigmaHistoryViewModel.Approved(db);
                 var tests = await db.Tests.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Name);
-                var levels = await db.LevelQcs.AsNoTracking().ToDictionaryAsync(l => l.Id, l => l.Name);
                 var mapped = await db.DeviceTests.AsNoTracking()
                     .Where(d => !inactive.Contains(d.IdDevice) && d.IdTestNavigation.TestType == 2 && (!filter.HasValue || d.IdDevice == filter.Value))
                     .Select(d => new { d.IdDevice, d.IdTest }).Distinct().ToListAsync();
-                var byDevice = metrics.Where(m => double.IsFinite(m.Sigma)).ToLookup(m => m.IdDevice);
+                var byDevice = metrics.Where(m => devices.ContainsKey(m.DeviceId) &&
+                    (!filter.HasValue || m.DeviceId == filter.Value)).ToLookup(m => m.DeviceId);
                 var configured = mapped.ToLookup(d => d.IdDevice, d => d.IdTest);
                 var periods = new Dictionary<int, SigmaPeriod[]>();
                 var missing = new List<string>();
@@ -69,18 +60,17 @@ namespace QC_Management.ViewModels
                 {
                     string[] Missing(IEnumerable<int> present) => configured[device.Key].Except(present)
                         .Select(id => tests.GetValueOrDefault(id, $"#{id}")).OrderBy(n => n).ToArray();
-                    var history = byDevice[device.Key].GroupBy(m => (Start: m.PeriodStart.Date, End: m.PeriodEnd.Date))
-                        .OrderByDescending(g => g.Key.End).ThenByDescending(g => g.Max(m => m.ComputedAt))
-                        .Select(g =>
-                        {
-                            var points = g.GroupBy(m => (m.IdTest, m.IdLevel))
-                                .Select(set => set.OrderByDescending(m => m.ComputedAt).ThenByDescending(m => m.Id).First())
-                                .Select(m => new SigmaPoint(m, device.Value, tests.GetValueOrDefault(m.IdTest, $"#{m.IdTest}"),
-                                    m.IdLevel is int id ? levels.GetValueOrDefault(id, $"#{id}") : "Chung"))
-                                .OrderBy(p => p.Test).ThenBy(p => p.Metric.IdLevel).ToArray();
-                            return new SigmaPeriod($"{g.Key.Start:dd/MM/yyyy} – {g.Key.End:dd/MM/yyyy}", points,
-                                Missing(points.Select(p => p.Metric.IdTest)));
-                        }).ToArray();
+                    SigmaPeriod Period(string name, IEnumerable<SigmaResult> rows)
+                    {
+                        var points = SigmaHistoryViewModel.Latest(rows).Where(r => r.Item.Score.HasValue)
+                            .OrderBy(r => r.Test).ThenBy(r => r.Level).ToArray();
+                        return new SigmaPeriod(name, points, Missing(points.Select(p => p.TestId)));
+                    }
+                    var deviceRows = byDevice[device.Key];
+                    var history = deviceRows.GroupBy(m => (m.Start, m.End))
+                        .OrderByDescending(g => g.Key.End).ThenByDescending(g => g.Key.Start)
+                        .Select(g => Period($"{g.Key.Start:dd/MM/yyyy} – {g.Key.End:dd/MM/yyyy}", g))
+                        .Prepend(Period("Mới nhất từng XN", deviceRows)).ToArray();
                     periods[device.Key] = history;
                     var latest = history.FirstOrDefault();
                     var absent = latest?.Missing ?? Missing(Array.Empty<int>());
@@ -88,9 +78,9 @@ namespace QC_Management.ViewModels
                         missing.Add($"{device.Value} · {latest?.Name ?? "Chưa có kỳ"} · {absent.Length} XN chưa có Sigma\n{string.Join(", ", absent)}");
                 }
                 var current = periods.Values.Where(p => p.Length > 0).SelectMany(p => p[0].Points).ToArray();
-                var low = current.Where(p => p.Metric.Sigma < 3).OrderBy(p => p.Metric.Sigma).ToArray();
+                var low = current.Where(p => p.Item.Score < 3).OrderBy(p => p.Item.Score).ToArray();
                 var lines = low.Select(p => p.Details).ToList();
-                if (current.Length == 0) lines.Add("Chưa có dữ liệu Sigma đã lưu.");
+                if (current.Length == 0) lines.Add("Chưa có dữ liệu Sigma đã duyệt.");
                 else if (low.Length == 0) lines.Add("Không có kết quả Sigma dưới 3 trong các kỳ gần nhất.");
                 if (missing.Count > 0) lines.Add("Xét nghiệm định lượng chưa có dữ liệu · Không tính vào Sigma < 3");
                 lines.AddRange(missing);
