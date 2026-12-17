@@ -11,7 +11,7 @@
               <TextRun>
                 <Value>=CountDistinct(Fields!InternalErrorId.Value, "DataSet1")</Value>
                 <Style>
-                  <FontFamily>Arial</FontFamily>
+                  <FontFamily>Times New Roman</FontFamily>
                   <FontSize>14pt</FontSize>
                   <FontWeight>Bold</FontWeight>
                   <Color>Black</Color>
@@ -20,7 +20,7 @@
               <TextRun>
                 <Value>="   Tổng sự cố"</Value>
                 <Style>
-                  <FontFamily>Arial</FontFamily>
+                  <FontFamily>Times New Roman</FontFamily>
                   <FontSize>9pt</FontSize>
                   <FontWeight>Normal</FontWeight>
                   <Color>Black</Color>
@@ -59,7 +59,7 @@
               <TextRun>
                 <Value>=CountDistinct(IIf(Fields!IncidentState.Value = "Chưa lập phiếu", Fields!InternalErrorId.Value, Nothing), "DataSet1")</Value>
                 <Style>
-                  <FontFamily>Arial</FontFamily>
+                  <FontFamily>Times New Roman</FontFamily>
                   <FontSize>14pt</FontSize>
                   <FontWeight>Bold</FontWeight>
                   <Color>Black</Color>
@@ -68,7 +68,7 @@
               <TextRun>
                 <Value>="   Chưa lập phiếu"</Value>
                 <Style>
-                  <FontFamily>Arial</FontFamily>
+                  <FontFamily>Times New Roman</FontFamily>
                   <FontSize>9pt</FontSize>
                   <FontWeight>Normal</FontWeight>
                   <Color>Black</Color>
@@ -107,7 +107,7 @@
               <TextRun>
                 <Value>=CountDistinct(IIf(Fields!IncidentState.Value = "Đang xử lý", Fields!InternalErrorId.Value, Nothing), "DataSet1")</Value>
                 <Style>
-                  <FontFamily>Arial</FontFamily>
+                  <FontFamily>Times New Roman</FontFamily>
                   <FontSize>14pt</FontSize>
                   <FontWeight>Bold</FontWeight>
                   <Color>Black</Color>
@@ -116,7 +116,7 @@
               <TextRun>
                 <Value>="   Đang xử lý"</Value>
                 <Style>
-                  <FontFamily>Arial</FontFamily>
+                  <FontFamily>Times New Roman</FontFamily>
                   <FontSize>9pt</FontSize>
                   <FontWeight>Normal</FontWeight>
                   <Color>Black</Color>
@@ -155,7 +155,7 @@
               <TextRun>
                 <Value>=CountDistinct(IIf(Fields!IncidentState.Value = "Chờ phê duyệt", Fields!InternalErrorId.Value, Nothing), "DataSet1")</Value>
                 <Style>
-                  <FontFamily>Arial</FontFamily>
+                  <FontFamily>Times New Roman</FontFamily>
                   <FontSize>14pt</FontSize>
                   <FontWeight>Bold</FontWeight>
                   <Color>Black</Color>
@@ -164,7 +164,7 @@
               <TextRun>
                 <Value>="   Chờ phê duyệt"</Value>
                 <Style>
-                  <FontFamily>Arial</FontFamily>
+                  <FontFamily>Times New Roman</FontFamily>
                   <FontSize>9pt</FontSize>
                   <FontWeight>Normal</FontWeight>
                   <Color>Black</Color>
@@ -203,7 +203,7 @@
               <TextRun>
                 <Value>=CountDistinct(IIf(Fields!IncidentState.Value = "Hoàn thành", Fields!InternalErrorId.Value, Nothing), "DataSet1")</Value>
                 <Style>
-                  <FontFamily>Arial</FontFamily>
+                  <FontFamily>Times New Roman</FontFamily>
                   <FontSize>14pt</FontSize>
                   <FontWeight>Bold</FontWeight>
                   <Color>Black</Color>
@@ -212,7 +212,7 @@
               <TextRun>
                 <Value>="   Hoàn thành"</Value>
                 <Style>
-                  <FontFamily>Arial</FontFamily>
+                  <FontFamily>Times New Roman</FontFamily>
                   <FontSize>9pt</FontSize>
                   <FontWeight>Normal</FontWeight>
                   <Color>Black</Color>
@@ -285,7 +285,7 @@
                             <TextRun>
                               <Value>STT</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
@@ -324,7 +324,7 @@
                             <TextRun>
                               <Value>Ghi nhận</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
@@ -364,7 +364,7 @@
                               <Value>Xét nghiệm
 Mức QC / LOT</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
@@ -404,7 +404,7 @@ Mức QC / LOT</Value>
                               <Value>Kết quả lỗi
 Quy tắc vi phạm</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
@@ -443,7 +443,7 @@ Quy tắc vi phạm</Value>
                             <TextRun>
                               <Value>Nguyên nhân</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
@@ -482,7 +482,7 @@ Quy tắc vi phạm</Value>
                             <TextRun>
                               <Value>Hành động khắc phục</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
@@ -522,7 +522,7 @@ Quy tắc vi phạm</Value>
                               <Value>Kết quả sau
 khắc phục</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
@@ -562,7 +562,7 @@ khắc phục</Value>
                               <Value>Trạng thái
 Số phiếu</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
@@ -606,7 +606,7 @@ Số phiếu</Value>
                             <TextRun>
                               <Value>=First(Fields!Device.Value) &amp; "   |   " &amp; CountDistinct(Fields!InternalErrorId.Value) &amp; " sự cố"</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>10pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
@@ -658,7 +658,7 @@ Số phiếu</Value>
                             <TextRun>
                               <Value>=Fields!Number.Value</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <Color>Black</Color>
                               </Style>
@@ -696,8 +696,8 @@ Số phiếu</Value>
                             <TextRun>
                               <Value>=Fields!Recorded.Value</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
-                                <FontSize>8.5pt</FontSize>
+                                <FontFamily>Times New Roman</FontFamily>
+                                <FontSize>9pt</FontSize>
                                 <Color>Black</Color>
                               </Style>
                             </TextRun>
@@ -734,7 +734,7 @@ Số phiếu</Value>
                             <TextRun>
                               <Value>=Fields!Test.Value</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
@@ -773,7 +773,7 @@ Số phiếu</Value>
                             <TextRun>
                               <Value>=Fields!Before.Value</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <Color>Black</Color>
                               </Style>
@@ -811,7 +811,7 @@ Số phiếu</Value>
                             <TextRun>
                               <Value>=Fields!Cause.Value</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <Color>Black</Color>
                               </Style>
@@ -849,7 +849,7 @@ Số phiếu</Value>
                             <TextRun>
                               <Value>=Fields!ActionText.Value</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <Color>Black</Color>
                               </Style>
@@ -887,7 +887,7 @@ Số phiếu</Value>
                             <TextRun>
                               <Value>=Fields!After.Value</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
+                                <FontFamily>Times New Roman</FontFamily>
                                 <FontSize>9pt</FontSize>
                                 <Color>Black</Color>
                               </Style>
@@ -925,8 +925,8 @@ Số phiếu</Value>
                             <TextRun>
                               <Value>=Fields!Ticket.Value</Value>
                               <Style>
-                                <FontFamily>Arial</FontFamily>
-                                <FontSize>8.5pt</FontSize>
+                                <FontFamily>Times New Roman</FontFamily>
+                                <FontSize>9pt</FontSize>
                                 <FontWeight>Bold</FontWeight>
                                 <Color>Black</Color>
                               </Style>
@@ -1022,7 +1022,7 @@ Số phiếu</Value>
                     <TextRun>
                       <Value>BỆNH VIỆN TRIỀU AN</Value>
                       <Style>
-                        <FontFamily>times New Roman</FontFamily>
+                        <FontFamily>Times New Roman</FontFamily>
                         <FontSize>11pt</FontSize>
                       </Style>
                     </TextRun>
@@ -1057,7 +1057,7 @@ Số phiếu</Value>
                     <TextRun>
                       <Value>SỔ THEO DÕI SỰ CỐ NỘI KIỂM</Value>
                       <Style>
-                        <FontFamily>times New Roman</FontFamily>
+                        <FontFamily>Times New Roman</FontFamily>
                         <FontSize>20pt</FontSize>
                         <FontWeight>Bold</FontWeight>
                       </Style>
@@ -1097,7 +1097,7 @@ Số phiếu</Value>
                     <TextRun>
                       <Value>Mã số: </Value>
                       <Style>
-                        <FontFamily>times New Roman</FontFamily>
+                        <FontFamily>Times New Roman</FontFamily>
                         <FontSize>11pt</FontSize>
                       </Style>
                     </TextRun>
@@ -1105,7 +1105,7 @@ Số phiếu</Value>
                       <Value>XN.BM07.QL12-24</Value>
                       <Style>
                         <FontStyle>Normal</FontStyle>
-                        <FontFamily>times New Roman</FontFamily>
+                        <FontFamily>Times New Roman</FontFamily>
                         <FontSize>12pt</FontSize>
                         <FontWeight>Bold</FontWeight>
                       </Style>
@@ -1142,7 +1142,7 @@ Số phiếu</Value>
                     <TextRun>
                       <Value>Phiên bản:</Value>
                       <Style>
-                        <FontFamily>times New Roman</FontFamily>
+                        <FontFamily>Times New Roman</FontFamily>
                         <FontSize>11pt</FontSize>
                       </Style>
                     </TextRun>
@@ -1178,7 +1178,7 @@ Số phiếu</Value>
                     <TextRun>
                       <Value>Hiệu lực: 31/12/2024</Value>
                       <Style>
-                        <FontFamily>times New Roman</FontFamily>
+                        <FontFamily>Times New Roman</FontFamily>
                         <FontSize>11pt</FontSize>
                       </Style>
                     </TextRun>
@@ -1214,7 +1214,7 @@ Số phiếu</Value>
                     <TextRun>
                       <Value>= "Số trang: " &amp; Globals!TotalPages</Value>
                       <Style>
-                        <FontFamily>times New Roman</FontFamily>
+                        <FontFamily>Times New Roman</FontFamily>
                         <FontSize>11pt</FontSize>
                       </Style>
                     </TextRun>
@@ -1265,7 +1265,7 @@ Số phiếu</Value>
                     <TextRun>
                       <Value>=Parameters!Period.Value</Value>
                       <Style>
-                        <FontFamily>times New Roman</FontFamily>
+                        <FontFamily>Times New Roman</FontFamily>
                       </Style>
                     </TextRun>
                   </TextRuns>
@@ -1327,8 +1327,8 @@ Số phiếu</Value>
                   <Value>Người phụ trách: Phan Tiến Đạt</Value>
                   <Style>
                     <FontStyle>Italic</FontStyle>
-                    <FontFamily>times New Roman</FontFamily>
-                    <FontSize>12pt</FontSize>
+                    <FontFamily>Times New Roman</FontFamily>
+                    <FontSize>10pt</FontSize>
                   </Style>
                 </TextRun>
               </TextRuns>
@@ -1362,16 +1362,16 @@ Số phiếu</Value>
                   <Value>Trang:</Value>
                   <Style>
                     <FontStyle>Italic</FontStyle>
-                    <FontFamily>times New Roman</FontFamily>
-                    <FontSize>12pt</FontSize>
+                    <FontFamily>Times New Roman</FontFamily>
+                    <FontSize>10pt</FontSize>
                   </Style>
                 </TextRun>
                 <TextRun>
                   <Value>=Globals!PageNumber</Value>
                   <Style>
                     <FontStyle>Italic</FontStyle>
-                    <FontFamily>times New Roman</FontFamily>
-                    <FontSize>12pt</FontSize>
+                    <FontFamily>Times New Roman</FontFamily>
+                    <FontSize>10pt</FontSize>
                   </Style>
                 </TextRun>
               </TextRuns>
@@ -1403,8 +1403,8 @@ Số phiếu</Value>
                 <TextRun>
                   <Value>="Người lập: " &amp; Parameters!Author.Value</Value>
                   <Style>
-                    <FontFamily>Arial</FontFamily>
-                    <FontSize>9pt</FontSize>
+                    <FontFamily>Times New Roman</FontFamily>
+                    <FontSize>10pt</FontSize>
                     <Color>Black</Color>
                   </Style>
                 </TextRun>
@@ -1441,8 +1441,8 @@ Số phiếu</Value>
                 <TextRun>
                   <Value>="Ngày in: " &amp; Format(Globals!ExecutionTime,"dd/MM/yyyy")</Value>
                   <Style>
-                    <FontFamily>Arial</FontFamily>
-                    <FontSize>9pt</FontSize>
+                    <FontFamily>Times New Roman</FontFamily>
+                    <FontSize>10pt</FontSize>
                     <Color>Black</Color>
                   </Style>
                 </TextRun>
