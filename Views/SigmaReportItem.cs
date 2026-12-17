@@ -2,6 +2,10 @@ namespace QC_Management.Views
 {
     public sealed class SigmaReportItem
     {
+        public int? DeviceId { get; set; }
+        public int? TestId { get; set; }
+        public int? LevelId { get; set; }
+        public double? TeaValue { get; set; }
         public string Seq { get; set; } = string.Empty;
         public string DeviceName { get; set; } = string.Empty;
         public string TestName { get; set; } = string.Empty;

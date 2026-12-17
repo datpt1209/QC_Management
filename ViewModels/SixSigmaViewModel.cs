@@ -737,6 +737,7 @@ namespace QC_Management.ViewModels
                 var test = rows.FirstOrDefault()?.TestName ?? issue!.Test;
                 SigmaReportItem Create() => new SigmaReportItem
                 {
+                    DeviceId = key.Device, TestId = key.Test,
                     Seq = sequence.ToString(), DeviceName = $"{device} (#{key.Device})",
                     TestName = $"{test} (#{key.Test})", Scope = scope, Trace = trace, Coverage = coverage,
                     Excellent = counts[6], VeryGood = counts[5], Good = counts[4],
@@ -747,6 +748,8 @@ namespace QC_Management.ViewModels
                 {
                     var item = Create();
                     var m = row.Metric;
+                    item.LevelId = m.IdLevel;
+                    item.TeaValue = m.TEaPercent;
                     item.Level = row.DisplayLevel;
                     item.Tea = $"{m.TEaPercent:0.####}";
                     item.Source = row.Inputs?.OverrideTea.HasValue == true ? "Máy" : "Danh mục";

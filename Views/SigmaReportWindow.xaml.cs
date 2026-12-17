@@ -17,6 +17,10 @@ namespace QC_Management.Views
 
         public sealed class Plan
         {
+            public string? Sequence { get; init; }
+            public SigmaAssessment? Assessment { get; set; }
+            [System.Text.Json.Serialization.JsonIgnore]
+            public string LinkLabel => Assessment == null ? "Đối chiếu" : "Đã liên kết";
             public string Identity { get; init; } = "";
             public string Hint { get; init; } = "";
             public string Action { get; set; } = "";
@@ -45,6 +49,7 @@ namespace QC_Management.Views
             }
             return new Plan
             {
+                Sequence = group.Key,
                 Identity = $"{group.Key}. {first.DeviceName} · {first.TestName}",
                 Hint = string.Join(" · ", hints)
             };
@@ -134,6 +139,25 @@ namespace QC_Management.Views
             ReviewPanel.Visibility = Visibility.Visible;
         }
 
+        private void Assess_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement { DataContext: Plan plan }) return;
+            if (!Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Cell, true) ||
+                !Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true)) return;
+            try
+            {
+                var group = _items.GroupBy(i => i.Seq).ElementAt(_plans.IndexOf(plan));
+                if (plan.Sequence != null && group.Key != plan.Sequence)
+                    throw new InvalidOperationException("Không khớp mã xét nghiệm trong hồ sơ.");
+                var window = new SigmaFollowUp(plan, group.ToList(), _periodStart, _periodEnd) { Owner = this };
+                if (window.ShowDialog() != true) return;
+                plan.Assessment = window.Result;
+                Plans.Items.Refresh();
+                _dirty = true;
+            }
+            catch (Exception ex) { MessageBox.Show(this, SigmaReviews.Error(ex), "Đánh giá cải tiến"); }
+        }
+
         private void ApplyReview_Click(object sender, RoutedEventArgs e)
         {
             if (!Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Cell, true) ||
@@ -207,6 +231,10 @@ namespace QC_Management.Views
         private void SetReportParameters()
         {
             string actions = string.Join(Environment.NewLine, _plans.Where(p => p.HasInput));
+            var assessments = _plans.Where(p => p.Assessment != null)
+                .Select(p => $"{p.Identity} · {p.Assessment}").ToArray();
+            if (assessments.Length > 0)
+                actions += "\nĐÁNH GIÁ HIỆU QUẢ KỲ TRƯỚC\n" + string.Join(Environment.NewLine, assessments);
             ReportViewer.LocalReport.SetParameters(new[]
             {
                 new ReportParameter(

@@ -54,7 +54,7 @@
                 <TextBox x:Name="Notes" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="65" Padding="5" Margin="0,4,0,8"/>
                 <TextBlock Text="Chiến lược IQC · ghi rõ số Level, tần suất hiện tại và đề xuất theo SOP" FontWeight="SemiBold"/>
                 <TextBox x:Name="Strategy" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="62" Padding="5" Margin="0,4,0,8"/>
-                <TextBlock Text="Kế hoạch theo máy và xét nghiệm · chỉ in các dòng có nội dung nhập" FontWeight="SemiBold"/>
+                <TextBlock Text="Kế hoạch theo máy và xét nghiệm · chọn Đối chiếu để theo dõi phiếu kỳ trước" FontWeight="SemiBold"/>
             </StackPanel>
             <DataGrid Grid.Row="1" x:Name="Plans" Margin="0,6,0,8" AutoGenerateColumns="False" CanUserAddRows="False"
                       CanUserDeleteRows="False" HeadersVisibility="Column" IsReadOnly="False" MinRowHeight="40" ColumnHeaderHeight="48">
@@ -65,6 +65,13 @@
                     </Style>
                 </DataGrid.Resources>
                 <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Kỳ trước" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding LinkLabel, Mode=OneWay}" Click="Assess_Click" Padding="6,2" ToolTip="So sánh Sigma trước và sau cải tiến"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Máy / Xét nghiệm" Binding="{Binding Identity, Mode=OneWay}" Width="1.4*" MinWidth="155" IsReadOnly="True" ElementStyle="{StaticResource WrapCell}"/>
                     <DataGridTextColumn Header="Gợi ý xem xét" Binding="{Binding Hint, Mode=OneWay}" Width="1.4*" MinWidth="145" IsReadOnly="True" ElementStyle="{StaticResource WrapCell}"/>
                     <DataGridTextColumn Header="Hành động" Binding="{Binding Action, UpdateSourceTrigger=PropertyChanged}" Width="2*" MinWidth="155" ElementStyle="{StaticResource WrapCell}"/>

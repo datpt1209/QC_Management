@@ -1,0 +1,48 @@
+<Window x:Class="QC_Management.Views.SigmaFollowUp"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Đánh giá hiệu quả cải tiến" Width="980" Height="710" MinWidth="740" MinHeight="550" WindowStartupLocation="CenterOwner">
+ <DockPanel Margin="18">
+  <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,12,0,0">
+   <Button x:Name="Remove" Content="Gỡ liên kết" Click="Unlink" Margin="0,0,12,0"/>
+   <Button Content="Hủy" IsCancel="True" Margin="0,0,8,0"/>
+   <Button Content="Ghi vào báo cáo" Click="Apply"/>
+  </WrapPanel>
+  <StackPanel DockPanel.Dock="Top">
+   <TextBlock x:Name="Heading" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+   <TextBlock Text="Hồ sơ đã duyệt có kế hoạch cho cùng máy và xét nghiệm, kết thúc trước kỳ này" Margin="0,12,0,4"/>
+   <DockPanel>
+    <Button Content="Xem hồ sơ gốc" DockPanel.Dock="Right" Click="Inspect" Margin="8,0,0,0"/>
+    <ComboBox x:Name="Sources" DisplayMemberPath="Label" SelectionChanged="Choose" MinHeight="36"/>
+   </DockPanel>
+   <TextBlock x:Name="Details" TextWrapping="Wrap" Margin="0,8" MaxHeight="72" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+   <WrapPanel VerticalAlignment="Center">
+    <TextBlock Text="Ngày hoàn tất hành động" VerticalAlignment="Center" Margin="0,0,10,0"/>
+    <DatePicker x:Name="Completed" Width="165"/>
+    <TextBlock Text="Sau kỳ gốc và trước kỳ đánh giá lại" VerticalAlignment="Center" Margin="12,0,0,0"/>
+   </WrapPanel>
+  </StackPanel>
+  <StackPanel DockPanel.Dock="Bottom">
+   <TextBlock Text="Δσ = Sigma sau − Sigma trước. Khi TEa thay đổi hoặc thiếu dữ liệu, không tính chênh lệch." TextWrapping="Wrap" Margin="0,4"/>
+   <TextBlock Text="Kết luận của người đánh giá" FontWeight="SemiBold" Margin="0,6,0,4"/>
+   <ComboBox x:Name="Outcome" MinHeight="36">
+    <ComboBoxItem Content="Cần theo dõi thêm"/>
+    <ComboBoxItem Content="Có hiệu quả"/>
+    <ComboBoxItem Content="Chưa hiệu quả"/>
+   </ComboBox>
+   <TextBlock Text="Căn cứ đánh giá và hướng xử lý tiếp theo" Margin="0,8,0,4"/>
+   <TextBox x:Name="Evidence" Height="72" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+  </StackPanel>
+  <DataGrid x:Name="Comparison" Margin="0,10,0,4" AutoGenerateColumns="False" IsReadOnly="True"
+            HeadersVisibility="Column" ColumnHeaderHeight="48" CanUserAddRows="False" MinRowHeight="40">
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="110"/>
+    <DataGridTextColumn Header="TEa % trước / sau" Binding="{Binding Tea}" Width="160"/>
+    <DataGridTextColumn Header="σ trước" Binding="{Binding Before}" Width="100"/>
+    <DataGridTextColumn Header="σ sau" Binding="{Binding After}" Width="100"/>
+    <DataGridTextColumn Header="Δσ" Binding="{Binding Delta}" Width="90"/>
+    <DataGridTextColumn Header="Ghi chú" Binding="{Binding Note}" Width="*" MinWidth="240"/>
+   </DataGrid.Columns>
+  </DataGrid>
+ </DockPanel>
+</Window>
