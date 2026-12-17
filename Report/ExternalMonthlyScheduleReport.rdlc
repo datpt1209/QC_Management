@@ -753,13 +753,13 @@
       <Width>26.25cm</Width>
       <Page>
         <PageHeader>
-          <Height>2.90412cm</Height>
+          <Height>2.65cm</Height>
           <PrintOnFirstPage>true</PrintOnFirstPage>
           <PrintOnLastPage>true</PrintOnLastPage>
           <ReportItems>
-            <Rectangle Name="Rectangle1">
+            <Rectangle Name="FormRectangle1">
               <ReportItems>
-                <Textbox Name="Textbox29">
+                <Textbox Name="FormTextbox5">
                   <CanGrow>true</CanGrow>
                   <KeepTogether>true</KeepTogether>
                   <Paragraphs>
@@ -778,11 +778,11 @@
                       </Style>
                     </Paragraph>
                   </Paragraphs>
-                  <rd:DefaultName>Textbox1</rd:DefaultName>
+                  <rd:DefaultName>FormTextbox5</rd:DefaultName>
                   <Top>0cm</Top>
-                  <Left>2.83281cm</Left>
-                  <Height>0.6cm</Height>
-                  <Width>18.30304cm</Width>
+                  <Left>2.1cm</Left>
+                  <Height>0.56cm</Height>
+                  <Width>18.11cm</Width>
                   <Style>
                     <Border>
                       <Style>Solid</Style>
@@ -794,7 +794,7 @@
                     <PaddingBottom>2pt</PaddingBottom>
                   </Style>
                 </Textbox>
-                <Textbox Name="Textbox165">
+                <Textbox Name="FormTextbox165">
                   <CanGrow>true</CanGrow>
                   <KeepTogether>true</KeepTogether>
                   <Paragraphs>
@@ -803,8 +803,8 @@
                         <TextRun>
                           <Value>=Parameters!ReportTitle.Value</Value>
                           <Style>
-                            <FontFamily>Times New Roman</FontFamily>
-                            <FontSize>15pt</FontSize>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontSize>14pt</FontSize>
                             <FontWeight>Bold</FontWeight>
                           </Style>
                         </TextRun>
@@ -814,11 +814,11 @@
                       </Style>
                     </Paragraph>
                   </Paragraphs>
-                  <rd:DefaultName>Textbox163</rd:DefaultName>
-                  <Top>0.6cm</Top>
-                  <Left>2.83281cm</Left>
-                  <Height>2.2cm</Height>
-                  <Width>18.30304cm</Width>
+                  <rd:DefaultName>FormTextbox165</rd:DefaultName>
+                  <Top>0.56cm</Top>
+                  <Left>2.1cm</Left>
+                  <Height>1.19cm</Height>
+                  <Width>18.11cm</Width>
                   <ZIndex>1</ZIndex>
                   <Style>
                     <Border>
@@ -834,7 +834,7 @@
                     <PaddingBottom>2pt</PaddingBottom>
                   </Style>
                 </Textbox>
-                <Textbox Name="Textbox30">
+                <Textbox Name="FormTextbox8">
                   <CanGrow>true</CanGrow>
                   <KeepTogether>true</KeepTogether>
                   <Paragraphs>
@@ -847,17 +847,26 @@
                             <FontSize>11pt</FontSize>
                           </Style>
                         </TextRun>
+                        <TextRun>
+                          <Value>......................</Value>
+                          <Style>
+                            <FontStyle>Normal</FontStyle>
+                            <FontFamily>times New Roman</FontFamily>
+                            <FontSize>12pt</FontSize>
+                            <FontWeight>Bold</FontWeight>
+                          </Style>
+                        </TextRun>
                       </TextRuns>
                       <Style>
                         <TextAlign>Left</TextAlign>
                       </Style>
                     </Paragraph>
                   </Paragraphs>
-                  <rd:DefaultName>Textbox4</rd:DefaultName>
+                  <rd:DefaultName>FormTextbox8</rd:DefaultName>
                   <Top>0cm</Top>
-                  <Left>21.13585cm</Left>
-                  <Height>0.6cm</Height>
-                  <Width>5.11415cm</Width>
+                  <Left>20.21cm</Left>
+                  <Height>0.59cm</Height>
+                  <Width>6.04cm</Width>
                   <ZIndex>2</ZIndex>
                   <Style>
                     <Border>
@@ -870,7 +879,7 @@
                     <PaddingBottom>2pt</PaddingBottom>
                   </Style>
                 </Textbox>
-                <Textbox Name="Textbox31">
+                <Textbox Name="FormTextbox13">
                   <CanGrow>true</CanGrow>
                   <KeepTogether>true</KeepTogether>
                   <Paragraphs>
@@ -889,11 +898,11 @@
                       </Style>
                     </Paragraph>
                   </Paragraphs>
-                  <rd:DefaultName>Textbox4</rd:DefaultName>
-                  <Top>0.6cm</Top>
-                  <Left>21.13585cm</Left>
-                  <Height>0.8cm</Height>
-                  <Width>5.11415cm</Width>
+                  <rd:DefaultName>FormTextbox13</rd:DefaultName>
+                  <Top>0.59cm</Top>
+                  <Left>20.21cm</Left>
+                  <Height>0.58cm</Height>
+                  <Width>6.04cm</Width>
                   <ZIndex>3</ZIndex>
                   <Style>
                     <Border>
@@ -906,7 +915,7 @@
                     <PaddingBottom>2pt</PaddingBottom>
                   </Style>
                 </Textbox>
-                <Textbox Name="Textbox33">
+                <Textbox Name="FormTextbox14">
                   <CanGrow>true</CanGrow>
                   <KeepTogether>true</KeepTogether>
                   <Paragraphs>
@@ -925,11 +934,11 @@
                       </Style>
                     </Paragraph>
                   </Paragraphs>
-                  <rd:DefaultName>Textbox4</rd:DefaultName>
-                  <Top>1.4cm</Top>
-                  <Left>21.13585cm</Left>
-                  <Height>0.8cm</Height>
-                  <Width>5.11415cm</Width>
+                  <rd:DefaultName>FormTextbox14</rd:DefaultName>
+                  <Top>1.17cm</Top>
+                  <Left>20.21cm</Left>
+                  <Height>0.58cm</Height>
+                  <Width>6.04cm</Width>
                   <ZIndex>4</ZIndex>
                   <Style>
                     <Border>
@@ -942,7 +951,7 @@
                     <PaddingBottom>2pt</PaddingBottom>
                   </Style>
                 </Textbox>
-                <Textbox Name="Textbox34">
+                <Textbox Name="FormTextbox16">
                   <CanGrow>true</CanGrow>
                   <KeepTogether>true</KeepTogether>
                   <Paragraphs>
@@ -961,11 +970,11 @@
                       </Style>
                     </Paragraph>
                   </Paragraphs>
-                  <rd:DefaultName>Textbox4</rd:DefaultName>
-                  <Top>2.2cm</Top>
-                  <Left>21.13585cm</Left>
+                  <rd:DefaultName>FormTextbox16</rd:DefaultName>
+                  <Top>1.75cm</Top>
+                  <Left>20.21cm</Left>
                   <Height>0.6cm</Height>
-                  <Width>5.11415cm</Width>
+                  <Width>6.04cm</Width>
                   <ZIndex>5</ZIndex>
                   <Style>
                     <Border>
@@ -978,14 +987,14 @@
                     <PaddingBottom>2pt</PaddingBottom>
                   </Style>
                 </Textbox>
-                <Image Name="Image3">
+                <Image Name="FormImage3">
                   <Source>Embedded</Source>
                   <Value>LOgoBV</Value>
                   <Sizing>FitProportional</Sizing>
-                  <Top>0.319cm</Top>
-                  <Left>0.54176cm</Left>
-                  <Height>2.135cm</Height>
-                  <Width>2.11466cm</Width>
+                  <Top>0.2075cm</Top>
+                  <Left>0.138cm</Left>
+                  <Height>1.935cm</Height>
+                  <Width>1.824cm</Width>
                   <ZIndex>6</ZIndex>
                   <Style>
                     <Border>
@@ -993,11 +1002,48 @@
                     </Border>
                   </Style>
                 </Image>
+                <Textbox Name="FormTextbox166">
+                  <CanGrow>true</CanGrow>
+                  <KeepTogether>true</KeepTogether>
+                  <Paragraphs>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>="Ngày " &amp; Day(Now()) &amp; " tháng " &amp; Month(Now()) &amp; " năm " &amp; Year(Now())</Value>
+                          <Style>
+                            <FontFamily>times New Roman</FontFamily>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Center</TextAlign>
+                      </Style>
+                    </Paragraph>
+                  </Paragraphs>
+                  <rd:DefaultName>FormTextbox166</rd:DefaultName>
+                  <Top>1.75cm</Top>
+                  <Left>2.1cm</Left>
+                  <Height>0.6cm</Height>
+                  <Width>18.11cm</Width>
+                  <ZIndex>7</ZIndex>
+                  <Style>
+                    <Border>
+                      <Style>None</Style>
+                    </Border>
+                    <LeftBorder>
+                      <Style>Solid</Style>
+                    </LeftBorder>
+                    <PaddingLeft>2pt</PaddingLeft>
+                    <PaddingRight>2pt</PaddingRight>
+                    <PaddingTop>2pt</PaddingTop>
+                    <PaddingBottom>2pt</PaddingBottom>
+                  </Style>
+                </Textbox>
               </ReportItems>
               <KeepTogether>true</KeepTogether>
-              <Top>0cm</Top>
+              <Top>0.14cm</Top>
               <Left>0cm</Left>
-              <Height>2.8cm</Height>
+              <Height>2.35cm</Height>
               <Width>26.25cm</Width>
               <Style>
                 <Border>
@@ -1006,8 +1052,101 @@
               </Style>
             </Rectangle>
           </ReportItems>
-          <Style />
+          <Style>
+            <Border>
+              <Style>None</Style>
+            </Border>
+          </Style>
         </PageHeader>
+        <PageFooter>
+          <Height>0.98cm</Height>
+          <PrintOnFirstPage>true</PrintOnFirstPage>
+          <PrintOnLastPage>true</PrintOnLastPage>
+          <ReportItems>
+            <Textbox Name="FormTextbox11">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>Người phụ trách: Phan Tiến Đạt</Value>
+                      <Style>
+                        <FontStyle>Italic</FontStyle>
+                        <FontFamily>times New Roman</FontFamily>
+                        <FontSize>12pt</FontSize>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Left</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>FormTextbox11</rd:DefaultName>
+              <Top>0.12cm</Top>
+              <Left>0cm</Left>
+              <Height>0.72cm</Height>
+              <Width>7.1cm</Width>
+              <Style>
+                <Border>
+                  <Style>None</Style>
+                </Border>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+            <Textbox Name="FormPageNumber">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>Trang:</Value>
+                      <Style>
+                        <FontStyle>Italic</FontStyle>
+                        <FontFamily>times New Roman</FontFamily>
+                        <FontSize>12pt</FontSize>
+                      </Style>
+                    </TextRun>
+                    <TextRun>
+                      <Value>=Globals!PageNumber</Value>
+                      <Style>
+                        <FontStyle>Italic</FontStyle>
+                        <FontFamily>times New Roman</FontFamily>
+                        <FontSize>12pt</FontSize>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style/>
+                </Paragraph>
+              </Paragraphs>
+              <rd:DefaultName>FormPageNumber</rd:DefaultName>
+              <Top>0.12cm</Top>
+              <Left>23.63cm</Left>
+              <Height>0.72cm</Height>
+              <Width>2.62cm</Width>
+              <ZIndex>1</ZIndex>
+              <Style>
+                <Border>
+                  <Style>None</Style>
+                </Border>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+          </ReportItems>
+          <Style>
+            <Border>
+              <Style>None</Style>
+            </Border>
+          </Style>
+        </PageFooter>
         <PageHeight>21cm</PageHeight>
         <PageWidth>29.7cm</PageWidth>
         <LeftMargin>1cm</LeftMargin>
