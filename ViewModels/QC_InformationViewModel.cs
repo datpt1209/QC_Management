@@ -14,7 +14,17 @@ namespace QC_Management.ViewModels
     public class QC_InformationViewModel : BaseViewModel
     {
         private List<ControlInfo> _List;
-        public List<ControlInfo> List { get => _List; set { _List = value; OnPropertyChanged(); } }
+        public List<ControlInfo> List
+        {
+            get => _List;
+            set
+            {
+                _List = value?.OrderByDescending(lot => lot.Status)
+                    .ThenByDescending(lot => lot.ExpirationDate)
+                    .ThenBy(lot => lot.Lot).ThenBy(lot => lot.Id).ToList() ?? new List<ControlInfo>();
+                OnPropertyChanged();
+            }
+        }
 
         private ObservableCollection<ControlInfo> _ListDB;
         public ObservableCollection<ControlInfo> ListDB { get => _ListDB; set { _ListDB = value; OnPropertyChanged(); } }
@@ -686,7 +696,7 @@ namespace QC_Management.ViewModels
             CategoryList = new ObservableCollection<Category>(DataProvider.Ins.DB.Categories);
 
             // populate devices/tests/levels so detail area can bind immediately
-            DeviceList = new ObservableCollection<Device>(DataProvider.Ins.DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
+            DeviceList = new ObservableCollection<Device>(DeviceUsage.Active(DataProvider.Ins.DB));
             TestList = new ObservableCollection<Test>(DataProvider.Ins.DB.Tests);
             LevelList = new ObservableCollection<LevelQc>(DataProvider.Ins.DB.LevelQcs);
         }

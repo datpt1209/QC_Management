@@ -82,12 +82,12 @@
                     <TextBlock Text="Thiết bị" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,6,0"/>
                     <Border Style="{StaticResource HomeFilterFrame}"><ComboBox                         Margin="0"
                         ItemsSource="{Binding DeviceList}"
-                        DisplayMemberPath="Name"
+                        DisplayMemberPath="ChartLabel"
                         SelectedItem="{Binding SelectedDevice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         
                         
                         Style="{StaticResource MaterialDesignComboBox}" BorderThickness="0" Background="Transparent" Foreground="#172B4D"
-                        IsEditable="False" ToolTip="{Binding SelectedDevice.Name}" VerticalAlignment="Center" Width="190" MinHeight="32" Padding="2,0">
+                        IsEditable="False" ToolTip="{Binding SelectedDevice.ChartLabel}" VerticalAlignment="Center" Width="190" MinHeight="32" Padding="2,0">
                         <i:Interaction.Triggers>
                             <i:EventTrigger EventName="SelectionChanged">
                                 <i:InvokeCommandAction Command="{Binding DeviceSelectionChangedCommand}"/>
@@ -182,7 +182,7 @@
                     <StackPanel DockPanel.Dock="Top" Margin="4,0,4,6">
                         <TextBlock FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}">
                             <Run Text="{Binding SelectedTest.Name, Mode=OneWay, TargetNullValue='Chọn xét nghiệm'}"/>
-                            <Run Text="  •  "/><Run Text="{Binding SelectedDevice.Name, Mode=OneWay}"/>
+                            <Run Text="  •  "/><Run Text="{Binding SelectedDevice.ChartLabel, Mode=OneWay}"/>
                         </TextBlock>
                     </StackPanel>
                 <Grid x:Name="ChartAreaGrid" SizeChanged="ChartArea_SizeChanged">

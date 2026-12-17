@@ -626,7 +626,7 @@ namespace QC_Management.ViewModels
             var selectedId = SelectedItem?.Id;
             var categoryFilter = FilterCategoryId;
             UnitList = new ObservableCollection<UnitTable>(DataProvider.Ins.DB.UnitTables);
-            DeviceList = new ObservableCollection<Device>(DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
+            DeviceList = new ObservableCollection<Device>(DeviceUsage.Active(DB));
             CategoryList = new ObservableCollection<Category>(DB.Categories);
             CategoryByTestList = new ObservableCollection<Category>(DB.Categories);
 

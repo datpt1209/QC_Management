@@ -298,11 +298,7 @@ namespace QC_Management.ViewModels
             {
                 Devices.Clear();
                 using var db = new QcManagmentContext();
-                var list = await db.Devices
-                    .AsNoTracking()
-                    .Where(d => d.DeviceStatus == Device.Active)
-                    .OrderBy(d => d.Name)
-                    .ToListAsync();
+                var list = await DeviceUsage.LoadAsync(db);
 
                 foreach (var d in list) Devices.Add(d);
             }

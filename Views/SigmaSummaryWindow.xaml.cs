@@ -48,10 +48,17 @@ namespace QC_Management.Views
             Clear("Đang đọc hồ sơ đã duyệt…");
             try
             {
-                await Task.Run(summary.Load);
+                var ranks = await Task.Run(async () =>
+                {
+                    summary.Load();
+                    using var db = new QcManagmentContext();
+                    return await DeviceUsage.RanksAsync(db);
+                });
                 if (request != _request) return;
                 var devices = new Dictionary<string, string> { [""] = "Tất cả thiết bị" };
-                foreach (var pair in summary.Devices) devices.Add(pair.Key, pair.Value);
+                foreach (var pair in summary.Devices.OrderBy(p => int.TryParse(p.Key, out int id)
+                    ? ranks.GetValueOrDefault(id, int.MaxValue) : int.MaxValue))
+                    devices.Add(pair.Key, pair.Value);
                 Device.ItemsSource = devices;
                 Device.SelectedValue = devices.ContainsKey(device) ? device : "";
                 _summary = summary;

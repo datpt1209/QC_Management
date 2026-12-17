@@ -392,11 +392,7 @@ namespace QC_Management.ViewModels
             {
                 using var db = new QcManagmentContext();
 
-                var devices = await db.Devices
-                    .AsNoTracking()
-                    .Where(d => d.DeviceStatus == Device.Active)
-                    .OrderBy(device => device.Name)
-                    .ToListAsync();
+                var devices = await DeviceUsage.LoadAsync(db);
 
                 var selectedDeviceId = SelectedDevice?.Id;
 

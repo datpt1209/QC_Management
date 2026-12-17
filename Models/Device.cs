@@ -38,6 +38,9 @@ public partial class Device:BaseViewModel
         _ => "Không xác định"
     };
 
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public string ChartLabel => DeviceStatus == Active ? Name : $"{Name} · {StatusLabel}";
+
     public int Id { get; set; }
 
     public string Name { get; set; } = null!;

@@ -78,14 +78,14 @@ namespace QC_Management.ViewModels
             finally { _updatingFilters = false; }
         }
 
-        private void RefreshErrorFilters(int? deviceId, int? roundId, int? selectedId)
+        private void RefreshErrorFilters(int? deviceId, int? roundId, int? selectedId, Dictionary<int, int> ranks)
         {
             _updatingFilters = true;
             try
             {
                 ErrorDevices.Clear();
                 ErrorDevices.Add(new ErrorFilterOption { Name = "Tất cả thiết bị" });
-                foreach (var g in _allErrors.Where(e => e.ExternalResult.IdDevice.HasValue).GroupBy(e => e.ExternalResult.IdDevice!.Value).OrderBy(g => g.First().ExternalResult.IdDeviceNavigation?.Name))
+                foreach (var g in _allErrors.Where(e => e.ExternalResult.IdDevice.HasValue).GroupBy(e => e.ExternalResult.IdDevice!.Value).OrderBy(g => ranks.GetValueOrDefault(g.Key, int.MaxValue)))
                     ErrorDevices.Add(new ErrorFilterOption { Id = g.Key, Name = g.First().ExternalResult.IdDeviceNavigation?.Name ?? $"Thiết bị {g.Key}" });
                 ErrorDevice = ErrorDevices.FirstOrDefault(d => d.Id == deviceId) ?? ErrorDevices[0];
                 _errorRound = new ErrorFilterOption { Id = roundId };
@@ -316,7 +316,7 @@ namespace QC_Management.ViewModels
                 var deviceId = ErrorDevice?.Id;
                 var roundId = ErrorRound?.Id;
                 _allErrors = errors;
-                RefreshErrorFilters(deviceId, roundId, selectedErrorId);
+                RefreshErrorFilters(deviceId, roundId, selectedErrorId, await DeviceUsage.RanksAsync(db));
             }
             catch (Exception ex)
             {

@@ -154,11 +154,7 @@ namespace QC_Management.ViewModels
                     .ThenBy(program => program.Name)
                     .ToListAsync();
 
-                var devices = await db.Devices
-                    .AsNoTracking()
-                    .Where(d => d.DeviceStatus == Device.Active)
-                    .OrderBy(device => device.Name)
-                    .ToListAsync();
+                var devices = await DeviceUsage.LoadAsync(db);
 
                 Programs.Clear();
 

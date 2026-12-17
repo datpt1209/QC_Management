@@ -1040,7 +1040,7 @@ namespace QC_Management.ViewModels
         }
         public void LoadNew(QcManagmentContext DB)
         {
-            DeviceList = new ObservableCollection<Device>(DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
+            DeviceList = new ObservableCollection<Device>(DeviceUsage.Active(DB));
             CalTypeList = new ObservableCollection<CalType>(DB.CalTypes);
             // Load users for the new UI ComboBox
             LoadUsers(DB);

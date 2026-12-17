@@ -14,6 +14,7 @@ namespace QC_Management.Views
     public partial class SigmaHistoryView : UserControl
     {
         public sealed record Choice(string Id, string Label);
+        private Dictionary<int, int> _deviceRanks = new();
         private List<SigmaResult> _all = new();
         private SigmaResult[] _filtered = Array.Empty<SigmaResult>();
         private bool _busy;
@@ -55,23 +56,28 @@ namespace QC_Management.Views
             if (start > end) { Status.Text = "Khoảng ngày không hợp lệ."; return; }
             try
             {
-                var rows = await Task.Run(async () =>
+                var (rows, ranks) = await Task.Run(async () =>
                 {
                     using var db = new QcManagmentContext();
-                    return legacy ? await SigmaHistoryViewModel.Legacy(db, start, end) :
+                    var data = legacy ? await SigmaHistoryViewModel.Legacy(db, start, end) :
                         await SigmaHistoryViewModel.Approved(db, start, end);
+                    return (data, await DeviceUsage.RanksAsync(db));
                 });
                 if (request != _request) return;
+                _deviceRanks = ranks;
                 _all = rows.OrderByDescending(r => r.End).ThenByDescending(r => r.ReviewId).ToList();
                 Filter(this, e);
             }
             catch (Exception ex) { if (request == _request) Status.Text = SigmaReviews.Error(ex); }
         }
 
-        private static string Options(ComboBox picker, IEnumerable<Choice> list, string all)
+        private string Options(ComboBox picker, IEnumerable<Choice> list, string all)
         {
             string selected = picker.SelectedValue as string ?? "";
-            var choices = list.DistinctBy(c => c.Id).OrderBy(c => c.Label).Prepend(new Choice("", all)).ToArray();
+            var choices = list.DistinctBy(c => c.Id)
+                .OrderBy(c => picker == Machines && int.TryParse(c.Id, out int id)
+                    ? _deviceRanks.GetValueOrDefault(id, int.MaxValue) : int.MaxValue)
+                .ThenBy(c => c.Label).Prepend(new Choice("", all)).ToArray();
             picker.ItemsSource = choices;
             picker.SelectedValue = choices.Any(c => c.Id == selected) ? selected : "";
             return picker.SelectedValue as string ?? "";

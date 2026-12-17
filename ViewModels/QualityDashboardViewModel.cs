@@ -182,9 +182,8 @@ namespace QC_Management.ViewModels
             {
                 using var db = new QcManagmentContext();
                 var inactive = InactiveDeviceIds(db);
-                var deviceList = await db.Devices.AsNoTracking()
-                    .Where(d => !inactive.Contains(d.Id))
-                    .OrderBy(d => d.Name).Select(d => new DeviceFilter(d.Id, d.Name)).ToListAsync();
+                var deviceList = (await DeviceUsage.LoadAsync(db, maintenance: true))
+                    .Select(d => new DeviceFilter(d.Id, d.Name)).ToList();
                 Devices = deviceList.Prepend(new DeviceFilter(null, "Tất cả thiết bị")).ToArray();
                 SelectedDevice = Devices.FirstOrDefault(d => d.Id == deviceId) ?? Devices[0];
                 OnPropertyChanged(nameof(Devices));

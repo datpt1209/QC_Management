@@ -328,11 +328,7 @@ namespace QC_Management.ViewModels
                 Programs.Clear();
                 foreach (var p in programs) Programs.Add(p);
 
-                var devices = await db.Devices
-                    .AsNoTracking()
-                    .Where(d => d.DeviceStatus == Device.Active)
-                    .OrderBy(d => d.Name)
-                    .ToListAsync();
+                var devices = await DeviceUsage.LoadAsync(db);
 
                 Devices.Clear();
                 foreach (var d in devices) Devices.Add(d);

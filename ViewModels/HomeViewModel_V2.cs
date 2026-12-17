@@ -487,10 +487,7 @@ namespace QC_Management.ViewModels
                 if (SelectedDevice != null)
                 {
                     // Update the TestList based on the selected device
-                    TestList = new ObservableCollection<Test>(_dbContext.DeviceTests
-                       .Where(s => s.IdDevice == SelectedDevice.Id)
-                       .Select(s => s.IdTestNavigation)
-                       .OrderBy(s => s.Index));
+                    TestList = ChartTests(SelectedDevice);
                 }
                 if (SelectedTest != null)
                 {
@@ -779,25 +776,40 @@ namespace QC_Management.ViewModels
                 return results;
             }
         }
+        private ObservableCollection<Test> ChartTests(Device device)
+        {
+            var ids = _dbContext.DeviceTests.Where(d => d.IdDevice == device.Id).Select(d => d.IdTest);
+            if (device.DeviceStatus != Device.Active)
+            {
+                // A retired device may no longer have its original test mappings.
+                ids = ids.Union(_dbContext.Results.Where(r => r.IdDevice == device.Id).Select(r => r.IdTest));
+            }
+            return new ObservableCollection<Test>(_dbContext.Tests.Where(t => ids.Contains(t.Id))
+                .OrderBy(t => t.Index).ThenBy(t => t.Name));
+        }
+
         private async Task LoadNew()
         {
             IsLoading = true;
             try
             {
                 _dbContext = await Task.Run(() => DataProvider.Ins.DB);
-                DeviceList = new ObservableCollection<Device>(_dbContext.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
+                var previousId = SelectedDevice?.Id;
+                var previousTest = SelectedTest?.Id;
+                using var lookup = new QcManagmentContext();
+                DeviceList = new ObservableCollection<Device>(await DeviceUsage.LoadAsync(lookup, maintenance: true, retired: true));
+                if (previousId.HasValue) SelectedDevice = DeviceList.FirstOrDefault(d => d.Id == previousId.Value);
                 List = new ObservableCollection<Result>();
                 if (SelectedDevice != null)
                 {
-                    TestList = new ObservableCollection<Test>(_dbContext.DeviceTests
-                        .Where(s => s.IdDevice == SelectedDevice.Id)
-                        .Select(s => s.IdTestNavigation)
-                        .OrderBy(s => s.Index));
+                    TestList = ChartTests(SelectedDevice);
+                    if (previousTest.HasValue) SelectedTest = TestList.FirstOrDefault(t => t.Id == previousTest.Value);
                 }
             }
             catch (Exception ex)
             {
-                // Handle exceptions
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                MessageBox.Show("Không tải được danh sách thiết bị và xét nghiệm. Vui lòng làm mới.", "Biểu đồ nội kiểm");
             }
             finally
             {

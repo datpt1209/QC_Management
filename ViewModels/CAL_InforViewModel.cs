@@ -13,7 +13,17 @@ namespace QC_Management.ViewModels
     public class CAL_InforViewModel : BaseViewModel
     {
         private List<CalInfor> _CALList;
-        public List<CalInfor> CALList { get => _CALList; set { _CALList = value; OnPropertyChanged(); } }
+        public List<CalInfor> CALList
+        {
+            get => _CALList;
+            set
+            {
+                _CALList = value?.OrderByDescending(lot => lot.Status)
+                    .ThenByDescending(lot => lot.ExpirationDate)
+                    .ThenBy(lot => lot.CalLot).ThenBy(lot => lot.Id).ToList() ?? new List<CalInfor>();
+                OnPropertyChanged();
+            }
+        }
         public ObservableCollection<CalInfor> CALListDB { get; set; }
         public ICommand AddCalTypeCommand { get; set; }
         public ICommand CALAddCommand { get; set; }
@@ -445,7 +455,7 @@ namespace QC_Management.ViewModels
         private void LoadNew()
         {
             CalibTypeList = new ObservableCollection<CalType>(DataProvider.Ins.DB.CalTypes);
-            DeviceList = new ObservableCollection<Device>(DataProvider.Ins.DB.Devices.Where(d => d.DeviceStatus == Device.Active).OrderBy(d => d.Name));
+            DeviceList = new ObservableCollection<Device>(DeviceUsage.Active(DataProvider.Ins.DB));
             DeviceTestList = new ObservableCollection<DeviceTest>();
             CALListDB = new ObservableCollection<CalInfor>(DataProvider.Ins.DB.CalInfors.Include(c => c.CalDetails));
             CALList = CALListDB.ToList();
