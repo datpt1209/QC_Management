@@ -20,7 +20,6 @@ namespace QC_Management.Models
         public string ActionText { get; init; } = "";
         public string After { get; init; } = "";
         public string Ticket { get; init; } = "";
-        public string TicketColor { get; init; } = "";
 
         private static string Lines(params string?[] values) =>
             string.Join(Environment.NewLine, values.Where(v => !string.IsNullOrWhiteSpace(v)));
@@ -80,15 +79,7 @@ namespace QC_Management.Models
                         ActionText = action == null ? "—" : Lines(action.ActionDescription, action.ActionOwner,
                             action.ActionCompletedAt?.ToString("dd/MM/yyyy HH:mm")),
                         After = Lines(Reading(post), Lot(CorrectiveQcEvaluation.LotText(post)), action?.Outcome),
-                        Ticket = Lines(status, action == null ? null : $"Phiếu {action.ActionNumber}"),
-                        TicketColor = status switch
-                        {
-                            "Hoàn thành" => "#DCF4E8",
-                            "Chờ phê duyệt" => "#FFF0CF",
-                            "Yêu cầu bổ sung" => "#F1E8FF",
-                            "Chưa lập phiếu" => "#FDE6E4",
-                            _ => "#E4F0FC"
-                        }
+                        Ticket = Lines(status, action == null ? null : $"Phiếu {action.ActionNumber}")
                     });
                     first = false;
                 }
