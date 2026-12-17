@@ -1,0 +1,28 @@
+<Window x:Class="QC_Management.Views.SigmaSummaryWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:forms="clr-namespace:Microsoft.Reporting.WinForms;assembly=Microsoft.ReportViewer.WinForms"
+ Title="Tổng hợp Six Sigma theo quý và năm" Width="1210" Height="790" WindowStartupLocation="CenterOwner">
+ <DockPanel Margin="12">
+  <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+   <TextBlock Text="Năm" VerticalAlignment="Center" Margin="0,0,6,0"/>
+   <ComboBox x:Name="Year" Width="100" Height="36" SelectionChanged="PeriodChanged"/>
+   <ComboBox x:Name="Quarter" Width="120" Height="36" Margin="8,0,16,0" SelectionChanged="PeriodChanged">
+    <ComboBoxItem Content="Cả năm"/>
+    <ComboBoxItem Content="Quý I"/>
+    <ComboBoxItem Content="Quý II"/>
+    <ComboBoxItem Content="Quý III"/>
+    <ComboBoxItem Content="Quý IV"/>
+   </ComboBox>
+   <TextBlock Text="Thiết bị" VerticalAlignment="Center" Margin="0,0,6,0"/>
+   <ComboBox x:Name="Device" DisplayMemberPath="Value" SelectedValuePath="Key" Width="220" Height="36" Margin="0,0,12,0" SelectionChanged="DeviceChanged"/>
+   <Button Content="Làm mới" Click="Reload" Style="{StaticResource QC.ActionButton}"/>
+   <Button x:Name="PrintButton" Content="In báo cáo" Click="Print" Style="{StaticResource QC.ActionButton}"/>
+   <Button x:Name="PdfButton" Content="Xuất PDF" Click="Export" Style="{StaticResource QC.Button}" Height="34"/>
+  </WrapPanel>
+  <TextBlock x:Name="Info" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8" FontWeight="SemiBold"/>
+  <WindowsFormsHost x:Name="Host" Visibility="Collapsed">
+   <forms:ReportViewer x:Name="Viewer"/>
+  </WindowsFormsHost>
+ </DockPanel>
+</Window>

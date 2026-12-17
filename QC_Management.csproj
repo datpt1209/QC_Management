@@ -53,6 +53,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Report\SigmaReport.rdlc" />
+    <EmbeddedResource Include="Report\SigmaSummary.rdlc" />
   </ItemGroup>
 
   <ItemGroup>

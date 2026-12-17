@@ -4,6 +4,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Hồ sơ đánh giá Six Sigma" Width="1160" Height="650" WindowStartupLocation="CenterOwner">
     <DockPanel Margin="18">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Style="{StaticResource QC.ActionButton}" Click="Summary"
+                    ToolTip="Tổng hợp các hồ sơ đã duyệt theo bộ lọc riêng của báo cáo">
+                <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="FileDocument" Width="16" Height="16" Margin="0,0,6,0"/>
+                    <TextBlock Text="Tổng hợp quý / năm"/>
+                </StackPanel>
+            </Button>
+            <TextBlock Text="Hồ sơ đánh giá Six Sigma" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </DockPanel>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <StackPanel Margin="0,0,12,6">
                 <TextBlock Text="Tìm hồ sơ" FontWeight="SemiBold" Margin="0,0,0,4"/>
