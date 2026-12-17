@@ -100,7 +100,7 @@
                     Height="34" Padding="10,3" Margin="0,0,6,4" AutomationProperties.Name="Nhận xét và cải tiến">
                 <StackPanel Orientation="Horizontal">
                     <md:PackIcon Kind="PencilOutline" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                    <TextBlock Text="Nhận xét và cải tiến" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ReviewLabel" Text="Nhận xét và cải tiến" FontSize="12" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
             <Button Click="PrintReport_Click" Style="{StaticResource QC.ActionButton}"
@@ -138,7 +138,9 @@
             </Grid.RowDefinitions>
             <StackPanel>
                 <TextBlock FontWeight="SemiBold" FontSize="18" Text="Nhận xét và kế hoạch cải tiến"/>
-                <TextBlock Margin="0,5,0,10" TextWrapping="Wrap" Text="Chọn Cập nhật bản in rồi Lưu nháp hoặc Gửi duyệt để lưu vào hồ sơ. Các đề xuất không thay đổi cấu hình IQC."/>
+                <TextBlock x:Name="EditHelp" Margin="0,5,0,10" TextWrapping="Wrap" Text="Chọn Cập nhật bản in rồi Lưu nháp hoặc Gửi duyệt để lưu vào hồ sơ. Các đề xuất không thay đổi cấu hình IQC."/>
+                <TextBlock x:Name="ReadHelp" Visibility="Collapsed" Margin="0,5,0,10" TextWrapping="Wrap"
+                           Text="Chế độ chỉ xem. Bạn có thể xem nhận xét, kế hoạch và kết luận đã lưu."/>
                 <TextBlock Text="Nhận xét chung" FontWeight="SemiBold"/>
                 <TextBox x:Name="Notes" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Nhận xét chung"
                          Tag="Nhập nhận xét về kết quả Sigma và các xét nghiệm cần chú ý…"/>
@@ -175,6 +177,13 @@
                                                     <Setter Property="BorderBrush" Value="#BFDBFE"/>
                                                     <Setter Property="Foreground" Value="{StaticResource QC.Primary}"/>
                                                 </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsReadOnly, RelativeSource={RelativeSource AncestorType=DataGrid}}" Value="True"/>
+                                                        <Condition Binding="{Binding Assessment}" Value="{x:Null}"/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </MultiDataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Button.Style>
@@ -213,7 +222,9 @@
                 <TextBlock Text="Kết luận của người xem xét" FontWeight="SemiBold"/>
                 <TextBox x:Name="Conclusion" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Kết luận của người xem xét"
                          Tag="Nhập kết luận, quyết định và thời điểm đánh giá lại…"/>
-                <Button HorizontalAlignment="Right" Click="ApplyReview_Click" Style="{StaticResource QC.Button}"
+                <Button x:Name="BackButton" HorizontalAlignment="Right" Click="Back_Click" Style="{StaticResource QC.ActionButton}"
+                        Height="34" Margin="0" Content="Quay lại báo cáo" Visibility="Collapsed"/>
+                <Button x:Name="ApplyButton" HorizontalAlignment="Right" Click="ApplyReview_Click" Style="{StaticResource QC.Button}"
                         Height="34" Padding="10,3" Margin="0" AutomationProperties.Name="Cập nhật bản in">
                     <StackPanel Orientation="Horizontal">
                         <md:PackIcon Kind="Refresh" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,5,0"/>

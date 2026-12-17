@@ -84,8 +84,12 @@ namespace QC_Management.Views
             bool revise = _record?.State is ReviewStage.Approved or ReviewStage.Returned;
             bool write = author && !pending && (!revise || _editing);
             bool decide = _latest && pending && SigmaReviews.Manager(user.RoleNavigation?.DisplayName);
-            EditButton.Visibility = write ? Visibility.Visible : Visibility.Collapsed;
-            DraftButton.Visibility = SendButton.Visibility = EditButton.Visibility;
+            ReviewLabel.Text = write ? "Nhận xét và cải tiến" : "Xem nhận xét";
+            System.Windows.Automation.AutomationProperties.SetName(EditButton, ReviewLabel.Text);
+            Notes.IsReadOnly = Strategy.IsReadOnly = Conclusion.IsReadOnly = Plans.IsReadOnly = !write;
+            DraftButton.Visibility = SendButton.Visibility = ApplyButton.Visibility = EditHelp.Visibility =
+                write ? Visibility.Visible : Visibility.Collapsed;
+            BackButton.Visibility = ReadHelp.Visibility = write ? Visibility.Collapsed : Visibility.Visible;
             ReviseButton.Visibility = author && revise && !_editing ? Visibility.Visible : Visibility.Collapsed;
             Decisions.Visibility = decide ? Visibility.Visible : Visibility.Collapsed;
             StatusLine.Text = (_latest ? "" : "LỊCH SỬ · ") + Stamp;
@@ -142,6 +146,12 @@ namespace QC_Management.Views
         private void Assess_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not FrameworkElement { DataContext: Plan plan }) return;
+            if (Plans.IsReadOnly)
+            {
+                if (plan.Assessment != null)
+                    MessageBox.Show(this, plan.Assessment.ToString(), "Đối chiếu đã lưu");
+                return;
+            }
             if (!Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Cell, true) ||
                 !Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true)) return;
             try
@@ -158,8 +168,16 @@ namespace QC_Management.Views
             catch (Exception ex) { MessageBox.Show(this, SigmaReviews.Error(ex), "Đánh giá cải tiến"); }
         }
 
+        private void Back_Click(object sender, RoutedEventArgs e)
+        {
+            ReviewPanel.Visibility = Visibility.Collapsed;
+            Toolbar.Visibility = Visibility.Visible;
+            PreviewHost.Visibility = Visibility.Visible;
+        }
+
         private void ApplyReview_Click(object sender, RoutedEventArgs e)
         {
+            if (Plans.IsReadOnly) return;
             if (!Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Cell, true) ||
                 !Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true)) return;
             var incomplete = _plans.FirstOrDefault(p => p.HasInput && string.IsNullOrWhiteSpace(p.Action));
@@ -172,9 +190,7 @@ namespace QC_Management.Views
             _dirty = true;
             UpdateActions();
             SetReportParameters();
-            ReviewPanel.Visibility = Visibility.Collapsed;
-            Toolbar.Visibility = Visibility.Visible;
-            PreviewHost.Visibility = Visibility.Visible;
+            Back_Click(sender, e);
             ReportViewer.RefreshReport();
         }
 
@@ -201,7 +217,7 @@ namespace QC_Management.Views
             UpdateActions();
             Closing += (_, args) =>
             {
-                if ((_dirty || ReviewPanel.Visibility == Visibility.Visible) &&
+                if ((_dirty || (!Plans.IsReadOnly && ReviewPanel.Visibility == Visibility.Visible)) &&
                     MessageBox.Show(this, "Đóng và bỏ nội dung chưa lưu?", "Six Sigma", MessageBoxButton.YesNo,
                         MessageBoxImage.Warning) != MessageBoxResult.Yes) args.Cancel = true;
             };
