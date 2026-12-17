@@ -26,12 +26,9 @@ namespace QC_Management.Services
         }
 
         public static string? ExpirationWarning(ControlInfo lot, DateTime runDate)
-        {
-            var days = (lot.ExpirationDate.Date - runDate.Date).Days;
-            if (days < 0) return $"LOT {lot.Lot} hết hạn (HSD {lot.ExpirationDate:dd/MM/yyyy})";
-            if (days <= 30) return $"LOT {lot.Lot} {(days == 0 ? "hết hạn hôm nay" : $"còn {days} ngày")} (HSD {lot.ExpirationDate:dd/MM/yyyy})";
-            return null;
-        }
+            => lot.ExpirationDate.Date < runDate.Date
+                ? $"LOT {lot.Lot} đã hết hạn (HSD {lot.ExpirationDate:dd/MM/yyyy})"
+                : null;
 
         // Expiration is a warning, not a Westgard violation. Recheck persisted metadata at save.
         public static async Task<bool> ConfirmSaveAsync(QcManagmentContext db, IEnumerable<Result> results)
