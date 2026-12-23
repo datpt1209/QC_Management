@@ -235,7 +235,7 @@
                                 <TextBlock Text="{Binding Inputs.BiasInfo}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                 <TextBlock Text="Bias từng mẫu = (kết quả − giá trị ấn định) / giá trị ấn định × 100%. Sigma dùng trị tuyệt đối của Bias trung bình." Margin="0,4,0,0" Foreground="#52677B" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <DataGrid Style="{StaticResource SourceTable}" ColumnHeaderHeight="48" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding Inputs.Eqa}" RowHeight="Auto" MinRowHeight="44" CanUserSortColumns="True">
+                            <DataGrid Style="{StaticResource SourceTable}" ColumnHeaderHeight="48" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding Inputs.Eqa}" RowHeight="NaN" MinRowHeight="44" CanUserSortColumns="True">
                                 <DataGrid.Columns>
                                     <DataGridTemplateColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Loại" Width="56">
                                         <DataGridTemplateColumn.CellTemplate><DataTemplate>
