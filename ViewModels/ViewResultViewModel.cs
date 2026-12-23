@@ -102,6 +102,36 @@ namespace QC_Management.ViewModels
 
         public bool IsGridReadOnly => !IsEditing;
 
+        private string _testFilter = "";
+        public string TestFilter
+        {
+            get => _testFilter;
+            set
+            {
+                _testFilter = value ?? "";
+                OnPropertyChanged();
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        private string _appliedTestFilter = "";
+        private List<(int? Index, string Name)> _testRuns = new();
+        public string[] TestNames { get; private set; } = Array.Empty<string>();
+
+        private void RefreshTestNames()
+        {
+            var names = _testRuns.Where(x => SelectedIndex is null or 0 || x.Index == SelectedIndex)
+                .Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x => x).ToArray();
+            if (names.SequenceEqual(TestNames)) return;
+            TestNames = names;
+            OnPropertyChanged(nameof(TestNames));
+        }
+
+        private (int Device, int Level, DateTime Day, int Index)? _appliedScope;
+        private bool FilterApplied => SelectedResultType == "QC" && SelectedDevice != null && SelectedLevel != null &&
+            _appliedScope == (SelectedDevice.Id, SelectedLevel.Id, SelectedDate.Date, SelectedIndex ?? 0) &&
+            string.Equals(_appliedTestFilter, TestFilter.Trim(), StringComparison.OrdinalIgnoreCase);
+
         private int? _SelectedIndex;
         public int? SelectedIndex
         {
@@ -109,6 +139,7 @@ namespace QC_Management.ViewModels
             set
             {
                 _SelectedIndex = value;
+                RefreshTestNames();
                 OnPropertyChanged();
             }
         }
@@ -142,6 +173,7 @@ namespace QC_Management.ViewModels
             set
             {
                 _SelectedDevice = value;
+                if (value == null) SelectedLevel = null;
                 OnPropertyChanged();
 
                 if (_SelectedDevice != null)
@@ -168,6 +200,13 @@ namespace QC_Management.ViewModels
             get => _SelectedLevel;
             set
             {
+                if (_SelectedLevel?.Id != value?.Id || value == null)
+                {
+                    _testRuns.Clear();
+                    SelectedIndex = null;
+                    TestFilter = "";
+                    IndexList = new List<int?>();
+                }
                 _SelectedLevel = value;
                 OnPropertyChanged();
             }
@@ -203,7 +242,7 @@ namespace QC_Management.ViewModels
 
             EnableEditCommand = new RelayCommand<object>((p) =>
             {
-                return ResultViewList != null && ResultViewList.Count > 0;
+                return FilterApplied && ResultViewList != null && ResultViewList.Count > 0;
             }, (p) =>
             {
                 _originalResultSnapshot.Clear();
@@ -288,6 +327,7 @@ namespace QC_Management.ViewModels
 
             PrintCommand = new RelayCommand<object>((p) =>
             {
+                if (!FilterApplied) return false;
                 if (SelectedResultType == "CALIB")
                 {
                     return false;
@@ -576,14 +616,16 @@ namespace QC_Management.ViewModels
 
             DeleteCommand = new RelayCommand<object>((p) =>
             {
+                if (!FilterApplied) return false;
                 if (ResultViewList.Count == 0 || ResultViewList == null) return false;
                 else
                     return true;
 
             }, async (p) =>
             {
+                if (!FilterApplied || SelectedDevice == null || SelectedLevel == null) return;
                 var deleteItem = ResultViewList.ToList();
-                MessageBoxResult result = MessageBox.Show($"Bạn có muốn xóa các kết quả máy: {SelectedDevice.Name}, Level: {SelectedLevel.Name}, Ngày: {SelectedDate.Date} Index: {SelectedIndex.ToString()}?", "Confirmation", MessageBoxButton.YesNo);
+                MessageBoxResult result = MessageBox.Show($"Xóa {deleteItem.Count} kết quả đang hiển thị (xét nghiệm: {(_appliedTestFilter.Length == 0 ? "Tất cả" : _appliedTestFilter)}) trên máy: {SelectedDevice.Name}, Level: {SelectedLevel.Name}, Ngày: {SelectedDate.Date} Index: {SelectedIndex.ToString()}?", "Confirmation", MessageBoxButton.YesNo);
                 if (result != MessageBoxResult.Yes) return;
 
                 try
@@ -738,7 +780,6 @@ namespace QC_Management.ViewModels
 
             LevelChangedCommand = new RelayCommand<ControlInfoDetail>((p) =>
             {
-                IndexList = new List<int?>();
                 if (SelectedDevice == null || SelectedLevel == null) return false;
                 else return true;
 
@@ -762,17 +803,14 @@ namespace QC_Management.ViewModels
         }
         private List<int?> LoadIndexList(QcManagmentContext DB)
         {
-            var IndexList = new List<int?>();
-            var listTest = DB.Results.Where(s => s.IdDevice == SelectedDevice.Id
-                            && s.DateRun.Date == SelectedDate.Date
-                            && s.IdLevel == SelectedLevel.Id)
-            .GroupBy(s => s.IndexQc).Select(s => s.Key).ToList();
-
-            if (listTest != null)
-            {
-                IndexList = listTest;
-            }
-            return IndexList;
+            var runs = DB.Results.AsNoTracking()
+                .Where(s => s.IdDevice == SelectedDevice.Id && s.DateRun.Date == SelectedDate.Date
+                         && s.IdLevel == SelectedLevel.Id)
+                .Select(s => new { s.IndexQc, s.IdTestNavigation.Name }).Distinct().ToList();
+            _testRuns = runs.Where(x => !string.IsNullOrWhiteSpace(x.Name))
+                .Select(x => (x.IndexQc, x.Name)).ToList();
+            RefreshTestNames();
+            return runs.Select(x => x.IndexQc).Distinct().OrderBy(x => x).ToList();
         }
         public async Task UpdateLevelsByDeviceAsync(int deviceId)
         {
@@ -984,13 +1022,30 @@ namespace QC_Management.ViewModels
                 query = query.Where(s => s.IndexQc == SelectedIndex);
             }
 
+            var term = TestFilter.Trim();
+            if (term.Length > 0)
+            {
+                var exact = TestNames.FirstOrDefault(n => string.Equals(n, term, StringComparison.OrdinalIgnoreCase));
+                query = exact != null
+                    ? query.Where(s => s.IdTestNavigation.Name == exact)
+                    : query.Where(s => s.IdTestNavigation.Name.Contains(term));
+            }
+
             // Order results primarily by IndexQc (ascending) then by Time so the DataGrid shows index rows in sequence.
             var list = query.OrderBy(s => s.IndexQc ?? 0).ThenBy(s => s.Time ?? TimeSpan.Zero).ToList();
 
+            _appliedScope = (SelectedDevice.Id, SelectedLevel.Id, SelectedDate.Date, SelectedIndex ?? 0);
+            _appliedTestFilter = term;
             ResultViewList = new ObservableCollection<Result>(list);
 
             // Update IndexList for UI selection
-            IndexList = LoadIndexList(DB);
+            var indices = LoadIndexList(DB);
+            if (!IndexList.SequenceEqual(indices))
+            {
+                var previous = SelectedIndex;
+                IndexList = indices;
+                if (indices.Contains(previous)) SelectedIndex = previous;
+            }
 
             // If no index selected, enable grouping by Index in the ICollectionView so the UI shows an index "row"
             // (XAML DataGrid will display groups if configured).
@@ -998,13 +1053,14 @@ namespace QC_Management.ViewModels
 
             if (ResultViewList == null || ResultViewList.Count == 0)
             {
-                SelectedIndex = null;
-                IndexList = LoadIndexList(DB);
-                MessageBox.Show("No data", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Không có kết quả nội kiểm phù hợp với bộ lọc.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
         private async Task LoadNew()
         {
+            _appliedScope = null;
+            TestFilter = _appliedTestFilter = "";
+            SelectedLevel = null;
             try
             {
                 _dbContext = await Task.Run(() => DataProvider.Ins.DB);

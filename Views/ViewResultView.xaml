@@ -124,6 +124,19 @@
                           IsEditable="True" VerticalAlignment="Top"  
                           /></StackPanel>
 
+                <StackPanel Width="190" Margin="0,0,10,5" Visibility="{Binding Visibility1}">
+                    <TextBlock Text="Xét nghiệm" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/>
+                    <ComboBox MinHeight="40" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              ItemsSource="{Binding TestNames}" IsEditable="True" IsTextSearchEnabled="False"
+                              Text="{Binding TestFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              IsEnabled="{Binding IsGridReadOnly}" MaxDropDownHeight="290"
+                              materialDesign:TextFieldAssist.HasClearButton="True"
+                              ToolTip="Chọn hoặc nhập tên xét nghiệm rồi nhấn Lọc. Để trống để xem tất cả.">
+                        <ComboBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding ViewCommand}"/>
+                        </ComboBox.InputBindings>
+                    </ComboBox>
+                </StackPanel>
                 <Button ToolTip="Lọc" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding ViewCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Filter" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Lọc" VerticalAlignment="Center"/></StackPanel></Button>
                 <Button ToolTip="Bỏ lọc" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding LoadedCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FilterRemove" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Bỏ lọc" VerticalAlignment="Center"/></StackPanel></Button>
             </WrapPanel>
