@@ -101,34 +101,58 @@
             <Setter Property="Padding" Value="5,4"/>
             <Setter Property="TextAlignment" Value="Center"/>
         </Style>
+        <Style x:Key="SigmaInputHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="MinHeight" Value="40"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#163557"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+                        <Grid><Border Background="#E5F1FB" Padding="4,5" BorderThickness="0,0,1,1" BorderBrush="#CFDEED">
+                            <DockPanel VerticalAlignment="Center">
+                                <TextBlock DockPanel.Dock="Right" x:Name="Arrow"/>
+                                <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" TextWrapping="Wrap" TextTrimming="None" FontSize="12" Foreground="{StaticResource QC.Navy}" FontWeight="SemiBold"/>
+                            </DockPanel>
+                        </Border>
+                        <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="5" Opacity="0" Cursor="SizeWE"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="SortDirection" Value="Ascending"><Setter TargetName="Arrow" Property="Text" Value=" ▲"/></Trigger>
+                            <Trigger Property="SortDirection" Value="Descending"><Setter TargetName="Arrow" Property="Text" Value=" ▼"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="SourceTable" TargetType="DataGrid" BasedOn="{StaticResource Table}">
             <Setter Property="ColumnHeaderHeight" Value="56"/>
             <Setter Property="UseLayoutRounding" Value="True"/>
-            <Setter Property="ColumnHeaderStyle">
+            <Setter Property="ColumnHeaderStyle" Value="{StaticResource SigmaInputHeader}"/>
+        </Style>
+        <Style x:Key="SigmaReason" TargetType="TextBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource QC.Navy}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource QC.Navy}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource QC.Primary}"/>
+            <Setter Property="SelectionOpacity" Value="0.25"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Template">
                 <Setter.Value>
-                    <Style TargetType="DataGridColumnHeader">
-                        <Setter Property="MinHeight" Value="40"/>
-                        <Setter Property="FontWeight" Value="SemiBold"/>
-                        <Setter Property="Foreground" Value="#163557"/>
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="DataGridColumnHeader">
-                                    <Grid><Border Background="#E5F1FB" Padding="6,8" BorderThickness="0,0,1,1" BorderBrush="#CFDEED">
-                                        <DockPanel VerticalAlignment="Center">
-                                            <TextBlock DockPanel.Dock="Right" x:Name="Arrow"/>
-                                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" TextWrapping="Wrap"/>
-                                        </DockPanel>
-                                    </Border>
-                                    <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="5" Opacity="0" Cursor="SizeWE"/>
-                                    </Grid>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="SortDirection" Value="Ascending"><Setter TargetName="Arrow" Property="Text" Value=" ▲"/></Trigger>
-                                        <Trigger Property="SortDirection" Value="Descending"><Setter TargetName="Arrow" Property="Text" Value=" ▼"/></Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Frame" CornerRadius="5" Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource QC.Border}" BorderThickness="1" Padding="6,4">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"
+                                          VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource QC.Primary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
@@ -172,14 +196,18 @@
                             </WrapPanel>
                             <WrapPanel Margin="0,7,0,0">
                                 <TextBlock Text="Áp dụng cho kỳ này" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                <ComboBox x:Name="TeaChoices" Width="320" ItemsSource="{Binding Inputs.Options}" SelectedItem="{Binding Inputs.Choice, Mode=TwoWay}" ToolTip="Nguồn TEa được quản lý tại Danh mục xét nghiệm"/>
-                                <Button Content="Dùng giá trị máy / Test" Tag="{Binding ElementName=TeaChoices}" Click="ResetTea" Margin="10,0,0,0"/>
+                                <ComboBox x:Name="TeaChoices" Style="{StaticResource MaterialDesignOutlinedComboBox}" MinHeight="38" Padding="8,3" Width="320" ItemsSource="{Binding Inputs.Options}" SelectedItem="{Binding Inputs.Choice, Mode=TwoWay}" ToolTip="Nguồn TEa được quản lý tại Danh mục xét nghiệm"/>
+                                <Button Style="{StaticResource QC.ActionButton}" Tag="{Binding ElementName=TeaChoices}" Click="ResetTea" Margin="10,0,0,0">
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Refresh" Margin="0,0,5,0"/><TextBlock Text="Dùng giá trị máy / Test"/></StackPanel>
+                                </Button>
                             </WrapPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-                    <Button DockPanel.Dock="Right" Content="Áp dụng và tính lại" Click="ApplySigmaInputs" Padding="14,4" Margin="12,0,0,0"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource QC.Button}" Click="ApplySigmaInputs" Padding="14,4" Margin="12,0,0,0">
+                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Calculator" Margin="0,0,6,0"/><TextBlock Text="Áp dụng và tính lại"/></StackPanel>
+                    </Button>
                     <TextBlock TextWrapping="Wrap" Foreground="#52677B" VerticalAlignment="Center"
                         Text="Áp dụng cho mọi Level của máy và xét nghiệm này. Lưu hồ sơ để giữ lựa chọn. Tính mới từ dữ liệu gốc sẽ đặt lại lựa chọn."/>
                 </DockPanel>
@@ -190,13 +218,13 @@
                                 <TextBlock Text="{Binding Inputs.CvInfo}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                 <TextBlock Text="CV dùng tính Sigma được tính trên toàn kỳ, gộp các LOT trong cùng Level." Margin="0,4,0,0" Foreground="#52677B" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <DataGrid Style="{StaticResource SourceTable}" ItemsSource="{Binding Inputs.Iqc}" CanUserSortColumns="True">
+                            <DataGrid Style="{StaticResource SourceTable}" ColumnHeaderHeight="48" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding Inputs.Iqc}" CanUserSortColumns="True">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="ID" Width="80" Binding="{Binding Id, Mode=OneWay}"/>
-                                    <DataGridTextColumn Header="Ngày chạy" Width="158" Binding="{Binding Date, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy HH:mm}}"/>
-                                    <DataGridTextColumn Header="LOT QC" Width="150" Binding="{Binding Lot, Mode=OneWay}"/>
-                                    <DataGridTextColumn Header="Kết quả" Width="145" Binding="{Binding Value, Mode=OneWay}"/>
-                                    <DataGridTextColumn Header="Trạng thái" Width="*" MinWidth="185" Binding="{Binding Status, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="ID" Width="80" Binding="{Binding Id, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Ngày chạy" Width="158" Binding="{Binding Date, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy HH:mm}}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="LOT QC" Width="150" Binding="{Binding Lot, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Kết quả" Width="145" Binding="{Binding Value, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Trạng thái" Width="*" MinWidth="185" Binding="{Binding Status, Mode=OneWay}"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>
@@ -207,26 +235,26 @@
                                 <TextBlock Text="{Binding Inputs.BiasInfo}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                 <TextBlock Text="Bias từng mẫu = (kết quả − giá trị ấn định) / giá trị ấn định × 100%. Sigma dùng trị tuyệt đối của Bias trung bình." Margin="0,4,0,0" Foreground="#52677B" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <DataGrid Style="{StaticResource SourceTable}" ItemsSource="{Binding Inputs.Eqa}" CanUserSortColumns="True">
+                            <DataGrid Style="{StaticResource SourceTable}" ColumnHeaderHeight="48" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding Inputs.Eqa}" RowHeight="Auto" MinRowHeight="44" CanUserSortColumns="True">
                                 <DataGrid.Columns>
-                                    <DataGridTemplateColumn Header="Loại" Width="52">
+                                    <DataGridTemplateColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Loại" Width="56">
                                         <DataGridTemplateColumn.CellTemplate><DataTemplate>
                                             <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsEnabled="{Binding CanExclude}" IsChecked="{Binding Excluded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                         </DataTemplate></DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="Lý do loại" Width="170">
+                                    <DataGridTemplateColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Lý do loại trừ" Width="*" MinWidth="165">
                                         <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                            <TextBox Text="{Binding Reason, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="250" ToolTip="{Binding Reason}" IsEnabled="{Binding CanExclude}" Height="30" Padding="3,1"/>
+                                            <TextBox Text="{Binding Reason, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="250" ToolTip="{Binding Reason}" IsEnabled="{Binding CanExclude}" Style="{StaticResource SigmaReason}" Margin="0,4"/>
                                         </DataTemplate></DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="ID" Width="65" Binding="{Binding Id, Mode=OneWay}"/>
-                                    <DataGridTextColumn Header="Ngày chạy" Width="140" Binding="{Binding Date, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy HH:mm}}"/>
-                                    <DataGridTextColumn Header="Đợt" Width="110" Binding="{Binding Round, Mode=OneWay}"/>
-                                    <DataGridTextColumn Header="Mẫu" Width="90" Binding="{Binding Sample, Mode=OneWay}"/>
-                                    <DataGridTextColumn Header="Kết quả" Width="92" Binding="{Binding Result, Mode=OneWay}"/>
-                                    <DataGridTextColumn Header="Ấn định" Width="90" Binding="{Binding Target, Mode=OneWay}"/>
-                                    <DataGridTextColumn Header="Bias (%)" Width="90" Binding="{Binding Bias, Mode=OneWay, StringFormat={}{0:0.####}}"/>
-                                    <DataGridTextColumn Header="Trước khi sửa" Width="*" MinWidth="185" Binding="{Binding Status, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="ID" Width="48" Binding="{Binding Id, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Ngày chạy" Width="140" Binding="{Binding Date, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy HH:mm}}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Đợt" Width="62" Binding="{Binding Round, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Mẫu" Width="65" Binding="{Binding Sample, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Kết quả" Width="78" Binding="{Binding Result, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Ấn định" Width="78" Binding="{Binding Target, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Bias (%)" Width="80" Binding="{Binding Bias, Mode=OneWay, StringFormat={}{0:0.####}}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Trước khi sửa" Width="113" Binding="{Binding Status, Mode=OneWay}"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>
@@ -237,13 +265,13 @@
                                 <TextBlock Text="{Binding Inputs.LongTerm}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                 <TextBlock Text="CVlt = √(trung bình các CV²), mỗi nhóm tháng và LOT có trọng số bằng nhau. Chỉ xét nhóm có IQC được dùng. CVlt không thay thế CV trong công thức Sigma." Margin="0,4,0,0" Foreground="#52677B" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <DataGrid Style="{StaticResource SourceTable}" ItemsSource="{Binding Inputs.Groups}" CanUserSortColumns="True">
+                            <DataGrid Style="{StaticResource SourceTable}" ColumnHeaderHeight="48" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding Inputs.Groups}" CanUserSortColumns="True">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Tháng" Width="106" Binding="{Binding Month, Mode=OneWay, StringFormat={}{0:MM/yyyy}}"/>
-                                    <DataGridTextColumn Header="LOT QC" Width="175" Binding="{Binding Lot, Mode=OneWay}"/>
-                                    <DataGridTextColumn Header="Số IQC" Width="100" Binding="{Binding Count, Mode=OneWay}"/>
-                                    <DataGridTextColumn Header="CV (%)" Width="126" Binding="{Binding Cv, Mode=OneWay, StringFormat={}{0:0.####}}"/>
-                                    <DataGridTextColumn Header="Trạng thái" Width="*" MinWidth="185" Binding="{Binding Status, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Tháng" Width="106" Binding="{Binding Month, Mode=OneWay, StringFormat={}{0:MM/yyyy}}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="LOT QC" Width="175" Binding="{Binding Lot, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Số IQC" Width="100" Binding="{Binding Count, Mode=OneWay}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="CV (%)" Width="126" Binding="{Binding Cv, Mode=OneWay, StringFormat={}{0:0.####}}"/>
+                                    <DataGridTextColumn HeaderStyle="{StaticResource SigmaInputHeader}" Header="Trạng thái" Width="*" MinWidth="185" Binding="{Binding Status, Mode=OneWay}"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>
