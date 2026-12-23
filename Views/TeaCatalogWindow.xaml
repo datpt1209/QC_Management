@@ -6,7 +6,28 @@
  WindowStartupLocation="CenterOwner" Background="{StaticResource QC.Canvas}"
  FontFamily="{DynamicResource MaterialDesignFont}" FontSize="13" Foreground="{StaticResource QC.Text}">
  <Window.Resources>
-  <Style x:Key="Field" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
+  <Style x:Key="Field" TargetType="TextBox">
+   <Setter Property="Foreground" Value="{StaticResource QC.Navy}"/>
+   <Setter Property="CaretBrush" Value="{StaticResource QC.Navy}"/>
+   <Setter Property="SelectionBrush" Value="{StaticResource QC.Primary}"/>
+   <Setter Property="SelectionOpacity" Value="0.25"/>
+   <Setter Property="FontSize" Value="14"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="TextBox">
+      <Border x:Name="Frame" CornerRadius="5" Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+       <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden"
+                     VerticalScrollBarVisibility="Disabled" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsKeyboardFocusWithin" Value="True">
+        <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource QC.Primary}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
    <Setter Property="Margin" Value="5,4"/><Setter Property="Padding" Value="8,4"/>
    <Setter Property="MinHeight" Value="34"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/>
@@ -50,6 +71,7 @@
     </DataGrid.ColumnHeaderStyle>
     <DataGrid.CellStyle>
      <Style TargetType="DataGridCell">
+      <Setter Property="Foreground" Value="{StaticResource QC.Text}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell"><ContentPresenter/></ControlTemplate></Setter.Value></Setter>
      </Style>
     </DataGrid.CellStyle>
