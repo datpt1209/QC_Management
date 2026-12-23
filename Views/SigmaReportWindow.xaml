@@ -146,7 +146,7 @@
                 <TextBox x:Name="SopReference" Style="{StaticResource ReviewEntry}" AcceptsReturn="False" TextWrapping="NoWrap"
                          Height="36" MaxLength="120" Tag="Nhập mã hoặc tên SOP"/>
                 <TextBlock x:Name="LegacyTea" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                <TextBlock Text="Nguồn TEa • Ghi tiêu chuẩn và phiên bản cho từng máy và xét nghiệm trong bảng dưới. Áp dụng cho mọi Level của dòng đó."
+                <TextBlock Text="Nguồn TEa theo máy và xét nghiệm · Chọn nguồn cùng TEa (%). Để đổi giá trị, mở Nguồn dữ liệu và tính lại trước khi lập báo cáo."
                            TextWrapping="Wrap" Margin="0,6,0,0"/>
                 <TextBlock Text="Nhận xét chung" FontWeight="SemiBold"/>
                 <TextBox x:Name="Notes" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Nhận xét chung"
@@ -219,15 +219,30 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Máy / Xét nghiệm" Binding="{Binding Identity, Mode=OneWay}" Width="1.4*" MinWidth="155" IsReadOnly="True" ElementStyle="{StaticResource WrapCell}"/>
-                    <DataGridTextColumn Header="Nguồn TEa / phiên bản" Binding="{Binding TeaReference, UpdateSourceTrigger=PropertyChanged}"
-                                        Width="1.5*" MinWidth="165" ElementStyle="{StaticResource WrapCell}">
-                        <DataGridTextColumn.EditingElementStyle>
-                            <Style TargetType="TextBox">
-                                <Setter Property="MaxLength" Value="120"/>
-                                <Setter Property="TextWrapping" Value="Wrap"/>
-                            </Style>
-                        </DataGridTextColumn.EditingElementStyle>
-                    </DataGridTextColumn>
+                    <DataGridTemplateColumn Header="Nguồn TEa / phiên bản" Width="1.5*" MinWidth="185">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding TeaReference}" Style="{StaticResource WrapCell}"
+                                           ToolTip="Nhấp đúp để chọn nguồn cùng giá trị TEa"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <ComboBox x:Name="SourceList" ItemsSource="{Binding References}"
+                                              SelectedItem="{Binding TeaReference, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBox x:Name="ManualReference" Visibility="Collapsed" MaxLength="120"
+                                             Text="{Binding TeaReference, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding AllowManual}" Value="True">
+                                        <Setter TargetName="SourceList" Property="Visibility" Value="Collapsed"/>
+                                        <Setter TargetName="ManualReference" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Gợi ý xem xét" Binding="{Binding Hint, Mode=OneWay}" Width="1.4*" MinWidth="145" IsReadOnly="True" ElementStyle="{StaticResource WrapCell}"/>
                     <DataGridTextColumn Header="Hành động" Binding="{Binding Action, UpdateSourceTrigger=PropertyChanged}" Width="2*" MinWidth="155" ElementStyle="{StaticResource WrapCell}"/>
                     <DataGridTextColumn Header="Phụ trách" Binding="{Binding Owner, UpdateSourceTrigger=PropertyChanged}" Width="*" MinWidth="125" ElementStyle="{StaticResource WrapCell}"/>

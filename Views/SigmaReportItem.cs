@@ -11,6 +11,9 @@ namespace QC_Management.Views
         public string TestName { get; set; } = string.Empty;
         public string Level { get; set; } = string.Empty;
         public string Tea { get; set; } = string.Empty;
+        public string SelectedReference { get; set; } = "";
+        public string[] References { get; set; } = System.Array.Empty<string>();
+        public string Exclusions { get; set; } = "";
         public string Source { get; set; } = string.Empty;
         [System.Text.Json.Serialization.JsonIgnore]
         public string ReportSource { get; set; } = string.Empty;

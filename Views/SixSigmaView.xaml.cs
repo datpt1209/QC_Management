@@ -20,7 +20,29 @@ namespace QC_Management.Views
         private void ShowInputs(object sender, RoutedEventArgs e)
         {
             if (DataContext is not SixSigmaViewModel vm || vm.SelectedMetric?.Inputs == null) return;
-            OpenReport("Nguồn dữ liệu", "SigmaInputsTemplate", vm.SelectedMetric);
+            var row = vm.SelectedMetric;
+            var draft = row.Inputs with { Eqa = row.Inputs.Eqa.Select(x => x with { }).ToArray() };
+            var copy = new SigmaMetricRow(row.Metric, row.DeviceName, row.TestName)
+                { Inputs = draft, LevelName = row.LevelName };
+            OpenReport("Nguồn dữ liệu", "SigmaInputsTemplate", copy);
+        }
+
+        private void ApplySigmaInputs(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is not SixSigmaViewModel vm || sender is not Button button ||
+                button.DataContext is not SigmaMetricRow row || row.Inputs == null) return;
+            var owner = Window.GetWindow(button);
+            try
+            {
+                vm.ApplyInputs(row, row.Inputs);
+                owner.Close();
+            }
+            catch (InvalidOperationException ex) { MessageBox.Show(owner, ex.Message, "Six Sigma"); }
+        }
+
+        private void ResetTea(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button b && b.Tag is ComboBox list) list.SelectedIndex = -1;
         }
 
         private void ShowTrend(object sender, RoutedEventArgs e)

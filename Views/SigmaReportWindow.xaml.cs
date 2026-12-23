@@ -23,7 +23,15 @@ namespace QC_Management.Views
             public string LinkLabel => Assessment == null ? "Đối chiếu" : "Đã liên kết";
             public string Identity { get; init; } = "";
             public string Hint { get; init; } = "";
-            public string TeaReference { get; set; } = "";
+            public string[] References { get; set; } = Array.Empty<string>();
+            [System.Text.Json.Serialization.JsonIgnore]
+            public bool AllowManual => References.Length == 0;
+            private string _teaReference = "";
+            public string TeaReference
+            {
+                get => _teaReference;
+                set { if (value != null) _teaReference = value; }
+            }
             public string Action { get; set; } = "";
             public string Owner { get; set; } = "";
             public string Deadline { get; set; } = "";
@@ -51,6 +59,8 @@ namespace QC_Management.Views
             return new Plan
             {
                 Sequence = group.Key,
+                TeaReference = first.SelectedReference,
+                References = first.References,
                 Identity = $"{group.Key}. {first.DeviceName} · {first.TestName}",
                 Hint = string.Join(" · ", hints)
             };
@@ -139,6 +149,8 @@ namespace QC_Management.Views
                 }
                 if (question != null && MessageBox.Show(this, question, "Six Sigma",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                if (!Plans.IsReadOnly && (!Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Cell, true)
+                    || !Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true))) return;
                 var data = new SigmaSnapshot(_items.ToList(), _plans, Notes.Text, Strategy.Text, Conclusion.Text)
                 {
                     TeaReference = _legacyTea,
@@ -276,6 +288,10 @@ namespace QC_Management.Views
             }
             var legacy = string.IsNullOrWhiteSpace(_legacyTea) ? "" : $"Nguồn TEa chung (hồ sơ cũ)    {_legacyTea}          ";
             string actions = string.Join(Environment.NewLine, _plans.Where(p => p.HasInput));
+            var exclusions = _items.Where(i => !string.IsNullOrWhiteSpace(i.Exclusions))
+                .GroupBy(i => i.Seq).Select(g => $"{g.Key}. {g.First().TestName} · {g.First().DeviceName}\n{g.First().Exclusions}").ToArray();
+            if (exclusions.Length > 0)
+                actions += "\nEQA LOẠI KHỎI PHÉP TÍNH BIAS\n" + string.Join(Environment.NewLine, exclusions);
             var assessments = _plans.Where(p => p.Assessment != null)
                 .Select(p => $"{p.Identity} · {p.Assessment}").ToArray();
             if (assessments.Length > 0)

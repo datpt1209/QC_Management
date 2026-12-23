@@ -170,11 +170,19 @@
                                 <TextBlock Text="{Binding Inputs.TeaSource}" Margin="0,0,18,0"/>
                                 <TextBlock Text="{Binding Inputs.TeaDetails}"/>
                             </WrapPanel>
+                            <WrapPanel Margin="0,7,0,0">
+                                <TextBlock Text="Áp dụng cho kỳ này" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <ComboBox x:Name="TeaChoices" Width="320" ItemsSource="{Binding Inputs.Options}" SelectedItem="{Binding Inputs.Choice, Mode=TwoWay}" ToolTip="Nguồn TEa được quản lý tại Danh mục xét nghiệm"/>
+                                <Button Content="Dùng giá trị máy / Test" Tag="{Binding ElementName=TeaChoices}" Click="ResetTea" Margin="10,0,0,0"/>
+                            </WrapPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                <TextBlock DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#52677B"
-                           Text="Dữ liệu tại lần tính Sigma này. Sau khi chỉnh sửa kết quả hoặc cấu hình, hãy tính lại để cập nhật."/>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Button DockPanel.Dock="Right" Content="Áp dụng và tính lại" Click="ApplySigmaInputs" Padding="14,4" Margin="12,0,0,0"/>
+                    <TextBlock TextWrapping="Wrap" Foreground="#52677B" VerticalAlignment="Center"
+                        Text="Áp dụng cho mọi Level của máy và xét nghiệm này. Lưu hồ sơ để giữ lựa chọn. Tính mới từ dữ liệu gốc sẽ đặt lại lựa chọn."/>
+                </DockPanel>
                 <TabControl Style="{StaticResource QC.SigmaTabs}">
                     <TabItem Header="IQC · CV">
                         <DockPanel Margin="8,12,8,0">
@@ -201,6 +209,16 @@
                             </StackPanel>
                             <DataGrid Style="{StaticResource SourceTable}" ItemsSource="{Binding Inputs.Eqa}" CanUserSortColumns="True">
                                 <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="Loại" Width="52">
+                                        <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsEnabled="{Binding CanExclude}" IsChecked="{Binding Excluded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Lý do loại" Width="170">
+                                        <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                            <TextBox Text="{Binding Reason, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="250" ToolTip="{Binding Reason}" IsEnabled="{Binding CanExclude}" Height="30" Padding="3,1"/>
+                                        </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                     <DataGridTextColumn Header="ID" Width="65" Binding="{Binding Id, Mode=OneWay}"/>
                                     <DataGridTextColumn Header="Ngày chạy" Width="140" Binding="{Binding Date, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy HH:mm}}"/>
                                     <DataGridTextColumn Header="Đợt" Width="110" Binding="{Binding Round, Mode=OneWay}"/>
@@ -208,7 +226,7 @@
                                     <DataGridTextColumn Header="Kết quả" Width="92" Binding="{Binding Result, Mode=OneWay}"/>
                                     <DataGridTextColumn Header="Ấn định" Width="90" Binding="{Binding Target, Mode=OneWay}"/>
                                     <DataGridTextColumn Header="Bias (%)" Width="90" Binding="{Binding Bias, Mode=OneWay, StringFormat={}{0:0.####}}"/>
-                                    <DataGridTextColumn Header="Trạng thái" Width="*" MinWidth="185" Binding="{Binding Status, Mode=OneWay}"/>
+                                    <DataGridTextColumn Header="Trước khi sửa" Width="*" MinWidth="185" Binding="{Binding Status, Mode=OneWay}"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>
@@ -440,7 +458,7 @@
                                             <Button Style="{StaticResource QC.ActionButton}" Click="ShowTrend" Margin="0,0,0,7"
                                                     Content="Xu hướng Sigma theo tháng" ToolTip="{Binding SelectedMetric.SourceTitle}"/>
                                             <Button Style="{StaticResource QC.ActionButton}" Click="ShowInputs" Margin="0,0,0,7"
-                                                    Content="Xem nguồn CV, Bias và TEa" ToolTip="{Binding SelectedMetric.SourceTitle}"/>
+                                                    Content="Xem nguồn CV, TEa và EQA" ToolTip="{Binding SelectedMetric.SourceTitle}"/>
                                             <Border Padding="6" Background="{Binding Worst.GradeBackground}" CornerRadius="6">
                                                 <DockPanel TextElement.Foreground="{Binding Worst.GradeForeground}">
                                                     <TextBlock Text="{Binding Worst.SigmaText}" FontSize="23" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,9,0"/>

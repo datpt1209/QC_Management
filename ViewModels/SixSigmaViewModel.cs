@@ -465,6 +465,7 @@ namespace QC_Management.ViewModels
                 var toExclusive = PeriodEnd.Date.AddDays(1);
 
                 // Configuration supplies missing levels only. Actual historical runs remain eligible.
+                var catalog = TestTeaCatalog.Load(db);
                 var controls = db.ControlInfoDetails.AsNoTracking()
                     .Where(c => c.Status == true && c.IdDevice.HasValue && c.IdControlInfoNavigation.Status
                         && (!deviceId.HasValue || c.IdDevice == deviceId) && (!testId.HasValue || c.IdTest == testId)
@@ -491,7 +492,17 @@ namespace QC_Management.ViewModels
                     var calculated = SigmaCalculator.Compute(db, key.IdDevice, key.IdTest, PeriodStart.Date, toExclusive,
                         (level, reason) => issues.Add(level is int levelId
                             ? $"{levels.GetValueOrDefault(levelId, $"Level {levelId}")} · {reason}" : reason), controls[key],
-                        (metric, inputs) => sources.Add(metric, inputs));
+                        (metric, inputs) =>
+                        {
+                            var options = catalog.GetValueOrDefault(key.IdTest)?.ToArray() ?? Array.Empty<TeaOption>();
+                            // A device override has no implicit bibliographic source, even for equal percentages.
+                            sources.Add(metric, inputs with
+                            {
+                                Options = options,
+                                Choice = inputs.OverrideTea.HasValue ? null :
+                                    options.FirstOrDefault(o => o.IsDefault && o.Percent == metric.TEaPercent)
+                            });
+                        });
                     string note = string.Join(Environment.NewLine, issues);
                     if (issues.Count > 0)
                     {
@@ -633,6 +644,44 @@ namespace QC_Management.ViewModels
             }
         }
 
+        public void ApplyInputs(SigmaMetricRow selected, SigmaInputs draft)
+        {
+            var used = draft.Eqa.Where(x => x.Used).ToArray();
+            if (used.Length == 0 || draft.Eqa.Any(x => x.Excluded && string.IsNullOrWhiteSpace(x.Reason)))
+                throw new InvalidOperationException("Cần giữ ít nhất một EQA hợp lệ và ghi lý do cho từng mẫu bị loại.");
+            foreach (var x in draft.Eqa) x.Reason = x.Excluded ? x.Reason.Trim() : "";
+            double mean = used.Average(x => x.Bias!.Value);
+            double bias = Math.Abs(mean);
+            var tea = draft.Choice?.Percent ?? draft.OverrideTea ?? draft.DefaultTea;
+            if (!tea.HasValue || !double.IsFinite(tea.Value) || tea.Value <= 0 || !double.IsFinite(mean))
+                throw new InvalidOperationException("Kiểm tra giá trị TEa và Bias.");
+            var key = Pair(selected);
+            var time = DateTime.Now;
+            for (int i = 0; i < Metrics.Count; i++)
+            {
+                var row = Metrics[i];
+                if (Pair(row) != key || row.Inputs == null) continue;
+                var m = row.Metric;
+                m.TEaPercent = tea.Value;
+                m.BiasPercent = bias;
+                m.BiasN = used.Length;
+                m.ComputedAt = time;
+                m.ComputedBy = UserManager.Instance?.CurrentUser?.DisplayName;
+                var raw = (tea.Value - bias) / m.CvPercent;
+                m.Sigma = Math.Round(raw, 2);
+                m.Grade = SigmaCalculator.Grade(raw);
+                m.Qgi = Math.Round(bias / (1.5 * m.CvPercent), 2);
+                Metrics[i] = new SigmaMetricRow(m, row.DeviceName, row.TestName)
+                {
+                    Inputs = row.Inputs with { Eqa = draft.Eqa, MeanBias = mean, Choice = draft.Choice },
+                    LevelName = row.LevelName, MissingNote = row.MissingNote
+                };
+            }
+            UpdateSummary();
+            var minimum = _summary.FirstOrDefault(r => Pair(r) == key);
+            if (minimum != null) SelectPoint(minimum);
+        }
+
         private void ViewReport()
         {
             // Use all pages. A band filter selects device/test pairs by their lowest valid level.
@@ -696,7 +745,11 @@ namespace QC_Management.ViewModels
                     item.TeaValue = m.TEaPercent;
                     item.Level = row.DisplayLevel;
                     item.Tea = $"{m.TEaPercent:0.####}";
-                    item.Source = row.Inputs?.OverrideTea.HasValue == true ? "Máy" : "Danh mục";
+                    item.Source = row.Inputs?.Choice?.Reference ?? (row.Inputs?.OverrideTea.HasValue == true ? "Máy" : "Danh mục");
+                    item.SelectedReference = row.Inputs?.Choice?.Reference ?? "";
+                    item.References = row.Inputs?.Options.Where(o => o.Percent == m.TEaPercent)
+                        .Select(o => o.Reference).ToArray() ?? Array.Empty<string>();
+                    item.Exclusions = row.Inputs?.ExclusionLog ?? "";
                     item.Iqc = m.CvN.ToString();
                     item.Eqa = m.BiasN.ToString();
                     item.Bias = $"{m.BiasPercent:0.####}";
@@ -753,7 +806,7 @@ namespace QC_Management.ViewModels
             Title = $"{row.SourceTitle}   ·   TEa {row.TeaText}%";
             static DateTime Start(DateTime date) => new DateTime(date.Year, date.Month, 1);
             var iqc = inputs.Iqc.Where(x => x.Used).ToLookup(x => Start(x.Date), x => x.Value!.Value);
-            var eqa = inputs.Eqa.Where(x => x.Bias.HasValue).ToLookup(x => Start(x.Date), x => x.Bias!.Value);
+            var eqa = inputs.Eqa.Where(x => x.Used).ToLookup(x => Start(x.Date), x => x.Bias!.Value);
             for (var m = Start(metric.PeriodStart); m <= metric.PeriodEnd; m = m.AddMonths(1))
             {
                 var values = iqc[m].ToArray();

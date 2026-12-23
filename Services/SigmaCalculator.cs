@@ -16,7 +16,11 @@ namespace QC_Management.Services
     public sealed record EqaInput(int Id, DateTime Date, string? Round, string? Sample,
         string? Result, double? Target, double? Bias)
     {
-        public string Status => Target is null or 0 ? "Thiếu đích hoặc đích = 0" :
+        public bool Excluded { get; set; }
+        public string Reason { get; set; } = "";
+        public bool Used => Bias.HasValue && !Excluded;
+        public bool CanExclude => Bias.HasValue;
+        public string Status => Excluded ? "Đã loại" : Target is null or 0 ? "Thiếu đích hoặc đích = 0" :
             Bias.HasValue ? "Đã dùng" : "Kết quả không hợp lệ";
     }
 
@@ -28,10 +32,14 @@ namespace QC_Management.Services
     public sealed record SigmaInputs(double? DefaultTea, double? OverrideTea, double MeanBias,
         IqcInput[] Iqc, EqaInput[] Eqa)
     {
-        public string TeaSource => OverrideTea.HasValue ? "Cấu hình riêng của thiết bị" : "Danh mục xét nghiệm";
+        public TeaOption[] Options { get; init; } = Array.Empty<TeaOption>();
+        public TeaOption? Choice { get; set; }
+        public string TeaSource => Choice?.Reference ?? (OverrideTea.HasValue ? "Cấu hình riêng của thiết bị" : "Danh mục xét nghiệm");
+        public string ExclusionLog => string.Join(Environment.NewLine, Eqa.Where(x => x.Excluded)
+            .Select(x => $"EQA #{x.Id} · {x.Date:dd/MM/yyyy} · {x.Round} · {x.Sample} · Bias {x.Bias:0.####}% · {x.Reason}"));
         public string TeaDetails => $"Danh mục {Percent(DefaultTea)}   ·   Thiết bị {Percent(OverrideTea)}";
         private static string Percent(double? n) => n.HasValue ? $"{n:0.####}%" : "chưa đặt";
-        public string BiasInfo => $"Bias trung bình có dấu {MeanBias:0.####}%   ·   Dùng {Eqa.Count(x => x.Bias.HasValue)}/{Eqa.Length} kết quả EQA cho mọi Level";
+        public string BiasInfo => $"Bias trung bình có dấu {MeanBias:0.####}%   ·   Dùng {Eqa.Count(x => x.Used)}/{Eqa.Length} kết quả EQA cho mọi Level";
         public string CvInfo => $"Dùng {Iqc.Count(x => x.Used)}/{Iqc.Length} kết quả IQC của Level này   ·   CV = SD mẫu / |Mean| × 100%";
         public CvGroup[] Groups => Iqc.Where(x => x.Used)
             .GroupBy(x => new { Month = new DateTime(x.Date.Year, x.Date.Month, 1), x.Lot })
@@ -109,7 +117,7 @@ namespace QC_Management.Services
                     return new EqaInput(r.Id, r.DateRun, r.Round, r.Sample, r.TempResult, r.ReferenceValue,
                         bias.HasValue && double.IsFinite(bias.Value) ? bias : null);
                 }).ToArray();
-            var biases = eqa.Where(x => x.Bias.HasValue).Select(x => x.Bias!.Value).ToList();
+            var biases = eqa.Where(x => x.Used).Select(x => x.Bias!.Value).ToList();
             if (biases.Count == 0)
             {
                 missing?.Invoke(null, eqa.Any(x => x.Target is not null and not 0)
