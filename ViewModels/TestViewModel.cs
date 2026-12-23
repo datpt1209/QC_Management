@@ -20,6 +20,8 @@ namespace QC_Management.ViewModels
             get => _List;
             set
             {
+                var sources = TestTeaCatalog.Load(DataProvider.Ins.DB);
+                foreach (var test in value) test.SetTeaReference(sources.GetValueOrDefault(test.Id));
                 _List = value;
                 Catalog = CollectionViewSource.GetDefaultView(value);
                 Catalog.Filter = item => item is Test test && MatchesFilter(test);
@@ -110,6 +112,8 @@ namespace QC_Management.ViewModels
         private bool _groupsOpen;
         public bool IsEditing => _isEditing;
         public bool IsAdding => _isAdding;
+        public bool TeaManaged => !IsAdding && SelectedItem?.HasTeaReference == true;
+        public string EditingTeaReference => IsAdding ? "" : SelectedItem?.TeaReferenceLabel ?? "";
         public bool CanBrowse => !_isEditing && !_groupsOpen;
         public bool GroupsOpen
         {
@@ -123,6 +127,8 @@ namespace QC_Management.ViewModels
             _isAdding = adding;
             OnPropertyChanged(nameof(IsEditing));
             OnPropertyChanged(nameof(IsAdding));
+            OnPropertyChanged(nameof(TeaManaged));
+            OnPropertyChanged(nameof(EditingTeaReference));
             OnPropertyChanged(nameof(IntegrationWarning));
             OnPropertyChanged(nameof(CanBrowse));
             CommandManager.InvalidateRequerySuggested();
@@ -645,11 +651,17 @@ namespace QC_Management.ViewModels
             ReloadTests(DB, selectedId);
         }
 
+        public void RefreshTea(int testId)
+        {
+            SelectedItem = null;
+            ReloadTests(DataProvider.Ins.DB, testId);
+        }
+
         private void ReloadTests(QcManagmentContext db, int? selectedId)
         {
             List = new ObservableCollection<Test>(db.Tests.Include(t => t.IdCategoryNavigation)
                 .Include(t => t.IdUnitTableNavigation).Include(t => t.TestTypeNavigation)
-                .Include(t => t.DeviceTests)
+                .Include(t => t.DeviceTests).ThenInclude(d => d.IdDeviceNavigation)
                 .OrderBy(t => t.Index).ThenBy(t => t.Name));
             var selected = List.FirstOrDefault(t => t.Id == selectedId);
             SelectedItem = selected != null && Catalog.Contains(selected) ? selected : null;

@@ -127,16 +127,18 @@
                                 </DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Đơn vị" Binding="{Binding IdUnitTableNavigation.Name}" Width="*" MinWidth="84" ElementStyle="{StaticResource CatalogCellText}"/>
-                            <DataGridTemplateColumn Header="TEa (%)" SortMemberPath="TEaPercent" Width="1.2*" MinWidth="118">
+                            <DataGridTemplateColumn Header="TEa mặc định / Nguồn" SortMemberPath="TEaPercent" Width="1.8*" MinWidth="185">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                    <TextBlock>
-                                        <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource CatalogCellText}">
-                                            <Setter Property="Text" Value="{Binding TEaPercent, StringFormat={}{0:0.###}, TargetNullValue='Chưa cấu hình'}"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding TestType}" Value="1"><Setter Property="Text" Value="Không áp dụng"/></DataTrigger>
-                                            </Style.Triggers>
-                                        </Style></TextBlock.Style>
-                                    </TextBlock>
+                                    <StackPanel Margin="5,4">
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding TeaDisplay}" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/>
+                                            <TextBlock Text="Máy có TEa riêng" Margin="8,0,0,0" FontSize="11"
+                                                       Foreground="{StaticResource QC.Primary}" ToolTip="{Binding TeaOverrides}"
+                                                       Visibility="{Binding HasTeaOverrides, Converter={StaticResource ShowWhenTrue}}"/>
+                                        </WrapPanel>
+                                        <TextBlock Text="{Binding TeaReferenceLabel}" TextWrapping="Wrap" FontSize="12"
+                                                   Foreground="{StaticResource QC.Muted}" ToolTip="{Binding TeaReferenceLabel}"/>
+                                    </StackPanel>
                                 </DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Mã online" Binding="{Binding OnlineNumber}" Width="*" MinWidth="94" ElementStyle="{StaticResource CatalogCellText}"/>
@@ -179,7 +181,6 @@
                                     <TextBlock Text="Hủy" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-                            <Button Content="Nguồn TEa" Click="ManageTea" Style="{StaticResource CatalogActionButton}" IsEnabled="{Binding CanBrowse}"/>
                             <Button ToolTip="Xóa" Command="{Binding DeleteCommand}" Style="{StaticResource CatalogActionButton}" IsEnabled="{Binding CanBrowse}" Foreground="{StaticResource QC.Danger}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="Delete" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center"/>
@@ -222,14 +223,42 @@
                         </StackPanel>
                               </UniformGrid>
                               <CheckBox Content="Xét nghiệm định tính" IsChecked="{Binding IsQualitative}"/>
+                            </StackPanel>
+                            <StackPanel>
                               <TextBlock Text="Cấu hình QC" Style="{StaticResource SectionTitle}"/>
                               <StackPanel Margin="0,0,0,8">
                               <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
                                   <DataTrigger Binding="{Binding IsQualitative}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                               </Style.Triggers></Style></StackPanel.Style>
-                              <TextBlock Text="TEa (%)" Style="{StaticResource QC.AdminLabel}"/>
-                              <TextBox x:Name="TeaInput" Text="{Binding TEaPercent, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Style="{StaticResource QC.AdminText}"/>
-                        </StackPanel>
+                              <Border Background="#F1F5F9" CornerRadius="6" Padding="10" Visibility="{Binding CanBrowse, Converter={StaticResource ShowWhenTrue}}">
+                                <StackPanel>
+                                  <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource CatalogActionButton}" Click="ManageTea" Margin="6,0,0,0">
+                                      <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Margin="0,0,5,0"/><TextBlock Text="Nguồn TEa"/></StackPanel>
+                                    </Button>
+                                    <StackPanel>
+                                      <TextBlock Text="TEa mặc định" Style="{StaticResource QC.AdminLabel}"/>
+                                      <TextBlock Text="{Binding SelectedItem.TeaDisplay, FallbackValue=—}" FontWeight="SemiBold" FontSize="16" Foreground="{StaticResource QC.Navy}"/>
+                                    </StackPanel>
+                                  </DockPanel>
+                                  <TextBlock Text="{Binding SelectedItem.TeaReferenceLabel}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                  <StackPanel Visibility="{Binding SelectedItem.HasTeaOverrides, Converter={StaticResource ShowWhenTrue}, FallbackValue=Collapsed}">
+                                    <TextBlock Text="Ưu tiên cấu hình riêng trên máy" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="{Binding SelectedItem.TeaOverrides}" TextWrapping="Wrap"/>
+                                  </StackPanel>
+                                </StackPanel>
+                              </Border>
+                              <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource ShowWhenTrue}}">
+                                <TextBlock Text="TEa mặc định (%)" Style="{StaticResource QC.AdminLabel}"/>
+                                <TextBox x:Name="TeaInput" Text="{Binding TEaPercent, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"
+                                         IsReadOnly="{Binding TeaManaged, FallbackValue=False}" Style="{StaticResource QC.AdminText}"/>
+                                <TextBlock Text="{Binding EditingTeaReference}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="Đổi giá trị tại Nguồn TEa sau khi lưu xét nghiệm." TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource QC.Muted}"
+                                           Visibility="{Binding TeaManaged, Converter={StaticResource ShowWhenTrue}, FallbackValue=Collapsed}"/>
+                              </StackPanel>
+                              </StackPanel>
+                            </StackPanel>
+                            <StackPanel IsEnabled="{Binding IsEditing}">
                               <TextBlock Text="Mã tích hợp" Style="{StaticResource SectionTitle}"/>
                               <StackPanel Margin="0,0,0,8">
                               <TextBlock Text="Mã tham số" Style="{StaticResource QC.AdminLabel}"/>
