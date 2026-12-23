@@ -38,7 +38,9 @@ namespace QC_Management.ViewModels
         public ICommand AddCommand { get; set; }
         public ICommand EditCommand { get; set; }
         public ICommand DeleteCommand { get; set; }
-        public ICommand LoadedCommand { get; set; }
+        private bool _initialized;
+        public ICommand LoadedCommand { get; }
+        public ICommand RefreshCommand { get; }
         public ICommand CategorySelectionChangedCommand { get; set; }
         public ICommand QCTypeSelectionChangedCommand { get; set;}
         public ICommand DeviceSelectionChangedCommand { get; set; }
@@ -349,55 +351,13 @@ namespace QC_Management.ViewModels
 
         public QC_InformationViewModel()
         {
-            // Preserve selection when view re-opens: reload lists but restore SelectedItem (by Id or LOT) and its details.
-            LoadedCommand = new RelayCommand<object>((p) =>
+            LoadedCommand = new RelayCommand<object>(_ => true, _ =>
             {
-                return true;
-
-            }, (p) =>
-            {
-                // capture current selection keys before reload
-                var previousSelectedId = SelectedItem?.Id;
-                var previousLot = SelectedItem?.Lot;
-                var previousSelectedTypeId = SelectedType?.Id;
-
-                // reload master lists and lookup tables
+                if (_initialized) return;
                 LoadNew();
-
-                //// repopulate List to reflect current SelectedType if any
-                //if (previousSelectedTypeId.HasValue)
-                //    List = ListDB.Where(s => s.IdControlType == previousSelectedTypeId.Value).ToList();
-                //else
-                //    List = ListDB.ToList();
-
-                //// try to restore previous selection (prefer Id, then LOT)
-                //ControlInfo restored = null;
-                //if (previousSelectedId.HasValue)
-                //{
-                //    restored = ListDB.FirstOrDefault(c => c.Id == previousSelectedId.Value);
-                //}
-                //if (restored == null && !string.IsNullOrWhiteSpace(previousLot))
-                //{
-                //    restored = ListDB.FirstOrDefault(c => c.Lot == previousLot);
-                //}
-
-                //if (restored != null)
-                //{
-                //    // assign SelectedItem from the freshly loaded collection (keeps entity tracking consistent)
-                //    SelectedItem = restored;
-
-                //    // reload details for this LOT
-                //    LoadDetailsForSelectedItem();
-
-                //    // keep LOT field (SelectedItem setter sets LOT already)
-                //}
-                //else
-                //{
-                //    // no previous selection found — keep UI as fresh
-                //    SelectedItem = null;
-                //    DetailList = new ObservableCollection<ControlInfoDetail>();
-                //}
+                _initialized = true;
             });
+            RefreshCommand = new RelayCommand<object>(_ => true, _ => LoadNew());
 
             TestSelectionChangedCommand = new RelayCommand<Test>(CanChangeTest, _ => UpdateView());
 

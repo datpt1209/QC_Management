@@ -208,7 +208,8 @@
                         <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ArrowLeft" Width="16" Height="16" Margin="0,0,5,0"/><TextBlock Text="Quay lại Hệ thống"/></StackPanel>
                     </Button>
                 </Border>
-                <ContentControl Grid.Row="1" Content="{Binding CurrentView}"/>
+                <ContentControl Grid.Row="1" Content="{Binding OtherView}"/>
+                <ContentControl Grid.Row="1" Content="{Binding LotEditor}" Visibility="{Binding LotVisibility}"/>
             </Grid>
         </Grid>
     </Grid>

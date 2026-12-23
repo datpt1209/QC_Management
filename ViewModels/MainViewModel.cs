@@ -60,12 +60,27 @@ namespace QC_Management.ViewModels
         // New command to open Six Sigma view
         public ICommand LoadSixSigmaViewCommand { get; set; }
 
+        // Keep the LOT view attached while navigating so WPF preserves both list scroll offsets.
+        public QC_InformationViewModel? LotEditor { get; private set; }
+        private User? _lotOwner;
+        public BaseViewModel? OtherView => CurrentView is QC_InformationViewModel ? null : CurrentView;
+        public Visibility LotVisibility => CurrentView is QC_InformationViewModel
+            ? Visibility.Visible : Visibility.Collapsed;
+
         public BaseViewModel CurrentView
         {
             get { return _currentView; }
             set
             {
                 _currentView = value;
+                if (value is QC_InformationViewModel editor && !ReferenceEquals(editor, LotEditor))
+                {
+                    LotEditor = editor;
+                    _lotOwner = UserManager.Instance.CurrentUser;
+                    OnPropertyChanged(nameof(LotEditor));
+                }
+                OnPropertyChanged(nameof(OtherView));
+                OnPropertyChanged(nameof(LotVisibility));
                 OnPropertyChanged(nameof(CurrentView));
                 OnPropertyChanged(nameof(SystemBackVisibility));
             }
@@ -97,7 +112,9 @@ namespace QC_Management.ViewModels
             LoadUserRoleViewCommand = new RelayCommand<object>(_ => CanAccessAccounts, _ => { if (CanAccessAccounts) LoadView(new UserRoleViewModel()); });
             LoadCategoryViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new CategoryViewModel()));
             LoadUnitViewCommand = new RelayCommand<object>(_ => CanAccessCatalog, _ => { if (CanAccessCatalog) LoadView(new UnitTableViewModel()); });
-            LoadQC_InformationViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new QC_InformationViewModel()));
+            LoadQC_InformationViewCommand = new RelayCommand<object>(_ => true, _ =>
+                LoadView(LotEditor != null && ReferenceEquals(_lotOwner, UserManager.Instance.CurrentUser)
+                    ? LotEditor : new QC_InformationViewModel()));
            // LoadQC_DetailViewCommand = new RelayCommand<object>((p) => true, (p) => LoadView(new QC_DetailViewModel()));
             LoadTestViewCommand = new RelayCommand<object>(_ => CanAccessCatalog, _ => { if (CanAccessCatalog) LoadView(new TestViewModel()); });
             LoadDeviceViewCommand = new RelayCommand<object>(_ => CanAccessCatalog, _ => { if (CanAccessCatalog) LoadView(new DeviceViewModel()); });
