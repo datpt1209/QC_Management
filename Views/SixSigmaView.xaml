@@ -323,7 +323,7 @@
                     <Button Content="Tính Sigma" Style="{StaticResource QC.Button}" Background="#007E83" Foreground="White"
                             Command="{Binding CalculateCommand}" Height="34" Margin="0,0,6,4"/>
                     <Button Content="Hồ sơ Sigma" Style="{StaticResource QC.ActionButton}" Click="OpenArchive"/>
-                    <Button Content="Lập báo cáo" Style="{StaticResource QC.ActionButton}" Command="{Binding ViewReportCommand}" ToolTip="In tất cả các trang theo bộ lọc, gồm các Level của từng xét nghiệm và lý do thiếu dữ liệu"/>
+                    <Button Content="Lập báo cáo" Style="{StaticResource QC.ActionButton}" Command="{Binding ViewReportCommand}" ToolTip="Lập một hồ sơ cho từng thiết bị theo bộ lọc hiện tại. Nếu có nhiều máy, chọn một máy ở bước tiếp theo."/>
                     <Button Content="↻" FontSize="18" Style="{StaticResource QC.ActionButton}" Command="{Binding RefreshCommand}" ToolTip="Làm mới"/>
                 </StackPanel>
                 <TextBlock Text="Quản lý Six Sigma" FontWeight="Bold" FontSize="21" VerticalAlignment="Center"/>

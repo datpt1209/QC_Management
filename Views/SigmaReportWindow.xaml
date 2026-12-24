@@ -144,16 +144,16 @@
                            Text="Chế độ chỉ xem. Bạn có thể xem nhận xét, kế hoạch và kết luận đã lưu."/>
                 <TextBlock Text="SOP tham chiếu" FontWeight="SemiBold"/>
                 <TextBox x:Name="SopReference" Style="{StaticResource ReviewEntry}" AcceptsReturn="False" TextWrapping="NoWrap"
-                         Height="36" MaxLength="120" Tag="Nhập mã hoặc tên SOP"/>
+                         Height="36" MaxLength="120" Tag="Mã, tên và phiên bản quy trình dùng để đánh giá Sigma"/>
                 <TextBlock x:Name="LegacyTea" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 <TextBlock Text="Nguồn TEa theo máy và xét nghiệm · Chọn nguồn cùng TEa (%). Để đổi giá trị, mở Nguồn dữ liệu và tính lại trước khi lập báo cáo."
                            TextWrapping="Wrap" Margin="0,6,0,0"/>
                 <TextBlock Text="Nhận xét chung" FontWeight="SemiBold"/>
                 <TextBox x:Name="Notes" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Nhận xét chung"
-                         Tag="Nhập nhận xét về kết quả Sigma và các xét nghiệm cần chú ý…"/>
+                         Tag="Nêu kết quả nổi bật, xét nghiệm cần chú ý và dữ liệu còn thiếu trong kỳ."/>
                 <TextBlock Text="Chiến lược IQC" FontWeight="SemiBold"/>
                 <TextBox x:Name="Strategy" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Chiến lược IQC"
-                         Tag="Nhập số Level, tần suất IQC hiện tại và đề xuất theo SOP…"/>
+                         Tag="Ghi các Level, tần suất và quy tắc Westgard đang dùng. Nêu đề xuất điều chỉnh theo SOP nếu có."/>
                 <TextBlock Text="Kế hoạch theo máy và xét nghiệm · chọn biểu tượng biểu đồ để đối chiếu kỳ trước. Dấu ✓ cho biết đã liên kết." FontWeight="SemiBold"/>
             </StackPanel>
             </ScrollViewer>
@@ -253,7 +253,7 @@
             <StackPanel Grid.Row="2">
                 <TextBlock Text="Kết luận của người xem xét" FontWeight="SemiBold"/>
                 <TextBox x:Name="Conclusion" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Kết luận của người xem xét"
-                         Tag="Nhập kết luận, quyết định và thời điểm đánh giá lại…"/>
+                         Tag="Nêu quyết định sau đánh giá và thời điểm xem xét lại. Cần nhập trước khi gửi duyệt."/>
                 <Button x:Name="BackButton" HorizontalAlignment="Right" Click="Back_Click" Style="{StaticResource QC.ActionButton}"
                         Height="34" Margin="0" Content="Quay lại báo cáo" Visibility="Collapsed"/>
                 <Button x:Name="ApplyButton" HorizontalAlignment="Right" Click="ApplyReview_Click" Style="{StaticResource QC.Button}"

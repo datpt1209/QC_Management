@@ -346,7 +346,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Mỗi cặp tính một lần theo Sigma thấp nhất trong các Level hợp lệ. Tỷ lệ tính trên số cặp có kết quả. Dấu — biểu thị không có mẫu số.</Value>
+                    <Value>Mỗi xét nghiệm trên từng máy được tính một lần theo Sigma thấp nhất trong các Level hợp lệ. Tỷ lệ chỉ tính trên nhóm có kết quả. Dấu — biểu thị không có mẫu số.</Value>
                     <Style>
                       <FontFamily>Arial</FontFamily>
                       <FontSize>9pt</FontSize>
@@ -443,9 +443,6 @@
                   <Width>1.000cm</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>3.100cm</Width>
-                </TablixColumn>
-                <TablixColumn>
                   <Width>3.150cm</Width>
                 </TablixColumn>
                 <TablixColumn>
@@ -476,10 +473,10 @@
                   <Width>1.280cm</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>2.130cm</Width>
+                  <Width>3.200cm</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>4.190cm</Width>
+                  <Width>6.220cm</Width>
                 </TablixColumn>
               </TablixColumns>
               <TablixRows>
@@ -506,44 +503,6 @@
                               </TextRuns>
                               <Style>
                                 <TextAlign>Center</TextAlign>
-                              </Style>
-                            </Paragraph>
-                          </Paragraphs>
-                          <Style>
-                            <Border>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>0.5pt</Width>
-                            </Border>
-                            <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>2pt</PaddingLeft>
-                            <PaddingRight>2pt</PaddingRight>
-                            <PaddingTop>2pt</PaddingTop>
-                            <PaddingBottom>2pt</PaddingBottom>
-                          </Style>
-                        </Textbox>
-                      </CellContents>
-                    </TablixCell>
-                    <TablixCell>
-                      <CellContents>
-                        <Textbox Name="HdrDeviceName">
-                          <CanGrow>true</CanGrow>
-                          <KeepTogether>true</KeepTogether>
-                          <Paragraphs>
-                            <Paragraph>
-                              <TextRuns>
-                                <TextRun>
-                                  <Value>Thiết bị</Value>
-                                  <Style>
-                                    <FontFamily>Arial</FontFamily>
-                                    <FontSize>8.5pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                    <Color>Black</Color>
-                                  </Style>
-                                </TextRun>
-                              </TextRuns>
-                              <Style>
-                                <TextAlign>Left</TextAlign>
                               </Style>
                             </Paragraph>
                           </Paragraphs>
@@ -1062,43 +1021,6 @@
                     </TablixCell>
                     <TablixCell>
                       <CellContents>
-                        <Textbox Name="ValDeviceName">
-                          <CanGrow>true</CanGrow>
-                          <KeepTogether>true</KeepTogether>
-                          <Paragraphs>
-                            <Paragraph>
-                              <TextRuns>
-                                <TextRun>
-                                  <Value>=Fields!DeviceName.Value</Value>
-                                  <Style>
-                                    <FontFamily>Arial</FontFamily>
-                                    <FontSize>8.5pt</FontSize>
-                                    <Color>Black</Color>
-                                  </Style>
-                                </TextRun>
-                              </TextRuns>
-                              <Style>
-                                <TextAlign>Left</TextAlign>
-                              </Style>
-                            </Paragraph>
-                          </Paragraphs>
-                          <Style>
-                            <Border>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>0.5pt</Width>
-                            </Border>
-                            <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>2pt</PaddingLeft>
-                            <PaddingRight>2pt</PaddingRight>
-                            <PaddingTop>2pt</PaddingTop>
-                            <PaddingBottom>2pt</PaddingBottom>
-                          </Style>
-                        </Textbox>
-                      </CellContents>
-                    </TablixCell>
-                    <TablixCell>
-                      <CellContents>
                         <Textbox Name="ValTestName">
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
@@ -1106,7 +1028,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Fields!TestName.Value</Value>
+                                  <Value>=Fields!TestName.Value &amp; IIf(CountDistinct(Fields!DeviceName.Value, "DataSet1") &gt; 1, vbCrLf &amp; Fields!DeviceName.Value, "")</Value>
                                   <Style>
                                     <FontFamily>Arial</FontFamily>
                                     <FontSize>8.5pt</FontSize>
@@ -1549,7 +1471,6 @@
             </TablixBody>
             <TablixColumnHierarchy>
               <TablixMembers>
-                <TablixMember/>
                 <TablixMember/>
                 <TablixMember/>
                 <TablixMember/>
@@ -2189,7 +2110,7 @@
                 <Paragraph>
                   <TextRuns>
                     <TextRun>
-                      <Value>="Kỳ đánh giá    " &amp; Parameters!Period.Value &amp; "      |      " &amp; Parameters!DeviceName.Value</Value>
+                      <Value>="Kỳ đánh giá    " &amp; Parameters!Period.Value &amp; "      |      Thiết bị    " &amp; Parameters!DeviceName.Value</Value>
                       <Style>
                         <FontFamily>Arial</FontFamily>
                         <FontSize>10pt</FontSize>

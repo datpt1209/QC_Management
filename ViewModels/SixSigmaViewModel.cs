@@ -10,6 +10,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using Controls = System.Windows.Controls;
 using System.Windows.Media;
 using System.Text.Json;
 
@@ -682,6 +683,47 @@ namespace QC_Management.ViewModels
             if (minimum != null) SelectPoint(minimum);
         }
 
+        private int? ChooseReportDevice(int[] ids)
+        {
+            if (ids.Length == 1) return ids[0];
+            var dialog = new Window
+            {
+                Title = "Lập báo cáo Six Sigma",
+                Owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive),
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Width = 440, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+                Background = Brushes.White
+            };
+            var panel = new Controls.StackPanel { Margin = new Thickness(20) };
+            panel.Children.Add(new Controls.TextBlock
+            {
+                Text = "Chọn một thiết bị để lập hồ sơ", FontSize = 16, FontWeight = FontWeights.SemiBold
+            });
+            var list = new Controls.ComboBox
+            {
+                ItemsSource = ids.Select(id => new
+                {
+                    Id = id, Label = $"{Devices.FirstOrDefault(d => d.Id == id)?.Name ?? "Thiết bị"} (#{id})"
+                }).OrderBy(x => x.Label).ToArray(),
+                DisplayMemberPath = "Label", SelectedValuePath = "Id",
+                Margin = new Thickness(0, 12, 0, 18), MinHeight = 40, MaxDropDownHeight = 300
+            };
+            list.SetResourceReference(FrameworkElement.StyleProperty, "MaterialDesignOutlinedComboBox");
+            panel.Children.Add(list);
+            var actions = new Controls.StackPanel { Orientation = Controls.Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            var cancel = new Controls.Button { Content = "Hủy", IsCancel = true, MinWidth = 72 };
+            cancel.SetResourceReference(FrameworkElement.StyleProperty, "QC.ActionButton");
+            var open = new Controls.Button { Content = "Lập báo cáo", IsDefault = true, IsEnabled = false };
+            open.SetResourceReference(FrameworkElement.StyleProperty, "QC.Button");
+            list.SelectionChanged += (_, _) => open.IsEnabled = list.SelectedValue is int;
+            open.Click += (_, _) => dialog.DialogResult = true;
+            actions.Children.Add(cancel);
+            actions.Children.Add(open);
+            panel.Children.Add(actions);
+            dialog.Content = panel;
+            return dialog.ShowDialog() == true ? list.SelectedValue as int? : null;
+        }
+
         private void ViewReport()
         {
             // Use all pages. A band filter selects device/test pairs by their lowest valid level.
@@ -697,7 +739,10 @@ namespace QC_Management.ViewModels
                 return;
             }
 
-            var groups = Metrics.ToLookup(Pair);
+            var deviceId = ChooseReportDevice(keys.Select(k => k.Device).Distinct().ToArray());
+            if (!deviceId.HasValue) return;
+            keys.RemoveWhere(k => k.Device != deviceId.Value);
+            var groups = Metrics.Where(r => keys.Contains(Pair(r))).ToLookup(Pair);
             var missing = issues.ToDictionary(m => (m.DeviceId, m.TestId));
             var minima = _summary.Where(r => keys.Contains(Pair(r))).ToArray();
             string Distribution(int band)
@@ -709,13 +754,13 @@ namespace QC_Management.ViewModels
 
             var counts = Enumerable.Range(2, 5).ToDictionary(i => i, Distribution);
             int partial = keys.Count(k => missing.TryGetValue(k, out var m) && m.ValidLevels > 0);
-            string coverage = $"{keys.Count} cặp máy–xét nghiệm    |    Tính được {minima.Length} " +
+            string coverage = $"{keys.Count} xét nghiệm    |    Tính được {minima.Length} " +
                 $"(trong đó thiếu Level {partial})    |    Chưa tính được {keys.Count - minima.Length}";
             string scope = Mode == 2 ? "Thiếu dữ liệu" : _focus.HasValue ? "Xét nghiệm đang chọn" :
                 _band >= 0 ? Tiles.First(t => t.Band == _band).Title : "Tất cả nhóm Sigma";
             if (!string.IsNullOrWhiteSpace(Search)) scope += $" · Tìm “{Search.Trim()}”";
             if (SelectedTest != null) scope += $" · {SelectedTest.Name}";
-            var first = Metrics.FirstOrDefault()?.Metric;
+            var first = Metrics.Where(r => keys.Contains(Pair(r))).OrderByDescending(r => r.Metric.ComputedAt).FirstOrDefault()?.Metric;
             string trace = first == null ? "Không có kết quả Sigma hợp lệ trong kỳ" :
                 $"Lần tính {first.ComputedAt:dd/MM/yyyy HH:mm}    ·    Người tính {first.ComputedBy ?? "—"}";
 
@@ -771,7 +816,7 @@ namespace QC_Management.ViewModels
                     items.Add(item);
                 }
             }
-            var reportWindow = new SigmaReportWindow(items, SelectedDevice?.Name ?? "Tất cả thiết bị đang hoạt động",
+            var reportWindow = new SigmaReportWindow(items, items[0].DeviceName,
                 PeriodStart, PeriodEnd);
 
             reportWindow.Owner = Application.Current.Windows

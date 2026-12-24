@@ -238,8 +238,8 @@ namespace QC_Management.Views
             Plans.ItemsSource = _plans;
             int low = pairs.Count(g => g.Any(i => i.Score < 3));
             int missing = pairs.Count(g => g.Any(i => !i.Score.HasValue));
-            Notes.Text = $"Trong {pairs.Count} cặp máy–xét nghiệm, có {low} cặp có ít nhất một Level dưới 3 Sigma. " +
-                $"Có {missing} cặp thiếu một phần hoặc toàn bộ dữ liệu.";
+            Notes.Text = $"Trong {pairs.Count} xét nghiệm, có {low} xét nghiệm có ít nhất một Level dưới 3 Sigma. " +
+                $"Có {missing} xét nghiệm thiếu một phần hoặc toàn bộ dữ liệu.";
             _deviceName = deviceName;
             _periodStart = periodStart;
             _periodEnd = periodEnd;
