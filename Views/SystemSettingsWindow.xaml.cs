@@ -32,9 +32,20 @@ namespace QC_Management.Views
             {
                 var rules = await SystemAdministration.GetDefaultRulesAsync();
                 foreach (var pair in _rules) pair.Value.IsChecked = rules.Contains(pair.Key);
+                SigmaSop.Text = await SystemAdministration.GetSigmaSopAsync();
                 await ReloadAuditAsync();
             });
         }
+        private async void SaveSigmaSop_Click(object sender, RoutedEventArgs e)
+        {
+            await RunAsync(async () =>
+            {
+                await SystemAdministration.SaveSigmaSopAsync(SigmaSop.Text);
+                SigmaSop.Text = SigmaSop.Text.Trim();
+                await ReloadAuditAsync();
+            });
+        }
+
         private async Task RunAsync(Func<Task> action)
         {
             if (_busy || !SystemAdministration.IsAdmin) return;

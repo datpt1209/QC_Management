@@ -132,6 +132,7 @@
         <Grid>
         <Grid x:Name="ReviewPanel" Visibility="Collapsed" Margin="18">
             <Grid.RowDefinitions>
+                <RowDefinition Height="1.2*" MaxHeight="335"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
@@ -139,7 +140,7 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="390">
             <StackPanel>
                 <TextBlock FontWeight="SemiBold" FontSize="18" Text="Nhận xét và kế hoạch cải tiến"/>
-                <TextBlock x:Name="EditHelp" Margin="0,5,0,10" TextWrapping="Wrap" Text="Chọn Cập nhật bản in rồi Lưu nháp hoặc Gửi duyệt để lưu vào hồ sơ. Các đề xuất không thay đổi cấu hình IQC."/>
+                <TextBlock x:Name="EditHelp" Margin="0,5,0,10" TextWrapping="Wrap" Text="Kiểm tra và chỉnh sửa nội dung gợi ý trước khi gửi duyệt. Các đề xuất không thay đổi cấu hình IQC."/>
                 <TextBlock x:Name="ReadHelp" Visibility="Collapsed" Margin="0,5,0,10" TextWrapping="Wrap"
                            Text="Chế độ chỉ xem. Bạn có thể xem nhận xét, kế hoạch và kết luận đã lưu."/>
                 <TextBlock Text="SOP tham chiếu" FontWeight="SemiBold"/>
@@ -154,10 +155,14 @@
                 <TextBlock Text="Chiến lược IQC" FontWeight="SemiBold"/>
                 <TextBox x:Name="Strategy" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Chiến lược IQC"
                          Tag="Ghi các Level, tần suất và quy tắc Westgard đang dùng. Nêu đề xuất điều chỉnh theo SOP nếu có."/>
-                <TextBlock Text="Kế hoạch theo máy và xét nghiệm · chọn biểu tượng biểu đồ để đối chiếu kỳ trước. Dấu ✓ cho biết đã liên kết." FontWeight="SemiBold"/>
             </StackPanel>
             </ScrollViewer>
-            <DataGrid Grid.Row="1" x:Name="Plans" Margin="0,6,0,8" AutoGenerateColumns="False" CanUserAddRows="False"
+            <DockPanel Grid.Row="1" Margin="0,6,0,2">
+                <CheckBox DockPanel.Dock="Right" x:Name="AllPlans" Content="Xem tất cả" Click="FilterPlans_Click" VerticalAlignment="Center"/>
+                <TextBlock x:Name="PlanCount" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"
+                    ToolTip="Ưu tiên Sigma dưới 3, thiếu dữ liệu hoặc đã có hành động, đối chiếu. Chọn biểu tượng biểu đồ để đối chiếu kỳ trước."/>
+            </DockPanel>
+            <DataGrid Grid.Row="2" x:Name="Plans" Margin="0,6,0,8" AutoGenerateColumns="False" CanUserAddRows="False"
                       CanUserDeleteRows="False" HeadersVisibility="Column" IsReadOnly="False" MinRowHeight="40" ColumnHeaderHeight="48">
                 <DataGrid.Resources>
                     <Style x:Key="WrapCell" TargetType="TextBlock">
@@ -250,8 +255,17 @@
                     <DataGridTextColumn Header="Mã phiếu" Binding="{Binding Ticket, UpdateSourceTrigger=PropertyChanged}" Width="115"/>
                 </DataGrid.Columns>
             </DataGrid>
-            <StackPanel Grid.Row="2">
-                <TextBlock Text="Kết luận của người xem xét" FontWeight="SemiBold"/>
+            <StackPanel Grid.Row="3">
+                <DockPanel>
+                    <ComboBox DockPanel.Dock="Right" x:Name="ConclusionTemplates" MinWidth="265" MinHeight="34" Padding="8,3"
+                              SelectedIndex="0" SelectionChanged="Template_Changed" Style="{StaticResource MaterialDesignOutlinedComboBox}">
+                        <ComboBoxItem Content="Chọn mẫu kết luận…"/>
+                        <ComboBoxItem Content="Duy trì và theo dõi"/>
+                        <ComboBoxItem Content="Lập kế hoạch cải tiến"/>
+                        <ComboBoxItem Content="Bổ sung dữ liệu và đánh giá lại"/>
+                    </ComboBox>
+                    <TextBlock Text="Kết luận" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
                 <TextBox x:Name="Conclusion" Style="{StaticResource ReviewEntry}" AutomationProperties.Name="Kết luận của người xem xét"
                          Tag="Nêu quyết định sau đánh giá và thời điểm xem xét lại. Cần nhập trước khi gửi duyệt."/>
                 <Button x:Name="BackButton" HorizontalAlignment="Right" Click="Back_Click" Style="{StaticResource QC.ActionButton}"

@@ -16,6 +16,12 @@
    <UniformGrid x:Name="RuleGrid" Columns="2"/>
    <WrapPanel Margin="0,14,0,0"><Button Content="Khôi phục lựa chọn mặc định" Click="ResetRules_Click" Style="{StaticResource QC.ActionButton}"/><Button Content="Lưu quy tắc" Click="SaveRules_Click" Style="{StaticResource QC.Button}"/></WrapPanel>
   </StackPanel></Border></TabItem>
+  <TabItem Header="Six Sigma"><Border Style="{StaticResource QC.Card}" Margin="8"><StackPanel>
+   <TextBlock Text="SOP tham chiếu mặc định" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/>
+   <TextBlock Text="Nhập mã, tên và phiên bản quy trình áp dụng cho hồ sơ Sigma mới. Để trống nếu muốn nhập riêng theo thiết bị. Các hồ sơ đã lưu giữ nguyên nội dung." TextWrapping="Wrap" Margin="0,8,0,12"/>
+   <TextBox x:Name="SigmaSop" MaxLength="120" Padding="10,5" MinHeight="40" VerticalContentAlignment="Center" Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+   <Button Content="Lưu SOP mặc định" Click="SaveSigmaSop_Click" Style="{StaticResource QC.Button}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+  </StackPanel></Border></TabItem>
   <TabItem Header="Sao lưu"><Border Style="{StaticResource QC.Card}" Margin="8"><StackPanel>
    <TextBlock Text="Sao lưu cơ sở dữ liệu" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/>
    <TextBlock Text="Tạo bản sao lưu đầy đủ (COPY_ONLY, CHECKSUM) trên máy SQL Server. Không ghi đè tệp hiện có và không thay đổi dữ liệu nguồn." TextWrapping="Wrap" Foreground="{StaticResource QC.Muted}" Margin="0,8,0,12"/>

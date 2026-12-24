@@ -1707,8 +1707,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Người lập
-(Ký, ghi ngày và họ tên)</Value>
+                    <Value>="Người lập" &amp; vbCrLf &amp; "(Ký, ghi ngày)" &amp; vbCrLf &amp; vbCrLf &amp; Parameters!AuthorName.Value</Value>
                     <Style>
                       <FontFamily>Arial</FontFamily>
                       <FontSize>9pt</FontSize>
@@ -1773,8 +1772,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Người phê duyệt
-(Ký, ghi ngày và họ tên)</Value>
+                    <Value>="Người phê duyệt" &amp; vbCrLf &amp; "(Ký, ghi ngày)" &amp; vbCrLf &amp; vbCrLf &amp; Parameters!ApproverName.Value</Value>
                     <Style>
                       <FontFamily>Arial</FontFamily>
                       <FontSize>9pt</FontSize>
@@ -2374,6 +2372,14 @@
       <DataType>String</DataType>
       <Prompt>Tiêu chuẩn TEa và SOP tham chiếu</Prompt>
     </ReportParameter>
+    <ReportParameter Name="AuthorName">
+      <DataType>String</DataType>
+      <Prompt>Người lập</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="ApproverName">
+      <DataType>String</DataType>
+      <Prompt>Người phê duyệt</Prompt>
+    </ReportParameter>
   </ReportParameters>
   <ReportParametersLayout>
     <GridLayoutDefinition>
@@ -2424,6 +2430,16 @@
           <ColumnIndex>0</ColumnIndex>
           <RowIndex>2</RowIndex>
           <ParameterName>ReferencesText</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>1</ColumnIndex>
+          <RowIndex>2</RowIndex>
+          <ParameterName>AuthorName</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>2</ColumnIndex>
+          <RowIndex>2</RowIndex>
+          <ParameterName>ApproverName</ParameterName>
         </CellDefinition>
       </CellDefinitions>
     </GridLayoutDefinition>

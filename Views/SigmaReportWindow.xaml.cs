@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using QC_Management.Services;
+using QC_Management.Models;
 
 namespace QC_Management.Views
 {
@@ -71,6 +73,7 @@ namespace QC_Management.Views
         private bool _latest = true;
         private bool _editing = true;
         private bool _dirty;
+        private bool _prepared;
         private string Stamp => _dirty ? "BẢN NHÁP CHƯA LƯU" : _record?.Stamp ?? "CHƯA LƯU";
 
         internal void Restore(SigmaReview row, bool latest, SigmaSnapshot data)
@@ -84,7 +87,7 @@ namespace QC_Management.Views
                 plan.Sequence = _plans.FirstOrDefault(p => p.Identity == plan.Identity)?.Sequence;
             _plans.Clear();
             _plans.AddRange(data.Plans);
-            Plans.ItemsSource = _plans;
+            ShowPlans();
             _legacyTea = data.TeaReference ?? "";
             LegacyTea.Text = $"Nguồn TEa chung của hồ sơ cũ    {_legacyTea}";
             LegacyTea.Visibility = string.IsNullOrWhiteSpace(_legacyTea) ? Visibility.Collapsed : Visibility.Visible;
@@ -108,6 +111,7 @@ namespace QC_Management.Views
             ReadHelp.Text = !_latest ? "Bạn đang xem lịch sử. Hãy mở phiên bản hiện hành để chỉnh sửa nếu còn là bản nháp."
                 : draft ? $"Bản nháp chỉ cho phép tài khoản người lập ({_record!.Author}) chỉnh sửa."
                 : "Chế độ chỉ xem. Bạn có thể xem nhận xét, kế hoạch và kết luận đã lưu.";
+            ConclusionTemplates.Visibility = write ? Visibility.Visible : Visibility.Collapsed;
             SopReference.IsReadOnly = !write;
             System.Windows.Automation.AutomationProperties.SetName(EditButton, ReviewLabel.Text);
             Notes.IsReadOnly = Strategy.IsReadOnly = Conclusion.IsReadOnly = Plans.IsReadOnly = !write;
@@ -213,6 +217,8 @@ namespace QC_Management.Views
             var incomplete = _plans.FirstOrDefault(p => p.HasInput && string.IsNullOrWhiteSpace(p.Action));
             if (incomplete != null)
             {
+                AllPlans.IsChecked = true;
+                ShowPlans();
                 Plans.ScrollIntoView(incomplete);
                 MessageBox.Show($"Vui lòng nhập hành động cho {incomplete.Identity}.", "Kế hoạch cải tiến");
                 return;
@@ -235,11 +241,7 @@ namespace QC_Management.Views
             _items = items;
             var pairs = items.GroupBy(i => i.Seq).ToList();
             _plans = pairs.Select(MakePlan).ToList();
-            Plans.ItemsSource = _plans;
-            int low = pairs.Count(g => g.Any(i => i.Score < 3));
-            int missing = pairs.Count(g => g.Any(i => !i.Score.HasValue));
-            Notes.Text = $"Trong {pairs.Count} xét nghiệm, có {low} xét nghiệm có ít nhất một Level dưới 3 Sigma. " +
-                $"Có {missing} xét nghiệm thiếu một phần hoặc toàn bộ dữ liệu.";
+            ShowPlans();
             _deviceName = deviceName;
             _periodStart = periodStart;
             _periodEnd = periodEnd;
@@ -254,10 +256,104 @@ namespace QC_Management.Views
             Loaded += SigmaReportWindow_Loaded;
         }
 
-        private void SigmaReportWindow_Loaded(
+        private void ShowPlans()
+        {
+            var priority = _items.Where(i => !i.Score.HasValue || i.Score < 3)
+                .Select(i => i.Seq).ToHashSet();
+            var visible = AllPlans.IsChecked == true ? _plans : _plans.Where(p =>
+                p.Sequence == null || priority.Contains(p.Sequence) || p.HasInput || p.Assessment != null).ToList();
+            Plans.ItemsSource = visible;
+            PlanCount.Text = visible.Count == 0 ? "Không có xét nghiệm ưu tiên · chọn Xem tất cả để bổ sung kế hoạch"
+                : $"Kế hoạch cải tiến · {visible.Count}/{_plans.Count} xét nghiệm" +
+                    (AllPlans.IsChecked == true ? "" : " · σ < 3, thiếu dữ liệu hoặc đã có kế hoạch");
+        }
+
+        private void FilterPlans_Click(object sender, RoutedEventArgs e)
+        {
+            if (!Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Cell, true) ||
+                !Plans.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true))
+            {
+                AllPlans.IsChecked = AllPlans.IsChecked != true;
+                return;
+            }
+            ShowPlans();
+        }
+
+        private void Template_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (sender is not System.Windows.Controls.ComboBox box || box.SelectedIndex <= 0 || !IsLoaded) return;
+            var choice = box.SelectedIndex;
+            box.SelectedIndex = 0;
+            if (Conclusion.IsReadOnly) return;
+            if (!string.IsNullOrWhiteSpace(Conclusion.Text) && MessageBox.Show(this,
+                "Thay nội dung kết luận hiện có bằng mẫu đã chọn?", "Kết luận",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            Conclusion.Text = choice switch
+            {
+                1 => "Duy trì chiến lược IQC hiện hành theo SOP. Theo dõi các thay đổi và đánh giá lại vào kỳ tiếp theo.",
+                2 => "Thực hiện các hành động đã phân công trong kế hoạch cải tiến. Đối chiếu CV, Bias và Sigma sau khắc phục vào kỳ tiếp theo.",
+                _ => "Chưa đủ dữ liệu để kết luận cho các xét nghiệm còn thiếu. Bổ sung dữ liệu và đánh giá lại khi đủ điều kiện."
+            };
+            Conclusion.Focus();
+        }
+
+        private async System.Threading.Tasks.Task PrepareNewReviewAsync()
+        {
+            try { SopReference.Text = await SystemAdministration.GetSigmaSopAsync(); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "Không tải được SOP mặc định. Có thể nhập trực tiếp trong hồ sơ.\n" +
+                    ex.GetBaseException().Message, "Six Sigma");
+            }
+
+            var pairs = _items.GroupBy(i => i.Seq).ToList();
+            var minima = pairs.Select(g => g.Where(i => i.Score.HasValue).OrderBy(i => i.Score).FirstOrDefault())
+                .OfType<SigmaReportItem>().OrderBy(i => i.Score).ToList();
+            var low = minima.Where(i => i.Score < 3).ToList();
+            int partial = pairs.Count(g => g.Any(i => i.Score.HasValue) && g.Any(i => !i.Score.HasValue));
+            var notes = new List<string>
+            {
+                $"Tính được Sigma cho {minima.Count}/{pairs.Count} xét nghiệm, trong đó {partial} xét nghiệm thiếu một số Level. Chưa tính được {pairs.Count - minima.Count} xét nghiệm."
+            };
+            if (minima.Count > 0)
+                notes.Add($"Theo Level thấp nhất có kết quả: σ < 3: {low.Count}, 3 ≤ σ < 4: {minima.Count(i => i.Score >= 3 && i.Score < 4)}, " +
+                    $"4 ≤ σ < 5: {minima.Count(i => i.Score >= 4 && i.Score < 5)}, 5 ≤ σ < 6: {minima.Count(i => i.Score >= 5 && i.Score < 6)}, σ ≥ 6: {minima.Count(i => i.Score >= 6)}.");
+            foreach (var item in low.Take(3))
+                notes.Add($"{item.TestName} · {item.Level} · σ {item.Sigma}, CV {item.Cv}%, |Bias| {item.Bias}%, QGI {item.Qgi}. {item.ReviewHint}");
+            if (low.Count > 3) notes.Add($"Còn {low.Count - 3} xét nghiệm dưới 3 Sigma trong bảng chi tiết.");
+            Notes.Text = string.Join(Environment.NewLine, notes);
+
+            if (minima.Count == 0)
+            {
+                Strategy.Text = "Bổ sung dữ liệu còn thiếu trước khi đề xuất thay đổi quy tắc IQC.";
+                return;
+            }
+            if (minima.Any(i => i.QcRules.StartsWith("Hiện tại: Chưa cấu hình\n")))
+            {
+                var defaults = string.Join(", ", await SystemAdministration.GetDefaultRulesAsync());
+                foreach (var item in _items.Where(i => i.Score.HasValue))
+                    item.QcRules = item.QcRules.Replace("Hiện tại: Chưa cấu hình\n", $"Mặc định: {defaults}\n");
+            }
+            var groups = minima.GroupBy(i => i.QcRules).OrderByDescending(g => g.Count()).ToList();
+            var lines = new List<string> { "Đề xuất theo Level có Sigma thấp nhất. Đối chiếu SOP trước khi điều chỉnh." };
+            foreach (var group in groups.Take(4))
+                lines.Add($"{group.Count()} xét nghiệm ({string.Join(", ", group.Take(2).Select(i => i.TestName))}{(group.Count() > 2 ? ", …" : "")}) · {group.Key.Replace("\n", " · ")}");
+            if (groups.Count > 4) lines.Add("Xem các nhóm quy tắc còn lại trong cột Westgard.");
+            Strategy.Text = string.Join(Environment.NewLine, lines);
+        }
+
+        private async void SigmaReportWindow_Loaded(
             object sender,
             RoutedEventArgs e)
         {
+            if (_record == null && !_prepared)
+            {
+                _prepared = true;
+                IsEnabled = false;
+                try { await PrepareNewReviewAsync(); }
+                finally { IsEnabled = true; }
+                if (!IsLoaded) return;
+            }
             ReportViewer.LocalReport.ReportEmbeddedResource =
                 "QC_Management.Report.SigmaReport.rdlc";
 
@@ -310,6 +406,9 @@ namespace QC_Management.Views
                     "CalculationInfo",
                     _items[0].Trace),
                 new ReportParameter("ReviewStamp", StatusLine.Text),
+                new ReportParameter("AuthorName", TextOrBlank(_record?.Author ?? UserManager.Instance.CurrentUser?.DisplayName)),
+                new ReportParameter("ApproverName", _record?.State == ReviewStage.Approved && !_editing && !_dirty
+                    ? TextOrBlank(_record.Actor) : TextOrBlank(null)),
                 new ReportParameter("ReferencesText", $"{legacy}SOP tham chiếu    {TextOrBlank(SopReference.Text)}"),
                 new ReportParameter("ReviewNotes", TextOrBlank(Notes.Text)),
                 new ReportParameter("StrategyText", TextOrBlank(Strategy.Text)),

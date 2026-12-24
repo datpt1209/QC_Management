@@ -35,6 +35,30 @@ namespace QC_Management.Services
             return BuiltInRules.ToList();
         }
 
+        public static async Task<string> GetSigmaSopAsync()
+        {
+            using var conn = Connection();
+            await conn.OpenAsync();
+            using var cmd = new SqlCommand("SELECT SettingValue FROM dbo.QcSystemSettings WHERE SettingKey=N'SigmaSop'", conn);
+            return (await cmd.ExecuteScalarAsync() as string)?.Trim() ?? "";
+        }
+
+        public static async Task SaveSigmaSopAsync(string value)
+        {
+            RequireAdmin();
+            value = value.Trim();
+            if (value.Length > 120) throw new InvalidOperationException("SOP tối đa 120 ký tự.");
+            using var conn = Connection();
+            await conn.OpenAsync();
+            using var tx = conn.BeginTransaction(IsolationLevel.Serializable);
+            using var cmd = new SqlCommand(@"UPDATE dbo.QcSystemSettings SET SettingValue=@value WHERE SettingKey=N'SigmaSop';
+IF @@ROWCOUNT=0 INSERT dbo.QcSystemSettings(SettingKey,SettingValue) VALUES(N'SigmaSop',@value);", conn, tx);
+            cmd.Parameters.Add("@value", SqlDbType.NVarChar, 120).Value = value;
+            await cmd.ExecuteNonQueryAsync();
+            await AddAuditAsync(conn, tx, "SigmaSop", value.Length == 0 ? "Bỏ SOP mặc định" : "SOP Sigma mặc định: " + value);
+            tx.Commit();
+        }
+
         public static async Task SaveRulesAsync(IEnumerable<string> rules)
         {
             RequireAdmin();
