@@ -65,17 +65,73 @@
 <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource QC.AdminText}"
          materialDesign:TextFieldAssist.HasClearButton="True" materialDesign:HintAssist.Hint="Tìm theo tên xét nghiệm" Margin="0,0,0,7"/>
 </StackPanel>
-<DataGrid x:Name="AssignedList" Grid.Row="1" ItemsSource="{Binding AssignmentView}" SelectedItem="{Binding SelectedAssignmentRow, Mode=TwoWay}" SelectionMode="Extended" SelectionUnit="FullRow" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" ColumnHeaderHeight="34" MinRowHeight="32" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" BorderThickness="0" IsEnabled="{Binding IsDeviceSelected}">
-<DataGrid.Resources><SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#CFE3FF"/><SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#CFE3FF"/><SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#123B70"/></DataGrid.Resources>
+<DataGrid x:Name="AssignedList" Grid.Row="1" ItemsSource="{Binding AssignmentView}" SelectedItem="{Binding SelectedAssignmentRow, Mode=TwoWay}" SelectionMode="Extended" SelectionUnit="FullRow" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" ColumnHeaderHeight="34" RowHeight="38" MinRowHeight="38" CanUserResizeRows="False" UseLayoutRounding="True" RowBackground="White" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" BorderThickness="0" IsEnabled="{Binding IsDeviceSelected}">
+<DataGrid.Resources><SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#CFE3FF"/><SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#CFE3FF"/><SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#123B70"/>
+    <Style x:Key="AssignmentText" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="6,0"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+    </Style>
+    <Style x:Key="AssignmentCenter" TargetType="TextBlock" BasedOn="{StaticResource AssignmentText}">
+        <Setter Property="TextAlignment" Value="Center"/>
+    </Style>
+</DataGrid.Resources>
+<DataGrid.ColumnHeaderStyle>
+    <Style TargetType="DataGridColumnHeader">
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{StaticResource QC.Navy}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridColumnHeader">
+                    <Grid Background="#E8EFF7">
+                        <ContentPresenter Margin="6,0" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        <TextBlock x:Name="SortMark" FontSize="8" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                        <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="4" Opacity="0" Cursor="SizeWE"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Content" Value="Xét nghiệm"><Setter Property="HorizontalContentAlignment" Value="Left"/></Trigger>
+                        <Trigger Property="SortDirection" Value="Ascending"><Setter TargetName="SortMark" Property="Text" Value="▲"/></Trigger>
+                        <Trigger Property="SortDirection" Value="Descending"><Setter TargetName="SortMark" Property="Text" Value="▼"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</DataGrid.ColumnHeaderStyle>
+<DataGrid.CellStyle>
+    <Style TargetType="DataGridCell">
+        <Setter Property="Foreground" Value="{StaticResource QC.Text}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Border Background="{TemplateBinding Background}">
+                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{StaticResource QC.Selected}"/>
+                <Setter Property="Foreground" Value="{StaticResource QC.Navy}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</DataGrid.CellStyle>
 <DataGrid.Columns>
-<DataGridTemplateColumn Width="44" MinWidth="44"><DataGridTemplateColumn.Header><CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0" IsChecked="{Binding DataContext.AllVisibleAssigned, RelativeSource={RelativeSource AncestorType=DataGrid}, Mode=OneWay}" Command="{Binding DataContext.ToggleVisibleAssignmentsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" ToolTip="Gán hoặc bỏ gán tất cả xét nghiệm đang hiển thị"/></DataGridTemplateColumn.Header><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsAssigned, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-<DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Name}" Width="*" MinWidth="95"/>
-<DataGridTemplateColumn Width="1.1*" MinWidth="106" SortMemberPath="MapString">
+<DataGridTemplateColumn Width="36" MinWidth="36"><DataGridTemplateColumn.Header><CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0" IsChecked="{Binding DataContext.AllVisibleAssigned, RelativeSource={RelativeSource AncestorType=DataGrid}, Mode=OneWay}" Command="{Binding DataContext.ToggleVisibleAssignmentsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" ToolTip="Gán hoặc bỏ gán tất cả xét nghiệm đang hiển thị"/></DataGridTemplateColumn.Header><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsAssigned, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+<DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Name}" Width="1.35*" MinWidth="105" ElementStyle="{StaticResource AssignmentText}"/>
+<DataGridTemplateColumn Width="*" MinWidth="100" SortMemberPath="MapString">
     <DataGridTemplateColumn.Header><TextBlock Text="MapString" FontSize="12" FontWeight="SemiBold" ToolTip="Mã xét nghiệm trên thiết bị đang chọn"/></DataGridTemplateColumn.Header>
     <DataGridTemplateColumn.CellTemplate>
         <DataTemplate>
             <TextBox Text="{Binding MapString, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsAssigned}"
-                     MaxLength="250" Margin="2,2" MinHeight="28" Padding="5,2" FontSize="13" VerticalContentAlignment="Center"
+                     MaxLength="250" Margin="5,0" Height="28" VerticalAlignment="Center" TextAlignment="Center" Padding="5,1" FontSize="12" VerticalContentAlignment="Center"
                      Foreground="{StaticResource QC.Navy}" CaretBrush="{StaticResource QC.Navy}" SelectionOpacity="0.25"
                      ToolTip="{Binding MapString}" AutomationProperties.Name="MapString">
                 <TextBox.Template>
@@ -93,8 +149,8 @@
         </DataTemplate>
     </DataGridTemplateColumn.CellTemplate>
 </DataGridTemplateColumn>
-<DataGridTemplateColumn Header="Trạng thái" Width="100"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border CornerRadius="8" Padding="5,3" HorizontalAlignment="Center"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="#E2E8F0"/><Style.Triggers><DataTrigger Binding="{Binding Status}" Value="Đã gán"><Setter Property="Background" Value="#E8F7EE"/></DataTrigger><DataTrigger Binding="{Binding Status}" Value="Mới gán"><Setter Property="Background" Value="#DBEAFE"/></DataTrigger><DataTrigger Binding="{Binding Status}" Value="Chờ bỏ gán"><Setter Property="Background" Value="#FFF3D8"/></DataTrigger></Style.Triggers></Style></Border.Style><TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-<DataGridTextColumn Header="Westgard" Binding="{Binding WestgardStatus}" Width="90"/>
+<DataGridTemplateColumn Header="Trạng thái" Width="94"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border CornerRadius="6" Width="80" Height="23" VerticalAlignment="Center" HorizontalAlignment="Center"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="#E2E8F0"/><Style.Triggers><DataTrigger Binding="{Binding Status}" Value="Đã gán"><Setter Property="Background" Value="#E8F7EE"/></DataTrigger><DataTrigger Binding="{Binding Status}" Value="Mới gán"><Setter Property="Background" Value="#DBEAFE"/></DataTrigger><DataTrigger Binding="{Binding Status}" Value="Chờ bỏ gán"><Setter Property="Background" Value="#FFF3D8"/></DataTrigger></Style.Triggers></Style></Border.Style><TextBlock Text="{Binding Status}" VerticalAlignment="Center" TextAlignment="Center" FontSize="11" FontWeight="SemiBold"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+<DataGridTextColumn Header="Westgard" Binding="{Binding WestgardStatus}" Width="84" ElementStyle="{StaticResource AssignmentCenter}"/>
 </DataGrid.Columns></DataGrid>
 <StackPanel Grid.Row="2" Margin="0,8,0,0"><DockPanel Margin="0,0,0,6"><Button DockPanel.Dock="Right" Content="Hoàn tác" Command="{Binding UndoAssignmentsCommand}" Style="{StaticResource QC.ActionButton}" Margin="5,0,0,0"/><TextBlock Text="{Binding AssignmentChangeSummary}" Foreground="{StaticResource QC.Muted}" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel><Button Content="Lưu danh mục xét nghiệm" Command="{Binding SaveAssignmentsCommand}" Style="{StaticResource QC.Button}"/></StackPanel>
 </Grid></Border>
