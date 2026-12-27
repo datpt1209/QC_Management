@@ -58,8 +58,8 @@
 
         <!-- Filters: types, date, device, level, index -->
         <Border Grid.Row="1" Style="{StaticResource QC.Card}" Padding="10,8" Margin="0,0,0,8">
-            <WrapPanel Margin="5">
-                <StackPanel Width="145" Margin="0,0,10,5"><TextBlock Text="Loại kết quả" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox MinHeight="40" 
+            <WrapPanel Margin="2">
+                <StackPanel Width="112" Margin="0,0,7,4"><TextBlock Text="Loại kết quả" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox Height="34" MinHeight="34" FontSize="12" Padding="8,3" VerticalContentAlignment="Center" BorderBrush="{StaticResource QC.Border}" 
                           ItemsSource="{Binding ResultTypes}"
                           SelectedItem="{Binding SelectedResultType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           
@@ -67,7 +67,7 @@
                            
                           Background="{Binding SelectedResultType, Converter={StaticResource SelectedTypeToBackgroundConverter}}"/></StackPanel>
 
-                <StackPanel Width="165" Margin="0,0,10,5"><TextBlock Text="Ngày thực hiện" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><DatePicker MinHeight="40"  
+                <StackPanel Width="150" Margin="0,0,7,4"><TextBlock Text="Ngày thực hiện" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><DatePicker Height="34" MinHeight="34" FontSize="12" Padding="6,2" VerticalContentAlignment="Center" BorderBrush="{StaticResource QC.Border}"  
                             SelectedDate="{Binding SelectedDate, UpdateSourceTrigger=PropertyChanged}"                             
                                                           
                             materialDesign:TextFieldAssist.HasClearButton="True" 
@@ -80,15 +80,15 @@
                     </i:Interaction.Triggers>
                 </DatePicker></StackPanel>
 
-                <StackPanel Width="220" Margin="0,0,10,5"><TextBlock Text="Thiết bị" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox MinHeight="40" 
-                          ItemsSource="{Binding DeviceList}"
+                <StackPanel Width="195" Margin="0,0,7,4"><TextBlock Text="Thiết bị" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox Height="34" MinHeight="34" FontSize="12" Padding="8,3" VerticalContentAlignment="Center" BorderBrush="{StaticResource QC.Border}" 
+                          ToolTip="{Binding SelectedDevice.Name}" ItemsSource="{Binding DeviceList}"
                           DisplayMemberPath="Name"
                           SelectedItem="{Binding SelectedDevice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           
                           
                           
                           Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                          IsEditable="True" VerticalAlignment="Top"  >
+                          IsEditable="True" VerticalAlignment="Center"  >
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="SelectionChanged">
                             <i:InvokeCommandAction Command="{Binding DeviceSelectionChangedCommand}"/>
@@ -96,15 +96,15 @@
                     </i:Interaction.Triggers>
                 </ComboBox></StackPanel>
 
-                <StackPanel Width="170" Margin="0,0,10,5" Visibility="{Binding Visibility1, UpdateSourceTrigger=PropertyChanged}"><TextBlock Text="Level" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox MinHeight="40" 
-                          ItemsSource="{Binding LevelList}"
+                <StackPanel Width="112" Margin="0,0,7,4" Visibility="{Binding Visibility1, UpdateSourceTrigger=PropertyChanged}"><TextBlock Text="Level" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox Height="34" MinHeight="34" FontSize="12" Padding="8,3" VerticalContentAlignment="Center" BorderBrush="{StaticResource QC.Border}" 
+                          ToolTip="{Binding SelectedLevel.Name}" ItemsSource="{Binding LevelList}"
                           DisplayMemberPath="Name"
                           SelectedItem="{Binding SelectedLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           
                           
                           
                           Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                          IsEditable="True" VerticalAlignment="Top"  
+                          IsEditable="True" VerticalAlignment="Center"  
                           >
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="SelectionChanged">
@@ -113,7 +113,7 @@
                     </i:Interaction.Triggers>
                 </ComboBox></StackPanel>
 
-                <StackPanel Width="100" Margin="0,0,10,5" Visibility="{Binding Visibility1, UpdateSourceTrigger=PropertyChanged}"><TextBlock Text="Lần QC" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox MinHeight="40" 
+                <StackPanel Width="80" Margin="0,0,7,4" Visibility="{Binding Visibility1, UpdateSourceTrigger=PropertyChanged}"><TextBlock Text="Lần QC" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/><ComboBox Height="34" MinHeight="34" FontSize="12" Padding="8,3" VerticalContentAlignment="Center" BorderBrush="{StaticResource QC.Border}" 
                           ItemsSource="{Binding IndexList}"
                           SelectedItem="{Binding SelectedIndex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           
@@ -121,12 +121,12 @@
                           
                           
                           Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                          IsEditable="True" VerticalAlignment="Top"  
+                          IsEditable="True" VerticalAlignment="Center"  
                           /></StackPanel>
 
-                <StackPanel Width="190" Margin="0,0,10,5" Visibility="{Binding Visibility1}">
+                <StackPanel Width="170" Margin="0,0,7,4" Visibility="{Binding Visibility1}">
                     <TextBlock Text="Xét nghiệm" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/>
-                    <ComboBox MinHeight="40" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                    <ComboBox Height="34" MinHeight="34" FontSize="12" Padding="8,3" VerticalContentAlignment="Center" BorderBrush="{StaticResource QC.Border}" Style="{StaticResource MaterialDesignOutlinedComboBox}"
                               ItemsSource="{Binding TestNames}" IsEditable="True" IsTextSearchEnabled="False"
                               Text="{Binding TestFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                               IsEnabled="{Binding IsGridReadOnly}" MaxDropDownHeight="290"
@@ -137,8 +137,8 @@
                         </ComboBox.InputBindings>
                     </ComboBox>
                 </StackPanel>
-                <Button ToolTip="Lọc" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding ViewCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Filter" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Lọc" VerticalAlignment="Center"/></StackPanel></Button>
-                <Button ToolTip="Bỏ lọc" Width="112" Style="{StaticResource QC.ActionButton}" Command="{Binding LoadedCommand}" VerticalAlignment="Bottom" Margin="0,0,6,5"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FilterRemove" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Bỏ lọc" VerticalAlignment="Center"/></StackPanel></Button>
+                <Button ToolTip="Lọc" Width="86" Style="{StaticResource QC.ActionButton}" Command="{Binding ViewCommand}" VerticalAlignment="Bottom" Margin="0,0,6,4"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Filter" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Lọc" VerticalAlignment="Center"/></StackPanel></Button>
+                <Button ToolTip="Bỏ lọc" Width="86" Style="{StaticResource QC.ActionButton}" Command="{Binding LoadedCommand}" VerticalAlignment="Bottom" Margin="0,0,6,4"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FilterRemove" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Bỏ lọc" VerticalAlignment="Center"/></StackPanel></Button>
             </WrapPanel>
         </Border>
 
