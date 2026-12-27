@@ -18,6 +18,45 @@
              Name="Objectview" d:DesignHeight="600" d:DesignWidth="800">
 
     <UserControl.Resources>
+        <Style x:Key="AutoHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+                        <Border Background="#E8EFF7" Padding="2,3" BorderThickness="0,0,1,1" BorderBrush="#DCE4EE">
+                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" Foreground="{StaticResource QC.Navy}" FontSize="12" FontWeight="SemiBold"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="AutoCell" TargetType="DataGridCell">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource QC.Text}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}" Padding="2,0">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource QC.Selected}"/></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="AutoCenter" TargetType="TextBlock">
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="ToolTip" Value="Nhấp đúp để xem chi tiết"/>
+        </Style>
+        <Style x:Key="AutoDevice" TargetType="TextBlock" BasedOn="{StaticResource AutoCenter}">
+            <Setter Property="TextAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="5,0,0,0"/>
+            <Setter Property="ToolTip" Value="{Binding DeviceName}"/>
+        </Style>
         <helpers:VisibilityToColumnWidthConverter x:Key="VisibilityToColumnWidthConverter"/>
         <!-- Binding proxy to expose DataContext to DataGridColumn bindings -->
         <helpers:BindingProxy x:Key="ViewModelProxy" Data="{Binding}" />
@@ -56,7 +95,7 @@
         </Border>
 
         <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0.65*"/></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0.78*"/></Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="auto"></RowDefinition>
                 <RowDefinition Height="auto"></RowDefinition>
@@ -433,9 +472,22 @@
                             </Grid>
             <Grid Grid.Column="1" Grid.Row="1" Grid.RowSpan="2">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="8"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="7*"/>
+                        <RowDefinition Height="6"/>
+                        <RowDefinition>
+                            <RowDefinition.Style>
+                                <Style TargetType="RowDefinition">
+                                    <Setter Property="Height" Value="3*"/>
+                                    <Setter Property="MinHeight" Value="112"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChecked, ElementName=CollapseCalib}" Value="True">
+                                            <Setter Property="MinHeight" Value="0"/>
+                                            <Setter Property="Height" Value="Auto"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </RowDefinition.Style>
+                        </RowDefinition>
                     </Grid.RowDefinitions>
                     <Border Grid.Row="0" Style="{StaticResource QC.Card}" Padding="0" ClipToBounds="True">
                         <Grid>
@@ -443,13 +495,16 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Border BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="12,9">
-                                <StackPanel>
-                                    <TextBlock Text="02 · QC TỰ ĐỘNG — CHƯA LƯU" FontSize="13" FontWeight="SemiBold" Foreground="#0369A1" TextWrapping="Wrap"/>
-                                    <TextBlock Text="Nhấp đúp để xem chi tiết" FontSize="11" Foreground="#64748B" Margin="0,3,0,0"/>
-                                </StackPanel>
+                            <Border BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="9,5">
+                                <DockPanel LastChildFill="True">
+                                    
+                                    <TextBlock DockPanel.Dock="Right" Foreground="#0369A1" FontSize="12" VerticalAlignment="Center" Margin="5,0,0,0"
+                                               Text="{Binding GroupedReResults.Count, StringFormat={}{0} nhóm}"/>
+                                    <TextBlock Text="02 · QC TỰ ĐỘNG — CHƯA LƯU" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                               Foreground="#0369A1" TextWrapping="Wrap"/>
+                                </DockPanel>
                             </Border>
-                            <DataGrid Grid.Row="1" BorderThickness="0" ColumnHeaderHeight="36" MinRowHeight="32" HeadersVisibility="Column" AlternatingRowBackground="#F8FAFC" ScrollViewer.HorizontalScrollBarVisibility="Auto" Background="White" 
+                            <DataGrid Grid.Row="1" BorderThickness="0" ColumnHeaderHeight="32" RowHeight="28" FontSize="12" ToolTip="Nhấp đúp để xem chi tiết" ColumnHeaderStyle="{StaticResource AutoHeader}" CellStyle="{StaticResource AutoCell}" HeadersVisibility="Column" AlternatingRowBackground="#F8FAFC" ScrollViewer.HorizontalScrollBarVisibility="Auto" Background="White" 
                                       CanUserAddRows="False" ItemsSource="{Binding GroupedReResults}" 
                                       SelectedItem="{Binding SelectedReResultGroup}" 
                                       Margin="0"
@@ -461,7 +516,8 @@
                                     </i:EventTrigger>
                                 </i:Interaction.Triggers>
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Thiết bị" Width="*" Binding="{Binding DeviceName}">
+                                    <DataGridTextColumn Header="Thiết bị" Width="*" MinWidth="124" Binding="{Binding DeviceName}" ElementStyle="{StaticResource AutoDevice}"/>
+                                    <DataGridTextColumn Header="Level" Width="0.48*" MinWidth="55" Binding="{Binding LevelName}">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="TextAlignment" Value="Center"/>
@@ -469,7 +525,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Level" Width="*" Binding="{Binding LevelName}">
+                                    <DataGridTextColumn Header="Lần QC" Width="57" Binding="{Binding Index}">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="TextAlignment" Value="Center"/>
@@ -477,7 +533,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Lần QC" Width="*" Binding="{Binding Index}">
+                                    <DataGridTextColumn Header="Ngày" Width="82" Binding="{Binding DateTime, StringFormat={}{0:dd/MM/yyyy}}">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="TextAlignment" Value="Center"/>
@@ -485,15 +541,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Ngày" Width="*" Binding="{Binding DateTime, StringFormat={}{0:dd/MM/yyyy}}">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="TextAlignment" Value="Center"/>
-                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Giờ" Width="*" Binding="{Binding Time, StringFormat={}{0:hh\\:mm\\:ss}}">
+                                    <DataGridTextColumn Header="Giờ" Width="68" Binding="{Binding Time, StringFormat={}{0:hh\\:mm\\:ss}}">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="TextAlignment" Value="Center"/>
@@ -512,26 +560,38 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Border BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="12,9">
-                                <StackPanel>
-                                    <TextBlock Text="03 · CALIB TỰ ĐỘNG — CHƯA LƯU" FontSize="13" FontWeight="SemiBold" Foreground="#047857" TextWrapping="Wrap"/>
-                                    <TextBlock Text="Nhấp đúp để xem chi tiết" FontSize="11" Foreground="#64748B" Margin="0,3,0,0"/>
-                                </StackPanel>
+                            <Border BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="9,5">
+                                <DockPanel LastChildFill="True">
+                                    <CheckBox x:Name="CollapseCalib" DockPanel.Dock="Right" Content="Thu gọn" FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                    <TextBlock DockPanel.Dock="Right" Foreground="#047857" FontSize="12" VerticalAlignment="Center" Margin="5,0,0,0"
+                                               Text="{Binding CalGroupResult.Count, StringFormat={}{0} nhóm}"/>
+                                    <TextBlock Text="03 · CALIB TỰ ĐỘNG — CHƯA LƯU" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                               Foreground="#047857" TextWrapping="Wrap"/>
+                                </DockPanel>
                             </Border>
-                            <DataGrid Grid.Row="1" BorderThickness="0" ColumnHeaderHeight="36" MinRowHeight="32" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" RowBackground="White" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                            <DataGrid Grid.Row="1" BorderThickness="0" ColumnHeaderHeight="32" RowHeight="28" FontSize="12" ToolTip="Nhấp đúp để xem chi tiết" ColumnHeaderStyle="{StaticResource AutoHeader}" CellStyle="{StaticResource AutoCell}" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" RowBackground="White" ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                 Background="White"
                                 IsReadOnly="True" Name="calNoSave" ItemsSource="{Binding CalGroupResult}" AutoGenerateColumns="False"
                                       SelectedItem="{Binding SelectedCalGroup, Mode=OneWayToSource}"
                                       CanUserAddRows="False">
+                                <DataGrid.Style>
+                                    <Style TargetType="DataGrid">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecked, ElementName=CollapseCalib}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.Style>
                                 <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="MouseDoubleClick">
                                         <i:InvokeCommandAction Command="{Binding ShowCalDetailCommand}" CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
                                     </i:EventTrigger>
                                 </i:Interaction.Triggers>
                                 <DataGrid.Columns >
-                                    <DataGridTextColumn Header="Thiết bị" CanUserSort="False" Binding="{Binding DeviceName}" IsReadOnly="True" Width="*" />
-                                    <DataGridTextColumn Header="Lần CAL" Binding="{Binding Index }" CanUserSort="False" IsReadOnly="True" Width="*" />
-                                    <DataGridTextColumn IsReadOnly="True" Header="Ngày" Width="*" Binding="{Binding DateRun, StringFormat={}{0:dd/MM/yyyy}}">
+                                    <DataGridTextColumn Header="Thiết bị" CanUserSort="False" Binding="{Binding DeviceName}" IsReadOnly="True" Width="*" MinWidth="124" ElementStyle="{StaticResource AutoDevice}" />
+                                    <DataGridTextColumn Header="Lần CAL" Binding="{Binding Index}" CanUserSort="False" IsReadOnly="True" Width="69" ElementStyle="{StaticResource AutoCenter}" />
+                                    <DataGridTextColumn IsReadOnly="True" Header="Ngày" Width="82" Binding="{Binding DateRun, StringFormat={}{0:dd/MM/yyyy}}">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="TextAlignment" Value="Center"/>
@@ -539,7 +599,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn IsReadOnly="True" Header="Giờ" Width="*" Binding="{Binding Time, StringFormat={}{0:hh\\:mm\\:ss}}">
+                                    <DataGridTextColumn IsReadOnly="True" Header="Giờ" Width="68" Binding="{Binding Time, StringFormat={}{0:hh\\:mm\\:ss}}">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="TextAlignment" Value="Center"/>
