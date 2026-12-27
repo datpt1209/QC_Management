@@ -19,6 +19,18 @@ namespace QC_Management.ViewModels
         private List<Device> _devices = new();
         private List<Test> _tests = new();
         private Dictionary<int, string?> _original = new();
+        private Dictionary<int, string?> _originalCodes = new();
+        private static string? Code(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        private bool CodeChanged(DeviceTest link) => Code(_originalCodes.GetValueOrDefault(link.IdTest)) != Code(link.MapString);
+        public sealed record TestGroup(int? Id, string Name, bool All = false);
+        public ObservableCollection<TestGroup> TestGroups { get; } = new();
+        private TestGroup? _testGroup;
+        public TestGroup? SelectedTestGroup
+        {
+            get => _testGroup;
+            set { if (SetProperty(ref _testGroup, value)) RefreshTests(); }
+        }
+        private bool InGroup(Test test) => SelectedTestGroup == null || SelectedTestGroup.All || test.IdCategory == SelectedTestGroup.Id;
         private List<string> _defaults = SystemAdministration.BuiltInRules.ToList();
         private Device? _selectedItem;
         private Category? _filterCategory, _selectedCategory;
@@ -40,6 +52,17 @@ namespace QC_Management.ViewModels
             public AssignmentRow(DeviceViewModel owner, Test test) { _owner = owner; Test = test; }
             public string Name => Test.Name;
             public DeviceTest? Mapping => _owner.DeviceTestList.FirstOrDefault(x => x.IdTest == Test.Id);
+            public string MapString
+            {
+                get => Mapping?.MapString ?? "";
+                set
+                {
+                    var link = Mapping;
+                    if (link == null || !_owner.Allowed || _owner._busy || link.MapString == value) return;
+                    link.MapString = value;
+                    _owner.NotifyMapEdit();
+                }
+            }
             public bool IsAssigned
             {
                 get => Mapping != null;
@@ -50,7 +73,7 @@ namespace QC_Management.ViewModels
             public string WestgardStatus => Mapping == null ? "—" : Mapping.WestgardRulesJson == null || (Parse(Mapping.WestgardRulesJson).Count == 0 && _owner._original.TryGetValue(Test.Id, out var old) && old == Mapping.WestgardRulesJson) ? "Mặc định" : "Riêng";
             public void Refresh()
             {
-                OnPropertyChanged(nameof(IsAssigned)); OnPropertyChanged(nameof(Status)); OnPropertyChanged(nameof(WestgardStatus));
+                OnPropertyChanged(nameof(MapString)); OnPropertyChanged(nameof(IsAssigned)); OnPropertyChanged(nameof(Status)); OnPropertyChanged(nameof(WestgardStatus));
             }
         }
         public ObservableCollection<AssignmentRow> AssignmentRows { get; } = new();
@@ -70,7 +93,7 @@ namespace QC_Management.ViewModels
         public int UnassignedCount => Math.Max(0, TotalAssignmentCount - AssignedCount);
         public int PendingAddCount => DeviceTestList.Count(x => !_original.ContainsKey(x.IdTest));
         public int PendingRemoveCount => _original.Keys.Count(id => !DeviceTestList.Any(x => x.IdTest == id));
-        public string AssignmentChangeSummary => PendingAddCount + PendingRemoveCount == 0 ? "Không có thay đổi danh mục" : $"Thêm {PendingAddCount} · Bỏ {PendingRemoveCount}";
+        public string AssignmentChangeSummary => !MappingDirty ? "Không có thay đổi danh mục" : $"Thêm {PendingAddCount} · Bỏ {PendingRemoveCount} · Sửa MapString {DeviceTestList.Count(CodeChanged)}";
         public bool? AllVisibleAssigned
         {
             get
@@ -169,7 +192,7 @@ namespace QC_Management.ViewModels
         public int AssignedCount => DeviceTestList.Count;
         public int AvailableCount => TestList.Count;
         private bool DeviceDirty => SelectedItem != null && (DisplayName != SelectedItem.Name || SelectedCategory?.Id != SelectedItem.IdCategory || DeviceCode != (SelectedItem.DeviceCode ?? "") || DeviceStatus != SelectedItem.DeviceStatus);
-        private bool MappingDirty => SelectedItem != null && !_original.Keys.OrderBy(x => x).SequenceEqual(DeviceTestList.Select(x => x.IdTest).OrderBy(x => x));
+        private bool MappingDirty => SelectedItem != null && (DeviceTestList.Any(CodeChanged) || !_original.Keys.OrderBy(x => x).SequenceEqual(DeviceTestList.Select(x => x.IdTest).OrderBy(x => x)));
         private bool RuleDirty => DeviceTestList.Any(x => _original.TryGetValue(x.IdTest, out var old) && !string.Equals(old, x.WestgardRulesJson, StringComparison.Ordinal));
         public bool HasChanges => DeviceDirty || MappingDirty || RuleDirty || (SelectedItem == null && (!string.IsNullOrWhiteSpace(DisplayName) || !string.IsNullOrWhiteSpace(DeviceCode) || DeviceStatus != Device.Active));
         public string ChangeStatus => HasChanges ? "Có thay đổi chưa lưu" : "Đã đồng bộ";
@@ -227,6 +250,13 @@ namespace QC_Management.ViewModels
         {
             System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() => OnPropertyChanged(name)));
         }
+        private void NotifyMapEdit()
+        {
+            OnPropertyChanged(nameof(HasChanges));
+            OnPropertyChanged(nameof(ChangeStatus));
+            OnPropertyChanged(nameof(AssignmentChangeSummary));
+            CommandManager.InvalidateRequerySuggested();
+        }
         private void NotifyState()
         {
             foreach (var name in new[] { nameof(HasChanges), nameof(ChangeStatus), nameof(IsDeviceSelected), nameof(SelectedDeviceName), nameof(IntegrationId), nameof(AssignedCount), nameof(AvailableCount), nameof(IsBusy), nameof(TotalAssignmentCount), nameof(UnassignedCount), nameof(PendingAddCount), nameof(PendingRemoveCount), nameof(AssignmentChangeSummary) })
@@ -245,6 +275,12 @@ namespace QC_Management.ViewModels
                 using var db = new QcManagmentContext();
                 CategorytList.Clear(); foreach (var c in db.Categories.AsNoTracking().OrderBy(x => x.Name)) CategorytList.Add(c);
                 _tests = db.Tests.AsNoTracking().OrderBy(x => x.Name).ToList();
+                TestGroups.Clear();
+                TestGroups.Add(new TestGroup(null, "Tất cả nhóm"));
+                foreach (var category in CategorytList.Where(c => _tests.Any(t => t.IdCategory == c.Id)))
+                    TestGroups.Add(new TestGroup(category.Id, category.Name));
+                if (_tests.Any(t => t.IdCategory == null)) TestGroups.Add(new TestGroup(null, "Chưa phân nhóm"));
+                SelectedTestGroup = TestGroups[0];
                 _devices = db.Devices.AsNoTracking().Include(x => x.DeviceTests).ThenInclude(x => x.IdTestNavigation).Include(x => x.IdCategoryNavigation).OrderBy(x => x.Name).ToList();
                 _filterCategory = null; OnPropertyChanged(nameof(FilterCategory));
                 SelectDevice(null); RefreshDevices();
@@ -278,8 +314,9 @@ namespace QC_Management.ViewModels
                 _selectedAssignmentRow = null; OnPropertyChanged(nameof(SelectedAssignmentRow));
                 if (device != null)
                     foreach (var d in device.DeviceTests.OrderBy(x => x.IdTestNavigation?.Name))
-                        DeviceTestList.Add(new DeviceTest { Id = d.Id, IdDevice = d.IdDevice, IdTest = d.IdTest, IdTestNavigation = d.IdTestNavigation, WestgardRulesJson = d.WestgardRulesJson });
+                        DeviceTestList.Add(new DeviceTest { Id = d.Id, IdDevice = d.IdDevice, IdTest = d.IdTest, IdTestNavigation = d.IdTestNavigation, WestgardRulesJson = d.WestgardRulesJson, MapString = d.MapString });
                 _original = DeviceTestList.ToDictionary(x => x.IdTest, x => x.WestgardRulesJson);
+                _originalCodes = DeviceTestList.ToDictionary(x => x.IdTest, x => x.MapString);
                 AssignmentRows.Clear();
                 if (device != null) foreach (var test in _tests) AssignmentRows.Add(new AssignmentRow(this, test));
                 RefreshTests(); NotifyState();
@@ -295,8 +332,8 @@ namespace QC_Management.ViewModels
             if (SelectedItem != null)
             {
                 var ids = DeviceTestList.Select(x => x.IdTest).ToHashSet();
-                foreach (var test in _tests.Where(t => !ids.Contains(t.Id) && Match(t.Name))) TestList.Add(test);
-                foreach (var row in DeviceTestList.Where(x => Match(x.IdTestNavigation?.Name)).OrderBy(x => x.IdTestNavigation?.Name)) AssignedVisible.Add(row);
+                foreach (var test in _tests.Where(t => !ids.Contains(t.Id) && InGroup(t) && Match(t.Name))) TestList.Add(test);
+                foreach (var row in DeviceTestList.Where(x => InGroup(x.IdTestNavigation) && Match(x.IdTestNavigation?.Name)).OrderBy(x => x.IdTestNavigation?.Name)) AssignedVisible.Add(row);
             }
             SelectedDeviceTest = selected != null && DeviceTestList.Contains(selected) ? selected : null;
             RefreshAssignmentView();
@@ -366,7 +403,7 @@ namespace QC_Management.ViewModels
         private bool MatchesAssignmentFilter(AssignmentRow row)
         {
             var q = SearchText?.Trim() ?? "";
-            return (string.IsNullOrEmpty(q) || row.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0)
+            return InGroup(row.Test) && (string.IsNullOrEmpty(q) || row.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0)
                 && (AssignmentFilter == "Tất cả" || row.IsAssigned == (AssignmentFilter == "Đã gán"));
         }
         private void RefreshAssignmentView()
@@ -400,7 +437,7 @@ namespace QC_Management.ViewModels
                 else
                 {
                     var saved = SelectedItem!.DeviceTests.FirstOrDefault(x => x.IdTest == test.Id);
-                    DeviceTestList.Add(new DeviceTest { Id = saved?.Id ?? 0, IdDevice = SelectedItem.Id, IdTest = test.Id, IdTestNavigation = test, WestgardRulesJson = saved?.WestgardRulesJson });
+                    DeviceTestList.Add(new DeviceTest { Id = saved?.Id ?? 0, IdDevice = SelectedItem.Id, IdTest = test.Id, IdTestNavigation = test, WestgardRulesJson = saved?.WestgardRulesJson, MapString = saved?.MapString });
                 }
             }
             else if (!assigned && current != null)
@@ -413,6 +450,7 @@ namespace QC_Management.ViewModels
                 DeviceTestList.Remove(row);
             foreach (var test in _tests.Where(t => _original.ContainsKey(t.Id)))
                 SetAssignmentCore(test, true);
+            foreach (var link in DeviceTestList) link.MapString = _originalCodes.GetValueOrDefault(link.IdTest);
             _removedMappings.Clear();
             RefreshTests();
         }
@@ -423,7 +461,7 @@ namespace QC_Management.ViewModels
                 if (!DeviceTestList.Any(x => x.IdTest == test.Id))
                 {
                     var old = SelectedItem.DeviceTests.FirstOrDefault(x => x.IdTest == test.Id);
-                    DeviceTestList.Add(new DeviceTest { Id = old?.Id ?? 0, IdDevice = SelectedItem.Id, IdTest = test.Id, IdTestNavigation = test, WestgardRulesJson = old?.WestgardRulesJson });
+                    DeviceTestList.Add(new DeviceTest { Id = old?.Id ?? 0, IdDevice = SelectedItem.Id, IdTest = test.Id, IdTestNavigation = test, WestgardRulesJson = old?.WestgardRulesJson, MapString = old?.MapString });
                 }
             RefreshTests();
         }
@@ -441,8 +479,14 @@ namespace QC_Management.ViewModels
                 using var db = new QcManagmentContext();
                 using var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable);
                 var id = SelectedItem.Id;
+                var duplicate = DeviceTestList.Where(d => Code(d.MapString) != null)
+                    .GroupBy(d => Code(d.MapString), StringComparer.Ordinal)
+                    .FirstOrDefault(g => g.Count() > 1 && g.Any(CodeChanged));
+                if (duplicate != null)
+                    throw new InvalidOperationException($"MapString '{duplicate.Key}' trùng trên thiết bị này: " +
+                        string.Join(", ", duplicate.Select(d => d.IdTestNavigation.Name)));
                 var persisted = db.DeviceTests.Where(x => x.IdDevice == id).ToList();
-                if (!persisted.Select(x => x.IdTest).OrderBy(x => x).SequenceEqual(_original.Keys.OrderBy(x => x)) || persisted.Any(x => !_original.TryGetValue(x.IdTest, out var old) || old != x.WestgardRulesJson))
+                if (!persisted.Select(x => x.IdTest).OrderBy(x => x).SequenceEqual(_original.Keys.OrderBy(x => x)) || persisted.Any(x => !_original.TryGetValue(x.IdTest, out var old) || old != x.WestgardRulesJson || x.MapString != _originalCodes.GetValueOrDefault(x.IdTest)))
                     throw new InvalidOperationException("Danh mục đã thay đổi từ máy khác. Vui lòng tải lại.");
                 var current = DeviceTestList.Select(x => x.IdTest).ToHashSet();
                 var removed = persisted.Where(x => !current.Contains(x.IdTest)).ToList();
@@ -451,17 +495,28 @@ namespace QC_Management.ViewModels
                     throw new InvalidOperationException("Không thể bỏ gán xét nghiệm còn Range QC/Calib đang hoạt động. Ngừng kích hoạt Range trước khi bỏ gán.");
                 if (removed.Count > 0 && MessageBox.Show($"Bỏ gán {removed.Count} xét nghiệm? Kết quả lịch sử vẫn được giữ.", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
                 db.DeviceTests.RemoveRange(removed);
+                var drafts = DeviceTestList.ToDictionary(d => d.IdTest);
+                foreach (var link in persisted.Where(x => current.Contains(x.IdTest)))
+                {
+                    var draft = drafts[link.IdTest];
+                    if (CodeChanged(draft)) link.MapString = Code(draft.MapString);
+                }
                 foreach (var row in DeviceTestList.Where(x => !_original.ContainsKey(x.IdTest)))
                 {
                     ValidateRule(row);
-                    var entity = new DeviceTest { IdDevice = id, IdTest = row.IdTest, WestgardRulesJson = row.WestgardRulesJson };
+                    var entity = new DeviceTest { IdDevice = id, IdTest = row.IdTest, MapString = Code(row.MapString), WestgardRulesJson = row.WestgardRulesJson };
                     db.DeviceTests.Add(entity);
                 }
                 db.SaveChanges(); tx.Commit();
                 var saved = db.DeviceTests.AsNoTracking().Where(x => x.IdDevice == id).Include(x => x.IdTestNavigation).ToList();
                 SelectedItem.DeviceTests = saved;
                 _original = saved.ToDictionary(x => x.IdTest, x => x.WestgardRulesJson);
-                foreach (var row in DeviceTestList) row.Id = saved.First(x => x.IdTest == row.IdTest).Id;
+                _originalCodes = saved.ToDictionary(x => x.IdTest, x => x.MapString);
+                foreach (var row in DeviceTestList)
+                {
+                    row.Id = saved.First(x => x.IdTest == row.IdTest).Id;
+                    row.MapString = _originalCodes[row.IdTest];
+                }
                 _removedMappings.Clear();
                 RefreshDevices(); RefreshTests();
                 MessageBox.Show("Đã lưu danh mục xét nghiệm.", "Thông báo");

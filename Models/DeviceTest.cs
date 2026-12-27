@@ -9,6 +9,8 @@ public partial class DeviceTest : BaseViewModel
 
     public int IdTest { get; set; }
 
+    public string? MapString { get; set; }
+
     public int IdDevice { get; set; }
 
     public virtual Device IdDeviceNavigation { get; set; } = null!;

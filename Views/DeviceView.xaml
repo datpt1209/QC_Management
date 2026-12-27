@@ -50,15 +50,49 @@
 <Border Background="#E8F7EE" CornerRadius="5" Padding="6" Margin="0,0,5,0"><StackPanel><TextBlock Text="Đã gán" Foreground="#237A45" FontSize="11"/><TextBlock Text="{Binding AssignedCount}" FontWeight="SemiBold" FontSize="17" Foreground="#237A45"/></StackPanel></Border>
 <Border Background="#F1F5F9" CornerRadius="5" Padding="6"><StackPanel><TextBlock Text="Chưa gán" Foreground="{StaticResource QC.Muted}" FontSize="11"/><TextBlock Text="{Binding UnassignedCount}" FontWeight="SemiBold" FontSize="17" Foreground="{StaticResource QC.Navy}"/></StackPanel></Border>
 </UniformGrid>
-<Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="130"/></Grid.ColumnDefinitions>
-<TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource QC.AdminText}" materialDesign:HintAssist.Hint="Tìm tên xét nghiệm" Margin="0,0,8,0"/>
-<ComboBox Grid.Column="1" ItemsSource="{Binding AssignmentFilters}" SelectedItem="{Binding AssignmentFilter}" Style="{StaticResource QC.AdminCombo}"/></Grid>
+<Grid Margin="0,0,0,7">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="126"/></Grid.ColumnDefinitions>
+    <StackPanel Margin="0,0,6,0">
+        <TextBlock Text="Nhóm xét nghiệm" Style="{StaticResource QC.AdminLabel}"/>
+        <ComboBox ItemsSource="{Binding TestGroups}" SelectedItem="{Binding SelectedTestGroup,Mode=TwoWay}"
+                  DisplayMemberPath="Name" Style="{StaticResource QC.AdminCombo}" ToolTip="{Binding SelectedTestGroup.Name}"/>
+    </StackPanel>
+    <StackPanel Grid.Column="1">
+        <TextBlock Text="Trạng thái" Style="{StaticResource QC.AdminLabel}"/>
+        <ComboBox ItemsSource="{Binding AssignmentFilters}" SelectedItem="{Binding AssignmentFilter}" Style="{StaticResource QC.AdminCombo}"/>
+    </StackPanel>
+</Grid>
+<TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource QC.AdminText}"
+         materialDesign:TextFieldAssist.HasClearButton="True" materialDesign:HintAssist.Hint="Tìm theo tên xét nghiệm" Margin="0,0,0,7"/>
 </StackPanel>
 <DataGrid x:Name="AssignedList" Grid.Row="1" ItemsSource="{Binding AssignmentView}" SelectedItem="{Binding SelectedAssignmentRow, Mode=TwoWay}" SelectionMode="Extended" SelectionUnit="FullRow" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" ColumnHeaderHeight="34" MinRowHeight="32" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" AlternatingRowBackground="#F8FAFC" BorderThickness="0" IsEnabled="{Binding IsDeviceSelected}">
 <DataGrid.Resources><SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#CFE3FF"/><SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#CFE3FF"/><SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#123B70"/></DataGrid.Resources>
 <DataGrid.Columns>
-<DataGridTemplateColumn Width="60" MinWidth="60"><DataGridTemplateColumn.Header><CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0" IsChecked="{Binding DataContext.AllVisibleAssigned, RelativeSource={RelativeSource AncestorType=DataGrid}, Mode=OneWay}" Command="{Binding DataContext.ToggleVisibleAssignmentsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" ToolTip="Gán hoặc bỏ gán tất cả xét nghiệm đang hiển thị"/></DataGridTemplateColumn.Header><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsAssigned, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+<DataGridTemplateColumn Width="44" MinWidth="44"><DataGridTemplateColumn.Header><CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0" IsChecked="{Binding DataContext.AllVisibleAssigned, RelativeSource={RelativeSource AncestorType=DataGrid}, Mode=OneWay}" Command="{Binding DataContext.ToggleVisibleAssignmentsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" ToolTip="Gán hoặc bỏ gán tất cả xét nghiệm đang hiển thị"/></DataGridTemplateColumn.Header><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsAssigned, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
 <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Name}" Width="*" MinWidth="95"/>
+<DataGridTemplateColumn Width="1.1*" MinWidth="106" SortMemberPath="MapString">
+    <DataGridTemplateColumn.Header><TextBlock Text="MapString" FontSize="12" FontWeight="SemiBold" ToolTip="Mã xét nghiệm trên thiết bị đang chọn"/></DataGridTemplateColumn.Header>
+    <DataGridTemplateColumn.CellTemplate>
+        <DataTemplate>
+            <TextBox Text="{Binding MapString, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsAssigned}"
+                     MaxLength="250" Margin="2,2" MinHeight="28" Padding="5,2" FontSize="13" VerticalContentAlignment="Center"
+                     Foreground="{StaticResource QC.Navy}" CaretBrush="{StaticResource QC.Navy}" SelectionOpacity="0.25"
+                     ToolTip="{Binding MapString}" AutomationProperties.Name="MapString">
+                <TextBox.Template>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Frame" Background="White" CornerRadius="4" BorderBrush="{StaticResource QC.Border}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource QC.Primary}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Background" Value="{StaticResource QC.Canvas}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </TextBox.Template>
+            </TextBox>
+        </DataTemplate>
+    </DataGridTemplateColumn.CellTemplate>
+</DataGridTemplateColumn>
 <DataGridTemplateColumn Header="Trạng thái" Width="100"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border CornerRadius="8" Padding="5,3" HorizontalAlignment="Center"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="#E2E8F0"/><Style.Triggers><DataTrigger Binding="{Binding Status}" Value="Đã gán"><Setter Property="Background" Value="#E8F7EE"/></DataTrigger><DataTrigger Binding="{Binding Status}" Value="Mới gán"><Setter Property="Background" Value="#DBEAFE"/></DataTrigger><DataTrigger Binding="{Binding Status}" Value="Chờ bỏ gán"><Setter Property="Background" Value="#FFF3D8"/></DataTrigger></Style.Triggers></Style></Border.Style><TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
 <DataGridTextColumn Header="Westgard" Binding="{Binding WestgardStatus}" Width="90"/>
 </DataGrid.Columns></DataGrid>
