@@ -74,7 +74,7 @@
                     <ListViewItem x:Name="QualityDashboardNav" Tag="Dashboard tổng quan" ToolTip="Dashboard tổng quan">
                         <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadQualityDashboardCommand}"/></i:EventTrigger></i:Interaction.Triggers>
                         <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <materialDesign:PackIcon Kind="ChartLine" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <materialDesign:PackIcon Kind="ViewDashboard" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="1" Text="Dashboard tổng quan" Style="{StaticResource NavLabel}"/>
                         </Grid>
                     </ListViewItem>
@@ -155,7 +155,7 @@
 <ListViewItem  Tag="Đánh giá ngoại kiểm" ToolTip="Đánh giá ngoại kiểm">
                     <i:Interaction.Triggers><i:EventTrigger EventName="Selected"><i:InvokeCommandAction Command="{Binding LoadExternalReviewCommand}"/></i:EventTrigger></i:Interaction.Triggers>
                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <materialDesign:PackIcon Kind="ChartBar" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <materialDesign:PackIcon Kind="ClipboardCheckOutline" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="1" Text="Đánh giá ngoại kiểm" Style="{StaticResource NavLabel}"/>
                     </Grid>
                 </ListViewItem>
