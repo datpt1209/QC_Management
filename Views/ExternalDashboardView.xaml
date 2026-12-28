@@ -21,6 +21,21 @@
    <Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/>
    <Setter Property="VerticalContentAlignment" Value="Center"/>
   </Style>
+  <Style x:Key="RoundCell" TargetType="TextBlock">
+   <Setter Property="TextWrapping" Value="Wrap"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Margin" Value="5,4"/>
+   <Setter Property="TextAlignment" Value="Center"/>
+  </Style>
+  <Style x:Key="RoundText" TargetType="TextBlock" BasedOn="{StaticResource RoundCell}">
+   <Setter Property="TextAlignment" Value="Left"/>
+  </Style>
+  <Style x:Key="DetailLabel" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="#64748B"/>
+   <Setter Property="Margin" Value="0,3,0,0"/>
+   <Setter Property="FontSize" Value="11"/>
+   <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
  </UserControl.Resources>
  <i:Interaction.Triggers><i:EventTrigger EventName="Loaded"><i:InvokeCommandAction Command="{Binding LoadedCommand}"/></i:EventTrigger></i:Interaction.Triggers>
  <Grid Margin="6">
@@ -87,26 +102,58 @@
      </DockPanel>
     </Border>
     <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch" Background="#DCE4EE"/>
-    <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+    <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="64*"/><ColumnDefinition Width="36*" MinWidth="270"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource Panel}">
-      <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
+      <DataGrid ItemsSource="{Binding Rows}" FontSize="12" RowHeight="Auto" MinRowHeight="32" ColumnHeaderHeight="32" SelectedItem="{Binding SelectedRow}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
+       <DataGrid.ColumnHeaderStyle>
+        <Style TargetType="DataGridColumnHeader">
+         <Setter Property="Template">
+          <Setter.Value>
+           <ControlTemplate TargetType="DataGridColumnHeader">
+            <Grid>
+            <Border Background="#F1F5F9" Padding="3,0" BorderBrush="{StaticResource QC.Border}" BorderThickness="0,0,0,1">
+             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="5" Cursor="SizeWE">
+             <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate></Thumb.Template>
+            </Thumb>
+            </Grid>
+           </ControlTemplate>
+          </Setter.Value>
+         </Setter>
+         <Setter Property="FontWeight" Value="SemiBold"/>
+         <Setter Property="Foreground" Value="#334155"/>
+        </Style>
+       </DataGrid.ColumnHeaderStyle>
        <DataGrid.Columns>
-        <DataGridTextColumn Header="Đợt" Binding="{Binding Round}" Width="105"/>
-        <DataGridTextColumn Header="Kết quả" Binding="{Binding Value}" Width="75"/>
-        <DataGridTextColumn Header="Z-score" Binding="{Binding ZScore, StringFormat=0.###}" Width="70"/>
-        <DataGridTextColumn Header="Bias (%)" Binding="{Binding BiasPercent, StringFormat=0.##}" Width="78"/>
-        <DataGridTextColumn Header="Đánh giá" Binding="{Binding Evaluation}" Width="90"/>
-        <DataGridTextColumn Header="Cảnh báo" Binding="{Binding Warning}" Width="220"/>
-        <DataGridTextColumn Header="Xử lý" Binding="{Binding Processing}" Width="140"/>
+        <DataGridTextColumn Header="Đợt" Binding="{Binding Round}" ElementStyle="{StaticResource RoundCell}" Width="0.85*" MinWidth="49"/>
+        <DataGridTextColumn Header="Kết quả" Binding="{Binding Value}" ElementStyle="{StaticResource RoundCell}" Width="1*" MinWidth="65"/>
+        <DataGridTextColumn Header="Z-score" Binding="{Binding ZScore, StringFormat=0.###}" ElementStyle="{StaticResource RoundCell}" Width="0.85*" MinWidth="62"/>
+        <DataGridTextColumn Header="Bias (%)" Binding="{Binding BiasPercent, StringFormat=0.##}" ElementStyle="{StaticResource RoundCell}" Width="0.85*" MinWidth="64"/>
+        <DataGridTextColumn Header="Đánh giá" Binding="{Binding Evaluation}" ElementStyle="{StaticResource RoundCell}" Width="1.2*" MinWidth="79"/>
+        <DataGridTextColumn Header="Cảnh báo" Binding="{Binding Warning}" ElementStyle="{StaticResource RoundText}" Width="2*" MinWidth="87"/>
+        <DataGridTextColumn Header="Xử lý" Binding="{Binding Processing}" ElementStyle="{StaticResource RoundText}" Width="1.65*" MinWidth="90"/>
        </DataGrid.Columns>
       </DataGrid>
      </Border>
      <Border Grid.Column="1" Style="{StaticResource Panel}"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
       <TextBlock Text="CHI TIẾT KẾT QUẢ / HỒ SƠ" FontWeight="SemiBold"/>
-      <TextBlock Text="{Binding SelectedRow.Round}" FontSize="16" FontWeight="SemiBold" Margin="0,4"/>
-      <TextBlock Text="{Binding SelectedRow.Reference, StringFormat='Giá trị ấn định: {0}'}" TextWrapping="Wrap"/>
-      <TextBlock Text="{Binding SelectedRow.Result.SigmaP, StringFormat='Sigma P: {0}'}"/>
-      <TextBlock Text="{Binding SelectedRow.BiasPercent, StringFormat='Bias (%): {0:0.##}', TargetNullValue='Bias (%): —'}"/>
+      <TextBlock Text="{Binding SelectedRow.Round, StringFormat='Đợt {0}'}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#1D4ED8"/>
+      <UniformGrid Columns="2">
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Ngày giờ thực hiện"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Result.DateRun, StringFormat='{}{0:dd/MM/yyyy HH:mm}', TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Người thực hiện"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.OperatorName, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Mẫu"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Result.Sample, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Ngày nhận"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Result.ReceivedAt, StringFormat='{}{0:dd/MM/yyyy}', TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Lưu kết quả (giờ VN)"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.SavedAtVietnam, StringFormat='{}{0:dd/MM/yyyy HH:mm}', TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Người đánh giá"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Result.EvaluatedBy, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Kết quả"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Value, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Giá trị ấn định"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Reference, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Z-score"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.ZScore, StringFormat='{}{0:0.###}', TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Bias (%)"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.BiasPercent, StringFormat='{}{0:0.##}', TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Sigma P"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Result.SigmaP, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Đánh giá"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Evaluation, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
+      </UniformGrid>
+      <TextBlock Text="{Binding SelectedRow.Result.Notes, StringFormat='Ghi chú: {0}'}" TextWrapping="Wrap" Foreground="#475569"/>
       <TextBlock Text="{Binding SelectedRow.Warning}" Foreground="#B7791F" TextWrapping="Wrap" Margin="0,4"/>
       <TextBlock Text="{Binding SelectedRow.Processing}" FontWeight="SemiBold" TextWrapping="Wrap"/>
       <TextBlock Text="{Binding SelectedRow.Details}" TextWrapping="Wrap" Margin="0,4"/>

@@ -12,6 +12,10 @@ namespace QC_Management.Services
         public ExternalResult Result { get; init; } = null!;
         public string Round => Result.ExternalRound?.RoundCode ?? Result.Batch ?? "Chưa có đợt";
         public DateTime Date => Result.ExternalRound?.RoundDate ?? Result.DateRun;
+        public string OperatorName => !string.IsNullOrWhiteSpace(Result.RunBy) ? Result.RunBy
+            : !string.IsNullOrWhiteSpace(Result.RunByUser?.DisplayName) ? Result.RunByUser.DisplayName : "—";
+        // ResultSavedAt is written as UTC, while DateRun is entered in local time.
+        public DateTime? SavedAtVietnam => Result.ResultSavedAt?.AddHours(7);
         public double? ZScore => Result.ZScore;
         public double? BiasPercent
         {
@@ -54,7 +58,7 @@ namespace QC_Management.Services
         {
             using var db = new QcManagmentContext();
             var results = await db.ExternalResults.AsNoTracking()
-                .Include(x => x.ExternalRound).Include(x => x.IdTestNavigation)
+                .Include(x => x.RunByUser).Include(x => x.ExternalRound).Include(x => x.IdTestNavigation)
                 .Where(x => x.ExternalProgramId == programId && x.IdDevice == deviceId)
                 .ToListAsync();
             var errors = await db.ExternalErrors.AsNoTracking().Include(x => x.CorrectiveActions)
