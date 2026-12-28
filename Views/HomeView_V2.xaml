@@ -212,7 +212,7 @@
                                                 <lvc:CartesianChart.AxisX>
                                                     <lvc:Axis Labels="{Binding Dates1}">
                                                         <lvc:Axis.Separator>
-                                                            <lvc:Separator Step="1"/>
+                                                            <lvc:Separator Step="1" Stroke="Transparent"/>
                                                         </lvc:Axis.Separator>
                                                     </lvc:Axis>
                                                 </lvc:CartesianChart.AxisX>
@@ -231,7 +231,7 @@
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator StrokeThickness="0.5" Step="1">
                                                                 <lvc:Separator.Stroke>
-                                                                    <SolidColorBrush Color="#CBD5E1"/>
+                                                                    <SolidColorBrush Color="Transparent"/>
                                                                 </lvc:Separator.Stroke>
                                                             </lvc:Separator>
                                                         </lvc:Axis.Separator>
@@ -273,7 +273,7 @@
                                                 <lvc:CartesianChart.AxisX>
                                                     <lvc:Axis Labels="{Binding Dates2}">
                                                         <lvc:Axis.Separator>
-                                                            <lvc:Separator Step="1"/>
+                                                            <lvc:Separator Step="1" Stroke="Transparent"/>
                                                         </lvc:Axis.Separator>
                                                     </lvc:Axis>
                                                 </lvc:CartesianChart.AxisX>
@@ -292,7 +292,7 @@
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator StrokeThickness="0.5" Step="1">
                                                                 <lvc:Separator.Stroke>
-                                                                    <SolidColorBrush Color="#CBD5E1"/>
+                                                                    <SolidColorBrush Color="Transparent"/>
                                                                 </lvc:Separator.Stroke>
                                                             </lvc:Separator>
                                                         </lvc:Axis.Separator>
@@ -334,7 +334,7 @@
                                                 <lvc:CartesianChart.AxisX>
                                                     <lvc:Axis Labels="{Binding Dates3}">
                                                         <lvc:Axis.Separator>
-                                                            <lvc:Separator Step="1"/>
+                                                            <lvc:Separator Step="1" Stroke="Transparent"/>
                                                         </lvc:Axis.Separator>
                                                     </lvc:Axis>
                                                 </lvc:CartesianChart.AxisX>
@@ -353,7 +353,7 @@
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator StrokeThickness="0.5" Step="1">
                                                                 <lvc:Separator.Stroke>
-                                                                    <SolidColorBrush Color="#CBD5E1"/>
+                                                                    <SolidColorBrush Color="Transparent"/>
                                                                 </lvc:Separator.Stroke>
                                                             </lvc:Separator>
                                                         </lvc:Axis.Separator>
@@ -395,7 +395,7 @@
                                                 <lvc:CartesianChart.AxisX>
                                                     <lvc:Axis Labels="{Binding Dates4}">
                                                         <lvc:Axis.Separator>
-                                                            <lvc:Separator Step="1"/>
+                                                            <lvc:Separator Step="1" Stroke="Transparent"/>
                                                         </lvc:Axis.Separator>
                                                     </lvc:Axis>
                                                 </lvc:CartesianChart.AxisX>
@@ -414,7 +414,7 @@
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator StrokeThickness="0.5" Step="1">
                                                                 <lvc:Separator.Stroke>
-                                                                    <SolidColorBrush Color="#CBD5E1"/>
+                                                                    <SolidColorBrush Color="Transparent"/>
                                                                 </lvc:Separator.Stroke>
                                                             </lvc:Separator>
                                                         </lvc:Axis.Separator>

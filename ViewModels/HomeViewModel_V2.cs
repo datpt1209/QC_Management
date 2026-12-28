@@ -362,15 +362,9 @@ namespace QC_Management.ViewModels
                 // Use per-result ChartIndex when present so compact (non-excluded) series
                 // can be placed at their original X positions.
                 .X((value, index) => value.ChartIndex.HasValue ? value.ChartIndex.Value : index)
-                .Y(value =>
-                {
-                    if (!value.ZScore.HasValue) return 0;
-                    if (value.ZScore >= 4) return 4;
-                    if (value.ZScore <= -4) return -4;
-                    return value.ZScore.Value;
-                })
-                .Fill((value, index) => (value.IsOutRange == true) ? Brushes.Red : null)
-                .Stroke((value, index) => (value.IsOutRange == true) ? Brushes.Red : Brushes.Transparent);
+                .Y(value => ClampZScore(value.ZScore))
+                .Fill((value, index) => value.IsOutRange == true ? Brushes.Firebrick : null)
+                .Stroke((value, index) => Brushes.White);
             Charting.For<Result>(mapper, SeriesOrientation.Horizontal);
 
             // Mapper cho ExcludedResult wrapper — X = OriginalIndex gốc, có tooltip qua Source
@@ -823,9 +817,9 @@ namespace QC_Management.ViewModels
                 switch (value)
                 {
                     case 0: return "Mean";
-                    case 1: return "1SD";
-                    case 2: return "2SD";
-                    case 3: return "3SD";
+                    case 1: return "+1SD";
+                    case 2: return "+2SD";
+                    case 3: return "+3SD";
                     case -1: return "-1SD";
                     case -2: return "-2SD";
                     case -3: return "-3SD";
@@ -1132,16 +1126,16 @@ namespace QC_Management.ViewModels
 
                                     var sc1 = new SeriesCollection
                             {
-                                    new LineSeries { Title="3SD", Values = PlusThreeSDValues1, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
-                                    new LineSeries { Title="+2SD", Values = PlusTwoSDValues1, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="1SD", Values = PlusOneSDValues1, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="Mean", Values = MeanValues1, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues1, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-2SD", Values = MinusTwoSDValues1, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
-                                    new LineSeries { Title="-3SD", Values = MinusThreeSDValues1, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
+                                    BuildReferenceLine("3SD", PlusThreeSDValues1, 3),
+                                    BuildReferenceLine("+2SD", PlusTwoSDValues1, 2),
+                                    BuildReferenceLine("1SD", PlusOneSDValues1, 1),
+                                    BuildReferenceLine("Mean", MeanValues1, 0),
+                                    BuildReferenceLine("-1SD", MinusOneSDValues1, -1),
+                                    BuildReferenceLine("-2SD", MinusTwoSDValues1, -2),
+                                    BuildReferenceLine("-3SD", MinusThreeSDValues1, -3),
 };
-                                    sc1.Add(BuildConnectionLine(ChartValues1, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1C8FC5"))));
-                                    sc1.Add(BuildDotSeries(ChartValues1, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#222E31"))));
+                                    sc1.Add(BuildConnectionLine(ChartValues1, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"))));
+                                    sc1.Add(BuildDotSeries(ChartValues1, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
 
                                     // separators
                                     foreach (var sx in separators)
@@ -1185,16 +1179,16 @@ namespace QC_Management.ViewModels
 
                                     var sc2 = new SeriesCollection
                             {
-                                    new LineSeries { Title="3SD", Values = PlusThreeSDValues2, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
-                                    new LineSeries { Title="+2SD", Values = PlusTwoSDValues2, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="1SD", Values = PlusOneSDValues2, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="Mean", Values = MeanValues2, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues2, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-2SD", Values = MinusTwoSDValues2, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
-                                    new LineSeries { Title="-3SD", Values = MinusThreeSDValues2, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
+                                    BuildReferenceLine("3SD", PlusThreeSDValues2, 3),
+                                    BuildReferenceLine("+2SD", PlusTwoSDValues2, 2),
+                                    BuildReferenceLine("1SD", PlusOneSDValues2, 1),
+                                    BuildReferenceLine("Mean", MeanValues2, 0),
+                                    BuildReferenceLine("-1SD", MinusOneSDValues2, -1),
+                                    BuildReferenceLine("-2SD", MinusTwoSDValues2, -2),
+                                    BuildReferenceLine("-3SD", MinusThreeSDValues2, -3),
 };
-                                    sc2.Add(BuildConnectionLine(ChartValues2, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1C8FC5"))));
-                                    sc2.Add(BuildDotSeries(ChartValues2, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#222E31"))));
+                                    sc2.Add(BuildConnectionLine(ChartValues2, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"))));
+                                    sc2.Add(BuildDotSeries(ChartValues2, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
                                     foreach (var sx in separators)
                                     {
                                         sc2.Add(new LineSeries
@@ -1236,16 +1230,16 @@ namespace QC_Management.ViewModels
 
                                     var sc3 = new SeriesCollection
                             {
-                                    new LineSeries { Title="3SD", Values = PlusThreeSDValues3, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
-                                    new LineSeries { Title="+2SD", Values = PlusTwoSDValues3, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="1SD", Values = PlusOneSDValues3, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="Mean", Values = MeanValues3, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues3, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-2SD", Values = MinusTwoSDValues3, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
-                                    new LineSeries { Title="-3SD", Values = MinusThreeSDValues3, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
+                                    BuildReferenceLine("3SD", PlusThreeSDValues3, 3),
+                                    BuildReferenceLine("+2SD", PlusTwoSDValues3, 2),
+                                    BuildReferenceLine("1SD", PlusOneSDValues3, 1),
+                                    BuildReferenceLine("Mean", MeanValues3, 0),
+                                    BuildReferenceLine("-1SD", MinusOneSDValues3, -1),
+                                    BuildReferenceLine("-2SD", MinusTwoSDValues3, -2),
+                                    BuildReferenceLine("-3SD", MinusThreeSDValues3, -3),
 };
-                                    sc3.Add(BuildConnectionLine(ChartValues3, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1C8FC5"))));
-                                    sc3.Add(BuildDotSeries(ChartValues3, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#222E31"))));
+                                    sc3.Add(BuildConnectionLine(ChartValues3, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"))));
+                                    sc3.Add(BuildDotSeries(ChartValues3, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
                                     foreach (var sx in separators)
                                     {
                                         sc3.Add(new LineSeries
@@ -1287,16 +1281,16 @@ namespace QC_Management.ViewModels
 
                                     var sc4 = new SeriesCollection
                             {
-                                    new LineSeries { Title="3SD", Values = PlusThreeSDValues4, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
-                                    new LineSeries { Title="+2SD", Values = PlusTwoSDValues4, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="1SD", Values = PlusOneSDValues4, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="Mean", Values = MeanValues4, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues4, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-2SD", Values = MinusTwoSDValues4, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
-                                    new LineSeries { Title="-3SD", Values = MinusThreeSDValues4, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
+                                    BuildReferenceLine("3SD", PlusThreeSDValues4, 3),
+                                    BuildReferenceLine("+2SD", PlusTwoSDValues4, 2),
+                                    BuildReferenceLine("1SD", PlusOneSDValues4, 1),
+                                    BuildReferenceLine("Mean", MeanValues4, 0),
+                                    BuildReferenceLine("-1SD", MinusOneSDValues4, -1),
+                                    BuildReferenceLine("-2SD", MinusTwoSDValues4, -2),
+                                    BuildReferenceLine("-3SD", MinusThreeSDValues4, -3),
 };
-                                    sc4.Add(BuildConnectionLine(ChartValues4, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1C8FC5"))));
-                                    sc4.Add(BuildDotSeries(ChartValues4, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#222E31"))));
+                                    sc4.Add(BuildConnectionLine(ChartValues4, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"))));
+                                    sc4.Add(BuildDotSeries(ChartValues4, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
                                     foreach (var sx in separators)
                                     {
                                         sc4.Add(new LineSeries
@@ -1360,6 +1354,28 @@ namespace QC_Management.ViewModels
             await Task.CompletedTask;
         }
         // ── Helpers cho excluded points ───────────────────────────────────
+        private static LineSeries BuildReferenceLine(string title, ChartValues<double> values, int sd)
+        {
+            var color = Math.Abs(sd) switch
+            {
+                3 => Color.FromRgb(220, 38, 38),
+                2 => Color.FromRgb(217, 119, 6),
+                _ => Color.FromRgb(148, 163, 184)
+            };
+            var line = new LineSeries
+            {
+                Title = title,
+                Values = values,
+                Stroke = new SolidColorBrush(color),
+                StrokeThickness = sd == 0 ? 1.4 : 1,
+                Fill = Brushes.Transparent,
+                PointGeometry = null,
+                IsHitTestVisible = false
+            };
+            if (sd != 0) line.StrokeDashArray = new DoubleCollection { 4, 3 };
+            return line;
+        }
+
         // Tạo LineSeries<ObservablePoint> nối các điểm KHÔNG excluded.
         // Bridge: khi gặp excluded, dùng Y nội suy tuyến tính giữa 2 điểm
         // 2 bên để đường nối trông tự nhiên (không nhảy).
@@ -1392,7 +1408,7 @@ namespace QC_Management.ViewModels
                 Fill = Brushes.Transparent,
                 LineSmoothness = 0,
                 PointGeometry = null,
-                StrokeThickness = 4,
+                StrokeThickness = 2,
                 IsHitTestVisible = false
             };
         }
@@ -1410,10 +1426,10 @@ namespace QC_Management.ViewModels
                 Title = "result",
                 Values = nonExcluded,
                 Stroke = Brushes.Transparent,
-                StrokeThickness = 0,
+                StrokeThickness = 1,
                 Fill = Brushes.Transparent,
                 LineSmoothness = 0,
-                PointGeometrySize = 15,
+                PointGeometrySize = 9,
                 PointForeground = pointForeground,
                 IsHitTestVisible = true
             };
@@ -1447,7 +1463,7 @@ namespace QC_Management.ViewModels
                 Title = "excluded",
                 Values = values,
                 PointGeometry = xGeo,
-                PointGeometrySize = 18,
+                PointGeometrySize = 12,
                 Stroke = Brushes.Transparent, // ẩn đường nối giữa các điểm excluded
                 StrokeThickness = 3,
                 Fill = Brushes.Transparent,
