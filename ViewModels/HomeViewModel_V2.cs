@@ -1062,7 +1062,7 @@ namespace QC_Management.ViewModels
                         }
 
                         const int TRAILING_PADDING = 1;
-                        float cmPerPoint = 2.0f;
+                        float cmPerPoint = 1.6f;
                         float pixelsPerPoint = CmToPixels(cmPerPoint);
                         int numberOfPoints = chartValues.Count;
                         float totalWidth = pixelsPerPoint * numberOfPoints;
@@ -1377,7 +1377,7 @@ namespace QC_Management.ViewModels
             foreach (var item in results)
             {
                 dataPoints.Add(item);
-                dates.Add($"{item.DateRun.ToString("dd/MM")} - {item.IndexQc}");
+                dates.Add($"{item.DateRun.ToString("dd/MM")}-{item.IndexQc}");
             }
 
             if (dataPoints.Count > 0)

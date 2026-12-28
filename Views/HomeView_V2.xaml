@@ -63,14 +63,14 @@
                     <Grid.Resources>
                         <Style TargetType="TextBlock">
                             <Setter Property="TextAlignment" Value="Center"/>
-                            <Setter Property="FontSize" Value="11"/>
+                            <Setter Property="FontSize" Value="10.5"/>
                             <Setter Property="Height" Value="17"/>
                             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
                             <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                         </Style>
                     </Grid.Resources>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="48"/>
+                        <ColumnDefinition Width="41"/>
                         <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,2" TextElement.Foreground="#475569">
@@ -113,7 +113,7 @@
                             </Style>
                         </Border.Style>
                         <StackPanel>
-                            <TextBlock Text="Lab hiện tại" FontWeight="SemiBold"/>
+                            <TextBlock Text="Lab" ToolTip="Thông số hiện tại của Lab" FontWeight="SemiBold"/>
                             <TextBlock Text="{Binding Lab[0]}"/>
                             <TextBlock Text="{Binding Lab[1]}"/>
                             <TextBlock Text="{Binding Lab[2]}"/>
@@ -294,7 +294,7 @@
                             <Grid x:Name="Chart1Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="0" Visibility="{Binding Visibility1}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="306"/>
+                                    <ColumnDefinition Width="250"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
@@ -308,7 +308,7 @@
                                                 Series="{Binding SeriesCollection1,UpdateSourceTrigger=PropertyChanged}"
                                                 DisableAnimations="True">
                                                 <lvc:CartesianChart.AxisX>
-                                                    <lvc:Axis Labels="{Binding Dates1}">
+                                                    <lvc:Axis FontSize="10" Labels="{Binding Dates1}">
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator Step="1" Stroke="Transparent"/>
                                                         </lvc:Axis.Separator>
@@ -340,7 +340,7 @@
                                         <local:PulseDotsOverlay IsLoading="{Binding IsLoading}"/>
                                     </Grid>
                                 </Border>
-                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
+                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="3,5" Margin="2" Grid.Column="1">
                                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{Binding ChartHeight}" VerticalAlignment="Center">
                                         <ItemsControl ItemsSource="{Binding Summaries1}" ItemTemplate="{StaticResource LotComparison}"/>
                                     </ScrollViewer>
@@ -351,7 +351,7 @@
                             <Grid x:Name="Chart2Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="1" Visibility="{Binding Visibility2}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="306"/>
+                                    <ColumnDefinition Width="250"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
@@ -365,7 +365,7 @@
                                                 Series="{Binding SeriesCollection2}"
                                                 DisableAnimations="True">
                                                 <lvc:CartesianChart.AxisX>
-                                                    <lvc:Axis Labels="{Binding Dates2}">
+                                                    <lvc:Axis FontSize="10" Labels="{Binding Dates2}">
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator Step="1" Stroke="Transparent"/>
                                                         </lvc:Axis.Separator>
@@ -397,7 +397,7 @@
                                         <local:PulseDotsOverlay IsLoading="{Binding IsLoading}"/>
                                     </Grid>
                                 </Border>
-                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
+                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="3,5" Margin="2" Grid.Column="1">
                                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{Binding ChartHeight}" VerticalAlignment="Center">
                                         <ItemsControl ItemsSource="{Binding Summaries2}" ItemTemplate="{StaticResource LotComparison}"/>
                                     </ScrollViewer>
@@ -408,7 +408,7 @@
                             <Grid x:Name="Chart3Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="2" Visibility="{Binding Visibility3}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="306"/>
+                                    <ColumnDefinition Width="250"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
@@ -422,7 +422,7 @@
                                                 Series="{Binding SeriesCollection3}"
                                                 DisableAnimations="True">
                                                 <lvc:CartesianChart.AxisX>
-                                                    <lvc:Axis Labels="{Binding Dates3}">
+                                                    <lvc:Axis FontSize="10" Labels="{Binding Dates3}">
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator Step="1" Stroke="Transparent"/>
                                                         </lvc:Axis.Separator>
@@ -454,7 +454,7 @@
                                         <local:PulseDotsOverlay IsLoading="{Binding IsLoading}"/>
                                     </Grid>
                                 </Border>
-                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
+                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="3,5" Margin="2" Grid.Column="1">
                                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{Binding ChartHeight}" VerticalAlignment="Center">
                                         <ItemsControl ItemsSource="{Binding Summaries3}" ItemTemplate="{StaticResource LotComparison}"/>
                                     </ScrollViewer>
@@ -465,7 +465,7 @@
                             <Grid x:Name="Chart4Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="3" Visibility="{Binding Visibility4}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="306"/>
+                                    <ColumnDefinition Width="250"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
@@ -479,7 +479,7 @@
                                                 Series="{Binding SeriesCollection4}"
                                                 DisableAnimations="True">
                                                 <lvc:CartesianChart.AxisX>
-                                                    <lvc:Axis Labels="{Binding Dates4}">
+                                                    <lvc:Axis FontSize="10" Labels="{Binding Dates4}">
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator Step="1" Stroke="Transparent"/>
                                                         </lvc:Axis.Separator>
@@ -511,7 +511,7 @@
                                         <local:PulseDotsOverlay IsLoading="{Binding IsLoading}"/>
                                     </Grid>
                                 </Border>
-                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
+                                <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="3,5" Margin="2" Grid.Column="1">
                                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{Binding ChartHeight}" VerticalAlignment="Center">
                                         <ItemsControl ItemsSource="{Binding Summaries4}" ItemTemplate="{StaticResource LotComparison}"/>
                                     </ScrollViewer>
