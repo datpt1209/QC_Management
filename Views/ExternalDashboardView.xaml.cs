@@ -67,8 +67,8 @@ namespace QC_Management.Views
             double Y(double z) => top + (1 - z / max) * (bottom - top) / 2;
             // Only project the plotted points. Keep raw values for tooltips and evaluation.
             double PointY(double z) => Y(!bias && Math.Abs(z) > 3 ? Math.Sign(z) * 4 : z);
-            // Reserve twelve positions for Z-scores without dropping extra rounds.
-            int slots = bias ? points.Count : Math.Max(12, points.Count);
+            // Reserve twelve positions for both charts without dropping extra rounds.
+            int slots = Math.Max(12, points.Count);
             double X(int i) => slots == 1 ? (left + right) / 2 : left + 8 + i * (right - left - 16) / (slots - 1);
             void Band(double lo, double hi, string color)
             {
