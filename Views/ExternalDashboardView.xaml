@@ -104,7 +104,7 @@
     <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch" Background="#DCE4EE"/>
     <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="64*"/><ColumnDefinition Width="36*" MinWidth="270"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource Panel}">
-      <DataGrid ItemsSource="{Binding Rows}" FontSize="12" RowHeight="Auto" MinRowHeight="32" ColumnHeaderHeight="32" SelectedItem="{Binding SelectedRow}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
+      <DataGrid ItemsSource="{Binding Rows}" FontSize="12" MinRowHeight="32" ColumnHeaderHeight="32" SelectedItem="{Binding SelectedRow}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
        <DataGrid.ColumnHeaderStyle>
         <Style TargetType="DataGridColumnHeader">
          <Setter Property="Template">
