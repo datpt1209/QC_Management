@@ -99,8 +99,20 @@ namespace QC_Management.ViewModels
                 if (c?.InternalError == null || c.InternalError.IsResolved) return;
                 var e = c.InternalError;
                 {
-                    if (!CanManage || c.ApprovalStatus != "Chờ phê duyệt" || string.Equals(c.CreatedBy,user,StringComparison.OrdinalIgnoreCase) || string.Equals(c.SubmittedBy,user,StringComparison.OrdinalIgnoreCase))
+                    if (!CanManage || c.ApprovalStatus != "Chờ phê duyệt")
                     { MessageBox.Show("Không có quyền duyệt hoặc phiếu không ở trạng thái chờ duyệt."); return; }
+
+                    // A manager may edit and resubmit another person's action before approving it.
+                    // For legacy records without a creator, retain the submitter check.
+                    bool isCreator = string.Equals(c.CreatedBy?.Trim(), user.Trim(), StringComparison.OrdinalIgnoreCase);
+                    bool isSubmitter = string.Equals(c.SubmittedBy?.Trim(), user.Trim(), StringComparison.OrdinalIgnoreCase);
+                    if (isCreator || (isSubmitter && (operation != "approve" || string.IsNullOrWhiteSpace(c.CreatedBy))))
+                    {
+                        MessageBox.Show(isCreator
+                            ? "Bạn là người lập phiếu. Vui lòng chuyển cho quản lý khác xem xét."
+                            : "Phiếu do bạn gửi cần quản lý khác xem xét thao tác này.");
+                        return;
+                    }
                     if (displayedAction.ActionDescription != c.ActionDescription ||
                         displayedAction.PreventiveAction != c.PreventiveAction ||
                         displayedAction.ResolvingResultId != c.ResolvingResultId ||
@@ -228,16 +240,7 @@ namespace QC_Management.ViewModels
         // Accept optional initial id so callers can open the management view with a preselected error.
         public IncidentManagementViewModel()
         {
-            // Determine current user's management status by Role id: 1 or 3 are managers.
-            try
-            {
-                var current = UserManager.Instance?.CurrentUser;
-                IsManagement = current != null && (current.Role == 1 || current.Role == 3);
-            }
-            catch
-            {
-                IsManagement = false;
-            }
+            IsManagement = CanManage;
 
             SubmitCommand = new RelayCommand<object>(p => SelectedCorrectiveAction != null, async p => await ReviewAsync("submit"));
             ApproveCommand = new RelayCommand<object>(p => CanManage && SelectedCorrectiveAction != null, async p => await ReviewAsync("approve"));
