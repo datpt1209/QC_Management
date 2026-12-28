@@ -19,6 +19,55 @@ namespace QC_Management.ViewModels
 {
     public class HomeViewModel_V2 : BaseViewModel, IDisposable
     {
+        private static bool UseForStatistics(Result r) =>
+            r.IsExclude != true && r.Result1.HasValue && double.IsFinite(r.Result1.Value);
+
+        private static bool HasAppliedChange(Result a, Result b) =>
+            (a.AppliedMean.HasValue && b.AppliedMean.HasValue &&
+                Math.Abs(a.AppliedMean.Value - b.AppliedMean.Value) > 1e-6) ||
+            (a.AppliedSd.HasValue && b.AppliedSd.HasValue &&
+                Math.Abs(a.AppliedSd.Value - b.AppliedSd.Value) > 1e-6);
+
+        public List<LotSummary> Summaries1 { get; private set; } = new();
+        public List<LotSummary> Summaries2 { get; private set; } = new();
+        public List<LotSummary> Summaries3 { get; private set; } = new();
+        public List<LotSummary> Summaries4 { get; private set; } = new();
+
+        public sealed class LotSummary
+        {
+            public string Header { get; }
+            public string Counts { get; }
+            public string Notice { get; }
+            public string Mode { get; }
+            public string[] Manufacturer { get; }
+            public string[] Lab { get; }
+            public string[] Statistics { get; }
+
+            public LotSummary(string level, IEnumerable<Result> rows, string mode)
+            {
+                var detail = rows.First().IdControlDetailNavigation;
+                Mode = mode;
+                Header = $"{level} · LOT {detail.Lot ?? detail.IdControlInfoNavigation?.Lot ?? "—"}";
+                Counts = $"N = {rows.Count(UseForStatistics)} · Loại trừ {rows.Count(r => r.IsExclude == true)}";
+                Manufacturer = Column(detail.MeanNsx, detail.SdNsx);
+                Lab = Column(detail.CurMean, detail.CurSd);
+                Statistics = Column(detail.MeanApp, detail.SdApp);
+                int missing = rows.Count(r => !r.ZScore.HasValue);
+                Notice = missing > 0 ? $"{missing} điểm không tính được Z-score. Kiểm tra Mean, SD và dữ liệu."
+                    : mode == "Đang sử dụng" && rows.Any(r => r.AppliedMean != detail.CurMean || r.AppliedSd != detail.CurSd)
+                        ? "Lab hiện tại có thể khác lúc chạy. Rê chuột để xem." : "";
+            }
+
+            private static string[] Column(double? mean, double? sd)
+            {
+                static string Format(double? x) => x.HasValue && double.IsFinite(x.Value)
+                    ? x.Value.ToString("G6") : "—";
+                double? cv = mean.HasValue && mean != 0 && sd >= 0 ? 100 * sd / Math.Abs(mean.Value) : null;
+                return new[] { Format(mean), Format(sd), cv?.ToString("0.##") ?? "—",
+                    sd > 0 ? Format(mean - 2 * sd) : "—", sd > 0 ? Format(mean + 2 * sd) : "—" };
+            }
+        }
+
         private bool _disposed = false;
         private Action _resultsUpdatedHandler;
         private QcManagmentContext _dbContext;
@@ -695,65 +744,74 @@ namespace QC_Management.ViewModels
                     .ThenBy(s => s.DateRun.Month)
                     .ThenBy(s => s.DateRun.Day)
                     .ThenBy(s => s.IndexQc)
+                    .ThenBy(s => s.DateRun).ThenBy(s => s.Time).ThenBy(s => s.Id)
                     .ToListAsync());
 
-                // Recompute MeanApp/SdApp per ControlInfoDetail group (for "Thống kê" mode)
-                var controlDetailGroups = results
-                    .Where(r => r.IdControlDetailNavigation != null && r.Result1.HasValue)
-                    .GroupBy(r => r.IdControlDetailNavigation.Id);
-
-                foreach (var group in controlDetailGroups)
+                // Detached copies of the same control detail must share one set of statistics.
+                foreach (var group in results.Where(r => r.IdControlDetailNavigation != null)
+                             .GroupBy(r => r.IdControlDetailNavigation.Id))
                 {
-                    var valueList = group.Select(r => r.Result1.Value).ToList();
-                    if (valueList.Count == 0) continue;
-
-                    double mean = Math.Round(valueList.Average(), 3);
-                    double sd = Math.Round(Math.Sqrt(valueList.Sum(v => Math.Pow(v - mean, 2)) / valueList.Count), 3);
-                    if (sd == 0) sd = 0.01;
-
-                    // write back to the in-memory ControlInfoDetail instance so chart labels use it
+                    var values = group.Where(UseForStatistics).Select(r => r.Result1.Value).ToArray();
+                    double? average = values.Length > 0 ? values.Average() : null;
+                    double? deviation = null;
+                    if (values.Length > 0)
+                    {
+                        double center = average.Value;
+                        deviation = values.All(v => v == values[0]) ? 0 :
+                            Math.Sqrt(values.Sum(v => (v - center) * (v - center)) / values.Length);
+                    }
                     foreach (var r in group)
                     {
-                        r.IdControlDetailNavigation.MeanApp = mean;
-                        r.IdControlDetailNavigation.SdApp = sd;
+                        r.IdControlDetailNavigation.MeanApp = average;
+                        r.IdControlDetailNavigation.SdApp = deviation;
                     }
                 }
 
                 // Compute ZScore according to selected filter:
                 foreach (var r in results)
                 {
-                    if (r.IdControlDetailNavigation != null && r.Result1.HasValue)
+                    if (r.IdControlDetailNavigation != null && r.Result1.HasValue && double.IsFinite(r.Result1.Value))
                     {
                         double? mean = null, sd = null;
 
                         if (string.Equals(SelectedFilterOptions, "Đang sử dụng", StringComparison.OrdinalIgnoreCase))
                         {
-                            // If DB already stored ZScore, keep it
-                            if (r.ZScore.HasValue)
+                            // Never replace a stored historical score with the current LOT settings.
+                            if (r.ZScore.HasValue && double.IsFinite(r.ZScore.Value))
                             {
-                                // keep persisted value
+                                r.ChartScoreSource = "đã lưu";
                                 continue;
                             }
-
-                            // otherwise compute from current control values (prefer CurMean/CurSd)
-                            mean = r.IdControlDetailNavigation.CurMean ?? r.IdControlDetailNavigation.MeanApp ?? r.IdControlDetailNavigation.MeanNsx;
-                            sd = r.IdControlDetailNavigation.CurSd ?? r.IdControlDetailNavigation.SdApp ?? r.IdControlDetailNavigation.SdNsx;
+                            if (r.AppliedMean.HasValue || r.AppliedSd.HasValue)
+                            {
+                                r.ChartScoreSource = "thông số đã áp dụng";
+                                mean = r.AppliedMean;
+                                sd = r.AppliedSd;
+                            }
+                            else
+                            {
+                                r.ChartScoreSource = "tính lại theo Lab hiện tại";
+                                mean = r.IdControlDetailNavigation.CurMean;
+                                sd = r.IdControlDetailNavigation.CurSd;
+                            }
                         }
                         else if (string.Equals(SelectedFilterOptions, "Nhà sản xuât", StringComparison.OrdinalIgnoreCase))
                         {
+                            r.ChartScoreSource = "NSX";
                             mean = r.IdControlDetailNavigation.MeanNsx;
                             sd = r.IdControlDetailNavigation.SdNsx;
                         }
                         else // "Thống kê" or other
                         {
+                            r.ChartScoreSource = "thống kê";
                             mean = r.IdControlDetailNavigation.MeanApp;
                             sd = r.IdControlDetailNavigation.SdApp;
                         }
 
-                        if (sd == 0) sd = 0.001; // avoid divide-by-zero
-                        if (mean.HasValue && sd.HasValue && sd.Value != 0)
+                        if (mean.HasValue && sd > 0 && double.IsFinite(sd.Value))
                         {
-                            r.ZScore = Math.Round((r.Result1.Value - mean.Value) / sd.Value, 2);
+                            double score = (r.Result1.Value - mean.Value) / sd.Value;
+                            r.ZScore = double.IsFinite(score) ? Math.Round(score, 2) : null;
                         }
                         else
                         {
@@ -994,7 +1052,7 @@ namespace QC_Management.ViewModels
                         var chartValues = result.Item1;
                         var visibility = result.Item2;
                         var dates = result.Item3;
-                        var firstResult = resultByLevel.FirstOrDefault();
+                        var firstResult = resultByLevel.FirstOrDefault(r => r.IdControlDetailNavigation != null);
 
                         // IMPORTANT: assign ChartIndex for each Result so any series (compact or full)
                         // can map X to the same original index.
@@ -1044,55 +1102,21 @@ namespace QC_Management.ViewModels
                                 break;
                         }
 
-                        var boundaryIndices = new List<int>();
-                        double tol = 1e-6;
-                        if (chartValues.Count > 0)
+                        var separators = new List<double>();
+                        for (int i = 1; i < chartValues.Count; i++)
                         {
-                            int prevControlId = chartValues[0].IdControlDetail ?? -1;
-                            double? prevAppliedMean = chartValues[0].AppliedMean;
-                            double? prevAppliedSd = chartValues[0].AppliedSd;
-                            for (int i = 1; i < chartValues.Count; i++)
-                            {
-                                if (token.IsCancellationRequested) return;
-
-                                var cur = chartValues[i];
-                                int curControlId = cur.IdControlDetail ?? -1;
-                                double? curAppliedMean = cur.AppliedMean;
-                                double? curAppliedSd = cur.AppliedSd;
-
-                                bool controlChanged = curControlId != prevControlId;
-
-                                bool appliedMeanChanged = false;
-                                if (prevAppliedMean.HasValue != curAppliedMean.HasValue)
-                                {
-                                    appliedMeanChanged = true;
-                                }
-                                else if (prevAppliedMean.HasValue && curAppliedMean.HasValue)
-                                {
-                                    if (Math.Abs(prevAppliedMean.Value - curAppliedMean.Value) > tol) appliedMeanChanged = true;
-                                }
-
-                                bool appliedSdChanged = false;
-                                if (prevAppliedSd.HasValue != curAppliedSd.HasValue)
-                                {
-                                    appliedSdChanged = true;
-                                }
-                                else if (prevAppliedSd.HasValue && curAppliedSd.HasValue)
-                                {
-                                    if (Math.Abs(prevAppliedSd.Value - curAppliedSd.Value) > tol) appliedSdChanged = true;
-                                }
-
-                                if (controlChanged || appliedMeanChanged || appliedSdChanged)
-                                {
-                                    boundaryIndices.Add(i);
-                                    prevControlId = curControlId;
-                                    prevAppliedMean = curAppliedMean;
-                                    prevAppliedSd = curAppliedSd;
-                                }
-                            }
+                            var before = chartValues[i - 1];
+                            var after = chartValues[i];
+                            if (before.IdControlDetail != after.IdControlDetail)
+                                after.ChartChange = $"Đổi LOT/cấu hình QC từ {before.IdControlDetailNavigation?.Lot ?? "—"}";
+                            else if (SelectedFilterOptions == "Đang sử dụng" && HasAppliedChange(before, after))
+                                after.ChartChange = $"Trước thay đổi · Mean {before.AppliedMean?.ToString("G6") ?? "—"} · SD {before.AppliedSd?.ToString("G6") ?? "—"}";
+                            if (after.ChartChange.Length > 0) separators.Add(i - 0.5);
                         }
-
-                        var separators = boundaryIndices.Where(idx => idx > 0).Select(idx => idx - 0.5).ToList();
+                        var summaries = chartValues.Where(r => r.IdControlDetailNavigation != null)
+                            .GroupBy(r => r.IdControlDetailNavigation.Id)
+                            .Select(group => new LotSummary(levelName, group, SelectedFilterOptions))
+                            .ToList();
 
                         // Kiểm tra lần cuối trước khi ghi lên UI
                         if (token.IsCancellationRequested) return;
@@ -1107,11 +1131,13 @@ namespace QC_Management.ViewModels
                             {
                                 case 0:
                                     LevelName1 = levelName;
+                                    Summaries1 = summaries;
+                                    OnPropertyChanged(nameof(Summaries1));
                                     Mean1 = mean;
                                     SD1 = sd;
                                     Range1 = $"{(mean - 2 * sd):F2}  -  {(mean + 2 * sd):F2}";
                                     // TotalPoints excludes IsExclude==true
-                                    TotalPoints1 = $"{chartValues.Count(r => r.IsExclude != true)}";
+                                    TotalPoints1 = $"{chartValues.Count(UseForStatistics)}";
                                     MeanValues1 = meanValues;
                                     PlusOneSDValues1 = plusOneSDValues;
                                     MinusOneSDValues1 = minusOneSDValues;
@@ -1134,8 +1160,10 @@ namespace QC_Management.ViewModels
                                     BuildReferenceLine("-2SD", MinusTwoSDValues1, -2),
                                     BuildReferenceLine("-3SD", MinusThreeSDValues1, -3),
 };
-                                    sc1.Add(BuildConnectionLine(ChartValues1, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"))));
-                                    sc1.Add(BuildDotSeries(ChartValues1, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
+                                    foreach (var segment in BuildConnectionLines(ChartValues1))
+                                        sc1.Add(segment);
+                                    if (ChartValues1.Any(r => r.IsExclude != true && r.ZScore.HasValue))
+                                        sc1.Add(BuildDotSeries(ChartValues1, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
 
                                     // separators
                                     foreach (var sx in separators)
@@ -1144,7 +1172,7 @@ namespace QC_Management.ViewModels
                                         {
                                             Title = "sep",
                                             Values = new ChartValues<ObservablePoint> { new ObservablePoint(sx, 4), new ObservablePoint(sx, -4) },
-                                            Stroke = Brushes.Black,
+                                            Stroke = Brushes.SlateGray,
                                             StrokeDashArray = new DoubleCollection { 4, 2 },
                                             StrokeThickness = 2,
                                             PointGeometry = null,
@@ -1153,7 +1181,7 @@ namespace QC_Management.ViewModels
                                         });
                                     }
 
-                                    if (ChartValues1.Any(r => r.IsExclude == true))
+                                    if (ChartValues1.Any(r => r.IsExclude == true && r.ZScore.HasValue))
                                         sc1.Add(BuildExcludedScatter(ChartValues1));
 
                                     SeriesCollection1 = sc1;
@@ -1161,10 +1189,12 @@ namespace QC_Management.ViewModels
 
                                 case 1:
                                     LevelName2 = levelName;
+                                    Summaries2 = summaries;
+                                    OnPropertyChanged(nameof(Summaries2));
                                     Mean2 = mean;
                                     SD2 = sd;
                                     Range2 = $"{(mean - 2 * sd):F2} - {(mean + 2 * sd):F2}";
-                                    TotalPoints2 = $"{chartValues.Count(r => r.IsExclude != true)}";
+                                    TotalPoints2 = $"{chartValues.Count(UseForStatistics)}";
                                     MeanValues2 = meanValues;
                                     PlusOneSDValues2 = plusOneSDValues;
                                     MinusOneSDValues2 = minusOneSDValues;
@@ -1187,15 +1217,17 @@ namespace QC_Management.ViewModels
                                     BuildReferenceLine("-2SD", MinusTwoSDValues2, -2),
                                     BuildReferenceLine("-3SD", MinusThreeSDValues2, -3),
 };
-                                    sc2.Add(BuildConnectionLine(ChartValues2, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"))));
-                                    sc2.Add(BuildDotSeries(ChartValues2, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
+                                    foreach (var segment in BuildConnectionLines(ChartValues2))
+                                        sc2.Add(segment);
+                                    if (ChartValues2.Any(r => r.IsExclude != true && r.ZScore.HasValue))
+                                        sc2.Add(BuildDotSeries(ChartValues2, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
                                     foreach (var sx in separators)
                                     {
                                         sc2.Add(new LineSeries
                                         {
                                             Title = "sep",
                                             Values = new ChartValues<ObservablePoint> { new ObservablePoint(sx, 4), new ObservablePoint(sx, -4) },
-                                            Stroke = Brushes.Black,
+                                            Stroke = Brushes.SlateGray,
                                             StrokeDashArray = new DoubleCollection { 4, 2 },
                                             StrokeThickness = 2,
                                             PointGeometry = null,
@@ -1204,7 +1236,7 @@ namespace QC_Management.ViewModels
                                         });
                                     }
 
-                                    if (ChartValues2.Any(r => r.IsExclude == true))
+                                    if (ChartValues2.Any(r => r.IsExclude == true && r.ZScore.HasValue))
                                         sc2.Add(BuildExcludedScatter(ChartValues2));
 
                                     SeriesCollection2 = sc2;
@@ -1212,10 +1244,12 @@ namespace QC_Management.ViewModels
 
                                 case 2:
                                     LevelName3 = levelName;
+                                    Summaries3 = summaries;
+                                    OnPropertyChanged(nameof(Summaries3));
                                     Mean3 = mean;
                                     SD3 = sd;
                                     Range3 = $"{(mean - 2 * sd):F2} - {(mean + 2 * sd):F2}";
-                                    TotalPoints3 = $"{chartValues.Count(r => r.IsExclude != true)}";
+                                    TotalPoints3 = $"{chartValues.Count(UseForStatistics)}";
                                     MeanValues3 = meanValues;
                                     PlusOneSDValues3 = plusOneSDValues;
                                     MinusOneSDValues3 = minusOneSDValues;
@@ -1238,15 +1272,17 @@ namespace QC_Management.ViewModels
                                     BuildReferenceLine("-2SD", MinusTwoSDValues3, -2),
                                     BuildReferenceLine("-3SD", MinusThreeSDValues3, -3),
 };
-                                    sc3.Add(BuildConnectionLine(ChartValues3, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"))));
-                                    sc3.Add(BuildDotSeries(ChartValues3, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
+                                    foreach (var segment in BuildConnectionLines(ChartValues3))
+                                        sc3.Add(segment);
+                                    if (ChartValues3.Any(r => r.IsExclude != true && r.ZScore.HasValue))
+                                        sc3.Add(BuildDotSeries(ChartValues3, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
                                     foreach (var sx in separators)
                                     {
                                         sc3.Add(new LineSeries
                                         {
                                             Title = "sep",
                                             Values = new ChartValues<ObservablePoint> { new ObservablePoint(sx, 4), new ObservablePoint(sx, -4) },
-                                            Stroke = Brushes.Black,
+                                            Stroke = Brushes.SlateGray,
                                             StrokeDashArray = new DoubleCollection { 4, 2 },
                                             StrokeThickness = 2,
                                             PointGeometry = null,
@@ -1255,7 +1291,7 @@ namespace QC_Management.ViewModels
                                         });
                                     }
 
-                                    if (ChartValues3.Any(r => r.IsExclude == true))
+                                    if (ChartValues3.Any(r => r.IsExclude == true && r.ZScore.HasValue))
                                         sc3.Add(BuildExcludedScatter(ChartValues3));
 
                                     SeriesCollection3 = sc3;
@@ -1263,10 +1299,12 @@ namespace QC_Management.ViewModels
 
                                 case 3:
                                     LevelName4 = levelName;
+                                    Summaries4 = summaries;
+                                    OnPropertyChanged(nameof(Summaries4));
                                     Mean4 = mean;
                                     SD4 = sd;
                                     Range4 = $"{(mean - 2 * sd):F2} - {(mean + 2 * sd):F2}";
-                                    TotalPoints4 = $"{chartValues.Count(r => r.IsExclude != true)}";
+                                    TotalPoints4 = $"{chartValues.Count(UseForStatistics)}";
                                     MeanValues4 = meanValues;
                                     PlusOneSDValues4 = plusOneSDValues;
                                     MinusOneSDValues4 = minusOneSDValues;
@@ -1289,15 +1327,17 @@ namespace QC_Management.ViewModels
                                     BuildReferenceLine("-2SD", MinusTwoSDValues4, -2),
                                     BuildReferenceLine("-3SD", MinusThreeSDValues4, -3),
 };
-                                    sc4.Add(BuildConnectionLine(ChartValues4, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"))));
-                                    sc4.Add(BuildDotSeries(ChartValues4, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
+                                    foreach (var segment in BuildConnectionLines(ChartValues4))
+                                        sc4.Add(segment);
+                                    if (ChartValues4.Any(r => r.IsExclude != true && r.ZScore.HasValue))
+                                        sc4.Add(BuildDotSeries(ChartValues4, new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15803D"))));
                                     foreach (var sx in separators)
                                     {
                                         sc4.Add(new LineSeries
                                         {
                                             Title = "sep",
                                             Values = new ChartValues<ObservablePoint> { new ObservablePoint(sx, 4), new ObservablePoint(sx, -4) },
-                                            Stroke = Brushes.Black,
+                                            Stroke = Brushes.SlateGray,
                                             StrokeDashArray = new DoubleCollection { 4, 2 },
                                             StrokeThickness = 2,
                                             PointGeometry = null,
@@ -1306,7 +1346,7 @@ namespace QC_Management.ViewModels
                                         });
                                     }
 
-                                    if (ChartValues4.Any(r => r.IsExclude == true))
+                                    if (ChartValues4.Any(r => r.IsExclude == true && r.ZScore.HasValue))
                                         sc4.Add(BuildExcludedScatter(ChartValues4));
 
                                     SeriesCollection4 = sc4;
@@ -1376,41 +1416,27 @@ namespace QC_Management.ViewModels
             return line;
         }
 
-        // Tạo LineSeries<ObservablePoint> nối các điểm KHÔNG excluded.
-        // Bridge: khi gặp excluded, dùng Y nội suy tuyến tính giữa 2 điểm
-        // 2 bên để đường nối trông tự nhiên (không nhảy).
-        private static LineSeries BuildConnectionLine(
-            ChartValues<Result> all,
-            SolidColorBrush stroke)
+        // Missing scores break the line. Excluded points retain their X marker only.
+        private static IEnumerable<LineSeries> BuildConnectionLines(ChartValues<Result> all)
         {
-            var pts = new ChartValues<ObservablePoint>();
-            for (int i = 0; i < all.Count; i++)
+            var points = new ChartValues<ObservablePoint>();
+            for (int i = 0; i <= all.Count; i++)
             {
-                var r = all[i];
-                double y = ClampZScore(r.ZScore);
-                if (r.IsExclude == true)
+                if (i < all.Count && all[i].IsExclude == true) continue;
+                if (i < all.Count && all[i].ZScore.HasValue)
                 {
-                    // Nội suy Y giữa điểm trước và điểm sau (không excluded)
-                    int prev = i - 1; while (prev >= 0 && all[prev].IsExclude == true) prev--;
-                    int next = i + 1; while (next < all.Count && all[next].IsExclude == true) next++;
-                    if (prev >= 0 && next < all.Count)
-                        y = (ClampZScore(all[prev].ZScore) + ClampZScore(all[next].ZScore)) / 2.0;
-                    else if (prev >= 0) y = ClampZScore(all[prev].ZScore);
-                    else if (next < all.Count) y = ClampZScore(all[next].ZScore);
+                    points.Add(new ObservablePoint(i, ClampZScore(all[i].ZScore)));
+                    continue;
                 }
-                pts.Add(new ObservablePoint(i, y));
+                if (points.Count >= 2)
+                    yield return new LineSeries
+                    {
+                        Title = "line", Values = points, Stroke = new SolidColorBrush(Color.FromRgb(37, 99, 235)),
+                        Fill = Brushes.Transparent, LineSmoothness = 0, PointGeometry = null,
+                        StrokeThickness = 2, IsHitTestVisible = false
+                    };
+                points = new ChartValues<ObservablePoint>();
             }
-            return new LineSeries
-            {
-                Title = "line",
-                Values = pts,
-                Stroke = stroke,
-                Fill = Brushes.Transparent,
-                LineSmoothness = 0,
-                PointGeometry = null,
-                StrokeThickness = 2,
-                IsHitTestVisible = false
-            };
         }
 
         // Tạo LineSeries<Result> CHỈ chứa điểm không excluded → dot + tooltip
@@ -1419,7 +1445,7 @@ namespace QC_Management.ViewModels
             SolidColorBrush pointForeground)
         {
             var nonExcluded = new ChartValues<Result>(
-                all.Where(r => r.IsExclude != true));
+                all.Where(r => r.IsExclude != true && r.ZScore.HasValue));
 
             return new LineSeries
             {
@@ -1451,7 +1477,7 @@ namespace QC_Management.ViewModels
 
             var values = new ChartValues<ExcludedResult>(
                 all.Select((r, idx) => new { r, idx })
-                   .Where(x => x.r.IsExclude == true)
+                   .Where(x => x.r.IsExclude == true && x.r.ZScore.HasValue)
                    .Select(x => new ExcludedResult
                    {
                        Source = x.r,
@@ -1474,7 +1500,7 @@ namespace QC_Management.ViewModels
 
         private static double ClampZScore(double? z)
         {
-            if (!z.HasValue) return 0;
+            if (!z.HasValue) return double.NaN;
             if (z >= 4) return 4;
             if (z <= -4) return -4;
             return z.Value;

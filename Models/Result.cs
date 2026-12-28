@@ -140,6 +140,12 @@ public partial class Result : BaseViewModel
     [NotMapped]
     public int? ChartIndex { get; set; }
 
+    [NotMapped]
+    public string ChartScoreSource { get; set; } = string.Empty;
+
+    [NotMapped]
+    public string ChartChange { get; set; } = string.Empty;
+
     // --- Persisted fields to record which mean/sd were used and when ---
     private double? _appliedMean;
     public double? AppliedMean

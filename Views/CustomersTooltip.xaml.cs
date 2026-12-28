@@ -98,7 +98,13 @@ namespace QC_Management.Views
                     var detail = result.IdControlDetailNavigation;
                     yield return new TooltipDisplayModel
                     {
-                        Lot = detail?.Lot,
+                        Lot = detail?.Lot ?? detail?.IdControlInfoNavigation?.Lot,
+                        AppliedSummary = (string.IsNullOrEmpty(result.ChartChange) ? "" : result.ChartChange + "\n") +
+                            (result.AppliedMean.HasValue || result.AppliedSd.HasValue
+                            ? $"Đã áp dụng · Mean {result.AppliedMean?.ToString("G6") ?? "—"} · SD {result.AppliedSd?.ToString("G6") ?? "—"}"
+                            : "Không có Mean/SD lịch sử cho kết quả này."),
+                        ScoreSummary = $"Z-score: {result.ZScore:0.##} ({result.ChartScoreSource})" +
+                            (result.IsExclude == true ? " · Đã loại trừ" : ""),
                         DateRun = result.DateRun,
                         Result1 = result.Result1,
                         Time = result.Time,
@@ -115,6 +121,8 @@ namespace QC_Management.Views
     }
     public class TooltipDisplayModel
     {
+        public string AppliedSummary { get; set; } = "";
+        public string ScoreSummary { get; set; } = "";
         public string Lot { get; set; }
         public DateTime DateRun { get; set; }
         public double? Result1 { get; set; }

@@ -13,7 +13,7 @@
 
     <Grid>
         <Border 
-        Background="#E4F3F1F1"
+        Background="#FAFFFFFF"
         Padding="20 10" 
         BorderThickness="2" 
         BorderBrush="#555555"
@@ -28,24 +28,28 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <TextBlock Grid.Row="0">
                                 <Run Text="LOT: "/>
                                 <Run Text="{Binding Lot}"/>
                             </TextBlock>
                             <TextBlock Grid.Row="1">
-                                <Run Text="Date: "/>
+                                <Run Text="Ngày: "/>
                                 <Run Text="{Binding DateRun, StringFormat=dd/MM/yyyy}"/>
                             </TextBlock>
                             <TextBlock Grid.Row="2">
-                                <Run Text="Time: "/>
+                                <Run Text="Giờ: "/>
                                 <Run Text="{Binding Time, StringFormat=hh\\:mm\\:ss}"/>
                             </TextBlock>
                             <TextBlock Grid.Row="3">
                                 <Run Text="Kết quả: " FontWeight="Bold"/>
                                 <Run Text="{Binding Result1}" FontWeight="Bold"/>
                             </TextBlock>
-                            <TextBlock Grid.Row="4">
+                            <TextBlock Grid.Row="4" Text="{Binding AppliedSummary}" Foreground="#1E40AF" MaxWidth="300" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Row="5" Text="{Binding ScoreSummary}" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Row="6">
                                 <Run Text="Lỗi: " FontWeight="Bold"/>
                                 <Run Text="{Binding WestgardErrors}" FontWeight="Bold"/>
                             </TextBlock>

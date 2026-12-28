@@ -53,6 +53,104 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <DataTemplate x:Key="LotComparison">
+            <StackPanel Margin="0,2,0,4">
+                <DockPanel LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Counts}" Foreground="#475569" FontSize="11"/>
+                    <TextBlock Text="{Binding Header}" ToolTip="{Binding Header}" Foreground="#1E40AF" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,4,0"/>
+                </DockPanel>
+                <Grid Margin="0,3,0,0">
+                    <Grid.Resources>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextAlignment" Value="Center"/>
+                            <Setter Property="FontSize" Value="11"/>
+                            <Setter Property="Height" Value="17"/>
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                        </Style>
+                    </Grid.Resources>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="48"/>
+                        <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,2" TextElement.Foreground="#475569">
+                        <TextBlock Text="Chỉ số" TextAlignment="Left"/>
+                        <TextBlock Text="Mean" TextAlignment="Left"/>
+                        <TextBlock Text="SD" TextAlignment="Left"/>
+                        <TextBlock Text="CV (%)" TextAlignment="Left"/>
+                        <TextBlock Text="−2 SD" TextAlignment="Left"/>
+                        <TextBlock Text="+2 SD" TextAlignment="Left"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" CornerRadius="4" Padding="1,2">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Mode}" Value="Nhà sản xuât">
+                                        <Setter Property="Background" Value="#DCEBFF"/>
+                                        <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBlock Text="NSX" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Manufacturer[0]}"/>
+                            <TextBlock Text="{Binding Manufacturer[1]}"/>
+                            <TextBlock Text="{Binding Manufacturer[2]}"/>
+                            <TextBlock Text="{Binding Manufacturer[3]}"/>
+                            <TextBlock Text="{Binding Manufacturer[4]}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" CornerRadius="4" Padding="1,2">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Mode}" Value="Đang sử dụng">
+                                        <Setter Property="Background" Value="#DCEBFF"/>
+                                        <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBlock Text="Lab hiện tại" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Lab[0]}"/>
+                            <TextBlock Text="{Binding Lab[1]}"/>
+                            <TextBlock Text="{Binding Lab[2]}"/>
+                            <TextBlock Text="{Binding Lab[3]}"/>
+                            <TextBlock Text="{Binding Lab[4]}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="3" CornerRadius="4" Padding="1,2">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Mode}" Value="Thống kê">
+                                        <Setter Property="Background" Value="#DCEBFF"/>
+                                        <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBlock Text="Thống kê" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Statistics[0]}"/>
+                            <TextBlock Text="{Binding Statistics[1]}"/>
+                            <TextBlock Text="{Binding Statistics[2]}"/>
+                            <TextBlock Text="{Binding Statistics[3]}"/>
+                            <TextBlock Text="{Binding Statistics[4]}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" Foreground="#92400E" FontSize="11">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
 
     <i:Interaction.Triggers>
@@ -196,7 +294,7 @@
                             <Grid x:Name="Chart1Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="0" Visibility="{Binding Visibility1}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="306"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
@@ -243,13 +341,9 @@
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
-                                    <StackPanel Margin="0" VerticalAlignment="Center">
-                                        <Border Background="#E0EDFA" CornerRadius="4" Padding="5,3" Margin="0,0,0,4"><TextBlock FontWeight="SemiBold" Foreground="#1E40AF" TextWrapping="Wrap" Text="{Binding LevelName1}"/></Border>
-                                        <TextBlock><Run Text="N: " FontWeight="Bold"/><Run Text="{Binding TotalPoints1}"/></TextBlock>
-                                        <TextBlock><Run Text="Mean: " FontWeight="Bold"/><Run Text="{Binding Mean1}"/></TextBlock>
-                                        <TextBlock><Run Text="SD: " FontWeight="Bold"/><Run Text="{Binding SD1}"/></TextBlock>
-                                        <TextBlock TextWrapping="Wrap"><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range1}"/></TextBlock>
-                                    </StackPanel>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{Binding ChartHeight}" VerticalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding Summaries1}" ItemTemplate="{StaticResource LotComparison}"/>
+                                    </ScrollViewer>
                                 </Border>
                             </Grid>
 
@@ -257,7 +351,7 @@
                             <Grid x:Name="Chart2Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="1" Visibility="{Binding Visibility2}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="306"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
@@ -304,13 +398,9 @@
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
-                                    <StackPanel Margin="0" VerticalAlignment="Center">
-                                        <Border Background="#E0EDFA" CornerRadius="4" Padding="5,3" Margin="0,0,0,4"><TextBlock FontWeight="SemiBold" Foreground="#1E40AF" TextWrapping="Wrap" Text="{Binding LevelName2}"/></Border>
-                                        <TextBlock><Run Text="N: " FontWeight="Bold"/><Run Text="{Binding TotalPoints2}"/></TextBlock>
-                                        <TextBlock><Run Text="Mean: " FontWeight="Bold"/><Run Text="{Binding Mean2}"/></TextBlock>
-                                        <TextBlock><Run Text="SD: " FontWeight="Bold"/><Run Text="{Binding SD2}"/></TextBlock>
-                                        <TextBlock TextWrapping="Wrap"><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range2}"/></TextBlock>
-                                    </StackPanel>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{Binding ChartHeight}" VerticalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding Summaries2}" ItemTemplate="{StaticResource LotComparison}"/>
+                                    </ScrollViewer>
                                 </Border>
                             </Grid>
 
@@ -318,7 +408,7 @@
                             <Grid x:Name="Chart3Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="2" Visibility="{Binding Visibility3}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="306"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
@@ -365,13 +455,9 @@
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
-                                    <StackPanel Margin="0" VerticalAlignment="Center">
-                                        <Border Background="#E0EDFA" CornerRadius="4" Padding="5,3" Margin="0,0,0,4"><TextBlock FontWeight="SemiBold" Foreground="#1E40AF" TextWrapping="Wrap" Text="{Binding LevelName3}"/></Border>
-                                        <TextBlock><Run Text="N: " FontWeight="Bold"/><Run Text="{Binding TotalPoints3}"/></TextBlock>
-                                        <TextBlock><Run Text="Mean: " FontWeight="Bold"/><Run Text="{Binding Mean3}"/></TextBlock>
-                                        <TextBlock><Run Text="SD: " FontWeight="Bold"/><Run Text="{Binding SD3}"/></TextBlock>
-                                        <TextBlock TextWrapping="Wrap"><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range3}"/></TextBlock>
-                                    </StackPanel>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{Binding ChartHeight}" VerticalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding Summaries3}" ItemTemplate="{StaticResource LotComparison}"/>
+                                    </ScrollViewer>
                                 </Border>
                             </Grid>
 
@@ -379,7 +465,7 @@
                             <Grid x:Name="Chart4Grid" IsVisibleChanged="ChartVisibility_Changed" Grid.Row="3" Visibility="{Binding Visibility4}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="306"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
@@ -426,13 +512,9 @@
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource QC.Card}" Background="#F8FAFC" Padding="6" Margin="2" Grid.Column="1">
-                                    <StackPanel Margin="0" VerticalAlignment="Center">
-                                        <Border Background="#E0EDFA" CornerRadius="4" Padding="5,3" Margin="0,0,0,4"><TextBlock FontWeight="SemiBold" Foreground="#1E40AF" TextWrapping="Wrap" Text="{Binding LevelName4}"/></Border>
-                                        <TextBlock><Run Text="N: " FontWeight="Bold"/><Run Text="{Binding TotalPoints4}"/></TextBlock>
-                                        <TextBlock><Run Text="Mean: " FontWeight="Bold"/><Run Text="{Binding Mean4}"/></TextBlock>
-                                        <TextBlock><Run Text="SD: " FontWeight="Bold"/><Run Text="{Binding SD4}"/></TextBlock>
-                                        <TextBlock TextWrapping="Wrap"><Run Text="Range: " FontWeight="Bold"/><LineBreak/><Run Text="{Binding Range4}"/></TextBlock>
-                                    </StackPanel>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{Binding ChartHeight}" VerticalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding Summaries4}" ItemTemplate="{StaticResource LotComparison}"/>
+                                    </ScrollViewer>
                                 </Border>
                             </Grid>
 
