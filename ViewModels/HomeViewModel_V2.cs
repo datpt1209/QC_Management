@@ -1062,7 +1062,7 @@ namespace QC_Management.ViewModels
                         }
 
                         const int TRAILING_PADDING = 1;
-                        float cmPerPoint = 1.6f;
+                        float cmPerPoint = 1.4f;
                         float pixelsPerPoint = CmToPixels(cmPerPoint);
                         int numberOfPoints = chartValues.Count;
                         float totalWidth = pixelsPerPoint * numberOfPoints;
