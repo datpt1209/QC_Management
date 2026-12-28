@@ -221,6 +221,13 @@
                                                 </lvc:CartesianChart.DataTooltip>
                                                 <lvc:CartesianChart.AxisY>
                                                     <lvc:Axis LabelFormatter="{Binding YAxisLabelFormatter}" MaxValue="4" MinValue="-4">
+                                                        <lvc:Axis.Sections>
+                                                            <lvc:AxisSection Value="-4" SectionWidth="2" Fill="#FDECEC" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="-2" SectionWidth="1" Fill="#FFF3D8" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="-1" SectionWidth="2" Fill="#EAF7EE" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="1" SectionWidth="1" Fill="#FFF3D8" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="2" SectionWidth="2" Fill="#FDECEC" Panel.ZIndex="-1"/>
+                                                        </lvc:Axis.Sections>
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator StrokeThickness="0.5" Step="1">
                                                                 <lvc:Separator.Stroke>
@@ -275,6 +282,13 @@
                                                 </lvc:CartesianChart.DataTooltip>
                                                 <lvc:CartesianChart.AxisY>
                                                     <lvc:Axis LabelFormatter="{Binding YAxisLabelFormatter}" MaxValue="4" MinValue="-4">
+                                                        <lvc:Axis.Sections>
+                                                            <lvc:AxisSection Value="-4" SectionWidth="2" Fill="#FDECEC" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="-2" SectionWidth="1" Fill="#FFF3D8" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="-1" SectionWidth="2" Fill="#EAF7EE" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="1" SectionWidth="1" Fill="#FFF3D8" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="2" SectionWidth="2" Fill="#FDECEC" Panel.ZIndex="-1"/>
+                                                        </lvc:Axis.Sections>
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator StrokeThickness="0.5" Step="1">
                                                                 <lvc:Separator.Stroke>
@@ -329,6 +343,13 @@
                                                 </lvc:CartesianChart.DataTooltip>
                                                 <lvc:CartesianChart.AxisY>
                                                     <lvc:Axis LabelFormatter="{Binding YAxisLabelFormatter}" MaxValue="4" MinValue="-4">
+                                                        <lvc:Axis.Sections>
+                                                            <lvc:AxisSection Value="-4" SectionWidth="2" Fill="#FDECEC" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="-2" SectionWidth="1" Fill="#FFF3D8" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="-1" SectionWidth="2" Fill="#EAF7EE" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="1" SectionWidth="1" Fill="#FFF3D8" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="2" SectionWidth="2" Fill="#FDECEC" Panel.ZIndex="-1"/>
+                                                        </lvc:Axis.Sections>
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator StrokeThickness="0.5" Step="1">
                                                                 <lvc:Separator.Stroke>
@@ -383,6 +404,13 @@
                                                 </lvc:CartesianChart.DataTooltip>
                                                 <lvc:CartesianChart.AxisY>
                                                     <lvc:Axis LabelFormatter="{Binding YAxisLabelFormatter}" MaxValue="4" MinValue="-4">
+                                                        <lvc:Axis.Sections>
+                                                            <lvc:AxisSection Value="-4" SectionWidth="2" Fill="#FDECEC" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="-2" SectionWidth="1" Fill="#FFF3D8" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="-1" SectionWidth="2" Fill="#EAF7EE" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="1" SectionWidth="1" Fill="#FFF3D8" Panel.ZIndex="-1"/>
+                                                            <lvc:AxisSection Value="2" SectionWidth="2" Fill="#FDECEC" Panel.ZIndex="-1"/>
+                                                        </lvc:Axis.Sections>
                                                         <lvc:Axis.Separator>
                                                             <lvc:Separator StrokeThickness="0.5" Step="1">
                                                                 <lvc:Separator.Stroke>
