@@ -30,11 +30,15 @@
   <Style x:Key="RoundText" TargetType="TextBlock" BasedOn="{StaticResource RoundCell}">
    <Setter Property="TextAlignment" Value="Left"/>
   </Style>
-  <Style x:Key="DetailLabel" TargetType="TextBlock">
-   <Setter Property="Foreground" Value="#64748B"/>
-   <Setter Property="Margin" Value="0,3,0,0"/>
-   <Setter Property="FontSize" Value="11"/>
+  <Style x:Key="DetailField" TargetType="TextBlock">
+   <Setter Property="Margin" Value="0,1,5,1"/>
+   <Setter Property="FontSize" Value="12"/>
    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style x:Key="DetailNote" TargetType="TextBlock" BasedOn="{StaticResource DetailField}">
+   <Style.Triggers>
+    <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+   </Style.Triggers>
   </Style>
  </UserControl.Resources>
  <i:Interaction.Triggers><i:EventTrigger EventName="Loaded"><i:InvokeCommandAction Command="{Binding LoadedCommand}"/></i:EventTrigger></i:Interaction.Triggers>
@@ -137,26 +141,42 @@
       </DataGrid>
      </Border>
      <Border Grid.Column="1" Style="{StaticResource Panel}"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
-      <TextBlock Text="CHI TIẾT KẾT QUẢ / HỒ SƠ" FontWeight="SemiBold"/>
-      <TextBlock Text="{Binding SelectedRow.Round, StringFormat='Đợt {0}'}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#1D4ED8"/>
-      <UniformGrid Columns="2">
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Ngày giờ thực hiện"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Result.DateRun, StringFormat='{}{0:dd/MM/yyyy HH:mm}', TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Người thực hiện"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.OperatorName, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Mẫu"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Result.Sample, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Ngày nhận"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Result.ReceivedAt, StringFormat='{}{0:dd/MM/yyyy}', TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Lưu kết quả (giờ VN)"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.SavedAtVietnam, StringFormat='{}{0:dd/MM/yyyy HH:mm}', TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Người đánh giá"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Result.EvaluatedBy, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Kết quả"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Value, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Giá trị ấn định"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Reference, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Z-score"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.ZScore, StringFormat='{}{0:0.###}', TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Bias (%)"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.BiasPercent, StringFormat='{}{0:0.##}', TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Sigma P"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Result.SigmaP, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-       <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource DetailLabel}" Text="Đánh giá"/><TextBlock TextWrapping="Wrap" Text="{Binding SelectedRow.Evaluation, TargetNullValue='—', FallbackValue='—'}"/></StackPanel>
-      </UniformGrid>
-      <TextBlock Text="{Binding SelectedRow.Result.Notes, StringFormat='Ghi chú: {0}'}" TextWrapping="Wrap" Foreground="#475569"/>
-      <TextBlock Text="{Binding SelectedRow.Warning}" Foreground="#B7791F" TextWrapping="Wrap" Margin="0,4"/>
-      <TextBlock Text="{Binding SelectedRow.Processing}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-      <TextBlock Text="{Binding SelectedRow.Details}" TextWrapping="Wrap" Margin="0,4"/>
+      <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,3">CHI TIẾT KẾT QUẢ / HỒ SƠ    <Run Foreground="#1D4ED8" Text="{Binding SelectedRow.Round, Mode=OneWay, StringFormat=' · Đợt {0}'}"/></TextBlock>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="53*"/><ColumnDefinition Width="47*"/></Grid.ColumnDefinitions>
+       <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+       </Grid.RowDefinitions>
+       <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Giờ chạy: "/><Run Text="{Binding SelectedRow.Result.DateRun, Mode=OneWay, StringFormat='{}{0:dd/MM/yyyy HH:mm}', TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Người thực hiện: "/><Run Text="{Binding SelectedRow.OperatorName, Mode=OneWay, TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Mẫu: "/><Run Text="{Binding SelectedRow.Result.Sample, Mode=OneWay, TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Ngày nhận: "/><Run Text="{Binding SelectedRow.Result.ReceivedAt, Mode=OneWay, StringFormat='{}{0:dd/MM/yyyy}', TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Giờ lưu (VN): "/><Run Text="{Binding SelectedRow.SavedAtVietnam, Mode=OneWay, StringFormat='{}{0:dd/MM/yyyy HH:mm}', TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Người đánh giá: "/><Run Text="{Binding SelectedRow.Result.EvaluatedBy, Mode=OneWay, TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Kết quả: "/><Run Text="{Binding SelectedRow.Value, Mode=OneWay, TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Giá trị ấn định: "/><Run Text="{Binding SelectedRow.Reference, Mode=OneWay, TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Z-score: "/><Run Text="{Binding SelectedRow.ZScore, Mode=OneWay, StringFormat='{}{0:0.###}', TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Bias (%): "/><Run Text="{Binding SelectedRow.BiasPercent, Mode=OneWay, StringFormat='{}{0:0.##}', TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Sigma P: "/><Run Text="{Binding SelectedRow.Result.SigmaP, Mode=OneWay, TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+       <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource DetailField}"><Run Foreground="#64748B" Text="Đánh giá: "/><Run Text="{Binding SelectedRow.Evaluation, Mode=OneWay, TargetNullValue='—', FallbackValue='—'}"/></TextBlock>
+      </Grid>
+      <TextBlock Style="{StaticResource DetailNote}" Text="{Binding SelectedRow.Processing}" FontWeight="SemiBold"/>
+      <TextBlock Style="{StaticResource DetailNote}" Text="{Binding SelectedRow.Warning}" Foreground="#B7791F"/>
+      <TextBlock Text="{Binding SelectedRow.Result.Notes, StringFormat='Ghi chú: {0}', TargetNullValue=''}" Foreground="#475569">
+       <TextBlock.Style>
+        <Style TargetType="TextBlock" BasedOn="{StaticResource DetailNote}">
+         <Style.Triggers>
+          <DataTrigger Binding="{Binding SelectedRow.Result.Notes}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+         </Style.Triggers>
+        </Style>
+       </TextBlock.Style>
+      </TextBlock>
+      <TextBlock Style="{StaticResource DetailNote}" Text="{Binding SelectedRow.Details}"/>
      </StackPanel></ScrollViewer></Border>
     </Grid>
    </Grid>
