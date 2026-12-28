@@ -63,8 +63,10 @@ namespace QC_Management.Views
             double? Metric(ExternalDashboardRow p) => bias ? p.BiasPercent : p.ZScore;
             if (points == null || points.Count == 0 || !points.Any(p => Metric(p).HasValue)) { Label(bias ? "Không có Bias% hợp lệ." : "Không có Z-score để vẽ biểu đồ.", 0, h / 2 - 10, w, 13); return; }
             double left = 40, right = w - 18, top = 12, bottom = h - 32;
-            double max = Math.Max(bias ? 1 : 4, points.Where(p => Metric(p).HasValue).Max(p => Math.Abs(Metric(p)!.Value)) * 1.08);
+            double max = bias ? Math.Max(1, points.Where(p => Metric(p).HasValue).Max(p => Math.Abs(Metric(p)!.Value)) * 1.08) : 4;
             double Y(double z) => top + (1 - z / max) * (bottom - top) / 2;
+            // Only project the plotted points. Keep raw values for tooltips and evaluation.
+            double PointY(double z) => Y(!bias && Math.Abs(z) > 3 ? Math.Sign(z) * 4 : z);
             double X(int i) => points.Count == 1 ? (left + right) / 2 : left + 8 + i * (right - left - 16) / (points.Count - 1);
             void Band(double lo, double hi, string color)
             {
@@ -72,6 +74,11 @@ namespace QC_Management.Views
                 Canvas.SetLeft(r, left); Canvas.SetTop(r, Y(hi)); Plot.Children.Add(r);
             }
             if (!bias) { Band(-max, max, "#FDECEC"); Band(-3, 3, "#FFF3D8"); Band(-2, 2, "#EAF7EE"); }
+            if (!bias)
+            {
+                Label("> +3", 0, Y(4) - 8, left - 4);
+                Label("< -3", 0, Y(-4) - 8, left - 4);
+            }
             foreach (double z in bias ? new[] { -max, -max / 2, 0, max / 2, max } : new double[] { -3, -2, -1, 0, 1, 2, 3 })
             {
                 var line = new Line { X1 = left, X2 = right, Y1 = Y(z), Y2 = Y(z), Stroke = Color(!bias && Math.Abs(z) == 3 ? "#DC2626" : !bias && Math.Abs(z) == 2 ? "#D97706" : "#94A3B8"), StrokeThickness = z == 0 ? 1.4 : 1 };
@@ -81,7 +88,7 @@ namespace QC_Management.Views
             for (int i = 1; i < points.Count; i++)
             {
                 if (Metric(points[i - 1]) is double prev && Metric(points[i]) is double next)
-                    Plot.Children.Add(new Line { X1 = X(i - 1), Y1 = Y(prev), X2 = X(i), Y2 = Y(next), Stroke = Color("#2563EB"), StrokeThickness = 2 });
+                    Plot.Children.Add(new Line { X1 = X(i - 1), Y1 = PointY(prev), X2 = X(i), Y2 = PointY(next), Stroke = Color("#2563EB"), StrokeThickness = 2 });
             }
             int step = Math.Max(1, (int)Math.Ceiling(points.Count * 85.0 / (right - left)));
             for (int i = 0; i < points.Count; i++)
@@ -96,7 +103,7 @@ namespace QC_Management.Views
                     Cursor = System.Windows.Input.Cursors.Hand,
                     ToolTip = $"{p.Round}\n{(bias ? "Bias (%)" : "Z-score")}: {z:0.###}\n{p.Evaluation}\n{p.Warning}\n{p.Processing}" };
                 dot.MouseLeftButtonDown += (_, e) => { if (_vm != null) _vm.SelectedRow = p; e.Handled = true; };
-                Canvas.SetLeft(dot, X(i) - size / 2); Canvas.SetTop(dot, Y(z) - size / 2); Plot.Children.Add(dot);
+                Canvas.SetLeft(dot, X(i) - size / 2); Canvas.SetTop(dot, PointY(z) - size / 2); Plot.Children.Add(dot);
             }
         }
         private void Report_Click(object sender, RoutedEventArgs e)
