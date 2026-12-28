@@ -1134,9 +1134,9 @@ namespace QC_Management.ViewModels
                             {
                                     new LineSeries { Title="3SD", Values = PlusThreeSDValues1, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
                                     new LineSeries { Title="+2SD", Values = PlusTwoSDValues1, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="1SD", Values = PlusOneSDValues1, Stroke = Brushes.Green, Fill = new SolidColorBrush(Color.FromArgb(0xFF,0xC4,0xEE,0xB4)), PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
+                                    new LineSeries { Title="1SD", Values = PlusOneSDValues1, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
                                     new LineSeries { Title="Mean", Values = MeanValues1, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues1, Stroke = Brushes.Green, Fill = Brushes.White, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
+                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues1, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
                                     new LineSeries { Title="-2SD", Values = MinusTwoSDValues1, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
                                     new LineSeries { Title="-3SD", Values = MinusThreeSDValues1, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
 };
@@ -1187,9 +1187,9 @@ namespace QC_Management.ViewModels
                             {
                                     new LineSeries { Title="3SD", Values = PlusThreeSDValues2, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
                                     new LineSeries { Title="+2SD", Values = PlusTwoSDValues2, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="1SD", Values = PlusOneSDValues2, Stroke = Brushes.Green, Fill = new SolidColorBrush(Color.FromArgb(0xFF,0xC4,0xEE,0xB4)), PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
+                                    new LineSeries { Title="1SD", Values = PlusOneSDValues2, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
                                     new LineSeries { Title="Mean", Values = MeanValues2, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues2, Stroke = Brushes.Green, Fill = Brushes.White, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
+                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues2, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
                                     new LineSeries { Title="-2SD", Values = MinusTwoSDValues2, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
                                     new LineSeries { Title="-3SD", Values = MinusThreeSDValues2, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
 };
@@ -1238,9 +1238,9 @@ namespace QC_Management.ViewModels
                             {
                                     new LineSeries { Title="3SD", Values = PlusThreeSDValues3, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
                                     new LineSeries { Title="+2SD", Values = PlusTwoSDValues3, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="1SD", Values = PlusOneSDValues3, Stroke = Brushes.Green, Fill = new SolidColorBrush(Color.FromArgb(0xFF,0xC4,0xEE,0xB4)), PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
+                                    new LineSeries { Title="1SD", Values = PlusOneSDValues3, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
                                     new LineSeries { Title="Mean", Values = MeanValues3, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues3, Stroke = Brushes.Green, Fill = Brushes.White, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
+                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues3, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
                                     new LineSeries { Title="-2SD", Values = MinusTwoSDValues3, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
                                     new LineSeries { Title="-3SD", Values = MinusThreeSDValues3, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
 };
@@ -1289,9 +1289,9 @@ namespace QC_Management.ViewModels
                             {
                                     new LineSeries { Title="3SD", Values = PlusThreeSDValues4, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
                                     new LineSeries { Title="+2SD", Values = PlusTwoSDValues4, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="1SD", Values = PlusOneSDValues4, Stroke = Brushes.Green, Fill = new SolidColorBrush(Color.FromArgb(0xFF,0xC4,0xEE,0xB4)), PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
+                                    new LineSeries { Title="1SD", Values = PlusOneSDValues4, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
                                     new LineSeries { Title="Mean", Values = MeanValues4, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
-                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues4, Stroke = Brushes.Green, Fill = Brushes.White, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
+                                    new LineSeries { Title="-1SD", Values = MinusOneSDValues4, Stroke = Brushes.Green, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3, IsHitTestVisible = false },
                                     new LineSeries { Title="-2SD", Values = MinusTwoSDValues4, Stroke = Brushes.Orange, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
                                     new LineSeries { Title="-3SD", Values = MinusThreeSDValues4, Stroke = Brushes.Red, Fill = Brushes.Transparent, PointGeometry = null, StrokeThickness = 3 },
 };
