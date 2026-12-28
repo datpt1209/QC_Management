@@ -460,6 +460,13 @@ namespace QC_Management.ViewModels
                     .Take(100)
                     .ToListAsync();
 
+                if (_editingCorrectiveActionId.HasValue && _resolvingResultId is int savedId &&
+                    list.All(r => r.Id != savedId))
+                {
+                    var previous = await q.FirstOrDefaultAsync(r => r.Id == savedId && r.DateRun >= startDate);
+                    if (previous != null) list.Add(previous);
+                }
+
                 // populate collection on UI thread to avoid cross-thread issues
                 Application.Current?.Dispatcher.Invoke(() =>
                 {
@@ -1010,6 +1017,9 @@ namespace QC_Management.ViewModels
                     // (constructor already saved _resolvingResultId from parameter; if not provided, set SelectedResolvingResult after load)
                 });
 
+                _originalAction = ca;
+                OnPropertyChanged(nameof(SaveHint));
+
                 // evaluate resolving result numeric into ResultValue if present
                 var resolving = ca.ResolvingResult;
                 if (resolving != null)
@@ -1046,6 +1056,10 @@ namespace QC_Management.ViewModels
             OnPropertyChanged(nameof(CorrectiveResultStatus));
         }
 
+        private CorrectiveAction? _originalAction;
+        public string SaveHint => _originalAction?.ApprovalStatus == "Chờ phê duyệt"
+            ? "Lưu thay đổi và giữ trạng thái chờ phê duyệt."
+            : "Lưu phiếu → Gửi duyệt → Quản lý phê duyệt";
         private bool _saveBusy;
         private async Task SaveAsync()
         {
@@ -1055,6 +1069,7 @@ namespace QC_Management.ViewModels
             {
                 int? savedCaId = null;
                 int savedErrorId = 0;
+                bool pendingEdit = false;
 
                 // Require existing InternalError selection — do not auto-create
                 if (SelectedExistingIncident == null)
@@ -1073,9 +1088,9 @@ namespace QC_Management.ViewModels
                         return;
                     }
 
-                    if (internalError.IsResolved || await db.CorrectiveActions.AnyAsync(c => c.InternalErrorId == internalError.Id && c.ApprovalStatus == "Chờ phê duyệt"))
+                    if (internalError.IsResolved || await db.CorrectiveActions.AnyAsync(c => c.InternalErrorId == internalError.Id && c.ApprovalStatus == "Chờ phê duyệt" && (!_editingCorrectiveActionId.HasValue || c.Id != _editingCorrectiveActionId)))
                     {
-                        MessageBox.Show("Hồ sơ đã hoàn thành, không thể thay đổi.");
+                        MessageBox.Show("Hồ sơ đã hoàn thành hoặc có phiếu khác đang chờ phê duyệt.");
                         return;
                     }
                     savedErrorId = internalError.Id;
@@ -1085,7 +1100,8 @@ namespace QC_Management.ViewModels
                     // determine cause to save: prefer manual ErrorReason, else selected detail/category
                     var causeToSave = !string.IsNullOrWhiteSpace(ErrorReason) ? ErrorReason : null;
 
-                    internalError.Cause = causeToSave ?? internalError.Cause;
+                    var originalCause = internalError.Cause;
+                    internalError.Cause = causeToSave ?? originalCause;
 
                     // DO NOT mark internal error resolved here — decide after CA save based on whether CA is completed.
                     db.InternalErrors.Update(internalError);
@@ -1112,10 +1128,28 @@ namespace QC_Management.ViewModels
                             return;
                         }
 
-                        if (caEntity.InternalErrorId != internalError.Id || (caEntity.ApprovalStatus != "Chưa gửi duyệt" && caEntity.ApprovalStatus != "Yêu cầu bổ sung"))
+                        if (caEntity.InternalErrorId != internalError.Id || !IncidentManagementViewModel.CanEditAction(caEntity) || _originalAction?.ApprovalStatus != caEntity.ApprovalStatus)
                         {
                             MessageBox.Show("Phiếu không còn ở trạng thái cho phép chỉnh sửa.");
                             return;
+                        }
+                        pendingEdit = caEntity.ApprovalStatus == "Chờ phê duyệt";
+                        if (pendingEdit)
+                        {
+                            if (_originalAction == null || _originalAction.SubmittedAt != caEntity.SubmittedAt ||
+                                _originalAction.ActionDescription != caEntity.ActionDescription ||
+                                _originalAction.PreventiveAction != caEntity.PreventiveAction ||
+                                _originalAction.ResolvingResultId != caEntity.ResolvingResultId ||
+                                _originalAction.InternalError?.Cause != originalCause)
+                            {
+                                MessageBox.Show("Phiếu đã thay đổi. Vui lòng mở lại để kiểm tra.");
+                                return;
+                            }
+                            if (!caCompleted || causeToSave == null || string.IsNullOrWhiteSpace(CorrectiveAction))
+                            {
+                                MessageBox.Show("Phiếu chờ duyệt cần nguyên nhân, hành động khắc phục và kết quả QC đã xác nhận đạt.");
+                                return;
+                            }
                         }
                         // update fields
                         caEntity.InternalErrorId = internalError.Id;
@@ -1124,7 +1158,8 @@ namespace QC_Management.ViewModels
                                                     ? CorrectiveAction
                                                     : (SelectedAction != null && SelectedAction != "Khác" ? SelectedAction : caEntity.ActionDescription);
 
-                        caEntity.ActionOwner = SelectedResolvingResult?.IdUserNavigation?.DisplayName ?? Reporter;
+                        if (!pendingEdit || _originalAction?.ResolvingResultId != selectedResultId)
+                            caEntity.ActionOwner = SelectedResolvingResult?.IdUserNavigation?.DisplayName ?? Reporter;
 
                         // Only set ActionCompletedAt when corrective action is considered completed.
                         caEntity.ActionCompletedAt = caCompleted ? (SelectedResolvingResult?.DateRun ?? (DateTime?)DateTime.Now) : null;
@@ -1132,7 +1167,7 @@ namespace QC_Management.ViewModels
                         caEntity.PreventiveAction = !string.IsNullOrWhiteSpace(PreventiveAction) ? PreventiveAction : caEntity.PreventiveAction;
 
                         // Ensure CreatedAt reflects the internal error timestamp (per request)
-                        caEntity.CreatedAt = internalError.CreatedAt;
+                        if (!pendingEdit) caEntity.CreatedAt = internalError.CreatedAt;
                         // Preserve original author.
 
                         db.CorrectiveActions.Update(caEntity);
@@ -1180,14 +1215,16 @@ namespace QC_Management.ViewModels
 
                     // Saving a corrective action never closes an incident; approval is required.
                     internalError.IsResolved = false;
-                    internalError.Status = "Đang xử lý";
+                    internalError.Status = pendingEdit ? "Chờ phê duyệt" : "Đang xử lý";
                     db.InternalErrors.Update(internalError);
 
                     await db.SaveChangesAsync();
                     await tx.CommitAsync();
                 } // dispose DB
 
-                if (savedCaId.HasValue)
+                if (pendingEdit)
+                    MessageBox.Show("Đã lưu thay đổi. Phiếu vẫn chờ phê duyệt, không cần gửi lại.");
+                else if (savedCaId.HasValue)
                 {
                     if (MessageBox.Show("Lưu phiếu khắc phục thành công. Bạn có muốn gửi phê duyệt ngay không?", "Lưu phiếu", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                     {

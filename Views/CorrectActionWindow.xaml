@@ -58,7 +58,7 @@
      <Border Grid.Column="2" Style="{StaticResource QC.Card}" Padding="9" Margin="0,0,0,6">
       <StackPanel>
        <TextBlock Style="{StaticResource SectionHeading}" Text="02 · Kết quả QC sau khắc phục" Margin="0,0,0,5"/>
-       <ComboBox ItemsSource="{Binding ResolvingResults}" SelectedItem="{Binding SelectedResolvingResult}" MinHeight="28" Padding="4,2" 
+       <ComboBox ItemsSource="{Binding ResolvingResults}" SelectedItem="{Binding SelectedResolvingResult}" Style="{StaticResource MaterialDesignOutlinedComboBox}" Height="34" MinHeight="34" Padding="8,3" FontSize="12" VerticalContentAlignment="Center" BorderBrush="{StaticResource QC.Border}" 
                                                   >
                                             <ComboBox.ItemTemplate>
                                                 <DataTemplate>
@@ -174,7 +174,7 @@
       <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ContentSave" Width="16" Height="16" Margin="0,0,6,0"/><TextBlock Text="Lưu phiếu"/></StackPanel>
      </Button>
     </StackPanel>
-    <TextBlock Text="Lưu phiếu → Gửi duyệt → Quản lý phê duyệt" Foreground="#475569" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+    <TextBlock Text="{Binding SaveHint}" Foreground="#475569" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
    </DockPanel>
   </Border>
  </Grid>

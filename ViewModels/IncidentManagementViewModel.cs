@@ -47,8 +47,12 @@ namespace QC_Management.ViewModels
         public ICommand ReviseCommand { get; }
         private bool _reviewBusy;
         private bool _deleteBusy;
+        internal static bool CanEditAction(CorrectiveAction action) =>
+            action.ApprovalStatus is "Chưa gửi duyệt" or "Yêu cầu bổ sung" ||
+            (action.ApprovalStatus == "Chờ phê duyệt" && CanManage);
+
         public bool CanDeleteInternalError => CanManage;
-        private bool CanManage => UserManager.Instance?.CurrentUser?.RoleNavigation?.DisplayName?.Trim() is "Quản lý" or "Admin";
+        private static bool CanManage => UserManager.Instance?.CurrentUser?.RoleNavigation?.DisplayName?.Trim() is "Quản lý" or "Admin";
         internal static async Task SubmitCorrectiveActionAsync(int id, int errorId)
         {
             var user = UserManager.Instance?.CurrentUser?.DisplayName;
@@ -72,7 +76,9 @@ namespace QC_Management.ViewModels
         private async Task ReviewAsync(string operation)
         {
             if (_reviewBusy || SelectedCorrectiveAction == null || SelectedInternalError == null) return;
-            var id = SelectedCorrectiveAction.Id;
+            var displayedAction = SelectedCorrectiveAction;
+            var displayedCause = SelectedInternalError.Cause;
+            var id = displayedAction.Id;
             var errorId = SelectedInternalError.Id;
             var user = UserManager.Instance?.CurrentUser?.DisplayName;
             if (string.IsNullOrWhiteSpace(user)) return;
@@ -95,6 +101,14 @@ namespace QC_Management.ViewModels
                 {
                     if (!CanManage || c.ApprovalStatus != "Chờ phê duyệt" || string.Equals(c.CreatedBy,user,StringComparison.OrdinalIgnoreCase) || string.Equals(c.SubmittedBy,user,StringComparison.OrdinalIgnoreCase))
                     { MessageBox.Show("Không có quyền duyệt hoặc phiếu không ở trạng thái chờ duyệt."); return; }
+                    if (displayedAction.ActionDescription != c.ActionDescription ||
+                        displayedAction.PreventiveAction != c.PreventiveAction ||
+                        displayedAction.ResolvingResultId != c.ResolvingResultId ||
+                        displayedAction.SubmittedAt != c.SubmittedAt || displayedCause != e.Cause)
+                    {
+                        MessageBox.Show("Phiếu đã thay đổi. Vui lòng tải lại và xem lại trước khi duyệt.");
+                        return;
+                    }
                     if (operation == "revise" && string.IsNullOrWhiteSpace(ReviewComment)) { MessageBox.Show("Nhập lý do yêu cầu bổ sung."); return; }
                     c.ReviewedAt = DateTime.Now; c.ReviewedBy = user; c.ReviewComment = ReviewComment;
                     if (operation == "approve")
@@ -246,7 +260,7 @@ namespace QC_Management.ViewModels
 
             // New: edit specific corrective action item (row-level edit)
             EditCorrectiveActionItemCommand = new RelayCommand<object>(
-                p => p is CorrectiveAction,
+                p => p is CorrectiveAction action && CanEditAction(action),
                 async p => await OpenCorrectiveActionForEditAsync(p as CorrectiveAction));
 
             // New: delete specific corrective action item (row-level delete)
@@ -775,7 +789,11 @@ namespace QC_Management.ViewModels
                     return;
                 }
 
-                // compute range bounds from resolving result control detail if present, otherwise from internal error control detail
+                if (!CanEditAction(caLoaded) || caLoaded.InternalError?.IsResolved != false)
+                {
+                    MessageBox.Show("Bạn không có quyền chỉnh sửa hoặc trạng thái phiếu đã thay đổi.");
+                    return;
+                }
                 double? rangeMin = null;
                 double? rangeMax = null;
                 var cid = caLoaded.ResolvingResult?.IdControlDetailNavigation ?? caLoaded.InternalError?.ControlInfoDetail;
@@ -846,8 +864,9 @@ namespace QC_Management.ViewModels
                         // If corrective action saved, refresh lists to show updated state.
                         if (success)
                         {
-                            // Completion is now controlled by approval.
                             await LoadInternalErrorsAsync();
+                            if (SelectedInternalError?.Id == caLoaded.InternalErrorId)
+                                SelectedCorrectiveAction = SelectedActions.FirstOrDefault(x => x.Id == caLoaded.Id);
                             await LoadCorrectiveActionsAsync();
                         }
                     }
