@@ -67,7 +67,9 @@ namespace QC_Management.Views
             double Y(double z) => top + (1 - z / max) * (bottom - top) / 2;
             // Only project the plotted points. Keep raw values for tooltips and evaluation.
             double PointY(double z) => Y(!bias && Math.Abs(z) > 3 ? Math.Sign(z) * 4 : z);
-            double X(int i) => points.Count == 1 ? (left + right) / 2 : left + 8 + i * (right - left - 16) / (points.Count - 1);
+            // Reserve twelve positions for Z-scores without dropping extra rounds.
+            int slots = bias ? points.Count : Math.Max(12, points.Count);
+            double X(int i) => slots == 1 ? (left + right) / 2 : left + 8 + i * (right - left - 16) / (slots - 1);
             void Band(double lo, double hi, string color)
             {
                 var r = new Rectangle { Width = right - left, Height = Y(lo) - Y(hi), Fill = Color(color) };
@@ -90,7 +92,7 @@ namespace QC_Management.Views
                 if (Metric(points[i - 1]) is double prev && Metric(points[i]) is double next)
                     Plot.Children.Add(new Line { X1 = X(i - 1), Y1 = PointY(prev), X2 = X(i), Y2 = PointY(next), Stroke = Color("#2563EB"), StrokeThickness = 2 });
             }
-            int step = Math.Max(1, (int)Math.Ceiling(points.Count * 85.0 / (right - left)));
+            int step = Math.Max(1, (int)Math.Ceiling(slots * 85.0 / (right - left)));
             for (int i = 0; i < points.Count; i++)
             {
                 var p = points[i];
