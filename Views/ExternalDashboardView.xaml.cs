@@ -123,7 +123,7 @@ namespace QC_Management.Views
             if (_vm == null) return;
             var rows = _vm.AllRows.Where(x => x.Result.ExternalRoundId.HasValue).ToList();
             var rounds = rows.GroupBy(x => x.Result.ExternalRoundId)
-                .Select(g => g.First()).OrderBy(x => x.Date).ThenBy(x => x.Result.ExternalRoundId).ToList();
+                .Select(g => g.First()).ToList();
             var tests = _vm.Tests;
             HeatGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150) });
             foreach (var round in rounds) HeatGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(92) });

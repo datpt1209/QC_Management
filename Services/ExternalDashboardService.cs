@@ -42,6 +42,14 @@ namespace QC_Management.Services
 
     public static class ExternalDashboardService
     {
+        // Compare numeric parts by digit count then value, including codes like VEQAS-2026-2.
+        private static string RoundKey(string code) =>
+            System.Text.RegularExpressions.Regex.Replace(code.Trim(), "[0-9]+", match =>
+            {
+                var digits = match.Value.TrimStart('0');
+                return digits.Length.ToString("D10", System.Globalization.CultureInfo.InvariantCulture) + digits;
+            });
+
         public static async Task<List<ExternalDashboardRow>> LoadAsync(int programId, int deviceId)
         {
             using var db = new QcManagmentContext();
@@ -69,12 +77,17 @@ namespace QC_Management.Services
                             $"Phiếu {a.ActionNumber} – {a.ApprovalStatus}\nNguyên nhân: {a.RootCause}\nKhắc phục: {a.CorrectiveActionText}\nBằng chứng: {a.EffectivenessEvidence}"))))
                         : review == null ? "" : $"{review.Decision}: {review.Comment}"
                 };
-            }).ToList();
+            })
+            // LINQ GroupBy preserves first occurrence order for charts, heatmap and warnings.
+            .OrderBy(x => !x.Result.ExternalRoundId.HasValue)
+            .ThenBy(x => RoundKey(x.Round), StringComparer.OrdinalIgnoreCase)
+            .ThenBy(x => x.Result.ExternalRoundId)
+            .ThenBy(x => x.Result.ResultSavedAt ?? x.Result.DateRun)
+            .ThenBy(x => x.Result.Id).ToList();
             foreach (var group in rows.Where(x => x.ZScore.HasValue && double.IsFinite(x.ZScore.Value) && x.Result.ExternalRoundId.HasValue).GroupBy(x => x.Result.IdTest))
             {
                 var ordered = group.GroupBy(x => x.Result.ExternalRoundId)
-                    .Select(g => g.OrderByDescending(x => x.Result.ResultSavedAt ?? x.Result.DateRun).ThenByDescending(x => x.Result.Id).First())
-                    .OrderBy(x => x.Date).ThenBy(x => x.Result.ExternalRoundId).ToList();
+                    .Select(g => g.OrderByDescending(x => x.Result.ResultSavedAt ?? x.Result.DateRun).ThenByDescending(x => x.Result.Id).First()).ToList();
                 var scores = ordered.Select(x => x.ZScore!.Value).ToList();
                 for (int i = 0; i < ordered.Count; i++)
                 {
@@ -82,7 +95,7 @@ namespace QC_Management.Services
                     row.Warning = string.Join("; ", ExternalQualityRuleChecker.EvaluatePoint(scores, i));
                 }
             }
-            return rows.OrderBy(x => x.Date).ThenBy(x => x.Result.ExternalRoundId).ThenBy(x => x.Result.Id).ToList();
+            return rows;
         }
     }
 }

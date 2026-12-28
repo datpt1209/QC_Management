@@ -81,7 +81,7 @@ namespace QC_Management.ViewModels
                 SelectedTest = Tests.FirstOrDefault(x => x.Id == previousId) ?? Tests.FirstOrDefault();
                 SelectTest();
                 foreach (var name in new[] { nameof(Total), nameof(PassRate), nameof(ReviewCount), nameof(FailCount), nameof(WarningCount), nameof(OtherCount) }) OnPropertyChanged(name);
-                Status = _rows.Count == 0 ? "Không có dữ liệu phù hợp." : $"Đã tải {Total} kết quả. Biểu đồ dùng kết quả Z-score mới nhất mỗi đợt; bảng giữ tất cả kết quả.";
+                Status = _rows.Count == 0 ? "Không có dữ liệu phù hợp." : $"Đã tải {Total} kết quả. Xếp theo mã đợt tăng dần. Biểu đồ dùng Z-score hợp lệ mới nhất mỗi đợt. Bảng giữ mọi kết quả.";
             }
             catch (Exception ex) { Status = "Không thể tải dữ liệu: " + ex.Message; }
             finally { Busy = false; }
@@ -90,12 +90,10 @@ namespace QC_Management.ViewModels
         {
             Rows = _rows.Where(x => x.Result.IdTest == SelectedTest?.Id).ToList();
             Points = Rows.Where(x => x.ZScore.HasValue && double.IsFinite(x.ZScore.Value) && x.Result.ExternalRoundId.HasValue)
-                .GroupBy(x => x.Result.ExternalRoundId).Select(g => g.OrderByDescending(x => x.Result.ResultSavedAt ?? x.Result.DateRun).ThenByDescending(x => x.Result.Id).First())
-                .OrderBy(x => x.Date).ThenBy(x => x.Result.ExternalRoundId).ToList();
+                .GroupBy(x => x.Result.ExternalRoundId).Select(g => g.OrderByDescending(x => x.Result.ResultSavedAt ?? x.Result.DateRun).ThenByDescending(x => x.Result.Id).First()).ToList();
             BiasPoints = Rows.Where(x => x.Result.ExternalRoundId.HasValue)
                 .GroupBy(x => x.Result.ExternalRoundId)
-                .Select(g => g.OrderByDescending(x => x.Result.ResultSavedAt ?? x.Result.DateRun).ThenByDescending(x => x.Result.Id).First())
-                .OrderBy(x => x.Date).ThenBy(x => x.Result.ExternalRoundId).ToList();
+                .Select(g => g.OrderByDescending(x => x.Result.ResultSavedAt ?? x.Result.DateRun).ThenByDescending(x => x.Result.Id).First()).ToList();
             OnPropertyChanged(nameof(Rows)); OnPropertyChanged(nameof(Points)); OnPropertyChanged(nameof(BiasPoints));
             SelectedRow = Rows.LastOrDefault();
         }
