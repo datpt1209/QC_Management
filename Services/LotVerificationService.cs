@@ -73,7 +73,7 @@ namespace QC_Management
 
     internal static class LotVerificationService
     {
-        private static (int Id, string Name, bool Manager) Actor(QcManagmentContext db)
+        internal static (int Id, string Name, bool Manager) Actor(QcManagmentContext db)
         {
             int id = UserManager.Instance.CurrentUser?.Id ?? 0;
             if (id <= 0) throw new InvalidOperationException("Vui lòng đăng nhập lại.");
@@ -89,13 +89,18 @@ namespace QC_Management
             return Actor(db).Manager;
         }
 
-        private static LotVerificationScope Scope(QcManagmentContext db, int detailId)
+        internal static LotVerificationScope Scope(QcManagmentContext db, int detailId)
         {
             var d = db.ControlInfoDetails.AsNoTracking()
                 .Include(x => x.IdControlInfoNavigation).Include(x => x.IdDeviceNavigation)
                 .Include(x => x.IdTestNavigation).ThenInclude(t => t.IdUnitTableNavigation).Include(x => x.IdLevelNavigation)
                 .SingleOrDefault(x => x.Id == detailId)
                 ?? throw new InvalidOperationException("Range không còn tồn tại.");
+            return ScopeFromDetail(d);
+        }
+
+        internal static LotVerificationScope ScopeFromDetail(ControlInfoDetail d)
+        {
             if (d.IdTestNavigation.TestType != 2 || d.IdDevice == null || d.IdDeviceNavigation == null)
                 throw new InvalidOperationException("Chỉ áp dụng cho range định lượng đã gán thiết bị.");
             return new LotVerificationScope(d.Id, d.IdControlInfo, d.IdDevice.Value, d.IdTest, d.IdLevel,
@@ -158,7 +163,7 @@ namespace QC_Management
                 .OrderBy(r => r.Snapshot().Scope.Level).ThenBy(r => r.Snapshot().Scope.Test).ToList();
         }
 
-        private static void Validate(QcManagmentContext db, LotVerificationSnapshot s, bool submit)
+        internal static void Validate(QcManagmentContext db, LotVerificationSnapshot s, bool submit)
         {
             if (s.Observations.Count > 5000) throw new InvalidOperationException("Tối đa 5.000 điểm mỗi hồ sơ.");
             foreach (var p in s.Observations)

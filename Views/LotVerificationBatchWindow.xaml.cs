@@ -1,0 +1,328 @@
+using QC_Management.Models;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
+namespace QC_Management.Views
+{
+    public partial class LotVerificationBatchWindow : Window
+    {
+        private readonly int? _initialDevice, _initialRange;
+        private readonly ObservableCollection<LotBatchRow> _rows=new();
+        private List<LotVerificationBatch> _records=new();
+        private LotVerificationBatch? _record;
+        private Device? _device;
+        private LotBatchRow? _selected;
+        private bool _ready,_loading,_manager,_syncSelection;
+        public HashSet<int> AppliedRangeIds {get;}=new();
+
+        public LotVerificationBatchWindow(int? initialDevice=null,int? initialRange=null)
+        {
+            _initialDevice=initialDevice;_initialRange=initialRange;
+            InitializeComponent();
+            var area=SystemParameters.WorkArea;
+            MinWidth=Math.Min(950,area.Width); MinHeight=Math.Min(580,area.Height);
+            Width=Math.Min(1280,area.Width); Height=Math.Min(790,area.Height);
+            MaxWidth=area.Width;MaxHeight=area.Height;
+            StatsGrid.ItemsSource=LimitsGrid.ItemsSource=_rows;
+            CommonApproach.ItemsSource=ApproachColumn.ItemsSource=LotVerificationBatchService.Approaches;
+            CommonApproach.SelectedIndex=0;
+            FromDate.SelectedDate=DateTime.Today.AddDays(-29);ToDate.SelectedDate=DateTime.Today;
+            Loaded+=(_,_)=>Run(Initialize);
+            SetButtons();
+        }
+
+        private void Initialize()
+        {
+            _manager=LotVerificationService.IsManager();
+            var devices=LotVerificationBatchService.Devices();
+            _loading=true;
+            DevicePicker.ItemsSource=devices;
+            DevicePicker.SelectedItem=devices.FirstOrDefault(d=>d.Id==_initialDevice)??devices.FirstOrDefault();
+            _loading=false;
+            if(DevicePicker.SelectedItem is Device d)LoadDevice(d);
+        }
+
+        private bool Editable=>_ready && (_record==null || (!_record.Historical &&
+            _record.AuthorId==UserManager.Instance.CurrentUser?.Id &&
+            _record.State is LotVerificationStage.Draft or LotVerificationStage.Returned));
+
+        private void LoadDevice(Device d)
+        {
+            _ready=false;_device=d;_record=null;ClearRows();
+            _records=LotVerificationBatchService.List(d.Id);
+            _=LotVerificationBatchService.Methods(d.Id); // Verify both migration tables before opening the module.
+            _ready=true;ShowRecords();
+            if(_records.FirstOrDefault() is LotVerificationBatch first)
+            { SelectRecord(first.Id);ShowRecord(first); }
+            else
+            {
+                StartNew(false);
+                if(_initialDevice==d.Id && _initialRange.HasValue)
+                {
+                    var scope=LotVerificationBatchService.AvailableRanges(d.Id).FirstOrDefault(s=>s.DetailId==_initialRange.Value);
+                    if(scope!=null)AddScopes(new[]{scope});
+                }
+            }
+            SetButtons();
+        }
+
+        private void DeviceChanged(object sender,SelectionChangedEventArgs e)
+        {
+            if(_loading||DevicePicker.SelectedItem is not Device d)return;
+            if(_device!=null&&d.Id==_device.Id)return;
+            if(Editable&&_rows.Count>0&&!ConfirmDiscard())
+            {
+                _loading=true;DevicePicker.SelectedItem=_device;_loading=false;return;
+            }
+            Run(()=>LoadDevice(d));
+        }
+
+        private bool ConfirmDiscard()=>MessageBox.Show(this,"Rời hồ sơ hiện tại? Thay đổi chưa lưu sẽ mất.","Xác nhận",
+            MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
+
+        private void ShowRecords(int? id=null)
+        {
+            _loading=true;
+            try
+            {
+                var rows=_records.Where(r=>History.IsChecked==true||!r.Historical).ToList();
+                Records.ItemsSource=rows;Records.SelectedItem=id.HasValue?rows.FirstOrDefault(r=>r.Id==id):null;
+            }
+            finally {_loading=false;}
+        }
+        private void SelectRecord(int id)=>ShowRecords(id);
+        private void FilterHistory(object sender,RoutedEventArgs e){if(_ready)ShowRecords(_record?.Id);}
+        private void RecordChanged(object sender,SelectionChangedEventArgs e)
+        {
+            if(_loading||!_ready||Records.SelectedItem is not LotVerificationBatch r||_record?.Id==r.Id)return;
+            if(Editable&&_rows.Count>0&&!ConfirmDiscard()){ShowRecords(_record?.Id);return;}
+            Run(()=>ShowRecord(r));
+        }
+        private void Reload(object sender,RoutedEventArgs e)
+        {
+            if(_device==null)return;
+            if(Editable&&_rows.Count>0&&!ConfirmDiscard())return;
+            Run(()=>LoadDevice(_device));
+        }
+
+        private void ClearRows()
+        {
+            foreach(var r in _rows)r.PropertyChanged-=RowPropertyChanged;
+            _rows.Clear();_selected=null;UpdateCount();
+        }
+        private void AddRow(LotBatchRow row)
+        { row.PropertyChanged+=RowPropertyChanged;_rows.Add(row);UpdateCount(); }
+        private void RowPropertyChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+        { if(e.PropertyName==nameof(LotBatchRow.Accept))UpdateCount(); }
+        private void UpdateCount(){if(RowCount!=null)RowCount.Text=$"{_rows.Count} range · {_rows.Count(r=>r.Accept)} đề nghị áp dụng";}
+        private void StartNew(bool confirm)
+        {
+            if(confirm&&Editable&&_rows.Count>0&&!ConfirmDiscard())return;
+            ClearRows();_record=null;ShowRecords();
+            BatchDate.SelectedDate=DateTime.Today;BatchName.Text=$"Hiệu chỉnh range {DateTime.Today:dd/MM/yyyy}";
+            Sop.Text=MinCount.Text=MinDays.Text=MaxCv.Text=CommonRationale.Text=Conclusion.Text="";
+            NsxReference.Text="Mean/SD theo thông tin LOT QC đã khai báo; giới hạn NSX nhập theo tài liệu nguồn nếu có.";
+            CommonApproach.SelectedIndex=0;RecordLabel.Text="Hồ sơ mới";
+            SetButtons();
+        }
+        private void NewBatch(object sender,RoutedEventArgs e){if(_ready)Run(()=>StartNew(true));}
+        private void ShowRecord(LotVerificationBatch record)
+        {
+            record=LotVerificationBatchService.Read(record.Id);
+            var s=record.Snapshot();_record=record;ClearRows();
+            BatchName.Text=s.Title;BatchDate.SelectedDate=s.BatchDate;Sop.Text=s.Sop;
+            MinCount.Text=s.MinimumCount?.ToString()??"";MinDays.Text=s.MinimumDays?.ToString()??"";
+            MaxCv.Text=LotBatchRow.Edit(s.MaximumCv);CommonRationale.Text=s.CommonRationale;
+            NsxReference.Text=s.ManufacturerReference;Conclusion.Text=s.Conclusion;CommonApproach.SelectedItem=s.CommonApproach;
+            foreach(var line in s.Lines)
+            {
+                var row=new LotBatchRow(line);
+                var v=line.Verification;
+                row.MinimumCountOverride=v.MinimumCount!=s.MinimumCount?v.MinimumCount:null;
+                row.MinimumDaysOverride=v.MinimumDays!=s.MinimumDays?v.MinimumDays:null;
+                row.MaximumCvOverride=v.MaximumCv!=s.MaximumCv?v.MaximumCv:null;
+                // Keep inherited values as shared defaults when editing, not repeated row entries.
+                if(string.Equals(row.Rationale,s.CommonRationale,StringComparison.Ordinal))row.Rationale="";
+                if(string.Equals(row.ManufacturerReference,s.ManufacturerReference,StringComparison.Ordinal))row.ManufacturerReference="";
+                AddRow(row);
+            }
+            RecordLabel.Text=$"{record.Code} · {record.Status} · Người lập: {record.Author} · {record.Actor}: {record.Time}" +
+                (record.Historical?" · Bản lịch sử":"")+(string.IsNullOrWhiteSpace(record.Reason)?"":$" · {record.Reason}");
+            SetButtons();
+        }
+
+        private void SetButtons()
+        {
+            bool edit=Editable;bool pending=_ready&&_manager&&_record is {Historical:false,State:LotVerificationStage.Pending};
+            bool approved=_ready&&_manager&&_record is {Historical:false,State:LotVerificationStage.Approved};
+            BatchName.IsReadOnly=Sop.IsReadOnly=MinCount.IsReadOnly=MinDays.IsReadOnly=MaxCv.IsReadOnly=
+                NsxReference.IsReadOnly=CommonRationale.IsReadOnly=Conclusion.IsReadOnly=!edit;
+            BatchDate.IsEnabled=CommonApproach.IsEnabled=FromDate.IsEnabled=ToDate.IsEnabled=edit;
+            AddButton.IsEnabled=RemoveButton.IsEnabled=ImportButton.IsEnabled=CommonButton.IsEnabled=
+                ProposeAllButton.IsEnabled=MarkButton.IsEnabled=SaveButton.IsEnabled=SubmitButton.IsEnabled=edit;
+            LimitsGrid.IsReadOnly=!edit;DetailButton.IsEnabled=_ready;NewButton.IsEnabled=MethodsButton.IsEnabled=_ready;
+            ApproveButton.IsEnabled=ReturnButton.IsEnabled=pending;ApplyButton.IsEnabled=approved;
+            PrintButton.IsEnabled=_ready&&_record!=null;
+        }
+
+        private void Commit()
+        {
+            if(!LimitsGrid.CommitEdit(DataGridEditingUnit.Cell,true)||!LimitsGrid.CommitEdit(DataGridEditingUnit.Row,true))
+                throw new InvalidOperationException("Hoàn thành ô đang nhập.");
+        }
+
+        private void AddScopes(IEnumerable<LotVerificationScope> scopes)
+        {
+            var methods=LotVerificationBatchService.Methods(_device!.Id);var existing=_rows.Select(r=>r.Scope.DetailId).ToHashSet();
+            foreach(var s in scopes)
+                if(existing.Add(s.DetailId))
+                {var row=new LotBatchRow(s,methods.TryGetValue(s.TestId,out var m)?m:"");row.Approach=(string?)CommonApproach.SelectedItem??"";AddRow(row);}
+        }
+        private void AddRanges(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(!Editable||_device==null)return;Commit();
+            var existing=_rows.Select(r=>r.Scope.DetailId).ToHashSet();
+            var available=LotVerificationBatchService.AvailableRanges(_device.Id).Where(s=>!existing.Contains(s.DetailId)).ToList();
+            if(available.Count==0)throw new InvalidOperationException("Không có range định lượng còn hạn khác để thêm.");
+            var pick=LotBatchDialogs.PickRanges(this,available);
+            if(pick!=null){AddScopes(pick);Status.Text=$"Đã thêm {pick.Count} range vào cùng hồ sơ.";}
+        });
+        private void RemoveRow(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(!Editable||_selected==null)return;Commit();
+            _selected.PropertyChanged-=RowPropertyChanged;_rows.Remove(_selected);_selected=null;UpdateCount();
+        });
+        private void RowChanged(object sender,SelectionChangedEventArgs e)
+        {
+            if(_syncSelection||sender is not DataGrid grid||grid.SelectedItem is not LotBatchRow row)return;
+            _selected=row;_syncSelection=true;
+            try { if(sender==StatsGrid)LimitsGrid.SelectedItem=row;else StatsGrid.SelectedItem=row; }
+            finally {_syncSelection=false;}
+        }
+        private void RowDoubleClick(object sender,MouseButtonEventArgs e)
+        { if(sender==StatsGrid&&_selected!=null)OpenDetail(sender,e); }
+        private void OpenDetail(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(_selected==null)throw new InvalidOperationException("Chọn dòng xét nghiệm cần xem chi tiết.");
+            Commit();LotBatchDialogs.Detail(this,_selected,Editable);
+        });
+        private void EditMethods(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(_device==null)return;Commit();
+            if(!LotBatchDialogs.EditMethods(this,_device.Id,_device.Name))return;
+            if(Editable)
+            {
+                var methods=LotVerificationBatchService.Methods(_device.Id);
+                foreach(var row in _rows)if(methods.TryGetValue(row.Scope.TestId,out var method))row.Method=method;
+            }
+            Status.Text="Đã lưu phương pháp theo thiết bị–xét nghiệm và dùng lại cho các hồ sơ mới; không sửa bản đã duyệt.";
+        });
+        private void ImportAll(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(!Editable||!FromDate.SelectedDate.HasValue||!ToDate.SelectedDate.HasValue||_rows.Count==0)
+                throw new InvalidOperationException("Chọn range và khoảng ngày.");
+            Commit();
+            var data=LotVerificationBatchService.Import(_rows.Select(r=>r.Scope),FromDate.SelectedDate.Value,ToDate.SelectedDate.Value);
+            int total=0,none=0;
+            foreach(var row in _rows)
+            {
+                var existing=row.Points.Where(p=>p.ResultId.HasValue).Select(p=>p.ResultId).ToHashSet();
+                var newPoints=data[row.Scope.DetailId].Where(p=>!existing.Contains(p.ResultId)).ToList();
+                if(data[row.Scope.DetailId].Count==0)none++;
+                if(newPoints.Count>0)row.Points=row.Points.Concat(newPoints).ToList();total+=newPoints.Count;
+            }
+            Status.Text=$"Đã lấy {total} kết quả mới; {none} range không có IQC trong khoảng ngày. Không gộp sai LOT/level hoặc trùng ID.";
+        });
+        private void HistoricalColumns(object sender,RoutedEventArgs e)
+        {
+            if(CvHistoryColumn==null||SdHistoryColumn==null)return;
+            CvHistoryColumn.Visibility=SdHistoryColumn.Visibility=(sender as CheckBox)?.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
+        }
+        private void UseCommon(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(!Editable||CommonApproach.SelectedItem is not string approach)return;Commit();
+            foreach(var row in _rows)row.Approach=approach;
+            if(approach is "CV dài hạn" or "SD lịch sử")ShowHistorical.IsChecked=true;
+            Status.Text="Đã gán cách chọn giới hạn chung; có thể thay đổi từng dòng. Bấm Tính đề xuất để tính theo dữ liệu.";
+        });
+        private void ProposeAll(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(!Editable)return;Commit();int success=0;List<string> skipped=new();
+            foreach(var row in _rows){try{row.Propose();success++;}catch(Exception ex){skipped.Add($"{row.Test}/{row.Level}: {ex.Message}");}}
+            Status.Text=$"Đã tính {success}/{_rows.Count} range. {skipped.Count} dòng giữ nguyên, cần bổ sung dữ liệu hoặc nhập tay." +
+                (skipped.Count>0?$" Ví dụ: {skipped[0]}":"");
+        });
+        private void MarkCandidates(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(!Editable)return;Commit();
+            int? n=LotBatchRow.Integer(MinCount.Text,"n tối thiểu"),days=LotBatchRow.Integer(MinDays.Text,"số ngày");
+            double? cv=LotBatchRow.Number(MaxCv.Text,"CV tối đa");
+            if(!n.HasValue||!days.HasValue)throw new InvalidOperationException("Nhập n và số ngày tối thiểu theo SOP trước.");
+            foreach(var row in _rows)
+            {
+                row.Accept=row.NumericCandidate(n,days,cv);
+                if(row.Accept)row.NotApplied="";
+                else if(string.IsNullOrWhiteSpace(row.NotApplied))row.NotApplied="Chưa đủ tiêu chí số học hoặc thiếu thông tin; không đề nghị áp dụng.";
+            }
+            Status.Text="Đã đánh dấu các dòng đủ điều kiện số học. Người lập và người duyệt vẫn cần đánh giá căn cứ lựa chọn.";
+        });
+
+        private LotBatchSnapshot Snapshot()
+        {
+            Commit();
+            if(_device==null||!BatchDate.SelectedDate.HasValue)throw new InvalidOperationException("Chọn thiết bị và ngày.");
+            var n=LotBatchRow.Integer(MinCount.Text,"n tối thiểu");
+            var days=LotBatchRow.Integer(MinDays.Text,"số ngày tối thiểu");
+            var cv=LotBatchRow.Number(MaxCv.Text,"CV tối đa");
+            var sop=Sop.Text.Trim();var rationale=CommonRationale.Text.Trim();var nsx=NsxReference.Text.Trim();var conclusion=Conclusion.Text.Trim();
+            LotBatchLine Build(LotBatchRow r)
+            {try{return r.Snapshot(sop,n,days,cv,rationale,nsx,conclusion);}
+                catch(Exception ex){throw new InvalidOperationException($"{r.Test}/{r.Level}/{r.Lot}: {ex.Message}",ex);}}
+            return new LotBatchSnapshot(_device.Id,_device.Name,BatchName.Text.Trim(),BatchDate.SelectedDate.Value.Date,
+                sop,n,days,cv,(string?)CommonApproach.SelectedItem??"",rationale,nsx,conclusion,_rows.Select(Build).ToList());
+        }
+
+        private void SaveDraft(object sender,RoutedEventArgs e)=>Save(LotVerificationStage.Draft);
+        private void Submit(object sender,RoutedEventArgs e)
+        {
+            if(string.IsNullOrWhiteSpace(Conclusion.Text)||string.IsNullOrWhiteSpace(NsxReference.Text)||
+                (string.IsNullOrWhiteSpace(CommonRationale.Text)&&_rows.Any(r=>r.Accept&&string.IsNullOrWhiteSpace(r.Rationale))))
+                SharedDetails.IsExpanded=true;
+            Save(LotVerificationStage.Pending);
+        }
+        private void Approve(object sender,RoutedEventArgs e)
+        {
+            if(MessageBox.Show(this,$"Duyệt một hồ sơ gồm {_rows.Count} range, {_rows.Count(r=>r.Accept)} dòng đề nghị áp dụng? Chưa thay đổi range.",
+                "Duyệt hồ sơ",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)Save(LotVerificationStage.Approved);
+        }
+        private void Return(object sender,RoutedEventArgs e)
+        {
+            var window=new Window{Owner=this,Title="Yêu cầu sửa hồ sơ",Width=480,Height=220,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+            var panel=new StackPanel{Margin=new Thickness(12)};window.Content=panel;
+            panel.Children.Add(new TextBlock{Text="Lý do yêu cầu sửa",FontWeight=FontWeights.SemiBold});
+            var reason=new TextBox{AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,Height=75,Margin=new Thickness(0,8,0,8)};panel.Children.Add(reason);
+            var button=new Button{Content="Trả lại",IsDefault=true,HorizontalAlignment=HorizontalAlignment.Right};button.Click+=(_,_)=>{if(!string.IsNullOrWhiteSpace(reason.Text))window.DialogResult=true;};
+            panel.Children.Add(button);if(window.ShowDialog()==true)Save(LotVerificationStage.Returned,reason.Text);
+        }
+        private void Apply(object sender,RoutedEventArgs e)
+        {
+            if(MessageBox.Show(this,$"Cập nhật Mean/SD cho {_rows.Count(r=>r.Accept)} range đã duyệt trong đợt này? Không kích hoạt LOT, không tính lại kết quả cũ. Nếu một range không hợp lệ, tất cả sẽ được giữ nguyên.",
+                "Áp dụng giới hạn",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes)Save(LotVerificationStage.Applied);
+        }
+        private void Save(LotVerificationStage stage,string reason="")=>Run(()=>{
+            if(_device==null)return;
+            var data=stage is LotVerificationStage.Draft or LotVerificationStage.Pending?Snapshot():null;
+            var row=LotVerificationBatchService.Save(_device.Id,_record,stage,data,reason);
+            if(stage==LotVerificationStage.Applied)
+                foreach(var line in row.Snapshot().Lines.Where(l=>l.Accept))AppliedRangeIds.Add(line.Verification.Scope.DetailId);
+            _records=LotVerificationBatchService.List(_device.Id);SelectRecord(row.Id);ShowRecord(row);
+            Status.Text=$"Đã lưu {row.Code}: {row.Status}."+(stage==LotVerificationStage.Applied?" Không thay đổi kết quả IQC cũ.":"");
+        });
+        private void Print(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(_record==null)return;LotBatchReport.Print(_record,_records);
+        });
+        private void Run(Action action)
+        {
+            try{action();}
+            catch(Exception ex){SetButtons();Status.Text=LotVerificationBatchService.Error(ex);MessageBox.Show(this,Status.Text,"Hiệu chỉnh range");}
+        }
+        private void CloseWindow(object sender,RoutedEventArgs e)=>Close();
+    }
+}

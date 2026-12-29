@@ -34,4 +34,14 @@ try { LotVerificationMath.Calculate(new[] { new LotObservation(date, double.NaN)
 catch (ArgumentException) { }
 try { LotVerificationMath.SdFromCv(120, 0); throw new Exception("Invalid CV accepted"); }
 catch (ArgumentException) { }
-Console.WriteLine("PASS: Lot verification statistical checks");
+var accepted=LotBatchPolicy.SelectedRangeIds(7,new[]{new LotBatchSelection(101,7,true,""),
+    new LotBatchSelection(102,7,false,"Chưa đủ điểm"),new LotBatchSelection(103,7,true,"")},true);
+Require(accepted.Length==2&&accepted[0]==101&&accepted[1]==103,"Grouped record applies only accepted rows");
+void RejectBatch(LotBatchSelection[] rows,string message)
+{try{LotBatchPolicy.SelectedRangeIds(7,rows,true);throw new Exception(message);}catch(ArgumentException){}}
+RejectBatch(new[]{new LotBatchSelection(101,7,true,""),new LotBatchSelection(101,7,true,"")},"Duplicate range");
+RejectBatch(new[]{new LotBatchSelection(101,7,true,""),new LotBatchSelection(104,8,true,"")},"Mixed device");
+RejectBatch(new[]{new LotBatchSelection(101,7,false,"Not selected")},"No accepted rows");
+RejectBatch(new[]{new LotBatchSelection(101,7,true,""),new LotBatchSelection(102,7,false,"")},"Unaccepted reason required");
+Require(LotBatchPolicy.SelectedRangeIds(7,new[]{new LotBatchSelection(101,7,false,"")},false).Length==0,"Draft may be incomplete");
+Console.WriteLine("PASS: Lot verification statistics and grouped selection checks");

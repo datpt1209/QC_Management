@@ -49,3 +49,23 @@ namespace QC_Management.Services
                stats.Mean.HasValue && stats.Sd is > 0 && (!maxCv.HasValue || (stats.Cv.HasValue && stats.Cv.Value <= maxCv.Value));
     }
 }
+
+namespace QC_Management.Services
+{
+    public sealed record LotBatchSelection(int DetailId, int DeviceId, bool Accept, string NotAppliedReason);
+    public static class LotBatchPolicy
+    {
+        // Shared invariants for a grouped record; returns only the ranges explicitly proposed for application.
+        public static int[] SelectedRangeIds(int deviceId, IEnumerable<LotBatchSelection> lines, bool submitted)
+        {
+            var list=lines.ToArray();
+            if(deviceId<=0||list.Length==0||list.Length>500||list.Any(l=>l.DetailId<=0||l.DeviceId!=deviceId)||
+               list.Select(l=>l.DetailId).Distinct().Count()!=list.Length)
+                throw new ArgumentException("Chọn 1–500 range không trùng thuộc cùng một thiết bị.");
+            var ids=list.Where(l=>l.Accept).Select(l=>l.DetailId).ToArray();
+            if(submitted&&(ids.Length==0||list.Any(l=>!l.Accept&&string.IsNullOrWhiteSpace(l.NotAppliedReason))))
+                throw new ArgumentException("Cần ít nhất một dòng đề nghị áp dụng và lý do cho mọi dòng không đề nghị.");
+            return ids;
+        }
+    }
+}

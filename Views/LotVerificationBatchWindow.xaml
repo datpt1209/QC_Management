@@ -1,0 +1,121 @@
+<Window x:Class="QC_Management.Views.LotVerificationBatchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Hồ sơ hiệu chỉnh giới hạn kiểm soát" Width="1280" Height="790" MinWidth="950" MinHeight="620"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource QC.Canvas}">
+    <Grid Margin="12">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="HỒ SƠ HIỆU CHỈNH GIỚI HẠN KIỂM SOÁT" Style="{StaticResource QC.Title}"/>
+            <TextBlock Text="Một thiết bị · Một đợt · Nhiều LOT, level và xét nghiệm" Foreground="{StaticResource QC.Muted}" Margin="0,3,0,8"/>
+            <WrapPanel>
+                <StackPanel Margin="0,0,9,5"><TextBlock Text="Thiết bị"/><ComboBox x:Name="DevicePicker" Width="190" SelectionChanged="DeviceChanged" DisplayMemberPath="ChartLabel" Margin="0,3,0,0"/></StackPanel>
+                <StackPanel Margin="0,0,7,5"><TextBlock Text="Hồ sơ đang lưu"/><ComboBox x:Name="Records" Width="365" DisplayMemberPath="Label" SelectionChanged="RecordChanged" Margin="0,3,0,0"/></StackPanel>
+                <CheckBox x:Name="History" Content="Lịch sử" VerticalAlignment="Bottom" Margin="0,0,7,9" Click="FilterHistory"/>
+                <Button x:Name="NewButton" Click="NewBatch" Content="+ Hồ sơ mới" Style="{StaticResource QC.ActionButton}" VerticalAlignment="Bottom" Margin="0,0,6,5"/>
+                <Button Click="Reload" Content="Làm mới" Style="{StaticResource QC.ActionButton}" VerticalAlignment="Bottom" Margin="0,0,6,5"/>
+                <Button x:Name="MethodsButton" Click="EditMethods" Content="Danh mục phương pháp XN" Style="{StaticResource QC.ActionButton}" VerticalAlignment="Bottom" Margin="0,0,6,5"/>
+            </WrapPanel>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource QC.Card}" Padding="9" Margin="0,0,0,8">
+            <StackPanel>
+                <TextBlock x:Name="RecordLabel" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,8,4"><TextBlock Text="Tên đợt"/><TextBox x:Name="BatchName" Margin="0,3,0,0"/></StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,4"><TextBlock Text="Ngày"/><DatePicker x:Name="BatchDate" Margin="0,3,0,0"/></StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,8,4"><TextBlock Text="SOP / tiêu chí chung"/><TextBox x:Name="Sop" Margin="0,3,0,0"/></StackPanel>
+                    <StackPanel Grid.Column="3" Margin="0,0,8,4"><TextBlock Text="n tối thiểu"/><TextBox x:Name="MinCount" Margin="0,3,0,0"/></StackPanel>
+                    <StackPanel Grid.Column="4" Margin="0,0,8,4"><TextBlock Text="Số ngày tối thiểu"/><TextBox x:Name="MinDays" Margin="0,3,0,0"/></StackPanel>
+                    <StackPanel Grid.Column="5"><TextBlock Text="CV tối đa (nếu có)"/><TextBox x:Name="MaxCv" Margin="0,3,0,0"/></StackPanel>
+                </Grid>
+                <Expander x:Name="SharedDetails" Header="Căn cứ, nguồn và nhận xét chung (nhập một lần cho cả hồ sơ)" IsExpanded="False" Margin="0,4,0,0">
+                    <Grid Margin="0,6,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,9,0"><TextBlock Text="Nguồn NSX / ghi chú"/><TextBox x:Name="NsxReference" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="55"/></StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,9,0"><TextBlock Text="Căn cứ chọn Mean/SD chung"/><TextBox x:Name="CommonRationale" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="55"/></StackPanel>
+                        <StackPanel Grid.Column="2"><TextBlock Text="Kết luận / nhận xét chung"/><TextBox x:Name="Conclusion" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="55"/></StackPanel>
+                    </Grid>
+                </Expander>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource QC.Card}" Padding="8">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <WrapPanel Margin="0,0,0,5">
+                    <Button x:Name="AddButton" Click="AddRanges" Content="+ Chọn LOT / xét nghiệm" Style="{StaticResource QC.ActionButton}" Margin="0,0,6,4"/>
+                    <Button x:Name="RemoveButton" Click="RemoveRow" Content="Bỏ dòng chọn" Style="{StaticResource QC.ActionButton}" Margin="0,0,6,4"/>
+                    <Button x:Name="DetailButton" Click="OpenDetail" Content="Chi tiết dòng / điểm đo" Style="{StaticResource QC.ActionButton}" Margin="0,0,6,4"/>
+                    <TextBlock Text="Từ" VerticalAlignment="Center" Margin="3,0,4,4"/>
+                    <DatePicker x:Name="FromDate" Width="112" Margin="0,0,5,4"/>
+                    <TextBlock Text="Đến" VerticalAlignment="Center" Margin="0,0,4,4"/>
+                    <DatePicker x:Name="ToDate" Width="112" Margin="0,0,6,4"/>
+                    <Button x:Name="ImportButton" Click="ImportAll" Content="Lấy IQC hàng loạt" Style="{StaticResource QC.ActionButton}" Margin="0,0,0,4"/>
+                </WrapPanel>
+                <TabControl Grid.Row="1" x:Name="Tabs">
+                    <TabItem Header="1. Thống kê thực nghiệm">
+                        <DataGrid x:Name="StatsGrid" SelectionChanged="RowChanged" MouseDoubleClick="RowDoubleClick" AutoGenerateColumns="False"
+                                  IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single" HeadersVisibility="Column" MinRowHeight="29">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Test}" Width="100"/>
+                                <DataGridTextColumn Header="LOT" Binding="{Binding Lot}" Width="110"/>
+                                <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="65"/>
+                                <DataGridTextColumn Header="Phương pháp XN" Binding="{Binding Method}" Width="*" MinWidth="150"/>
+                                <DataGridTextColumn Header="ĐVT" Binding="{Binding Unit}" Width="70"/>
+                                <DataGridTextColumn Header="n / ngày" Binding="{Binding NDays}" Width="75"/>
+                                <DataGridTextColumn Header="Mean" Binding="{Binding Mean}" Width="85"/>
+                                <DataGridTextColumn Header="SD" Binding="{Binding Sd}" Width="75"/>
+                                <DataGridTextColumn Header="CV (%)" Binding="{Binding Cv}" Width="75"/>
+                                <DataGridTextColumn Header="Range ±2SD" Binding="{Binding EmpiricalRange}" Width="140"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                    <TabItem Header="2. Giới hạn đề xuất">
+                        <DockPanel>
+                            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,5">
+                                <TextBlock Text="Phương án dùng chung:" VerticalAlignment="Center" Margin="0,0,5,4"/>
+                                <ComboBox x:Name="CommonApproach" Width="175" Margin="0,0,6,4"/>
+                                <Button x:Name="CommonButton" Click="UseCommon" Content="Gán phương án chung" Style="{StaticResource QC.ActionButton}" Margin="0,0,6,4"/>
+                                <Button x:Name="ProposeAllButton" Click="ProposeAll" Content="Tính đề xuất" Style="{StaticResource QC.ActionButton}" Margin="0,0,6,4"/>
+                                <Button x:Name="MarkButton" Click="MarkCandidates" Content="Đánh dấu đủ tiêu chí" Style="{StaticResource QC.ActionButton}" Margin="0,0,6,4"/>
+                                <CheckBox x:Name="ShowHistorical" Content="CV/SD lịch sử" Checked="HistoricalColumns" Unchecked="HistoricalColumns" VerticalAlignment="Center" Margin="0,0,6,4"/>
+                                <TextBlock Text="Chỉ dòng đánh dấu đề nghị được áp dụng sau duyệt." Foreground="{StaticResource QC.Muted}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </WrapPanel>
+                            <DataGrid x:Name="LimitsGrid" SelectionChanged="RowChanged" MouseDoubleClick="RowDoubleClick" AutoGenerateColumns="False"
+                                      CanUserAddRows="False" SelectionMode="Single" HeadersVisibility="Column" MinRowHeight="29">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Test}" Width="100" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="LOT" Binding="{Binding Lot}" Width="110" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="60" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="NSX (Mean/SD)" Binding="{Binding Manufacturer}" Width="125" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Trước hiệu chỉnh (Mean/SD)" Binding="{Binding Current}" Width="125" IsReadOnly="True"/>
+                                    <DataGridComboBoxColumn x:Name="ApproachColumn" Header="Cách chọn giới hạn" SelectedItemBinding="{Binding Approach,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Width="150"/>
+                                    <DataGridTextColumn x:Name="CvHistoryColumn" Header="CV dài hạn (%)" Binding="{Binding HistoricalCvText,UpdateSourceTrigger=LostFocus,ValidatesOnExceptions=True}" Width="105" Visibility="Collapsed"/>
+                                    <DataGridTextColumn x:Name="SdHistoryColumn" Header="SD lịch sử" Binding="{Binding HistoricalSdText,UpdateSourceTrigger=LostFocus,ValidatesOnExceptions=True}" Width="95" Visibility="Collapsed"/>
+                                    <DataGridTextColumn Header="Mean PXN" Binding="{Binding ProposedMean,UpdateSourceTrigger=PropertyChanged}" Width="85"/>
+                                    <DataGridTextColumn Header="SD PXN" Binding="{Binding ProposedSd,UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                                    <DataGridTextColumn Header="Range ±2SD" Binding="{Binding ProposedRange}" Width="130" IsReadOnly="True"/>
+                                    <DataGridCheckBoxColumn Header="Đề nghị áp dụng" Binding="{Binding Accept,UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+                                    <DataGridTextColumn Header="Lý do không áp dụng" Binding="{Binding NotApplied,UpdateSourceTrigger=PropertyChanged}" Width="170"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Row="3" Margin="0,8,0,0">
+            <TextBlock x:Name="Status" Foreground="{StaticResource QC.Muted}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+            <WrapPanel HorizontalAlignment="Right">
+                <TextBlock x:Name="RowCount" VerticalAlignment="Center" Margin="0,0,12,4"/>
+                <Button x:Name="SaveButton" Click="SaveDraft" Content="Lưu nháp" Style="{StaticResource QC.ActionButton}" Margin="0,0,6,4"/>
+                <Button x:Name="SubmitButton" Click="Submit" Content="Gửi duyệt" Style="{StaticResource QC.Button}" Margin="0,0,6,4"/>
+                <Button x:Name="ReturnButton" Click="Return" Content="Yêu cầu sửa" Style="{StaticResource QC.ActionButton}" Margin="0,0,6,4"/>
+                <Button x:Name="ApproveButton" Click="Approve" Content="Duyệt hồ sơ" Style="{StaticResource QC.Button}" Margin="0,0,6,4"/>
+                <Button x:Name="ApplyButton" Click="Apply" Content="Áp dụng đã duyệt" Style="{StaticResource QC.Button}" Margin="0,0,6,4"/>
+                <Button x:Name="PrintButton" Click="Print" Content="In hồ sơ" ToolTip="In phiên bản đã lưu" Style="{StaticResource QC.ActionButton}" Margin="0,0,6,4"/>
+                <Button Click="CloseWindow" Content="Đóng" Style="{StaticResource QC.ActionButton}" Margin="0,0,0,4"/>
+            </WrapPanel>
+        </StackPanel>
+    </Grid>
+</Window>

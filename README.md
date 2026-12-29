@@ -1,5 +1,15 @@
-# QC_Management
-### Xác nhận LOT QC định lượng và thiết lập giới hạn kiểm soát
+﻿# QC_Management
+### Hồ sơ hiệu chỉnh giới hạn kiểm soát theo nhóm (phiên bản hiện tại)
+
+- Chạy thêm `Database/LotVerificationBatch.sql` trên CSDL kiểm tra đã sao lưu. Script mới chỉ tạo bảng hồ sơ nhóm và danh mục phương pháp, không sửa hoặc xóa bảng hồ sơ cũ.
+- Vào **Thông tin QC → Hiệu chỉnh range**; chọn thiết bị, tạo một hồ sơ theo đợt; chọn nhiều LOT, level và xét nghiệm. **Danh mục phương pháp XN** khai báo phương pháp một lần theo cặp thiết bị–xét nghiệm, dùng lại cho các level/LOT.
+- Tab **Thống kê thực nghiệm** lấy kết quả IQC hàng loạt, đúng từng ID range và không nhập trùng. Chọn dòng mở chi tiết để nhập/dán dữ liệu, nhập nguồn NSX, CV/SD lịch sử, căn cứ riêng hoặc lý do không đề nghị.
+- Tab **Giới hạn đề xuất** chọn phương án SD từ combobox, có thể gán chung và điều chỉnh riêng từng dòng. Tính Mean/SD đề xuất từ thực nghiệm, SD/CV dài hạn hoặc nhập theo NSX/peer và giải trình. Dòng đủ tiêu chí số học có thể đánh dấu hàng loạt để đề nghị; đây không phải phê duyệt tự động.
+- Nhập SOP, n/ngày tối thiểu, nguồn, căn cứ và kết luận chung một lần. CV tối đa tùy SOP; tiêu chí riêng theo xét nghiệm có thể ghi ở chi tiết dòng. Lưu nháp → gửi duyệt theo cả hồ sơ → Quản lý/Admin duyệt/trả lại → áp dụng riêng những dòng đề nghị đã duyệt. Nếu một range được đề nghị đã đổi hoặc hết hạn, không cập nhật bất kỳ dòng nào. Không sửa kết quả IQC cũ, không bật/tắt LOT.
+- In hai bảng tổng hợp chung (nhiều LOT/level) và tùy chọn phụ lục dữ liệu gốc; báo cáo lưu phiên bản, tác nhân, thời điểm. Bản lịch sử chỉ đọc.
+- Nút **Hồ sơ cũ** vẫn mở hồ sơ theo một range của phiên bản trước nếu đã tạo. Không tự động chuyển hoặc xóa lịch sử cũ.
+
+### Xác nhận LOT QC định lượng theo từng range (phiên bản cũ)
 
 1. Sao lưu CSDL và chạy `Database/LotVerification.sql` một lần trên CSDL QC thử nghiệm. Script chỉ tạo bảng lưu hồ sơ và chỉ mục; không sửa range, kết quả hoặc trạng thái LOT đã có.
 2. Vào **Thông tin QC**, chọn LOT rồi chọn đúng range thiết bị–xét nghiệm–level định lượng, bấm **Xác nhận LOT**.
