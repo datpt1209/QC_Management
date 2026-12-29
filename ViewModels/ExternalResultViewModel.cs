@@ -216,7 +216,6 @@ namespace QC_Management.ViewModels
         public ICommand DeleteCommand { get; }
         public ICommand RefreshCommand { get; }
         public ICommand LoadedCommand { get; }
-        public ICommand OpenProgramCommand { get; }
         public ICommand ImportExcelCommand { get; }
         public ICommand ExportCsvCommand { get; }
         public ICommand ImportPdfCommand { get; }
@@ -265,7 +264,6 @@ namespace QC_Management.ViewModels
                 (p) => true,
                 async (p) => await LoadLookupsAsync());
 
-            OpenProgramCommand = new RelayCommand<object>((p) => true, (p) => OpenProgramsWindow());
 
             ImportExcelCommand = new RelayCommand<object>((p) => true, (p) => ImportFromExcel());
 
@@ -1255,63 +1253,6 @@ namespace QC_Management.ViewModels
                     "Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
-            }
-        }
-
-        private void OpenProgramsWindow()
-        {
-            try
-            {
-                var view = new Views.ExternalProgramView();
-                var vm = new ExternalProgramViewModel();
-
-                // set DataContext first
-                view.DataContext = vm;
-
-                // explicitly invoke VM's loaded command to initialize lookups safely
-                try
-                {
-                    if (vm.LoadedCommand != null && vm.LoadedCommand.CanExecute(null))
-                        vm.LoadedCommand.Execute(null);
-                }
-                catch
-                {
-                    // swallow any VM load exceptions here; the VM will show its own MessageBox on failure
-                }
-
-                var win = new Window
-                {
-                    Title = "Quản lý Chương trình Ngoại kiểm",
-                    Content = view,
-                    WindowState = WindowState.Maximized,
-                    ResizeMode = ResizeMode.CanResize,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner
-                };
-
-                // Determine the hosting/owner window safely
-                try
-                {
-                    // the window that currently hosts the view (if any)
-                    var hostWindow = Window.GetWindow(view);
-
-                    // fallback to the active application window if no host found
-                    var appMain = Application.Current?.MainWindow;
-                    var owner = hostWindow ?? appMain;
-
-                    // Only set Owner if it's non-null and not the same as the window we're creating
-                    if (owner != null && !ReferenceEquals(owner, win))
-                        win.Owner = owner;
-                }
-                catch
-                {
-                    // ignore owner assignment errors — show window without owner instead
-                }
-
-                win.ShowDialog();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Không thể mở màn hình Chương trình Ngoại kiểm: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

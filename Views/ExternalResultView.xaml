@@ -332,12 +332,6 @@
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
 
-                    <Button Command="{Binding OpenProgramCommand}"
-                            Style="{StaticResource RightLinkButtonStyle}">
-                        <TextBlock Text="Quản lý chương trình"
-                                   TextDecorations="Underline"/>
-                    </Button>
-
                     <Button Command="{Binding OpenSavedResultsCommand}"
                             Style="{StaticResource RightLinkButtonStyle}">
                         <TextBlock Text="Xem kết quả đã lưu"

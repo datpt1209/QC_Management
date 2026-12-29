@@ -422,7 +422,7 @@ namespace QC_Management.ViewModels
 
         public Task ReloadForScheduleAsync() => LoadAsync();
 
-        private async Task LoadAsync()
+        internal async Task LoadAsync(int? preferredProgramId = null)
         {
             try
             {
@@ -435,7 +435,7 @@ namespace QC_Management.ViewModels
                     .ToListAsync();
 
                 var names = await db.Users.AsNoTracking().Select(u => u.DisplayName).ToListAsync();
-                var previousId = SelectedProgram?.Id;
+                var previousId = preferredProgramId ?? SelectedProgram?.Id;
                 SelectedProgram = null;
                 Performers.Clear();
                 Performers.Add(DutyRoster);

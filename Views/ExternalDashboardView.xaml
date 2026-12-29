@@ -66,6 +66,12 @@
       <TextBlock Text="ĐẾN NGÀY" FontSize="10" FontWeight="SemiBold" Foreground="#64748B" Margin="1,0,0,3"/>
       <DatePicker Style="{StaticResource FilterDate}" SelectedDate="{Binding ToDate}" Language="vi-VN"/>
      </StackPanel>
+     <Button Style="{StaticResource QC.ActionButton}" Command="{Binding OpenProgramCommand}" VerticalAlignment="Bottom" Margin="0,0,8,4">
+      <StackPanel Orientation="Horizontal">
+       <materialDesign:PackIcon Kind="Calendar" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/>
+       <TextBlock Text="Quản lý chương trình" VerticalAlignment="Center"/>
+      </StackPanel>
+     </Button>
      <Button ToolTip="Báo cáo / In" Style="{StaticResource QC.ActionButton}" Click="Report_Click" VerticalAlignment="Bottom" Margin="0,0,8,4"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Printer" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Báo cáo / In" VerticalAlignment="Center"/></StackPanel></Button>
      <Button ToolTip="Xem / Làm mới" Style="{StaticResource QC.ActionButton}" Command="{Binding LoadCommand}" VerticalAlignment="Bottom" Margin="0,0,8,4"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Xem / Làm mới" VerticalAlignment="Center"/></StackPanel></Button>
     </WrapPanel>

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Input;
 using Microsoft.EntityFrameworkCore;
 using QC_Management.Models;
@@ -38,13 +39,62 @@ namespace QC_Management.ViewModels
         public string Status { get => _status; set => SetProperty(ref _status, value); }
         private bool _busy;
         public bool Busy { get => _busy; set { SetProperty(ref _busy, value); CommandManager.InvalidateRequerySuggested(); } }
+        public ICommand OpenProgramCommand { get; }
         public ICommand LoadCommand { get; }
         public ICommand LoadedCommand { get; }
         public ExternalDashboardViewModel()
         {
+            OpenProgramCommand = new RelayCommand<object>(_ => !Busy, async _ => await OpenProgramsAsync());
             LoadCommand = new RelayCommand<object>(_ => !Busy, async _ => await LoadAsync());
             LoadedCommand = new RelayCommand<object>(_ => !Busy, async _ => await InitializeAsync());
         }
+        private async Task OpenProgramsAsync()
+        {
+            if (Busy) return;
+            Busy = true;
+            try
+            {
+                var programId = SelectedProgram?.Id;
+                var refreshResults = !string.IsNullOrEmpty(LoadedScope);
+                var editor = new ExternalProgramViewModel();
+                var dialog = new Window
+                {
+                    Title = "Quản lý chương trình ngoại kiểm",
+                    Content = new Views.ExternalProgramView { DataContext = editor },
+                    Owner = Application.Current.MainWindow,
+                    WindowState = WindowState.Maximized,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                dialog.Loaded += async (_, _) => await editor.LoadAsync(programId);
+                dialog.ShowDialog();
+
+                using var db = new QcManagmentContext();
+                Programs = await db.ExternalPrograms.AsNoTracking()
+                    .OrderByDescending(x => x.Year).ThenBy(x => x.Name).ToListAsync();
+                OnPropertyChanged(nameof(Programs));
+                SelectedProgram = Programs.FirstOrDefault(p => p.Id == programId) ?? Programs.FirstOrDefault();
+                OnPropertyChanged(nameof(SelectedProgram));
+                if (SelectedProgram == null)
+                {
+                    LoadedScope = "";
+                    _rows = new();
+                    Tests = new();
+                    SelectedTest = null;
+                    SelectTest();
+                    OnPropertyChanged(nameof(Tests));
+                    OnPropertyChanged(nameof(AllRows));
+                    NotifyTotals();
+                    Status = "Chưa có chương trình ngoại kiểm.";
+                }
+                else if (refreshResults) await LoadAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Quản lý chương trình ngoại kiểm", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally { Busy = false; }
+        }
+
         private async Task InitializeAsync()
         {
             if (Programs.Count > 0) return;
@@ -80,12 +130,17 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged(nameof(AllRows));
                 SelectedTest = Tests.FirstOrDefault(x => x.Id == previousId) ?? Tests.FirstOrDefault();
                 SelectTest();
-                foreach (var name in new[] { nameof(Total), nameof(PassRate), nameof(ReviewCount), nameof(FailCount), nameof(WarningCount), nameof(OtherCount) }) OnPropertyChanged(name);
+                NotifyTotals();
                 Status = _rows.Count == 0 ? "Không có dữ liệu phù hợp." : $"Đã tải {Total} kết quả. Xếp theo mã đợt tăng dần. Biểu đồ dùng Z-score hợp lệ mới nhất mỗi đợt. Bảng giữ mọi kết quả.";
             }
             catch (Exception ex) { Status = "Không thể tải dữ liệu: " + ex.Message; }
             finally { Busy = false; }
         }
+        private void NotifyTotals()
+        {
+            foreach (var name in new[] { nameof(Total), nameof(PassRate), nameof(ReviewCount), nameof(FailCount), nameof(WarningCount), nameof(OtherCount) }) OnPropertyChanged(name);
+        }
+
         private void SelectTest()
         {
             Rows = _rows.Where(x => x.Result.IdTest == SelectedTest?.Id).ToList();
