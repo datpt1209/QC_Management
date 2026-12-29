@@ -169,6 +169,9 @@
   <Border Grid.Row="2" Style="{StaticResource QC.Card}" Padding="10,6" Margin="0,6,0,0">
    <DockPanel LastChildFill="True">
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+     <Button Style="{StaticResource QC.ActionButton}" Command="{Binding AiSuggestCommand}" MinWidth="138" Margin="0,0,8,0" ToolTip="Dùng Gemini AI phân tích sự cố và gợi ý nguyên nhân, khắc phục, phòng ngừa">
+      <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="AutoFix" Width="16" Height="16" Margin="0,0,6,0"/><TextBlock Text="Gợi ý AI (Gemini)"/></StackPanel>
+     </Button>
      <Button Style="{StaticResource QC.ActionButton}" Command="{Binding CancelCommand}" MinWidth="86" Margin="0,0,8,0" Content="Hủy"/>
      <Button Command="{Binding SaveCommand}" MinWidth="120" Background="#1976D2" Foreground="White">
       <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ContentSave" Width="16" Height="16" Margin="0,0,6,0"/><TextBlock Text="Lưu phiếu"/></StackPanel>

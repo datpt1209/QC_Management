@@ -850,6 +850,22 @@ namespace QC_Management.ViewModels
 
         public ICommand SaveCommand { get; }
         public ICommand CancelCommand { get; }
+        public ICommand AiSuggestCommand { get; }
+
+        private bool _isAiSuggesting;
+        public bool IsAiSuggesting
+        {
+            get => _isAiSuggesting;
+            set
+            {
+                if (_isAiSuggesting != value)
+                {
+                    _isAiSuggesting = value;
+                    OnPropertyChanged(nameof(IsAiSuggesting));
+                    CommandManager.InvalidateRequerySuggested();
+                }
+            }
+        }
 
         public event Action<bool>? RequestClose;
 
@@ -927,6 +943,7 @@ namespace QC_Management.ViewModels
             SelectedAction = CorrectiveActionOptions.Contains(CorrectiveAction) ? CorrectiveAction : "Khác";
 
             SaveCommand = new RelayCommand<object>(p => true, async p => await SaveAsync());
+            AiSuggestCommand = new RelayCommand<object>(p => !IsAiSuggesting, async p => await SuggestWithGeminiAsync());
 
             CancelCommand = new RelayCommand<object>(p => true,
                 p =>
@@ -1337,5 +1354,44 @@ namespace QC_Management.ViewModels
                 }
             });
 
+        private async Task SuggestWithGeminiAsync()
+        {
+            if (IsAiSuggesting) return;
+
+            IsAiSuggesting = true;
+            try
+            {
+                var service = new GeminiAssistantService();
+                var incident = SelectedExistingIncident;
+                var suggestion = await service.SuggestCorrectiveActionAsync(
+                    DeviceName,
+                    TestName,
+                    incident?.Lot,
+                    incident?.ErroneousResult?.TempResult,
+                    SelectedExistingIncidentRange,
+                    incident?.WestgardDescription);
+
+                if (!string.IsNullOrWhiteSpace(suggestion.RootCause))
+                    ErrorReason = suggestion.RootCause.Trim();
+
+                if (!string.IsNullOrWhiteSpace(suggestion.CorrectiveAction))
+                    CorrectiveAction = suggestion.CorrectiveAction.Trim();
+
+                if (!string.IsNullOrWhiteSpace(suggestion.PreventiveAction))
+                    PreventiveAction = suggestion.PreventiveAction.Trim();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Không thể lấy gợi ý từ Gemini AI:\n{ex.Message}",
+                    "Gemini AI",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+            finally
+            {
+                IsAiSuggesting = false;
+            }
+        }
     }
 }
