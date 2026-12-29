@@ -10,6 +10,7 @@
      </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Tests\**\*.cs" />
     <None Remove="Logo\LOgo BV.png" />
     <None Remove="Report\CorrectiveActionReport.rdlc" />
     <None Remove="Report\ExternalResulReport.rdlc" />
