@@ -22,6 +22,14 @@ public class ExternalRound
     public int? PlanYear { get; set; }
     public int? PlanMonth { get; set; }
     public DateTime? SubmissionDeadline { get; set; }
+    // Null keeps the automatic three-calendar-day offset, including for older rounds.
+    public DateTime? PlannedRunOverride { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public DateTime? PlannedRunDate => PlannedRunOverride?.Date ?? DefaultRunDate(SubmissionDeadline);
+    public static DateTime? DefaultRunDate(DateTime? deadline) =>
+        deadline.HasValue && deadline.Value.Date >= DateTime.MinValue.AddDays(3)
+            ? deadline.Value.Date.AddDays(-3) : null;
+
     public DateTime? ExpectedReportDate { get; set; }
     public DateTime? SubmittedAt { get; set; }
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]

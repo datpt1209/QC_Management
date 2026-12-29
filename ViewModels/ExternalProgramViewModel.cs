@@ -45,6 +45,23 @@ namespace QC_Management.ViewModels
 
         private readonly System.Collections.Generic.HashSet<int> _editedPrograms = new();
         private readonly System.Collections.Generic.HashSet<int> _editedRounds = new();
+        private Task _roundLoad = Task.CompletedTask;
+        private int? _lastSavedRoundId;
+        private ExternalRound? _lastEditedRound;
+        private bool _saving;
+        public bool CanOpenSchedule => !_saving;
+        public async Task WaitForRoundsAsync()
+        {
+            Task current;
+            do
+            {
+                current = _roundLoad;
+                await current;
+            } while (current != _roundLoad);
+        }
+        public bool HasPendingScheduleChanges => _roundsDirty || _editedPrograms.Count > 0 || Programs.Any(p => p.Id == 0);
+        public ExternalRound? ScheduleTarget =>
+            SelectedRound ?? Rounds.FirstOrDefault(r => r.Id == _lastSavedRoundId);
         private int? _loadedRoundsFor;
         private bool _roundsDirty;
         public bool CanSwitchProgram => !_roundsDirty;
@@ -95,6 +112,7 @@ namespace QC_Management.ViewModels
                     return;
 
                 _loadedRoundsFor = null;
+                _roundLoad = Task.CompletedTask;
                 _selectedProgram = value;
                 OnPropertyChanged();
 
@@ -117,7 +135,7 @@ namespace QC_Management.ViewModels
                 ClearRoundInputs();
 
                 if (value.Id > 0)
-                    _ = LoadRoundsAsync();
+                    _roundLoad = LoadRoundsAsync();
             }
         }
 
@@ -176,7 +194,28 @@ namespace QC_Management.ViewModels
         private DateTime? _newSubmittedAt;
         public DateTime? NewSubmittedAt { get => _newSubmittedAt; set { _newSubmittedAt = value; OnPropertyChanged(); } }
         private DateTime? _newSubmissionDeadline;
-        public DateTime? NewSubmissionDeadline { get => _newSubmissionDeadline; set { _newSubmissionDeadline = value; OnPropertyChanged(); NotifyPlan(); } }
+        private DateTime? _plannedOverride;
+        public DateTime? NewPlannedRunDate
+        {
+            get => _plannedOverride ?? ExternalRound.DefaultRunDate(NewSubmissionDeadline);
+            set
+            {
+                _plannedOverride = value?.Date == ExternalRound.DefaultRunDate(NewSubmissionDeadline) ? null : value?.Date;
+                OnPropertyChanged();
+            }
+        }
+
+        public DateTime? NewSubmissionDeadline
+        {
+            get => _newSubmissionDeadline;
+            set
+            {
+                _newSubmissionDeadline = value?.Date;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(NewPlannedRunDate));
+                NotifyPlan();
+            }
+        }
         private DateTime? _newExpectedReportDate;
         public DateTime? NewExpectedReportDate { get => _newExpectedReportDate; set { _newExpectedReportDate = value; OnPropertyChanged(); } }
         private string _newPlannedRunNote = "";
@@ -316,7 +355,7 @@ namespace QC_Management.ViewModels
                 _ => UpdateProgram());
 
             SaveCommand = new RelayCommand<object>(
-                _ => Programs.Any(),
+                _ => !_saving && Programs.Any(),
                 async _ => await SaveAsync());
 
             DeleteCommand = new RelayCommand<object>(
@@ -324,7 +363,7 @@ namespace QC_Management.ViewModels
                 async _ => await DeleteProgramAsync());
 
             RefreshCommand = new RelayCommand<object>(
-                _ => true,
+                _ => !_saving,
                 async _ => await LoadAsync());
 
             LoadedCommand = new RelayCommand<object>(
@@ -365,6 +404,7 @@ namespace QC_Management.ViewModels
 
                 NewPlanYear = value.PlanYear;
                 NewPlanMonth = value.PlanMonth;
+                _plannedOverride = value.PlannedRunOverride;
                 NewSubmissionDeadline = value.SubmissionDeadline;
                 NewSubmittedAt = value.SubmittedAt;
                 NewExpectedReportDate = value.ExpectedReportDate;
@@ -408,6 +448,7 @@ namespace QC_Management.ViewModels
                 SetRoundsDirty(false);
                 _editedPrograms.Clear();
                 _editedRounds.Clear();
+                _lastEditedRound = null;
                 _originalCodes.Clear();
                 foreach (var p in programs) _originalCodes[p.Id] = p.ProgramCode;
                 Programs.Clear();
@@ -420,6 +461,7 @@ namespace QC_Management.ViewModels
                 SelectedProgram = VisiblePrograms.Cast<ExternalProgram>().FirstOrDefault(p => p.Id == previousId)
                     ?? VisiblePrograms.Cast<ExternalProgram>().FirstOrDefault();
                 if (SelectedProgram == null && int.TryParse(YearFilter, out var y)) NewYear = y;
+                await WaitForRoundsAsync();
             }
             catch (Exception ex)
             {
@@ -461,7 +503,7 @@ namespace QC_Management.ViewModels
                     if (latest != null) round.ReportImportSummary = DateTime.SpecifyKind(latest.ResultSavedAt!.Value, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm") + (string.IsNullOrWhiteSpace(latest.EvaluatedBy) ? "" : " · " + latest.EvaluatedBy);
                 }
                 _originalRounds.Clear();
-                foreach (var r in rounds) _originalRounds[r.Id] = new ExternalRound { PlanYear = r.PlanYear, PlanMonth = r.PlanMonth, SubmissionDeadline = r.SubmissionDeadline, ExpectedReportDate = r.ExpectedReportDate, PlannedRunNote = r.PlannedRunNote, SchedulePerformedAt = r.SchedulePerformedAt, SchedulePerformedBy = r.SchedulePerformedBy, SubmittedAt = r.SubmittedAt, ReceivedAt = r.ReceivedAt };
+                foreach (var r in rounds) _originalRounds[r.Id] = new ExternalRound { PlanYear = r.PlanYear, PlanMonth = r.PlanMonth, SubmissionDeadline = r.SubmissionDeadline, PlannedRunOverride = r.PlannedRunOverride, ExpectedReportDate = r.ExpectedReportDate, PlannedRunNote = r.PlannedRunNote, SchedulePerformedAt = r.SchedulePerformedAt, SchedulePerformedBy = r.SchedulePerformedBy, SubmittedAt = r.SubmittedAt, ReceivedAt = r.ReceivedAt };
                 Rounds.Clear();
 
                 foreach (var round in rounds)
@@ -562,6 +604,7 @@ namespace QC_Management.ViewModels
                 PlanYear = NewPlanYear,
                 PlanMonth = NewPlanMonth,
                 SubmissionDeadline = NewSubmissionDeadline,
+                PlannedRunOverride = _plannedOverride,
                 ExpectedReportDate = NewExpectedReportDate,
                 PlannedRunNote = string.IsNullOrWhiteSpace(NewPlannedRunNote) ? null : NewPlannedRunNote.Trim(),
                 SchedulePerformedAt = NewSchedulePerformedAt,
@@ -577,6 +620,7 @@ namespace QC_Management.ViewModels
             };
 
             SetRoundsDirty(true);
+            _lastEditedRound = round;
             Rounds.Insert(0, round);
             SelectedRound = null;
             ClearRoundInputs();
@@ -650,6 +694,7 @@ namespace QC_Management.ViewModels
             }
 
             SetRoundsDirty(true);
+            _lastEditedRound = SelectedRound;
             _editedRounds.Add(SelectedRound.Id);
             SelectedRound.RoundName = string.IsNullOrWhiteSpace(NewRoundName)
                 ? null
@@ -658,6 +703,7 @@ namespace QC_Management.ViewModels
             SelectedRound.PlanYear = NewPlanYear;
             SelectedRound.PlanMonth = NewPlanMonth;
             SelectedRound.SubmissionDeadline = NewSubmissionDeadline;
+            SelectedRound.PlannedRunOverride = _plannedOverride;
             SelectedRound.ExpectedReportDate = NewExpectedReportDate;
             SelectedRound.PlannedRunNote = string.IsNullOrWhiteSpace(NewPlannedRunNote) ? null : NewPlannedRunNote.Trim();
             SelectedRound.SchedulePerformedAt = NewSchedulePerformedAt;
@@ -688,6 +734,9 @@ namespace QC_Management.ViewModels
 
         private async Task SaveAsync()
         {
+            if (_saving) return;
+            _saving = true;
+            OnPropertyChanged(nameof(CanOpenSchedule));
             try
             {
                 using var db = new QcManagmentContext();
@@ -727,6 +776,7 @@ namespace QC_Management.ViewModels
                         db.Entry(round).Property(r => r.PlanYear).IsModified = _originalRounds.TryGetValue(round.Id, out var originalPlanYear) && originalPlanYear.PlanYear != round.PlanYear;
                         db.Entry(round).Property(r => r.PlanMonth).IsModified = _originalRounds.TryGetValue(round.Id, out var originalPlanMonth) && originalPlanMonth.PlanMonth != round.PlanMonth;
                         db.Entry(round).Property(r => r.SubmissionDeadline).IsModified = _originalRounds.TryGetValue(round.Id, out var originalSubmissionDeadline) && originalSubmissionDeadline.SubmissionDeadline != round.SubmissionDeadline;
+                        db.Entry(round).Property(r => r.PlannedRunOverride).IsModified = _originalRounds.TryGetValue(round.Id, out var previousRun) && previousRun.PlannedRunOverride != round.PlannedRunOverride;
                         db.Entry(round).Property(r => r.ExpectedReportDate).IsModified = _originalRounds.TryGetValue(round.Id, out var originalExpectedReportDate) && originalExpectedReportDate.ExpectedReportDate != round.ExpectedReportDate;
                         db.Entry(round).Property(r => r.PlannedRunNote).IsModified = _originalRounds.TryGetValue(round.Id, out var originalPlannedRunNote) && originalPlannedRunNote.PlannedRunNote != round.PlannedRunNote;
                         db.Entry(round).Property(r => r.SchedulePerformedAt).IsModified = _originalRounds.TryGetValue(round.Id, out var originalSchedulePerformedAt) && originalSchedulePerformedAt.SchedulePerformedAt != round.SchedulePerformedAt;
@@ -735,6 +785,7 @@ namespace QC_Management.ViewModels
                 }
 
                 await db.SaveChangesAsync();
+                _lastSavedRoundId = (_lastEditedRound ?? SelectedRound)?.Id;
                 await LoadAsync();
 
                 MessageBox.Show(
@@ -758,6 +809,12 @@ namespace QC_Management.ViewModels
                     "Lỗi",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
+            }
+            finally
+            {
+                _saving = false;
+                OnPropertyChanged(nameof(CanOpenSchedule));
+                CommandManager.InvalidateRequerySuggested();
             }
         }
 
@@ -869,6 +926,7 @@ namespace QC_Management.ViewModels
         {
             NewPlanYear = null;
             NewPlanMonth = null;
+            _plannedOverride = null;
             NewSubmissionDeadline = null;
             NewSubmittedAt = null;
             NewExpectedReportDate = null;
@@ -921,6 +979,8 @@ namespace QC_Management.ViewModels
         {
             if (NewPlanYear.HasValue != NewPlanMonth.HasValue || NewPlanYear is < 2000 or > 9998 || NewPlanMonth is < 1 or > 12)
             { MessageBox.Show("Nhập cả năm và tháng kế hoạch hợp lệ, hoặc để trống cả hai."); return false; }
+            if (NewSubmissionDeadline.HasValue && NewPlannedRunDate > NewSubmissionDeadline.Value.Date)
+            { MessageBox.Show("Ngày dự kiến chạy không được sau hạn gửi kết quả."); return false; }
             if (NewSubmissionDeadline.HasValue && NewExpectedReportDate.HasValue && NewExpectedReportDate.Value.Date < NewSubmissionDeadline.Value.Date)
             { MessageBox.Show("Ngày dự kiến bản phân tích không được trước hạn gửi."); return false; }
             if (NewPlannedRunNote.Trim().Length > 250 || NewSchedulePerformedBy.Trim().Length > 500)

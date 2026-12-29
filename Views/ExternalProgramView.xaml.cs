@@ -22,12 +22,21 @@ namespace QC_Management.Views
     {
         private async void OpenSchedule_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("Lịch sử dụng dữ liệu đã lưu. Nếu đang thêm/sửa chương trình hoặc đợt, hãy lưu trước. Mở lịch sẽ tải lại danh mục khi đóng cửa sổ. Tiếp tục?", "Kế hoạch ngoại kiểm", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
-            var window = new ExternalScheduleWindow();
+            if (DataContext is not QC_Management.ViewModels.ExternalProgramViewModel vm || !vm.CanOpenSchedule) return;
+            if (vm.HasPendingScheduleChanges)
+            {
+                MessageBox.Show("Vui lòng lưu chương trình và các đợt trước khi mở kế hoạch.");
+                return;
+            }
+            await vm.WaitForRoundsAsync();
+            var round = vm.ScheduleTarget;
+            int year = round?.PlanYear ?? round?.SubmissionDeadline?.Year ?? vm.SelectedProgram?.Year ?? vm.NewYear;
+            int month = round?.PlanMonth ?? round?.SubmissionDeadline?.Month ?? DateTime.Today.Month;
+            var window = new ExternalScheduleWindow(year, month, round?.Id);
             var owner = Window.GetWindow(this);
             if (owner != null) window.Owner = owner;
             window.ShowDialog();
-            if (DataContext is QC_Management.ViewModels.ExternalProgramViewModel vm) await vm.ReloadForScheduleAsync();
+            if (window.Changed) await vm.ReloadForScheduleAsync();
         }
 
         public ExternalProgramView()
