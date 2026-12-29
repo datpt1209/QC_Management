@@ -17,6 +17,73 @@ namespace QC_Management.ViewModels
         public ObservableCollection<ExternalRound> Rounds { get; }
             = new();
 
+        public System.Windows.Data.ListCollectionView VisiblePrograms { get; }
+        public ObservableCollection<int> Years { get; } = new(
+            Enumerable.Range(2000, DateTime.Today.Year + 11 - 2000).Reverse());
+        public System.Collections.Generic.IEnumerable<string> FilterYears =>
+            new[] { "Tất cả" }.Concat(Programs.Select(p => p.Year)
+                .Concat(new[] { DateTime.Today.Year, DateTime.Today.Year + 1 })
+                .Select(y => y.ToString()).Append(_yearFilter).Where(y => y != "Tất cả")
+                .Distinct().OrderByDescending(y => y));
+        public int[] Months { get; } = Enumerable.Range(1, 12).ToArray();
+        public const string DutyRoster = "Theo bảng công tác";
+        public ObservableCollection<string> Performers { get; } = new() { DutyRoster };
+        private string _yearFilter = "Tất cả";
+        public string YearFilter
+        {
+            get => _yearFilter;
+            set
+            {
+                if (string.IsNullOrEmpty(value) || _yearFilter == value) return;
+                _yearFilter = value;
+                OnPropertyChanged();
+                VisiblePrograms.Refresh();
+                SelectedProgram = VisiblePrograms.Cast<ExternalProgram>().FirstOrDefault();
+                if (SelectedProgram == null && int.TryParse(value, out var year)) NewYear = year;
+            }
+        }
+
+        private readonly System.Collections.Generic.HashSet<int> _editedPrograms = new();
+        private readonly System.Collections.Generic.HashSet<int> _editedRounds = new();
+        private int? _loadedRoundsFor;
+        private bool _roundsDirty;
+        public bool CanSwitchProgram => !_roundsDirty;
+        private void SetRoundsDirty(bool value)
+        {
+            _roundsDirty = value;
+            CommandManager.InvalidateRequerySuggested();
+            OnPropertyChanged(nameof(CanSwitchProgram));
+        }
+
+        public ICommand UseDeadlineCommand { get; }
+        public int? PlanYearChoice
+        {
+            get => NewPlanYear ?? NewSubmissionDeadline?.Year;
+            set
+            {
+                if (!value.HasValue) return;
+                NewPlanYear = value;
+                NewPlanMonth ??= NewSubmissionDeadline?.Month;
+                NotifyPlan();
+            }
+        }
+        public int? PlanMonthChoice
+        {
+            get => NewPlanMonth ?? NewSubmissionDeadline?.Month;
+            set
+            {
+                if (!value.HasValue) return;
+                NewPlanMonth = value;
+                NewPlanYear ??= NewSubmissionDeadline?.Year ?? SelectedProgram?.Year ?? NewYear;
+                NotifyPlan();
+            }
+        }
+        private void NotifyPlan()
+        {
+            OnPropertyChanged(nameof(PlanYearChoice));
+            OnPropertyChanged(nameof(PlanMonthChoice));
+        }
+
         private ExternalProgram? _selectedProgram;
 
         public ExternalProgram? SelectedProgram
@@ -24,9 +91,10 @@ namespace QC_Management.ViewModels
             get => _selectedProgram;
             set
             {
-                if (_selectedProgram?.Id == value?.Id)
+                if (ReferenceEquals(_selectedProgram, value))
                     return;
 
+                _loadedRoundsFor = null;
                 _selectedProgram = value;
                 OnPropertyChanged();
 
@@ -108,17 +176,16 @@ namespace QC_Management.ViewModels
         private DateTime? _newSubmittedAt;
         public DateTime? NewSubmittedAt { get => _newSubmittedAt; set { _newSubmittedAt = value; OnPropertyChanged(); } }
         private DateTime? _newSubmissionDeadline;
-        public DateTime? NewSubmissionDeadline { get => _newSubmissionDeadline; set { _newSubmissionDeadline = value; OnPropertyChanged(); } }
+        public DateTime? NewSubmissionDeadline { get => _newSubmissionDeadline; set { _newSubmissionDeadline = value; OnPropertyChanged(); NotifyPlan(); } }
         private DateTime? _newExpectedReportDate;
         public DateTime? NewExpectedReportDate { get => _newExpectedReportDate; set { _newExpectedReportDate = value; OnPropertyChanged(); } }
         private string _newPlannedRunNote = "";
         public string NewPlannedRunNote { get => _newPlannedRunNote; set { _newPlannedRunNote = value; OnPropertyChanged(); } }
         private DateTime? _newSchedulePerformedAt;
         public DateTime? NewSchedulePerformedAt { get => _newSchedulePerformedAt; set { _newSchedulePerformedAt = value; OnPropertyChanged(); } }
-        private string _newSchedulePerformedBy = "";
-        public string NewSchedulePerformedBy { get => _newSchedulePerformedBy; set { _newSchedulePerformedBy = value; OnPropertyChanged(); } }
+        private string _newSchedulePerformedBy = DutyRoster;
+        public string NewSchedulePerformedBy { get => _newSchedulePerformedBy; set { if (string.IsNullOrWhiteSpace(value)) return; _newSchedulePerformedBy = value; OnPropertyChanged(); } }
         // Round input fields
-        private string _newRoundCode = string.Empty;
         private string _newRoundName = string.Empty;
         private DateTime? _newRoundDate = DateTime.Today;
         private DateTime? _newReceivedAt;
@@ -138,19 +205,6 @@ namespace QC_Management.ViewModels
                 OnPropertyChanged();
             }
         }
-        public string NewRoundCode
-        {
-            get => _newRoundCode;
-            set
-            {
-                if (_newRoundCode == value)
-                    return;
-
-                _newRoundCode = value;
-                OnPropertyChanged();
-            }
-        }
-
         public string NewRoundName
         {
             get => _newRoundName;
@@ -244,12 +298,21 @@ namespace QC_Management.ViewModels
 
         public ExternalProgramViewModel()
         {
+            VisiblePrograms = new System.Windows.Data.ListCollectionView(Programs);
+            VisiblePrograms.Filter = item => YearFilter == "Tất cả" ||
+                (item is ExternalProgram p && p.Year.ToString() == YearFilter);
+            UseDeadlineCommand = new RelayCommand<object>(_ => true, _ =>
+            {
+                NewPlanYear = null;
+                NewPlanMonth = null;
+                NotifyPlan();
+            });
             AddCommand = new RelayCommand<object>(
-                _ => true,
+                _ => CanSwitchProgram,
                 _ => AddProgram());
 
             UpdateCommand = new RelayCommand<object>(
-                _ => SelectedProgram != null,
+                _ => CanSwitchProgram && SelectedProgram != null,
                 _ => UpdateProgram());
 
             SaveCommand = new RelayCommand<object>(
@@ -257,7 +320,7 @@ namespace QC_Management.ViewModels
                 async _ => await SaveAsync());
 
             DeleteCommand = new RelayCommand<object>(
-                _ => SelectedProgram != null,
+                _ => CanSwitchProgram && SelectedProgram != null,
                 async _ => await DeleteProgramAsync());
 
             RefreshCommand = new RelayCommand<object>(
@@ -269,7 +332,7 @@ namespace QC_Management.ViewModels
                 async _ => await LoadAsync());
 
             AddRoundCommand = new RelayCommand<object>(
-                _ => SelectedProgram?.Id > 0,
+                _ => SelectedProgram?.Id > 0 && _loadedRoundsFor == SelectedProgram.Id,
                 _ => AddRound());
 
             UpdateRoundCommand = new RelayCommand<object>(
@@ -288,7 +351,7 @@ namespace QC_Management.ViewModels
             get => _selectedRound;
             set
             {
-                if (_selectedRound?.Id == value?.Id)
+                if (ReferenceEquals(_selectedRound, value))
                     return;
 
                 _selectedRound = value;
@@ -300,7 +363,6 @@ namespace QC_Management.ViewModels
                     return;
                 }
 
-                NewRoundCode = value.RoundCode;
                 NewPlanYear = value.PlanYear;
                 NewPlanMonth = value.PlanMonth;
                 NewSubmissionDeadline = value.SubmissionDeadline;
@@ -308,8 +370,8 @@ namespace QC_Management.ViewModels
                 NewExpectedReportDate = value.ExpectedReportDate;
                 NewPlannedRunNote = value.PlannedRunNote ?? "";
                 NewSchedulePerformedAt = value.SchedulePerformedAt;
-                NewSchedulePerformedBy = value.SchedulePerformedBy ?? "";
-                NewRoundName = value.RoundName ?? string.Empty;
+                NewSchedulePerformedBy = string.IsNullOrWhiteSpace(value.SchedulePerformedBy) ? DutyRoster : value.SchedulePerformedBy;
+                NewRoundName = value.DisplayName;
                 NewRoundDate = value.RoundDate;
                 NewReceivedAt = value.ReceivedAt;
                 NewResultDate = value.ResultDate;
@@ -332,15 +394,32 @@ namespace QC_Management.ViewModels
                     .ThenBy(program => program.Name)
                     .ToListAsync();
 
+                var names = await db.Users.AsNoTracking().Select(u => u.DisplayName).ToListAsync();
+                var previousId = SelectedProgram?.Id;
+                SelectedProgram = null;
+                Performers.Clear();
+                Performers.Add(DutyRoster);
+                foreach (var name in names.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n.Trim()).Distinct().OrderBy(n => n))
+                    if (name != DutyRoster) Performers.Add(name);
+                NewSchedulePerformedBy = DutyRoster;
+                foreach (var year in programs.Select(p => p.Year).Distinct())
+                    if (!Years.Contains(year)) Years.Insert(0, year);
+
+                SetRoundsDirty(false);
+                _editedPrograms.Clear();
+                _editedRounds.Clear();
                 _originalCodes.Clear();
                 foreach (var p in programs) _originalCodes[p.Id] = p.ProgramCode;
-                SelectedProgram = null;
                 Programs.Clear();
 
                 foreach (var program in programs)
                     Programs.Add(program);
 
-                SelectedProgram = Programs.FirstOrDefault();
+                OnPropertyChanged(nameof(FilterYears));
+                OnPropertyChanged(nameof(YearFilter));
+                SelectedProgram = VisiblePrograms.Cast<ExternalProgram>().FirstOrDefault(p => p.Id == previousId)
+                    ?? VisiblePrograms.Cast<ExternalProgram>().FirstOrDefault();
+                if (SelectedProgram == null && int.TryParse(YearFilter, out var y)) NewYear = y;
             }
             catch (Exception ex)
             {
@@ -372,9 +451,12 @@ namespace QC_Management.ViewModels
 
                 var ids = rounds.Select(r => r.Id).ToList();
                 var imports = await db.ExternalResults.AsNoTracking().Where(r => r.ExternalRoundId.HasValue && ids.Contains(r.ExternalRoundId.Value) && r.ResultSavedAt.HasValue).Select(r => new { r.ExternalRoundId, r.ResultSavedAt, r.EvaluatedBy }).ToListAsync();
-                if (SelectedProgram?.Id != programId) return;
+                if (SelectedProgram?.Id != programId || _roundsDirty) return;
                 foreach (var round in rounds)
                 {
+                    if (!string.IsNullOrWhiteSpace(round.SchedulePerformedBy) && !Performers.Contains(round.SchedulePerformedBy))
+                        Performers.Add(round.SchedulePerformedBy);
+                    if (round.PlanYear is int year && !Years.Contains(year)) Years.Insert(0, year);
                     var latest = imports.Where(r => r.ExternalRoundId == round.Id).OrderByDescending(r => r.ResultSavedAt).FirstOrDefault();
                     if (latest != null) round.ReportImportSummary = DateTime.SpecifyKind(latest.ResultSavedAt!.Value, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm") + (string.IsNullOrWhiteSpace(latest.EvaluatedBy) ? "" : " · " + latest.EvaluatedBy);
                 }
@@ -384,6 +466,8 @@ namespace QC_Management.ViewModels
 
                 foreach (var round in rounds)
                     Rounds.Add(round);
+                _loadedRoundsFor = programId;
+                CommandManager.InvalidateRequerySuggested();
             }
             catch (Exception ex)
             {
@@ -414,9 +498,12 @@ namespace QC_Management.ViewModels
             };
 
             Programs.Insert(0, program);
+            OnPropertyChanged(nameof(FilterYears));
+            if (YearFilter != "Tất cả" && YearFilter != program.Year.ToString()) YearFilter = program.Year.ToString();
+            OnPropertyChanged(nameof(YearFilter));
             SelectedProgram = program;
 
-            NewYear = DateTime.Now.Year;
+            NewYear = program.Year;
             NewName = string.Empty;
             NewProgramCode = "";
             NewVendor = string.Empty;
@@ -426,9 +513,21 @@ namespace QC_Management.ViewModels
             OnPropertyChanged(nameof(NewVendor));
         }
 
+        private string GenerateRoundCode()
+        {
+            var used = Rounds.Select(r => r.RoundCode.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            long next = used.Select(code => int.TryParse(code, out int n) && n > 0 ? (long)n : 0L)
+                .DefaultIfEmpty(0L).Max() + 1;
+            for (long i = next; ; i++)
+            {
+                var code = i.ToString("D2", System.Globalization.CultureInfo.InvariantCulture);
+                if (!used.Contains(code)) return code;
+            }
+        }
+
         private void AddRound()
         {
-            if (SelectedProgram == null || SelectedProgram.Id <= 0)
+            if (SelectedProgram == null || SelectedProgram.Id <= 0 || _loadedRoundsFor != SelectedProgram.Id)
                 return;
 
             if (!ValidateRoundInputs())
@@ -436,14 +535,14 @@ namespace QC_Management.ViewModels
 
             var duplicate = Rounds.Any(round =>
                 string.Equals(
-                    round.RoundCode?.Trim(),
-                    NewRoundCode.Trim(),
+                    round.DisplayName?.Trim(),
+                    NewRoundName.Trim(),
                     StringComparison.OrdinalIgnoreCase));
 
             if (duplicate)
             {
                 MessageBox.Show(
-                    "Mã đợt đã tồn tại trong chương trình này.",
+                    "Tên đợt đã tồn tại trong chương trình này.",
                     "Dữ liệu trùng",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -454,8 +553,7 @@ namespace QC_Management.ViewModels
             var round = new ExternalRound
             {
                 ExternalProgramId = SelectedProgram.Id,
-                ExternalProgram = SelectedProgram,
-                RoundCode = NewRoundCode.Trim(),
+                RoundCode = GenerateRoundCode(),
                 RoundName = string.IsNullOrWhiteSpace(NewRoundName)
                     ? null
                     : NewRoundName.Trim(),
@@ -478,8 +576,9 @@ namespace QC_Management.ViewModels
                 CreatedBy = UserManager.Instance.CurrentUser?.DisplayName
             };
 
+            SetRoundsDirty(true);
             Rounds.Insert(0, round);
-            SelectedRound = round;
+            SelectedRound = null;
             ClearRoundInputs();
         }
 
@@ -491,6 +590,7 @@ namespace QC_Management.ViewModels
             if (!ValidateProgramInputs())
                 return;
 
+            _editedPrograms.Add(SelectedProgram.Id);
             SelectedProgram.Year = NewYear;
             SelectedProgram.Name = NewName.Trim();
             SelectedProgram.ProgramCode = string.IsNullOrWhiteSpace(NewProgramCode) ? null : NewProgramCode.Trim();
@@ -499,14 +599,20 @@ namespace QC_Management.ViewModels
                 : NewVendor.Trim();
             SelectedProgram.IsActive = NewIsActive;
 
-            var index = Programs.IndexOf(SelectedProgram);
+            var updatedProgram = SelectedProgram;
+            var index = Programs.IndexOf(updatedProgram);
 
             if (index >= 0)
             {
                 // ObservableCollection phát sinh CollectionChanged,
                 // giúp DataGrid hiển thị lại toàn bộ dòng.
-                Programs[index] = SelectedProgram;
-                SelectedProgram = Programs[index];
+                Programs[index] = updatedProgram;
+                OnPropertyChanged(nameof(FilterYears));
+                if (YearFilter != "Tất cả" && YearFilter != updatedProgram.Year.ToString())
+                    YearFilter = updatedProgram.Year.ToString();
+                OnPropertyChanged(nameof(YearFilter));
+                VisiblePrograms.Refresh();
+                SelectedProgram = updatedProgram;
             }
 
             MessageBox.Show(
@@ -526,16 +632,16 @@ namespace QC_Management.ViewModels
                 return;
 
             var duplicate = Rounds.Any(round =>
-                round.Id != SelectedRound.Id &&
+                !ReferenceEquals(round, SelectedRound) &&
                 string.Equals(
-                    round.RoundCode?.Trim(),
-                    NewRoundCode.Trim(),
+                    round.DisplayName?.Trim(),
+                    NewRoundName.Trim(),
                     StringComparison.OrdinalIgnoreCase));
 
             if (duplicate)
             {
                 MessageBox.Show(
-                    "Mã đợt đã tồn tại trong chương trình này.",
+                    "Tên đợt đã tồn tại trong chương trình này.",
                     "Dữ liệu trùng",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -543,7 +649,8 @@ namespace QC_Management.ViewModels
                 return;
             }
 
-            SelectedRound.RoundCode = NewRoundCode.Trim();
+            SetRoundsDirty(true);
+            _editedRounds.Add(SelectedRound.Id);
             SelectedRound.RoundName = string.IsNullOrWhiteSpace(NewRoundName)
                 ? null
                 : NewRoundName.Trim();
@@ -585,7 +692,7 @@ namespace QC_Management.ViewModels
             {
                 using var db = new QcManagmentContext();
 
-                foreach (var program in Programs)
+                foreach (var program in Programs.Where(p => p.Id == 0 || _editedPrograms.Contains(p.Id)))
                 {
                     if (program.Id == 0)
                     {
@@ -601,9 +708,9 @@ namespace QC_Management.ViewModels
 
                 await db.SaveChangesAsync();
 
-                foreach (var round in Rounds)
+                foreach (var round in Rounds.Where(r => r.Id == 0 || _editedRounds.Contains(r.Id)).ToList())
                 {
-                    round.ExternalProgramId = SelectedProgram!.Id;
+                    if (round.ExternalProgramId != SelectedProgram?.Id) throw new InvalidOperationException("Đợt không thuộc chương trình đã chọn.");
 
                     if (round.Id == 0)
                     {
@@ -686,7 +793,7 @@ namespace QC_Management.ViewModels
                 }
 
                 Programs.Remove(SelectedProgram);
-                SelectedProgram = Programs.FirstOrDefault();
+                SelectedProgram = VisiblePrograms.Cast<ExternalProgram>().FirstOrDefault();
             }
             catch (Exception ex)
             {
@@ -729,7 +836,9 @@ namespace QC_Management.ViewModels
                     }
                 }
 
+                _editedRounds.Remove(SelectedRound.Id);
                 Rounds.Remove(SelectedRound);
+                SetRoundsDirty(Rounds.Any(r => r.Id == 0 || _editedRounds.Contains(r.Id)));
                 SelectedRound = Rounds.FirstOrDefault();
             }
             catch (Exception ex)
@@ -744,7 +853,7 @@ namespace QC_Management.ViewModels
 
         private void ClearProgramInputs()
         {
-            NewYear = DateTime.Now.Year;
+            if (int.TryParse(YearFilter, out var year)) NewYear = year;
             NewName = string.Empty;
             NewProgramCode = "";
             NewVendor = string.Empty;
@@ -758,7 +867,6 @@ namespace QC_Management.ViewModels
 
         private void ClearRoundInputs()
         {
-            NewRoundCode = string.Empty;
             NewPlanYear = null;
             NewPlanMonth = null;
             NewSubmissionDeadline = null;
@@ -766,7 +874,7 @@ namespace QC_Management.ViewModels
             NewExpectedReportDate = null;
             NewPlannedRunNote = "";
             NewSchedulePerformedAt = null;
-            NewSchedulePerformedBy = "";
+            NewSchedulePerformedBy = DutyRoster;
             NewRoundName = string.Empty;
             NewRoundDate = DateTime.Today;
             NewReceivedAt = null;
@@ -774,7 +882,6 @@ namespace QC_Management.ViewModels
             NewRoundNotes = string.Empty;
             NewRoundStatus = 0;
             OnPropertyChanged(nameof(NewRoundStatus));
-            OnPropertyChanged(nameof(NewRoundCode));
             OnPropertyChanged(nameof(NewRoundName));
             OnPropertyChanged(nameof(NewRoundDate));
             OnPropertyChanged(nameof(NewReceivedAt));
@@ -818,10 +925,11 @@ namespace QC_Management.ViewModels
             { MessageBox.Show("Ngày dự kiến bản phân tích không được trước hạn gửi."); return false; }
             if (NewPlannedRunNote.Trim().Length > 250 || NewSchedulePerformedBy.Trim().Length > 500)
             { MessageBox.Show("Ghi chú tối đa 250 ký tự, người thực hiện tối đa 500 ký tự."); return false; }
-            if (string.IsNullOrWhiteSpace(NewRoundCode))
+            if (NewRoundName.Trim().Length > 200) { MessageBox.Show("Tên đợt tối đa 200 ký tự."); return false; }
+            if (string.IsNullOrWhiteSpace(NewRoundName))
             {
                 MessageBox.Show(
-                    "Vui lòng nhập mã đợt ngoại kiểm.",
+                    "Vui lòng nhập tên đợt ngoại kiểm.",
                     "Thiếu thông tin",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);

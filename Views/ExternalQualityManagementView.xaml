@@ -170,7 +170,7 @@
                         <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Thiết bị" Binding="{Binding IdDeviceNavigation.Name}" Width="105"/>
                         <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Đánh giá" Binding="{Binding Evaluation}" Width="90"/>
                         <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Z-score" Binding="{Binding ZScore}" Width="70"/>
-                        <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Đợt" Binding="{Binding ExternalRound.RoundCode}" Width="80"/>
+                        <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Đợt" Binding="{Binding ExternalRound.DisplayName}" Width="80"/>
                         <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Kết quả" Binding="{Binding TempResult}" Width="90"/>
                         <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Ngày chạy" Binding="{Binding DateRun, StringFormat=dd/MM/yyyy}" Width="95"/>
                         <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Chương trình" Binding="{Binding ExternalProgram.Name}" Width="145"/>
@@ -260,7 +260,7 @@
                             <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Ngày tạo" Binding="{Binding DetectedAt, StringFormat=dd/MM/yy HH:mm}" Width="105"/>
                             <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Xét nghiệm" Binding="{Binding ExternalResult.IdTestNavigation.Name}" Width="*"/>
                             <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Thiết bị" Binding="{Binding ExternalResult.IdDeviceNavigation.Name}" Width="*"/>
-                            <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Đợt" Binding="{Binding ExternalResult.ExternalRound.RoundCode}" Width="85"/>
+                            <DataGridTextColumn ElementStyle="{StaticResource GridSelectionTextStyle}" Header="Đợt" Binding="{Binding ExternalResult.ExternalRound.DisplayName}" Width="85"/>
                             <DataGridTemplateColumn Header="Trạng thái" Width="132">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -318,7 +318,7 @@
                                 <TextBlock Text="{Binding SelectedError.Description}" TextWrapping="Wrap" Margin="0,4,0,4"/>
                                 <TextBlock TextWrapping="Wrap" Foreground="#64748B">
                                     <Run Text="Chương trình: "/><Run Text="{Binding SelectedError.ExternalResult.ExternalProgram.Name, Mode=OneWay}"/>
-                                    <Run Text=" | Đợt: "/><Run Text="{Binding SelectedError.ExternalResult.ExternalRound.RoundCode, Mode=OneWay}"/>
+                                    <Run Text=" | Đợt: "/><Run Text="{Binding SelectedError.ExternalResult.ExternalRound.DisplayName, Mode=OneWay}"/>
                                 </TextBlock>
                                 <TextBlock TextWrapping="Wrap">
                                     <Run Text="Kết quả: "/><Run Text="{Binding SelectedError.ExternalResult.TempResult, Mode=OneWay}"/>

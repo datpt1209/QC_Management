@@ -557,7 +557,7 @@ namespace QC_Management.ViewModels
                     ?? string.Empty;
 
                 var batch = reportResults
-                    .Select(result => result.Batch)
+                    .Select(result => result.ExternalRound?.DisplayName ?? result.Batch)
                     .FirstOrDefault(batchValue =>
                         !string.IsNullOrWhiteSpace(batchValue))
                     ?? string.Empty;
@@ -691,7 +691,7 @@ namespace QC_Management.ViewModels
                     ?? string.Empty;
                 var deviceName = SelectedDevice?.Name ?? "Tất cả thiết bị";
                 var batch = SelectedRound != null && SelectedRound.Id > 0
-                    ? SelectedRound.RoundCode
+                    ? SelectedRound.DisplayName
                     : "Tất cả các đợt";
 
                 var reportTable = ExternalResultReportWindow.CreateReportTable(

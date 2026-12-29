@@ -25,7 +25,7 @@ namespace QC_Management.ViewModels
 
         public string Batch
         {
-            get => Model.Batch;
+            get => Model.ExternalRound?.DisplayName ?? Model.Batch;
             set { Model.Batch = value; OnPropertyChanged(); }
         }
 

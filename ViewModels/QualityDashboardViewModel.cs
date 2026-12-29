@@ -328,10 +328,10 @@ namespace QC_Management.ViewModels
                     round.Status == 0 && round.SubmittedAt == null
                     && round.SubmissionDeadline >= today && round.SubmissionDeadline < limit)
                     .OrderBy(r => r.SubmissionDeadline)
-                    .Select(r => new { r.ExternalProgram.Name, r.RoundCode, r.SubmissionDeadline }).ToListAsync();
+                    .Select(r => new { r.ExternalProgram.Name, r.RoundName, r.RoundCode, r.SubmissionDeadline }).ToListAsync();
                 RoundCount = rounds.Count.ToString();
                 return rounds.Count == 0 ? "Không có đợt sắp đến hạn" : string.Join("\n",
-                    rounds.Select(r => $"{r.SubmissionDeadline:dd/MM} · {r.Name} · {r.RoundCode}"));
+                    rounds.Select(r => $"{r.SubmissionDeadline:dd/MM} · {r.Name} · {(string.IsNullOrWhiteSpace(r.RoundName) ? r.RoundCode : r.RoundName)}"));
             });
             EqaResults = await ReadSummaryAsync(async () =>
             {

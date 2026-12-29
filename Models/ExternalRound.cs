@@ -50,5 +50,5 @@ public class ExternalRound
     public string DisplayName =>
         string.IsNullOrWhiteSpace(RoundName)
             ? RoundCode
-            : $"{RoundCode} - {RoundName}";
+            : RoundName;
 }

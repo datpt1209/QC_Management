@@ -64,7 +64,7 @@ namespace QC_Management.Services
                     if (index < 0) continue;
 
                     double z = current.ZScore!.Value;
-                    string roundName = current.ExternalRound?.RoundCode
+                    string roundName = current.ExternalRound?.DisplayName
                         ?? $"Đợt ID {current.ExternalRoundId}";
 
                     foreach (var warning in EvaluatePoint(rounds.Select(x => x.ZScore!.Value).ToList(), index))

@@ -58,7 +58,7 @@ namespace QC_Management.ViewModels
         private static string RoundLabel(ExternalError e)
         {
             var r = e.ExternalResult;
-            return $"{r.ExternalProgram?.Year} · {r.ExternalProgram?.Name} · {r.ExternalRound?.RoundCode ?? r.Batch ?? "Không rõ đợt"}";
+            return $"{r.ExternalProgram?.Year} · {r.ExternalProgram?.Name} · {r.ExternalRound?.DisplayName ?? r.Batch ?? "Không rõ đợt"}";
         }
         private IEnumerable<ExternalError> DeviceFilteredErrors() =>
             _allErrors.Where(e => ErrorDevice?.Id == null || e.ExternalResult.IdDevice == ErrorDevice.Id);
@@ -119,7 +119,7 @@ namespace QC_Management.ViewModels
                 {
                     var r = error.ExternalResult;
                     var description = string.Join(Environment.NewLine, new[] { error.ErrorType, error.Description }.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct());
-                    table.Rows.Add((++n).ToString(), error.DetectedAt.ToString("dd/MM/yyyy HH:mm"), r.ExternalProgram == null ? "" : $"{r.ExternalProgram.Name} ({r.ExternalProgram.Year})", r.ExternalRound?.RoundCode ?? r.Batch ?? "", r.IdDeviceNavigation?.Name ?? "", r.IdTestNavigation?.Name ?? "", r.TempResult ?? "", r.ZScore?.ToString("0.###") ?? "", description, error.Status);
+                    table.Rows.Add((++n).ToString(), error.DetectedAt.ToString("dd/MM/yyyy HH:mm"), r.ExternalProgram == null ? "" : $"{r.ExternalProgram.Name} ({r.ExternalProgram.Year})", r.ExternalRound?.DisplayName ?? r.Batch ?? "", r.IdDeviceNavigation?.Name ?? "", r.IdTestNavigation?.Name ?? "", r.TempResult ?? "", r.ZScore?.ToString("0.###") ?? "", description, error.Status);
                 }
                 var scope = $"Thiết bị: {ErrorDevice?.Name ?? "Tất cả thiết bị"} | Đợt: {ErrorRound?.Name ?? "Tất cả đợt"} | Tổng số: {table.Rows.Count} hồ sơ";
                 var window = new QC_Management.Views.ExternalErrorListReportWindow(table, scope);

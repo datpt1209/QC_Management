@@ -73,7 +73,7 @@ namespace QC_Management.ViewModels
         // Input helpers
         private string _batch;
         // Giữ Batch để tương thích phần report hiện tại
-        public string Batch => SelectedRound?.RoundCode ?? string.Empty;
+        public string Batch => SelectedRound?.DisplayName ?? string.Empty;
         public ObservableCollection<ExternalRound> Rounds { get; }
     = new();
 
@@ -1212,7 +1212,7 @@ namespace QC_Management.ViewModels
                         reportTable,
                         "Kết quả ngoại kiểm",
                         SelectedProgram.Name,
-                        SelectedRound.RoundCode,
+                        SelectedRound.DisplayName,
                         SelectedDevice.Name,
                         UserManager.Instance?.CurrentUser?.DisplayName);
                 }

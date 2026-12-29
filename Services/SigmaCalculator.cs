@@ -108,7 +108,7 @@ namespace QC_Management.Services
                 .Where(r => r.IdDevice == deviceId && r.IdTest == testId
                          && r.DateRun >= from && r.DateRun < to)
                 .Select(r => new { r.Id, r.DateRun, r.TempResult, r.ReferenceValue, r.Sample,
-                    Round = r.ExternalRound != null ? r.ExternalRound.RoundCode : r.Batch })
+                    Round = r.ExternalRound != null ? (string.IsNullOrEmpty(r.ExternalRound.RoundName) ? r.ExternalRound.RoundCode : r.ExternalRound.RoundName) : r.Batch })
                 .ToList().Select(r =>
                 {
                     var x = ParseNum(r.TempResult);

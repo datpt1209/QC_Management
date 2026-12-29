@@ -27,6 +27,8 @@ namespace QC_Management.Views
         private readonly Button _load, _save, _print, _editRun;
         private readonly Dictionary<int,int> _monthlyRoundIds = new();
         private List<ExternalProgram> _programData = new();
+        private const string Roster = QC_Management.ViewModels.ExternalProgramViewModel.DutyRoster;
+        private readonly System.Collections.ObjectModel.ObservableCollection<string> _people = new() { Roster };
         private List<ExternalRound> _roundData = new();
         private List<RunInfo> _runs = new();
         private List<ProgramEdit> _programEdits = new();
@@ -151,7 +153,12 @@ namespace QC_Management.Views
             Column(_rounds,"Dự kiến bản phân tích",nameof(RoundEdit.Expected),160);
             Column(_rounds,"Ghi chú lịch chạy",nameof(RoundEdit.Note),180);
             Column(_rounds,"Ngày thực hiện",nameof(RoundEdit.Performed),125);
-            Column(_rounds,"Người thực hiện",nameof(RoundEdit.Person),220);
+            _rounds.Columns.Add(new DataGridComboBoxColumn
+            {
+                Header = "Người thực hiện", Width = new DataGridLength(220),
+                ItemsSource = _people,
+                SelectedItemBinding = new Binding(nameof(RoundEdit.Person)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged }
+            });
             _annual.AutoGeneratingColumn += (_,e) => { e.Column.Width = new DataGridLength(e.PropertyName.StartsWith("T") && int.TryParse(e.PropertyName.Substring(1), out var monthNumber) ? 73 : e.PropertyName == "Tên chương trình" ? 180 : e.PropertyName == "STT" ? 42 : 100); WrapColumn(e.Column); };
             _monthly.AutoGeneratingColumn += (_,e) => { e.Column.Width = new DataGridLength(e.PropertyName == "Chương trình" ? 210 : e.PropertyName == "STT" ? 42 : e.PropertyName == "Người thực hiện" ? 180 : e.PropertyName == "Tiến độ" ? 210 : 125); WrapColumn(e.Column); if(e.PropertyName=="Tiến độ" && e.Column is DataGridTextColumn statusColumn) statusColumn.ElementStyle = ProgressStyle(); };
         }
@@ -221,10 +228,13 @@ namespace QC_Management.Views
                 var rounds = await db.ExternalRounds.AsNoTracking().Where(r=>ids.Contains(r.ExternalProgramId)).ToListAsync();
                 var roundIds = rounds.Select(r=>r.Id).ToList();
                 var runs = await db.ExternalResults.AsNoTracking().Where(r=>r.ExternalRoundId.HasValue && roundIds.Contains(r.ExternalRoundId.Value)).Select(r=>new RunInfo { RoundId = r.ExternalRoundId!.Value, Date = r.DateRun, SavedAt = r.ResultSavedAt, Person = r.RunByUser != null && r.RunByUser.DisplayName != null && r.RunByUser.DisplayName != "" ? r.RunByUser.DisplayName : r.RunBy }).ToListAsync();
+                var staff = await db.Users.AsNoTracking().Select(u => u.DisplayName).ToListAsync();
+                foreach (var name in staff.Concat(rounds.Select(r => r.SchedulePerformedBy ?? "")).Where(n => !string.IsNullOrWhiteSpace(n)).OrderBy(n => n))
+                    if (!_people.Contains(name)) _people.Add(name);
                 _programData = programs; _roundData = rounds; _runs = runs;
                 _loadedYear = year; _loadedMonth = _month.SelectedItem is int m ? m : DateTime.Today.Month;
                 _programEdits = programs.Select(p=>new ProgramEdit(p)).ToList();
-                _roundEdits = rounds.OrderBy(r=>programs.First(p=>p.Id==r.ExternalProgramId).Name).ThenBy(r=>r.RoundCode).Select(r=>new RoundEdit(r,programs.First(p=>p.Id==r.ExternalProgramId))).ToList();
+                _roundEdits = rounds.OrderBy(r=>programs.First(p=>p.Id==r.ExternalProgramId).Name).ThenBy(r=>r.DisplayName).Select(r=>new RoundEdit(r,programs.First(p=>p.Id==r.ExternalProgramId))).ToList();
                 _programs.ItemsSource = _programEdits; _rounds.ItemsSource = _roundEdits;
                 BuildTables();
             }
@@ -251,11 +261,11 @@ namespace QC_Management.Views
             int n=0, monthly=0;
             foreach(var p in programs)
             {
-                var pr=scheduled.Where(r=>r.ExternalProgramId==p.Id).OrderBy(r=>r.SubmissionDeadline).ThenBy(r=>r.RoundCode).ToList();
+                var pr=scheduled.Where(r=>r.ExternalProgramId==p.Id).OrderBy(r=>r.SubmissionDeadline).ThenBy(r=>r.DisplayName).ToList();
                 var values=new List<object>{++n,p.Name,p.ProgramCode ?? ""};
                 for(int m=1;m<=12;m++)
                 {
-                    var dates=pr.Where(r=>MonthOf(r)==m).Select(r=>!r.SubmissionDeadline.HasValue ? r.RoundCode+" (chưa có hạn)" : AnnualDeadline(r,_loadedYear));
+                    var dates=pr.Where(r=>MonthOf(r)==m).Select(r=>!r.SubmissionDeadline.HasValue ? r.DisplayName+" (chưa có hạn)" : AnnualDeadline(r,_loadedYear));
                     values.Add(string.Join("\n",dates));
                 }
                 _yearTable.Rows.Add(values.ToArray());
@@ -265,7 +275,7 @@ namespace QC_Management.Views
                 {
                     var runs=_runs.Where(x=>x.RoundId==r.Id).ToList();
                     _monthlyRoundIds[++monthly] = r.Id;
-                    _monthTable.Rows.Add(monthly,Display(p),r.RoundCode,Deadline(r),
+                    _monthTable.Rows.Add(monthly,Display(p),r.DisplayName,Deadline(r),
                         r.SchedulePerformedAt.HasValue ? Date(r.SchedulePerformedAt) : string.Join("\n",runs.Select(x=>x.Date.Date).Distinct().OrderBy(x=>x).Select(x=>Date(x))),
                         !string.IsNullOrWhiteSpace(r.SchedulePerformedBy) ? r.SchedulePerformedBy : string.Join("\n",runs.Select(x=>x.Person).Where(x=>!string.IsNullOrWhiteSpace(x)).Distinct()),
                         Date(r.ExpectedReportDate), Date(r.SubmittedAt), Date(r.ReceivedAt), Date(runs.Select(x=>x.SavedAt).Max() is DateTime saved ? DateTime.SpecifyKind(saved,DateTimeKind.Utc).ToLocalTime() : (DateTime?)null), Progress(r,runs.Count>0));
@@ -304,15 +314,17 @@ namespace QC_Management.Views
             var date=new DatePicker { SelectedDate=r.SchedulePerformedAt, Margin=new Thickness(0,4,0,12) };
             var sent=new DatePicker { SelectedDate=r.SubmittedAt, Margin=new Thickness(0,4,0,12), Language=System.Windows.Markup.XmlLanguage.GetLanguage("vi-VN") };
             var received=new DatePicker { SelectedDate=r.ReceivedAt, Margin=new Thickness(0,4,0,12), Language=System.Windows.Markup.XmlLanguage.GetLanguage("vi-VN") };
-            var person=new TextBox { Text=r.SchedulePerformedBy??"", Margin=new Thickness(0,4,0,12), MaxLength=500 };
+            var person = new ComboBox { ItemsSource = _people, SelectedItem = string.IsNullOrWhiteSpace(r.SchedulePerformedBy) ? Roster : r.SchedulePerformedBy,
+                Height = 34, MinHeight = 34, FontSize = 12, Padding = new Thickness(8,3,8,3), VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0,4,0,12) };
+            person.SetResourceReference(StyleProperty, "MaterialDesignOutlinedComboBox");
             var dialog=new Window { Owner=this, Title="Cập nhật thực hiện ngoại kiểm", Width=440, SizeToContent=SizeToContent.Height, WindowStartupLocation=WindowStartupLocation.CenterOwner, ResizeMode=ResizeMode.NoResize };
             var panel=new StackPanel { Margin=new Thickness(16) };
-            panel.Children.Add(new TextBlock { Text=r.RoundCode, FontWeight=FontWeights.SemiBold });
+            panel.Children.Add(new TextBlock { Text=r.DisplayName, FontWeight=FontWeights.SemiBold });
             panel.Children.Add(Label("Ngày thực hiện")); panel.Children.Add(date);
             panel.Children.Add(Label("Người thực hiện")); panel.Children.Add(person);
             panel.Children.Add(Label("Ngày gửi thực tế")); panel.Children.Add(sent);
             panel.Children.Add(Label("Ngày nhận bản phân tích")); panel.Children.Add(received);
-            panel.Children.Add(new TextBlock { Text="Để trống để sử dụng thông tin từ kết quả đã lưu, nếu có.", TextWrapping=TextWrapping.Wrap, Foreground=Brushes.SlateGray });
+            panel.Children.Add(new TextBlock { Text="Ngày thực hiện để trống sẽ lấy theo kết quả đã lưu, nếu có.", TextWrapping=TextWrapping.Wrap, Foreground=Brushes.SlateGray });
             var save=new Button { Content="Lưu", Margin=new Thickness(0,12,0,0), IsDefault=true };
             save.SetResourceReference(StyleProperty, "QC.ActionButton");
             save.Click += (_,_)=> { if(date.SelectedDate.HasValue && sent.SelectedDate.HasValue && sent.SelectedDate.Value.Date < date.SelectedDate.Value.Date || sent.SelectedDate.HasValue && received.SelectedDate.HasValue && received.SelectedDate.Value.Date < sent.SelectedDate.Value.Date) { MessageBox.Show(dialog,"Các ngày thực hiện, gửi, nhận phải theo thứ tự."); return; } dialog.DialogResult=true; }; panel.Children.Add(save); dialog.Content=panel;
@@ -325,7 +337,7 @@ namespace QC_Management.Views
                 entity.SchedulePerformedAt=date.SelectedDate?.Date;
                 entity.SubmittedAt=sent.SelectedDate?.Date;
                 entity.ReceivedAt=received.SelectedDate?.Date;
-                entity.SchedulePerformedBy=string.IsNullOrWhiteSpace(person.Text)?null:person.Text.Trim();
+                entity.SchedulePerformedBy=person.SelectedItem as string ?? Roster;
                 await db.SaveChangesAsync();
                 _busy=false; _year.Text=_loadedYear.ToString(); await LoadAsync(true);
             }
@@ -412,7 +424,7 @@ namespace QC_Management.Views
             public string Year {get;set;} public string Month {get;set;} public string Deadline {get;set;} public string Expected {get;set;} public string Note {get;set;} public string Performed {get;set;} public string Person {get;set;}
             private string Snapshot => string.Join("\u001f",Year,Month,Deadline,Expected,Note,Performed,Person);
             public bool Changed => Snapshot!=_original;
-            public RoundEdit(ExternalRound r,ExternalProgram p) { Id=r.Id; Program=p.Year+" · "+p.Name; Code=r.RoundCode; Year=r.PlanYear?.ToString()??""; Month=r.PlanMonth?.ToString()??""; Deadline=Date(r.SubmissionDeadline); Expected=Date(r.ExpectedReportDate); Note=r.PlannedRunNote??""; Performed=Date(r.SchedulePerformedAt); Person=r.SchedulePerformedBy??""; _original=Snapshot; }
+            public RoundEdit(ExternalRound r,ExternalProgram p) { Id=r.Id; Program=p.Year+" · "+p.Name; Code=r.DisplayName; Year=r.PlanYear?.ToString()??""; Month=r.PlanMonth?.ToString()??""; Deadline=Date(r.SubmissionDeadline); Expected=Date(r.ExpectedReportDate); Note=r.PlannedRunNote??""; Performed=Date(r.SchedulePerformedAt); Person=string.IsNullOrWhiteSpace(r.SchedulePerformedBy)?Roster:r.SchedulePerformedBy; _original=Snapshot; }
         }
     }
 }

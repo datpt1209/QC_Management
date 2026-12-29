@@ -10,7 +10,7 @@ namespace QC_Management.Services
     public sealed class ExternalDashboardRow
     {
         public ExternalResult Result { get; init; } = null!;
-        public string Round => Result.ExternalRound?.RoundCode ?? Result.Batch ?? "Chưa có đợt";
+        public string Round => Result.ExternalRound?.DisplayName ?? Result.Batch ?? "Chưa có đợt";
         public DateTime Date => Result.ExternalRound?.RoundDate ?? Result.DateRun;
         public string OperatorName => !string.IsNullOrWhiteSpace(Result.RunBy) ? Result.RunBy
             : !string.IsNullOrWhiteSpace(Result.RunByUser?.DisplayName) ? Result.RunByUser.DisplayName : "—";
@@ -84,7 +84,7 @@ namespace QC_Management.Services
             })
             // LINQ GroupBy preserves first occurrence order for charts, heatmap and warnings.
             .OrderBy(x => !x.Result.ExternalRoundId.HasValue)
-            .ThenBy(x => RoundKey(x.Round), StringComparer.OrdinalIgnoreCase)
+            .ThenBy(x => RoundKey(x.Result.ExternalRound?.RoundCode ?? x.Round), StringComparer.OrdinalIgnoreCase)
             .ThenBy(x => x.Result.ExternalRoundId)
             .ThenBy(x => x.Result.ResultSavedAt ?? x.Result.DateRun)
             .ThenBy(x => x.Result.Id).ToList();
