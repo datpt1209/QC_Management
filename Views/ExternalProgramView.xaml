@@ -46,6 +46,32 @@
             <Setter Property="Background" Value="White"/>
             <Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/>
         </Style>
+        <Style x:Key="ListCell" TargetType="DataGridCell">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Foreground" Value="#26364A"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#DBEAFE"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ListText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="4,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        </Style>
+        <Style x:Key="ListName" TargetType="TextBlock" BasedOn="{StaticResource ListText}">
+            <Setter Property="TextAlignment" Value="Left"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="MaxHeight" Value="34"/>
+        </Style>
         <Style x:Key="ProgramGridHeader" TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="#EAF0F7"/>
             <Setter Property="Foreground" Value="#26364A"/>
@@ -59,7 +85,7 @@
                     <ControlTemplate TargetType="DataGridColumnHeader">
                         <Grid>
                             <Border Background="{TemplateBinding Background}" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="{TemplateBinding Padding}">
-                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                                <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
                             </Border>
                             <Thumb x:Name="PART_LeftHeaderGripper" Width="5" HorizontalAlignment="Left" Background="Transparent" Cursor="SizeWE"/>
                             <Thumb x:Name="PART_RightHeaderGripper" Width="5" HorizontalAlignment="Right" Background="Transparent" Cursor="SizeWE"/>
@@ -138,60 +164,42 @@
                               IsReadOnly="True"
                               HeadersVisibility="Column"
                               SelectionMode="Single"
-                              SelectionUnit="FullRow" MinRowHeight="36" ColumnHeaderHeight="34" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                              SelectionUnit="FullRow" CellStyle="{StaticResource ListCell}" RowHeight="40" ColumnHeaderHeight="44" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Năm"
-                                                Binding="{Binding Year}"
-                                                Width="55"/>
-                            <DataGridTextColumn Header="Tên chương trình"
-                                                Binding="{Binding Name}"
-                                                Width="*" MinWidth="105"/>
-                            <DataGridTextColumn Header="Mã CT" Binding="{Binding ProgramCode}" Width="75"/>
-                            <DataGridTextColumn Header="Nhà cung cấp"
-                                                Binding="{Binding Vendor}"
-                                                Width="105"/>
-                            <DataGridTemplateColumn Header="Trạng thái"
-                                                    Width="128">
+                            <DataGridTextColumn Header="Năm" ElementStyle="{StaticResource ListText}" Width="60" MinWidth="60"
+                                                Binding="{Binding Year, Mode=OneWay}"/>
+                            <DataGridTextColumn Header="Tên chương trình" ElementStyle="{StaticResource ListName}" Width="1.5*" MinWidth="106"
+                                                Binding="{Binding Name, Mode=OneWay}"/>
+                            <DataGridTextColumn Header="Mã CT" ElementStyle="{StaticResource ListText}" Width="0.8*" MinWidth="62"
+                                                Binding="{Binding ProgramCode, Mode=OneWay}"/>
+                            <DataGridTextColumn Header="Nhà cung cấp" ElementStyle="{StaticResource ListName}" Width="1.1*" MinWidth="94"
+                                                Binding="{Binding Vendor, Mode=OneWay}"/>
+                            <DataGridTemplateColumn Header="Trạng thái" Width="60" MinWidth="56" SortMemberPath="IsActive">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border Padding="8,4"
-                                                Margin="4"
-                                                CornerRadius="12"
-                                                HorizontalAlignment="Center">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background"
-                                                            Value="#FDECEC"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsActive}"
-                                                                     Value="True">
-                                                            <Setter Property="Background"
-                                                                    Value="#E8F7EE"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                            <TextBlock HorizontalAlignment="Center"
-                                                       FontWeight="SemiBold">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground"
-                                                                Value="#C62828"/>
-                                                        <Setter Property="Text"
-                                                                Value="Không hoạt động"/>
+                                        <Grid Background="Transparent" ToolTipService.InitialShowDelay="100" ToolTip="{Binding ElementName=StateIcon, Path=Tag}">
+                                            <materialDesign:PackIcon x:Name="StateIcon" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                                     AutomationProperties.Name="{Binding Tag, RelativeSource={RelativeSource Self}}">
+                                                <materialDesign:PackIcon.Style>
+                                                    <Style TargetType="materialDesign:PackIcon">
+                                                        <Setter Property="Kind" Value="HelpCircleOutline"/>
+                                                        <Setter Property="Tag" Value="Chưa xác định"/>
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsActive}"
-                                                                         Value="True">
-                                                                <Setter Property="Foreground"
-                                                                        Value="#237A45"/>
-                                                                <Setter Property="Text"
-                                                                        Value="Đang hoạt động"/>
+                                                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                <Setter Property="Kind" Value="CheckCircle"/>
+                                                                <Setter Property="Foreground" Value="#15803D"/>
+                                                                <Setter Property="Tag" Value="Đang hoạt động"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                                <Setter Property="Kind" Value="PauseCircle"/>
+                                                                <Setter Property="Foreground" Value="#64748B"/>
+                                                                <Setter Property="Tag" Value="Không hoạt động"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </Border>
+                                                </materialDesign:PackIcon.Style>
+                                            </materialDesign:PackIcon>
+                                        </Grid>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -247,88 +255,56 @@
                               IsReadOnly="True"
                               HeadersVisibility="Column"
                               SelectionMode="Single"
-                              SelectionUnit="FullRow">
+                              SelectionUnit="FullRow" CellStyle="{StaticResource ListCell}" RowHeight="40" ColumnHeaderHeight="44" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Tên đợt" Binding="{Binding DisplayName, Mode=OneWay}" Width="*" MinWidth="150"/>
-                            <DataGridTextColumn Header="Hạn gửi" Binding="{Binding SubmissionDeadline, StringFormat=dd/MM/yyyy}" Width="110"/>
-                            <DataGridTextColumn Header="Dự kiến báo cáo" Binding="{Binding ExpectedReportDate, StringFormat=dd/MM/yyyy}" Width="120"/>
-                            <DataGridTextColumn Header="Ngày gửi thực tế" Binding="{Binding SubmittedAt, StringFormat=dd/MM/yyyy}" Width="120"/>
-                            <DataGridTextColumn Header="Nhận bản phân tích"
-                                                Binding="{Binding ReceivedAt,
-                                                                  StringFormat=dd/MM/yyyy}"
-                                                Width="110"/>
-                            <DataGridTextColumn Header="Nhập báo cáo gần nhất" Binding="{Binding ReportImportSummary}" Width="180"/>
-                            <DataGridTemplateColumn Header="Trạng thái"
-                                                    Width="145">
+                            <DataGridTextColumn Header="Tên đợt" ElementStyle="{StaticResource ListName}" Width="1.3*" MinWidth="93"
+                                                Binding="{Binding DisplayName, Mode=OneWay}"/>
+                            <DataGridTextColumn Header="Hạn gửi" ElementStyle="{StaticResource ListText}" Width="*" MinWidth="84"
+                                                Binding="{Binding SubmissionDeadline, Mode=OneWay, StringFormat=dd/MM/yyyy}"/>
+                            <DataGridTextColumn Header="Dự kiến báo cáo" ElementStyle="{StaticResource ListText}" Width="*" MinWidth="84"
+                                                Binding="{Binding ExpectedReportDate, Mode=OneWay, StringFormat=dd/MM/yyyy}"/>
+                            <DataGridTextColumn Header="Ngày gửi thực tế" ElementStyle="{StaticResource ListText}" Width="*" MinWidth="84"
+                                                Binding="{Binding SubmittedAt, Mode=OneWay, StringFormat=dd/MM/yyyy}"/>
+                            <DataGridTextColumn Header="Nhận bản phân tích" ElementStyle="{StaticResource ListText}" Width="1.1*" MinWidth="90"
+                                                Binding="{Binding ReceivedAt, Mode=OneWay, StringFormat=dd/MM/yyyy}"/>
+                            <DataGridTextColumn Header="Nhập báo cáo gần nhất" ElementStyle="{StaticResource ListName}" Width="1.75*" MinWidth="124"
+                                                Binding="{Binding ReportImportSummary, Mode=OneWay}"/>
+                            <DataGridTemplateColumn Header="Trạng thái" Width="60" MinWidth="56" SortMemberPath="Status">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border Padding="8,4"
-                                                Margin="4"
-                                                CornerRadius="12"
-                                                HorizontalAlignment="Center">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background"
-            Value="#EAF7EE"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Status}"
-             Value="0">
-                                                            <Setter Property="Background"
-                Value="#E8F1FF"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}"
-             Value="1">
-                                                            <Setter Property="Background"
-                Value="#FFF4E5"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}"
-             Value="2">
-                                                            <Setter Property="Background"
-                Value="#E8F7EE"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}"
-             Value="3">
-                                                            <Setter Property="Background"
-                Value="#FDECEC"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                            <TextBlock HorizontalAlignment="Center"
-           FontWeight="SemiBold">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground"
-                    Value="#2365B2"/>
-                                                        <Setter Property="Text"
-                    Value="Đang mở"/>
+                                        <Grid Background="Transparent" ToolTipService.InitialShowDelay="100" ToolTip="{Binding ElementName=StateIcon, Path=Tag}">
+                                            <materialDesign:PackIcon x:Name="StateIcon" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                                     AutomationProperties.Name="{Binding Tag, RelativeSource={RelativeSource Self}}">
+                                                <materialDesign:PackIcon.Style>
+                                                    <Style TargetType="materialDesign:PackIcon">
+                                                        <Setter Property="Kind" Value="HelpCircleOutline"/>
+                                                        <Setter Property="Tag" Value="Chưa xác định"/>
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Status}"
-                             Value="1">
-                                                                <Setter Property="Foreground"
-                            Value="#B26A00"/>
-                                                                <Setter Property="Text"
-                            Value="Đã nhập kết quả"/>
+                                                            <DataTrigger Binding="{Binding Status}" Value="0">
+                                                                <Setter Property="Kind" Value="LockOpenOutline"/>
+                                                                <Setter Property="Foreground" Value="#2563EB"/>
+                                                                <Setter Property="Tag" Value="Đang mở"/>
                                                             </DataTrigger>
-                                                            <DataTrigger Binding="{Binding Status}"
-                             Value="2">
-                                                                <Setter Property="Foreground"
-                            Value="#237A45"/>
-                                                                <Setter Property="Text"
-                            Value="Hoàn tất"/>
+                                                            <DataTrigger Binding="{Binding Status}" Value="1">
+                                                                <Setter Property="Kind" Value="ClipboardCheckOutline"/>
+                                                                <Setter Property="Foreground" Value="#B45309"/>
+                                                                <Setter Property="Tag" Value="Đã nhập kết quả"/>
                                                             </DataTrigger>
-                                                            <DataTrigger Binding="{Binding Status}"
-                             Value="3">
-                                                                <Setter Property="Foreground"
-                            Value="#C62828"/>
-                                                                <Setter Property="Text"
-                            Value="Đã khóa"/>
+                                                            <DataTrigger Binding="{Binding Status}" Value="2">
+                                                                <Setter Property="Kind" Value="CheckCircle"/>
+                                                                <Setter Property="Foreground" Value="#15803D"/>
+                                                                <Setter Property="Tag" Value="Hoàn tất"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="3">
+                                                                <Setter Property="Kind" Value="Lock"/>
+                                                                <Setter Property="Foreground" Value="#B91C1C"/>
+                                                                <Setter Property="Tag" Value="Đã khóa"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </Border>
+                                                </materialDesign:PackIcon.Style>
+                                            </materialDesign:PackIcon>
+                                        </Grid>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
