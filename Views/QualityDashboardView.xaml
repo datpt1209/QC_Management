@@ -122,8 +122,16 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="10,7,3,0">
+    <ScrollViewer x:Name="DashboardScroll" VerticalContentAlignment="Stretch" CanContentScroll="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid MinHeight="{Binding ViewportHeight, ElementName=DashboardScroll}">
+          <Grid Margin="10,7,3,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="3*" MinHeight="212"/>
+                <RowDefinition Height="2*" MinHeight="172"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel>
             <DockPanel Margin="0,0,7,2" IsEnabled="{Binding CanChangeFilters}">
                 <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
@@ -209,14 +217,15 @@
                     </DockPanel>
                 </Button>
             </UniformGrid>
-            <Grid>
+            </StackPanel>
+            <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="45*"/>
                     <ColumnDefinition Width="55*"/>
                 </Grid.ColumnDefinitions>
                 <Border x:Name="IqcCard" Style="{StaticResource Panel}">
-                    <StackPanel>
-                        <DockPanel>
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top">
                             <Button DockPanel.Dock="Right" Style="{StaticResource Expand}" Click="ToggleChart" Tag="IQC"/>
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton x:Name="RateTab" GroupName="DeviceMode" Content="Tỷ lệ lỗi" IsChecked="True" Style="{StaticResource ChartTab}"/>
@@ -224,15 +233,15 @@
                                 <RadioButton x:Name="BandsTab" GroupName="DeviceMode" Content="Phân bố Z" Style="{StaticResource ChartTab}"/>
                             </StackPanel>
                         </DockPanel>
-                        <TextBlock x:Name="PlotLegend" Margin="0,3" FontSize="11" TextWrapping="Wrap"/>
-                        <ScrollViewer x:Name="IqcScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                            <Canvas x:Name="Plot" Height="162" DataContext="{Binding Snapshot}"/>
+                        <TextBlock DockPanel.Dock="Top" x:Name="PlotLegend" Margin="0,3" FontSize="11" TextWrapping="Wrap"/>
+                        <ScrollViewer VerticalContentAlignment="Stretch" x:Name="IqcScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <Canvas x:Name="Plot" MinHeight="126" DataContext="{Binding Snapshot}"/>
                         </ScrollViewer>
-                    </StackPanel>
+                    </DockPanel>
                 </Border>
                 <Border x:Name="ZCard" Grid.Column="1" Style="{StaticResource Panel}">
-                    <StackPanel>
-                        <DockPanel>
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top">
                             <Button DockPanel.Dock="Right" Style="{StaticResource Expand}" Click="ToggleChart" Tag="Z"/>
                             <ComboBox x:Name="PeriodPicker" DockPanel.Dock="Right" Width="181" Margin="4,0" Visibility="Collapsed"
                                       DisplayMemberPath="Name" Style="{StaticResource DeviceFilter}" ToolTip="Kỳ Sigma đã duyệt · Chỉ áp dụng cho biểu đồ"/>
@@ -243,7 +252,7 @@
                                 <RadioButton x:Name="SigmaTab" GroupName="IqcMode" Content="Six Sigma" Style="{StaticResource ChartTab}"/>
                             </StackPanel>
                         </DockPanel>
-                        <DockPanel>
+                        <DockPanel DockPanel.Dock="Top">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" TextElement.FontSize="11"
                                         ToolTip="Màu cột theo độ lệch tuyệt đối. Màu Level được giữ ở chân cột.">
                                 <StackPanel.Style>
@@ -260,27 +269,31 @@
                             </StackPanel>
                             <TextBlock x:Name="ScoreSummary" FontSize="11" Foreground="#52677B" Margin="0,1" TextTrimming="CharacterEllipsis" ToolTip="↑ ↓ vượt ±3 · — thiếu Z-score"/>
                         </DockPanel>
-                        <StackPanel x:Name="ScoreLegend" Visibility="Collapsed">
+                        <Grid x:Name="ScoreLegend" Visibility="Collapsed">
                             <DockPanel>
-                                <Canvas x:Name="ScoreAxis" Width="28" Height="162" VerticalAlignment="Top"/>
-                                <ScrollViewer x:Name="ScoreScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto">
-                                    <Canvas x:Name="ScorePlot" Height="162" Background="White" ClipToBounds="True"/>
+                                <Canvas x:Name="ScoreAxis" Width="28" VerticalAlignment="Stretch"/>
+                                <ScrollViewer VerticalContentAlignment="Stretch" x:Name="ScoreScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto">
+                                    <Canvas x:Name="ScorePlot" MinHeight="126" Background="White" ClipToBounds="True"/>
                                 </ScrollViewer>
                             </DockPanel>
-                        </StackPanel>
-                    </StackPanel>
+                        </Grid>
+                    </DockPanel>
                 </Border>
             </Grid>
-            <Grid>
+            <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1*"/>
                     <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="1.1*"/>
+                    <ColumnDefinition Width="1*"/>
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource Panel}">
-                    <StackPanel>
-                        <TextBlock Text="Hồ sơ lỗi IQC · 7 ngày" Style="{StaticResource Title}"/>
-                        <lvc:CartesianChart Series="{Binding Snapshot.Trend}" Height="100" DisableAnimations="True">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Hồ sơ lỗi IQC · 7 ngày" Style="{StaticResource Title}"/>
+                        <Expander DockPanel.Dock="Bottom">
+                            <Expander.Header><TextBlock Text="{Binding Snapshot.ErrorCount, StringFormat={}{0} hồ sơ ngày chọn · Theo máy}"/></Expander.Header>
+                            <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto"><ItemsControl ItemsSource="{Binding Snapshot.Errors}" Style="{StaticResource BarList}"/></ScrollViewer>
+                        </Expander>
+                        <lvc:CartesianChart Series="{Binding Snapshot.Trend}" MinHeight="82" DisableAnimations="True">
                             <lvc:CartesianChart.AxisX>
                                 <lvc:Axis Labels="{Binding Snapshot.Dates}" FontSize="10">
                                     <lvc:Axis.Separator><lvc:Separator Step="1" IsEnabled="False"/></lvc:Axis.Separator>
@@ -288,24 +301,20 @@
                             </lvc:CartesianChart.AxisX>
                             <lvc:CartesianChart.AxisY><lvc:Axis MinValue="0"/></lvc:CartesianChart.AxisY>
                         </lvc:CartesianChart>
-                        <Expander>
-                            <Expander.Header><TextBlock Text="{Binding Snapshot.ErrorCount, StringFormat={}{0} hồ sơ ngày chọn · Theo máy}"/></Expander.Header>
-                            <ItemsControl ItemsSource="{Binding Snapshot.Errors}" Style="{StaticResource BarList}"/>
-                        </Expander>
-                    </StackPanel>
+                    </DockPanel>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource Panel}">
-                    <StackPanel>
-                        <TextBlock Text="Xét nghiệm vi phạm Westgard" ToolTip="Số kết quả có vi phạm theo ngày và thiết bị đã chọn. Màu cam nếu chỉ có cảnh báo." Style="{StaticResource Title}" TextWrapping="Wrap"/>
-                        <ScrollViewer MaxHeight="115" VerticalScrollBarVisibility="Auto">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Xét nghiệm vi phạm Westgard" ToolTip="Số kết quả có vi phạm theo ngày và thiết bị đã chọn. Màu cam nếu chỉ có cảnh báo." Style="{StaticResource Title}" TextWrapping="Wrap"/>
+                        <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Snapshot.ViolatingTests}" Style="{StaticResource BarList}"/>
                         </ScrollViewer>
-                    </StackPanel>
+                    </DockPanel>
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource Panel}">
-                    <StackPanel>
-                        <TextBlock Text="Phiếu khắc phục · Tất cả các ngày" Style="{StaticResource Title}" TextWrapping="Wrap"/>
-                        <DockPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Phiếu khắc phục · Tất cả các ngày" Style="{StaticResource Title}" TextWrapping="Wrap"/>
+                        <DockPanel VerticalAlignment="Center">
                             <Grid Width="102" Height="100">
                                 <lvc:PieChart Series="{Binding Snapshot.Actions}" InnerRadius="30" DisableAnimations="True"/>
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
@@ -325,10 +334,10 @@
                                 <TextBlock Text="{Binding Snapshot.WithoutForm, StringFormat={}{0} lỗi chưa lập phiếu}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </DockPanel>
-                    </StackPanel>
+                    </DockPanel>
                 </Border>
             </Grid>
-            <UniformGrid Columns="3">
+            <UniformGrid Grid.Row="3" Columns="3">
                 <Border Style="{StaticResource Panel}">
                     <StackPanel>
                         <TextBlock Text="LOT QC sắp hết hạn · 7 ngày" Style="{StaticResource Title}" TextWrapping="Wrap"/>
@@ -366,6 +375,7 @@
                     </StackPanel>
                 </Border>
             </UniformGrid>
-        </StackPanel>
+          </Grid>
+        </Grid>
     </ScrollViewer>
 </UserControl>

@@ -34,12 +34,14 @@ namespace QC_Management.Views
                 DrawScores();
             };
             AllRuns.Click += (_, _) => { ScoreScroll.ScrollToLeftEnd(); DrawScores(); };
-            ScorePlot.SizeChanged += (_, e) => { if (e.WidthChanged) DrawScores(); };
+            ScorePlot.SizeChanged += (_, _) => DrawScores();
             SetScoreDevices();
             DrawPlot();
         }
 
         private bool _largeIqc, _largeZ;
+        private double IqcHeight => Math.Max(Plot.MinHeight, Plot.ActualHeight);
+        private double ScoreHeight => Math.Max(ScorePlot.MinHeight, ScorePlot.ActualHeight);
 
         private void ToggleChart(object sender, RoutedEventArgs e)
         {
@@ -53,8 +55,8 @@ namespace QC_Management.Views
             Grid.SetColumn(ZCard, _largeZ ? 0 : 1);
             Grid.SetColumnSpan(IqcCard, _largeIqc ? 2 : 1);
             Grid.SetColumnSpan(ZCard, _largeZ ? 2 : 1);
-            Plot.Height = _largeIqc ? 310 : 162;
-            ScoreAxis.Height = ScorePlot.Height = _largeZ ? 310 : 162;
+            Plot.MinHeight = _largeIqc ? 310 : 126;
+            ScorePlot.MinHeight = _largeZ ? 310 : 126;
             DrawScores();
             DrawPlot();
         }
@@ -141,7 +143,7 @@ namespace QC_Management.Views
             double extra = (width - minimum) / groups.Length;
             double high = Math.Max(6, Math.Ceiling(period.Points.Max(p => p.Item.Score!.Value)));
             double low = Math.Min(0, Math.Floor(period.Points.Min(p => p.Item.Score!.Value)));
-            double Y(double value) => 16 + (high - value) / (high - low) * (ScorePlot.Height - 65);
+            double Y(double value) => 16 + (high - value) / (high - low) * (ScoreHeight - 65);
             void Put(Canvas host, FrameworkElement element, double x, double y)
             {
                 Canvas.SetLeft(element, x);
@@ -168,7 +170,7 @@ namespace QC_Management.Views
             {
                 double span = Span(group.Count()) + extra;
                 double center = left + span / 2;
-                Label(ScorePlot, System.Text.RegularExpressions.Regex.Replace(group.First().Test, @" \(#\d+\)$", ""), center, ScorePlot.Height - 16, span - 2, Brushes.MidnightBlue);
+                Label(ScorePlot, System.Text.RegularExpressions.Regex.Replace(group.First().Test, @" \(#\d+\)$", ""), center, ScoreHeight - 16, span - 2, Brushes.MidnightBlue);
                 double x = center - (group.Count() - 1) * pitch / 2;
                 foreach (var p in group)
                 {
@@ -179,8 +181,8 @@ namespace QC_Management.Views
                         Fill = color, RadiusX = 2, RadiusY = 2 }, x - 7, Math.Min(y, Y(0)));
                     Label(ScorePlot, value.ToString("0.00"), x, value >= 0 ? y - 15 : y + 1, pitch, color);
                     string level = _largeZ ? p.Level : p.Level.Replace("Level ", "L", StringComparison.OrdinalIgnoreCase);
-                    Label(ScorePlot, level, x, ScorePlot.Height - 32, pitch - 1, Brushes.SlateGray);
-                    Put(ScorePlot, new Border { Background = Brushes.Transparent, Height = ScorePlot.Height - 16,
+                    Label(ScorePlot, level, x, ScoreHeight - 32, pitch - 1, Brushes.SlateGray);
+                    Put(ScorePlot, new Border { Background = Brushes.Transparent, Height = ScoreHeight - 16,
                         Width = pitch, ToolTip = p.Details }, x - pitch / 2, 0);
                     x += pitch;
                 }
@@ -216,7 +218,7 @@ namespace QC_Management.Views
             ScoreLegend.Visibility = rows.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             var groups = rows.GroupBy(p => p.TestId).ToArray();
             double pitch = _largeZ ? 46 : 17, barWidth = _largeZ ? 14 : 10;
-            double bottom = ScorePlot.Height - (_largeZ ? 55 : 27);
+            double bottom = ScoreHeight - (_largeZ ? 55 : 27);
             double top = _largeZ ? 22 : 15;
             double zero = (top + bottom) / 2, unit = (bottom - top) / 6;
             double Y(double value) => zero - Math.Clamp(value, -3, 3) * unit;
@@ -262,12 +264,12 @@ namespace QC_Management.Views
             {
                 double span = GroupWidth(group.Count()) + extra;
                 double center = left + span / 2;
-                Label(ScorePlot, group.First().Test, center, ScorePlot.Height - 18, span - 4, Brushes.MidnightBlue);
+                Label(ScorePlot, group.First().Test, center, ScoreHeight - 18, span - 4, Brushes.MidnightBlue);
                 double x = center - (group.Count() - 1) * pitch / 2;
                 foreach (var p in group)
                 {
                     var color = levels[p.LevelId];
-                    if (_largeZ) Label(ScorePlot, p.Level, x, ScorePlot.Height - 35, pitch - 2, color);
+                    if (_largeZ) Label(ScorePlot, p.Level, x, ScoreHeight - 35, pitch - 2, color);
                     if (p.Z is double z && double.IsFinite(z))
                     {
                         double y = Y(z);
@@ -289,7 +291,7 @@ namespace QC_Management.Views
 
                     string tip = $"{p.Test} · {p.Level} · LOT {p.Lot ?? "—"} · {p.Run:HH:mm:ss}"
                         + $" · Lần {p.RunIndex?.ToString() ?? "—"}\nZ-score: {p.Z?.ToString() ?? "—"} · Westgard: {p.Rule ?? "—"}";
-                    Put(ScorePlot, new Border { Width = pitch, Height = ScorePlot.Height - 19, Background = Brushes.Transparent,
+                    Put(ScorePlot, new Border { Width = pitch, Height = ScoreHeight - 19, Background = Brushes.Transparent,
                         ToolTip = tip }, x - pitch / 2, 0);
                     x += pitch;
                 }
@@ -302,7 +304,7 @@ namespace QC_Management.Views
             Plot.Children.Clear();
             if (Plot.DataContext is not Dashboard data || data.Columns.Length == 0) return;
             double left = 40, right = 6, top = _largeIqc ? 28 : 12;
-            double height = Plot.Height - top - (_largeIqc ? 50 : 39);
+            double height = IqcHeight - top - (_largeIqc ? 50 : 39);
             var columns = data.Columns;
             Plot.MinWidth = left + right + (_largeIqc ? 110 : 48) * columns.Length;
             double width = Math.Max(Plot.MinWidth, Plot.ActualWidth);
@@ -358,7 +360,7 @@ namespace QC_Management.Views
             }
             int selected = ScorePicker.SelectedIndex;
             if (selected >= 0 && selected < columns.Length)
-                Place(new Rectangle { Width = step, Height = Plot.Height, Fill = Brushes.AliceBlue },
+                Place(new Rectangle { Width = step, Height = IqcHeight, Fill = Brushes.AliceBlue },
                     left + selected * step, 0);
             double Y(double value) => top + height * (1 - value / scale);
             for (int i = 0; i <= ticks; i++)
@@ -424,7 +426,7 @@ namespace QC_Management.Views
                 Label(c.Name, x, top + height + 4, step - 3, Brushes.MidnightBlue);
                 Label(caption, x, top + height + 20, step, ink);
                 int index = i;
-                var hit = new Border { Width = step, Height = Plot.Height, Background = Brushes.Transparent,
+                var hit = new Border { Width = step, Height = IqcHeight, Background = Brushes.Transparent,
                     Cursor = System.Windows.Input.Cursors.Hand, ToolTip = tip };
                 hit.MouseLeftButtonUp += (_, _) => ScorePicker.SelectedIndex = index;
                 Place(hit, x - step / 2, 0);
