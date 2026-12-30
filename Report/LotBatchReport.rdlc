@@ -270,7 +270,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>1. Thống kê thực nghiệm của phòng xét nghiệm</Value>
+                                  <Value>1. Thống kê dữ liệu thực tế của phòng xét nghiệm</Value>
                                   <Style>
                                     <FontFamily>Times New Roman</FontFamily>
                                     <FontSize>11pt</FontSize>

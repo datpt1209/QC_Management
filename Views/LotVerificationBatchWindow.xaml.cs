@@ -19,17 +19,19 @@ namespace QC_Management.Views
         private LotBatchRow? _selected;
         private bool _ready,_loading,_manager,_syncSelection;
         public HashSet<int> AppliedRangeIds {get;}=new();
+        public IReadOnlyList<string> AvailableApproaches => LotVerificationBatchService.Approaches;
 
         public LotVerificationBatchWindow(int? initialDevice=null,int? initialRange=null)
         {
             _initialDevice=initialDevice;_initialRange=initialRange;
             InitializeComponent();
+            ReferenceColumns(ShowReferences,new RoutedEventArgs());
             var area=SystemParameters.WorkArea;
             MinWidth=Math.Min(950,area.Width); MinHeight=Math.Min(580,area.Height);
-            Width=Math.Min(1280,area.Width); Height=Math.Min(790,area.Height);
+            Width=Math.Min(1440,area.Width); Height=Math.Min(830,area.Height);
             MaxWidth=area.Width;MaxHeight=area.Height;
             StatsGrid.ItemsSource=LimitsGrid.ItemsSource=_rows;
-            CommonApproach.ItemsSource=ApproachColumn.ItemsSource=LotVerificationBatchService.Approaches;
+            CommonApproach.ItemsSource=AvailableApproaches;
             CommonApproach.SelectedIndex=0;
             FromDate.SelectedDate=DateTime.Today.AddDays(-29);ToDate.SelectedDate=DateTime.Today;
             Loaded+=(_,_)=>Run(Initialize);
@@ -154,8 +156,8 @@ namespace QC_Management.Views
             MinCount.Text=MinDays.Text="20";
             NsxReference.Text="Mean/SD theo thông tin LOT QC đã khai báo; giới hạn NSX nhập theo tài liệu nguồn nếu có.";
             CommonApproach.SelectedIndex=0;RecordLabel.Text="Hồ sơ mới";
-            ShowReferences.IsChecked=false; Tabs.SelectedIndex=0;
-            Status.Text="Bước 1: chọn LOT và lấy kết quả QC, sau đó chuyển sang Giới hạn đề xuất.";
+            ShowReferences.IsChecked=true; ReferenceColumns(ShowReferences,new RoutedEventArgs()); Tabs.SelectedIndex=0;
+            Status.Text="Bước 1: chọn LOT và lấy kết quả QC, sau đó chuyển sang Giới hạn kiểm soát.";
             SetButtons();
         }
         private void NewBatch(object sender,RoutedEventArgs e){if(_ready)Run(()=>StartNew(true));}
@@ -237,11 +239,17 @@ namespace QC_Management.Views
             try { if(sender==StatsGrid)LimitsGrid.SelectedItem=row;else StatsGrid.SelectedItem=row; }
             finally {_syncSelection=false;}
         }
+        // The embedded dropdown/checkbox handles mouse input itself; select its exact row before detail actions.
+        private void SelectLimitRow(object sender,MouseButtonEventArgs e)
+        {
+            if(sender is FrameworkElement element && element.DataContext is LotBatchRow row)
+                LimitsGrid.SelectedItem=row;
+        }
         private void RowDoubleClick(object sender,MouseButtonEventArgs e)
         { if(sender==StatsGrid&&_selected!=null)OpenDetail(sender,e); }
         private void OpenDetail(object sender,RoutedEventArgs e)=>Run(()=>{
             if(_selected==null)throw new InvalidOperationException("Chọn dòng xét nghiệm cần xem chi tiết.");
-            Commit();LotBatchDialogs.Detail(this,_selected,Editable);
+            Commit();LotBatchDialogs.Detail(this,_selected,Editable,sender==LimitDetailButton);
         });
         private void EditMethods(object sender,RoutedEventArgs e)=>Run(()=>{
             if(_device==null)return;Commit();
@@ -335,6 +343,8 @@ namespace QC_Management.Views
         private void Return(object sender,RoutedEventArgs e)
         {
             var window=new Window{Owner=this,Title="Yêu cầu sửa hồ sơ",Width=480,Height=220,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+            window.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("/QC_Management;component/ResourceXAML/LotVerificationTheme.xaml",UriKind.Relative)});
+            window.Foreground=System.Windows.Media.Brushes.Black;
             var panel=new StackPanel{Margin=new Thickness(12)};window.Content=panel;
             panel.Children.Add(new TextBlock{Text="Lý do yêu cầu sửa",FontWeight=FontWeights.SemiBold});
             var reason=new TextBox{AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,Height=75,Margin=new Thickness(0,8,0,8)};panel.Children.Add(reason);

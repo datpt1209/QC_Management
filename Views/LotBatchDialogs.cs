@@ -14,22 +14,32 @@ namespace QC_Management.Views
     {
         private static Button Button(string title, RoutedEventHandler click)
         {
-            var b=new Button { Content=title, Margin=new Thickness(0,0,6,4), Padding=new Thickness(9,4,9,4), MinHeight=32 };
+            var b=new Button { Content=title, Margin=new Thickness(0,0,6,4), Padding=new Thickness(9,4,9,4), MinHeight=32, Foreground=System.Windows.Media.Brushes.Black };
             if (Application.Current.TryFindResource("QC.ActionButton") is Style style) b.Style=style;
             b.Click+=click; return b;
         }
-        private static DataGrid Grid(object source,bool editable)
+        private static DataGrid Grid(Window dialog,object source,bool editable)
             => new() { ItemsSource=(System.Collections.IEnumerable)source, AutoGenerateColumns=false,
-                CanUserAddRows=false, IsReadOnly=!editable, ColumnHeaderHeight=38, MinRowHeight=28 };
-        private static DataGridTextColumn Text(string title,string path, double width=0,bool readOnly=true)
+                CanUserAddRows=false, IsReadOnly=!editable, Style=(Style)dialog.FindResource("LotGrid") };
+        private static DataGridTextColumn Text(Window dialog,string title,string path, double width=0,bool readOnly=true)
             => new() { Header=title, Binding=new Binding(path) { UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged,
                 Mode=readOnly?BindingMode.OneWay:BindingMode.TwoWay }, IsReadOnly=readOnly,
+                ElementStyle=(Style)dialog.FindResource("LotCellText"),
+                EditingElementStyle=readOnly?null:(Style)dialog.FindResource("LotCellInput"),
+                CellStyle=readOnly?null:(Style)dialog.FindResource("LotEditableCell"),
                 Width=width>0?new DataGridLength(width):new DataGridLength(1,DataGridLengthUnitType.Star) };
         private static bool Commit(DataGrid grid) => grid.CommitEdit(DataGridEditingUnit.Cell,true) && grid.CommitEdit(DataGridEditingUnit.Row,true);
         private static Window Dialog(Window owner,string title,double width,double height)
-            => new() { Owner=owner,Title=title,Width=Math.Min(width,SystemParameters.WorkArea.Width),
+        {
+            var window=new Window { Owner=owner,Title=title,Foreground=System.Windows.Media.Brushes.Black,
+                Width=Math.Min(width,SystemParameters.WorkArea.Width),
                 Height=Math.Min(height,SystemParameters.WorkArea.Height),MinWidth=Math.Min(550,SystemParameters.WorkArea.Width),
                 MinHeight=Math.Min(350,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner };
+            window.Resources.MergedDictionaries.Add(new ResourceDictionary {
+                Source=new Uri("/QC_Management;component/ResourceXAML/LotVerificationTheme.xaml",UriKind.Relative)
+            });
+            return window;
+        }
         private static DockPanel Body(Window window)
         { var panel=new DockPanel {Margin=new Thickness(12)};window.Content=panel;return panel; }
         private static void AddDock(DockPanel panel,UIElement child,Dock dock)
@@ -38,7 +48,7 @@ namespace QC_Management.Views
         private sealed class PickRow : BaseViewModel
         {
             public LotVerificationScope Scope { get; }
-            public string Lot => $"{Scope.Lot} / {Scope.DetailLot}";
+            public string Lot => Scope.Lot==Scope.DetailLot||string.IsNullOrWhiteSpace(Scope.DetailLot)?Scope.Lot:$"{Scope.Lot} / {Scope.DetailLot}";
             public string Test => Scope.Test;
             public string Level => Scope.Level;
             public string Expires => Scope.ExpirationDate.ToString("dd/MM/yyyy");
@@ -55,10 +65,10 @@ namespace QC_Management.Views
             header.Children.Add(new TextBlock {Text="Có thể chọn nhiều LOT và level. Mỗi range chỉ thêm một lần.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,6)});
             var filters=new WrapPanel();header.Children.Add(filters);
             var lot=new ComboBox {Width=235,Margin=new Thickness(0,0,8,4),ItemsSource=new[]{"Tất cả LOT"}.Concat(rows.Select(r=>r.Lot).Distinct()).ToArray(),SelectedIndex=0};
-            filters.Children.Add(lot);var grid=Grid(rows,true);
+            filters.Children.Add(lot);var grid=Grid(dialog,rows,true);
             grid.Columns.Add(new DataGridCheckBoxColumn {Header="Chọn",Binding=new Binding(nameof(PickRow.Selected)){UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged},Width=55});
-            grid.Columns.Add(Text("LOT / LOT chi tiết","Lot",170)); grid.Columns.Add(Text("Level","Level",80));
-            grid.Columns.Add(Text("Xét nghiệm","Test"));grid.Columns.Add(Text("Hạn sử dụng","Expires",110));
+            grid.Columns.Add(Text(dialog,"LOT / LOT chi tiết","Lot",170)); grid.Columns.Add(Text(dialog,"Level","Level",80));
+            grid.Columns.Add(Text(dialog,"Xét nghiệm","Test"));grid.Columns.Add(Text(dialog,"Hạn sử dụng","Expires",110));
             IEnumerable<PickRow> Filtered() => lot.SelectedIndex<=0?rows:rows.Where(r=>r.Lot==(string)lot.SelectedItem);
             lot.SelectionChanged+=(_,_)=>{Commit(grid);grid.ItemsSource=Filtered().ToList();};
             filters.Children.Add(Button("Chọn tất cả đang lọc",(_,_)=>{Commit(grid);foreach(var r in Filtered())r.Selected=true;}));
@@ -77,8 +87,8 @@ namespace QC_Management.Views
             var body=Body(dialog);
             AddDock(body,new TextBlock {Text="Khai báo một lần theo thiết bị và xét nghiệm, dùng chung mọi LOT/level; hồ sơ cũ giữ phương pháp đã lưu.",
                 TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)},Dock.Top);
-            var grid=Grid(rows,true);grid.Columns.Add(Text("Xét nghiệm","Test",170));grid.Columns.Add(Text("Đơn vị","Unit",90));
-            grid.Columns.Add(Text("Phương pháp xét nghiệm","Method",0,false));grid.Columns.Add(Text("Người cập nhật","UpdatedBy",135));
+            var grid=Grid(dialog,rows,true);grid.Columns.Add(Text(dialog,"Xét nghiệm","Test",170));grid.Columns.Add(Text(dialog,"Đơn vị","Unit",90));
+            grid.Columns.Add(Text(dialog,"Phương pháp xét nghiệm","Method",0,false));grid.Columns.Add(Text(dialog,"Người cập nhật","UpdatedBy",135));
             var bottom=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};
             bottom.Children.Add(Button("Lưu danh mục",(_,_)=>{
                 try { if(!Commit(grid))return;LotVerificationBatchService.SaveMethods(deviceId,rows);dialog.DialogResult=true; }
@@ -96,19 +106,28 @@ namespace QC_Management.Views
             return date.Date;
         }
 
-        public static bool Detail(Window owner,LotBatchRow row,bool editable)
+        public static bool Detail(Window owner,LotBatchRow row,bool editable,bool showAdditional=false)
         {
             var dialog=Dialog(owner,$"Chi tiết · {row.Scope.Test} · {row.Lot} · {row.Level}",970,720);
             var points=new ObservableCollection<LotVerificationWindow.PointRow>(row.Points.Select(p=>new LotVerificationWindow.PointRow(p)));
             var body=Body(dialog);
-            AddDock(body,new TextBlock{Text=$"{row.Scope.Device} | {row.Method} | {row.Unit} | HSD {row.Scope.ExpirationDate:dd/MM/yyyy}",FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)},Dock.Top);
+            var identity=new StackPanel {Margin=new Thickness(0,0,0,8)};
+            identity.Children.Add(new TextBlock {Text=$"Xét nghiệm: {row.Test}",FontWeight=FontWeights.Bold,FontSize=18,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,4)});
+            identity.Children.Add(new TextBlock {Text=$"LOT: {row.Lot}    |    Level: {row.Level}    |    HSD: {row.Scope.ExpirationDate:dd/MM/yyyy}",FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap});
+            identity.Children.Add(new TextBlock {Text=$"Thiết bị: {row.Scope.Device}    |    Phương pháp: {row.Method}    |    ĐVT: {row.Unit}",TextWrapping=TextWrapping.Wrap});
+            AddDock(body,identity,Dock.Top);
             var pointsPanel=new DockPanel {Margin=new Thickness(4)};
             var header=new StackPanel();
             var stats=new TextBlock{Text=$"Số điểm = {row.Stats.Count} · Số ngày = {row.Stats.Days} · Mean = {row.Mean} · SD = {row.Sd} · CV = {row.Cv}%",Margin=new Thickness(0,4,0,4),TextWrapping=TextWrapping.Wrap};header.Children.Add(stats);
-            var grid=Grid(points,editable);
-            grid.Columns.Add(Text("Ngày chạy","Date",110,!editable));grid.Columns.Add(Text("Kết quả","Value",100,!editable));grid.Columns.Add(Text("ID IQC","ResultId",90));
+            var grid=Grid(dialog,points,editable);
+            grid.Columns.Add(Text(dialog,"Ngày chạy","Date",108,!editable));
+            var lotColumn=Text(dialog,"LOT",nameof(LotBatchRow.Lot),120);
+            // Every observation belongs to this immutable device/test/LOT/level scope.
+            lotColumn.Binding=new Binding(nameof(LotBatchRow.Lot)){Source=row,Mode=BindingMode.OneWay};
+            grid.Columns.Add(lotColumn);
+            grid.Columns.Add(Text(dialog,"Kết quả","Value",90,!editable));grid.Columns.Add(Text(dialog,"ID IQC","ResultId",80));
             grid.Columns.Add(new DataGridCheckBoxColumn {Header="Loại trừ",Binding=new Binding("Excluded"){UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged},Width=75,IsReadOnly=!editable});
-            grid.Columns.Add(Text("Lý do loại trừ","Reason",0,!editable));
+            grid.Columns.Add(Text(dialog,"Lý do loại trừ","Reason",0,!editable));
             List<LotObservation> ReadPoints()
             {
                 if(!Commit(grid))throw new InvalidOperationException("Hoàn thành ô đang nhập.");
@@ -143,8 +162,10 @@ namespace QC_Management.Views
             AddDock(pointsPanel,header,Dock.Top);
             pointsPanel.Children.Add(grid);
             var fields=new StackPanel {Margin=new Thickness(6)};
-            fields.Children.Add(new TextBlock {Text="Chỉ bổ sung nếu xét nghiệm này dùng thông tin hoặc tiêu chí khác với hồ sơ chung.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)});
+            fields.Children.Add(new TextBlock {Text="Không cần nhập mục này nếu xét nghiệm dùng chung tiêu chí và căn cứ của hồ sơ. Chỉ bổ sung dữ liệu riêng khi thật sự cần.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)});
             fields.Children.Add(new TextBlock {Text=$"Mean/SD NSX: {row.Manufacturer}    |    Mean/SD trước hiệu chỉnh: {row.Current}",FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)});
+            fields.Children.Add(new TextBlock{Text="Thông tin nguồn và dữ liệu lịch sử (nếu có)",FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,6,0,4)});
+            fields.Children.Add(new TextBlock{Text="Nhập giới hạn NSX theo tài liệu LOT; CV/SD lịch sử chỉ cần cho phương pháp tương ứng, cũng có thể nhập ngay tại bảng bước 2.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,6)});
             var first=new WrapPanel();
             TextBox Field(Panel parent,string label,string value,double width)
             { var stack=new StackPanel{Margin=new Thickness(0,0,8,8)};stack.Children.Add(new TextBlock{Text=label,TextWrapping=TextWrapping.Wrap});
@@ -156,11 +177,14 @@ namespace QC_Management.Views
             var cv=Field(first,"CV dài hạn (%)",LotBatchRow.Edit(row.HistoricalCv),120);
             var sd=Field(first,"SD lịch sử",LotBatchRow.Edit(row.HistoricalSd),120);
             fields.Children.Add(first);
+            fields.Children.Add(new TextBlock{Text="Tiêu chí riêng khác so với SOP chung (không bắt buộc)",FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,6,0,4)});
+            fields.Children.Add(new TextBlock{Text="Ví dụ: chỉ tiêu này có tiêu chí được phê duyệt khác với 20 điểm / 20 ngày. Để trống để dùng tiêu chí chung.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,6)});
             var overrides=new WrapPanel();
             var minN=Field(overrides,"Số điểm riêng (nếu có)",row.MinimumCountOverride?.ToString()??"",145);
             var days=Field(overrides,"Số ngày riêng",row.MinimumDaysOverride?.ToString()??"",125);
             var maxCv=Field(overrides,"CV tối đa riêng (%)",LotBatchRow.Edit(row.MaximumCvOverride),145);
             fields.Children.Add(overrides);
+            fields.Children.Add(new TextBlock{Text="Căn cứ, nguồn và lý do riêng (nếu khác hồ sơ chung)",FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,6,0,4)});
             var source=Field(fields,"Nguồn NSX riêng (để trống nếu dùng nguồn chung)",row.ManufacturerReference,double.NaN);
             var rationale=Field(fields,"Căn cứ chọn giới hạn riêng (để trống nếu dùng căn cứ chung)",row.Rationale,double.NaN);
             var declined=Field(fields,"Lý do không đề nghị áp dụng (nếu không đạt/không chọn)",row.NotApplied,double.NaN);
@@ -185,11 +209,12 @@ namespace QC_Management.Views
             })));
             bottom.Children.Add(Button(editable?"Hủy":"Đóng",(_,_)=>dialog.Close()));AddDock(body,bottom,Dock.Bottom);
             var tabs=new TabControl();
-            if(Application.Current.TryFindResource("QC.SigmaTabs") is Style tabStyle)tabs.Style=tabStyle;
-            tabs.Items.Add(new TabItem{Header="Điểm đo thực nghiệm",Content=pointsPanel});
-            tabs.Items.Add(new TabItem{Header="Thông tin riêng / căn cứ",Content=new ScrollViewer{Content=fields,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});
+            if(dialog.TryFindResource("LotTabs") is Style tabStyle)tabs.Style=tabStyle;
+            tabs.Items.Add(new TabItem{Header="Điểm đo thực tế",Content=pointsPanel});
+            tabs.Items.Add(new TabItem{Header="Bổ sung riêng (nếu cần)",Content=new ScrollViewer{Content=fields,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});
             // Commit the active cell before switching away from the point-entry grid.
             tabs.SelectionChanged+=(_,e)=>{if(e.Source==tabs&&tabs.SelectedIndex==1&&!Commit(grid))tabs.SelectedIndex=0;};
+            tabs.SelectedIndex=showAdditional?1:0;
             body.Children.Add(tabs);
             return dialog.ShowDialog()==true;
         }
