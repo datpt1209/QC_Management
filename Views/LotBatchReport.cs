@@ -1,104 +1,149 @@
+using Microsoft.Reporting.WinForms;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
-using System.Windows.Media;
+using System.Windows.Forms.Integration;
 
 namespace QC_Management.Views
 {
     internal static class LotBatchReport
     {
-        private static string F(double? x)=>LotBatchRow.Fmt(x);
-        private static string Range(double? mean,double? sd)=>LotBatchRow.Range(mean,sd);
-        private static void Heading(FlowDocument doc,string value,bool bold=false)
+        private static string F(double? x) => LotBatchRow.Fmt(x);
+        private static string Range(double? mean, double? sd) => LotBatchRow.Range(mean, sd);
+        private static string LotLevel(LotVerificationScope s) => $"{s.Lot} / {s.DetailLot}\n{s.Level}";
+        private static string MeanSd(double? mean, double? sd) => $"{F(mean)} / {F(sd)}";
+        private static string Spread(double? mean, double? sd) =>
+            $"{Range(mean, sd)}\nKhoảng: {F(sd * 4)}";
+        private static string Text(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+
+        private static DataTable Table(params string[] columns)
         {
-            var p=new Paragraph(new Run(value)){Margin=new Thickness(0,4,0,4)};
-            if(bold)p.FontWeight=FontWeights.Bold;doc.Blocks.Add(p);
+            var table = new DataTable();
+            foreach (var column in columns) table.Columns.Add(column, typeof(string));
+            return table;
         }
-        private static void Table(FlowDocument doc,string[] headers,IEnumerable<string[]> rows)
+
+        private static DataTable PointsTable(IEnumerable<LotBatchLine> lines)
         {
-            var table=new Table{CellSpacing=0};
-            foreach(var _ in headers)table.Columns.Add(new TableColumn{Width=new GridLength(1,GridUnitType.Star)});
-            var group=new TableRowGroup();table.RowGroups.Add(group);
-            void Row(string[] values,bool header)
+            var table = Table("TestLot", "Method", "RunDate", "Result", "IQCId", "Excluded", "Reason");
+            foreach (var line in lines)
             {
-                var row=new TableRow();
-                foreach(var value in values)
-                {
-                    var p=new Paragraph(new Run(value)){Margin=new Thickness(3)};
-                    if(header)p.FontWeight=FontWeights.Bold;
-                    row.Cells.Add(new TableCell(p){BorderBrush=Brushes.Black,BorderThickness=new Thickness(0.5)});
-                }
-                group.Rows.Add(row);
+                var v = line.Verification;
+                foreach (var p in v.Observations.OrderBy(p => p.Date))
+                    table.Rows.Add($"{v.Scope.Test}\n{LotLevel(v.Scope)}", Text(v.Method), p.Date.ToString("dd/MM/yyyy"),
+                        F(p.Value), p.ResultId?.ToString() ?? "Nhập tay", p.Excluded ? "Có" : "Không", Text(p.ExclusionReason));
             }
-            Row(headers,true);foreach(var row in rows)Row(row,false);doc.Blocks.Add(table);
+            return table;
         }
-        public static void Print(LotVerificationBatch record,IEnumerable<LotVerificationBatch> history)
+
+        public static void Print(LotVerificationBatch record, IEnumerable<LotVerificationBatch> history)
         {
-            var data=record.Snapshot();
-            var rows=data.Lines.OrderBy(l=>l.Verification.Scope.Lot).ThenBy(l=>l.Verification.Scope.DetailLot)
-                .ThenBy(l=>l.Verification.Scope.Level).ThenBy(l=>l.Verification.Scope.Test).ToArray();
-            var doc=new FlowDocument{FontFamily=new FontFamily("Times New Roman"),FontSize=10,PagePadding=new Thickness(25)};
-            Heading(doc,"BỆNH VIỆN TRIỀU AN · KHOA XÉT NGHIỆM",true);
-            Heading(doc,"HỒ SƠ THỐNG KÊ VÀ HIỆU CHỈNH GIỚI HẠN KIỂM SOÁT",true);
-            Heading(doc,$"{data.DeviceName} · {data.Title} · {data.BatchDate:dd/MM/yyyy} · {record.Code} · {record.Status}");
-            Heading(doc,$"Người lập: {record.Author} · Người thao tác: {record.Actor} · {record.Time} · {rows.Length} range / {rows.Count(x=>x.Accept)} đề nghị áp dụng");
-            Heading(doc,$"SOP: {data.Sop} · n tối thiểu: {data.MinimumCount} · ngày tối thiểu: {data.MinimumDays} · CV tối đa (nếu có): {F(data.MaximumCv)}%");
-            foreach(var g in rows.GroupBy(x=>(x.Verification.Scope.Lot,x.Verification.Scope.DetailLot,x.Verification.Scope.Level,x.Verification.Scope.ExpirationDate)))
-                Heading(doc,$"LOT {g.Key.Lot} / {g.Key.DetailLot} · Level {g.Key.Level} · HSD {g.Key.ExpirationDate:dd/MM/yyyy}");
-            Heading(doc,"1. Thống kê thực nghiệm của phòng xét nghiệm",true);
-            Table(doc,new[]{"LOT / Level","Xét nghiệm / ĐVT","Phương pháp XN","n / ngày","Mean","SD","CV (%)","Range ±2SD / khoảng"},
-                rows.Select(l=>{var v=l.Verification;var s=v.Statistics;return new[]{
-                    $"{v.Scope.Lot}/{v.Scope.DetailLot} · {v.Scope.Level}",$"{v.Scope.Test} / {v.Scope.Unit}",v.Method,
-                    $"{s.Count} / {s.Days}",F(s.Mean),F(s.Sd),F(s.Cv),$"{Range(s.Mean,s.Sd)} / {F(s.Sd*4)}"};}));
-            Heading(doc,"2. Nhà sản xuất và giới hạn kiểm soát đề xuất tại PXN",true);
-            Table(doc,new[]{"LOT / Level","Xét nghiệm","NSX Mean/SD","NSX Range / khoảng","Mean/SD trước đợt","Mean/SD đề xuất","Range ±2SD / khoảng","Cách chọn SD","Đề nghị áp dụng"},
-                rows.Select(l=>{var v=l.Verification;return new[]{
-                    $"{v.Scope.Lot}/{v.Scope.DetailLot} · {v.Scope.Level}",v.Scope.Test,
-                    $"{F(v.Scope.ManufacturerMean)} / {F(v.Scope.ManufacturerSd)}",
-                    $"{F(v.ManufacturerLow)} – {F(v.ManufacturerHigh)} / {F(v.ManufacturerHigh-v.ManufacturerLow)}",
-                    $"{F(v.Scope.CurrentMean??v.Scope.LabMean)} / {F(v.Scope.CurrentSd??v.Scope.LabSd)}",
-                    $"{F(v.ProposedMean)} / {F(v.ProposedSd)}",$"{Range(v.ProposedMean,v.ProposedSd)} / {F(v.ProposedSd*4)}",
-                    v.Approach,l.Accept?"Có":$"Không · {l.NotAppliedReason}"};}));
-            Heading(doc,"3. Căn cứ và kết luận",true);
-            Heading(doc,$"Nguồn NSX chung: {data.ManufacturerReference}");
-            Heading(doc,$"Căn cứ chọn giới hạn chung: {data.CommonRationale}");
-            foreach(var line in rows)
+            // Report exclusively from the selected immutable saved snapshot, never the editable grid.
+            var data = record.Snapshot();
+            var rows = data.Lines.OrderBy(l => l.Verification.Scope.Lot).ThenBy(l => l.Verification.Scope.DetailLot)
+                .ThenBy(l => l.Verification.Scope.Level).ThenBy(l => l.Verification.Scope.Test).ToArray();
+            var trail = history.Where(h => h.FileId == record.FileId && h.StepNo <= record.StepNo)
+                .Append(record).GroupBy(h => h.StepNo).Select(g => g.Last()).OrderBy(h => h.StepNo).ToArray();
+
+            var statistics = Table("LotLevel", "Expiry", "TestUnit", "Method", "CountDays", "Mean", "SD", "CV", "Range");
+            var limits = Table("LotLevel", "Test", "Manufacturer", "ManufacturerRange", "Current",
+                "Proposed", "ProposedRange", "Approach", "Decision");
+            var justifications = Table("TestLot", "HistoryValues", "Criteria", "Rationale", "Source");
+            foreach (var line in rows)
             {
-                var v=line.Verification;
-                if(v.HistoricalCv.HasValue||v.HistoricalSd.HasValue||v.RangeRationale!=data.CommonRationale||v.ManufacturerReference!=data.ManufacturerReference||
-                    v.MinimumCount!=data.MinimumCount||v.MinimumDays!=data.MinimumDays||v.MaximumCv!=data.MaximumCv)
-                    Heading(doc,$"{v.Scope.Label}: {v.Approach} · CV dài hạn {F(v.HistoricalCv)}% · SD lịch sử {F(v.HistoricalSd)} · n/ngày tối thiểu {v.MinimumCount}/{v.MinimumDays}, CV tối đa {F(v.MaximumCv)}% · {v.RangeRationale} · Nguồn NSX: {v.ManufacturerReference}");
+                var v = line.Verification;
+                var s = v.Statistics;
+                statistics.Rows.Add(LotLevel(v.Scope), v.Scope.ExpirationDate.ToString("dd/MM/yyyy"),
+                    $"{v.Scope.Test}\n({Text(v.Scope.Unit)})", Text(v.Method), $"{s.Count} / {s.Days}",
+                    F(s.Mean), F(s.Sd), F(s.Cv), Spread(s.Mean, s.Sd));
+
+                // Manufacturer limits come from the recorded reference, not inferred as +/- 2 SD.
+                string manufacturerRange = v.ManufacturerLow.HasValue && v.ManufacturerHigh.HasValue
+                    ? $"{F(v.ManufacturerLow)} – {F(v.ManufacturerHigh)}\nKhoảng: {F(v.ManufacturerHigh - v.ManufacturerLow)}" : "—";
+                limits.Rows.Add(LotLevel(v.Scope), v.Scope.Test, MeanSd(v.Scope.ManufacturerMean, v.Scope.ManufacturerSd),
+                    manufacturerRange, MeanSd(v.Scope.CurrentMean ?? v.Scope.LabMean, v.Scope.CurrentSd ?? v.Scope.LabSd),
+                    MeanSd(v.ProposedMean, v.ProposedSd), Spread(v.ProposedMean, v.ProposedSd), Text(v.Approach),
+                    line.Accept ? record.State == LotVerificationStage.Applied ? "Đã áp dụng" : "Đề nghị cập nhật"
+                        : $"Giữ nguyên\n{Text(line.NotAppliedReason)}");
+
+                if (v.HistoricalCv.HasValue || v.HistoricalSd.HasValue || v.RangeRationale != data.CommonRationale ||
+                    v.ManufacturerReference != data.ManufacturerReference || v.MinimumCount != data.MinimumCount ||
+                    v.MinimumDays != data.MinimumDays || v.MaximumCv != data.MaximumCv)
+                    justifications.Rows.Add($"{v.Scope.Test}\n{LotLevel(v.Scope)}", $"CV dài hạn: {F(v.HistoricalCv)}%\nSD lịch sử: {F(v.HistoricalSd)}",
+                        $"n/ngày: {v.MinimumCount}/{v.MinimumDays}\nCV tối đa: {F(v.MaximumCv)}%",
+                        Text(v.RangeRationale), Text(v.ManufacturerReference));
             }
-            Heading(doc,$"Kết luận: {data.Conclusion}");
-            Heading(doc,"4. Lịch sử hồ sơ",true);
-            foreach(var h in history.Where(h=>h.FileId==record.FileId&&h.StepNo<=record.StepNo).OrderBy(h=>h.StepNo))
-                Heading(doc,$"{h.Time} · {h.Status} · {h.Actor} {h.Reason}");
-            Heading(doc,"Khoảng Range = giới hạn trên − dưới. Hồ sơ chỉ ghi đề nghị cho đến khi có trạng thái đã áp dụng; không dùng ±2SD làm quy tắc tự loại điểm.");
-            var append=MessageBox.Show("In thêm phụ lục dữ liệu điểm đo gốc? (Có thể nhiều trang.)","In hồ sơ",
-                MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.No);
-            if(append==MessageBoxResult.Cancel)return;
-            if(append==MessageBoxResult.Yes)
+            var historyTable = Table("Time", "Status", "Actor", "Reason");
+            foreach (var h in trail)
+                historyTable.Rows.Add(h.Time, h.Status, Text(h.Actor), Text(h.Reason));
+
+            var summary = $"Thiết bị: {data.DeviceName}    |    Người lập: {record.Author}    |    Ngày lập đợt: {data.BatchDate:dd/MM/yyyy}\n" +
+                $"Tên đợt: {data.Title}\n" +
+                $"SOP: {Text(data.Sop)}    |    n tối thiểu: {data.MinimumCount}    |    Số ngày tối thiểu: {data.MinimumDays}    |    CV tối đa (nếu có): {F(data.MaximumCv)}%";
+            var rationale = $"Nguồn NSX chung: {Text(data.ManufacturerReference)}\nCăn cứ chọn giới hạn chung: {Text(data.CommonRationale)}";
+            var approval = trail.LastOrDefault(h => h.State == LotVerificationStage.Approved);
+            string scope = $"{record.Code}  |  {record.Status}  |  {rows.Length} dòng, {rows.Count(l => l.Accept)} dòng " +
+                (record.State == LotVerificationStage.Applied ? "đã áp dụng" : "đề nghị cập nhật");
+            if (record.Historical) scope += "  |  Lịch sử";
+
+            var viewer = new ReportViewer { ProcessingMode = ProcessingMode.Local, Dock = System.Windows.Forms.DockStyle.Fill };
+            viewer.LocalReport.ReportEmbeddedResource = "QC_Management.Report.LotBatchReport.rdlc";
+            viewer.LocalReport.DataSources.Add(new ReportDataSource("StatisticsData", statistics));
+            viewer.LocalReport.DataSources.Add(new ReportDataSource("LimitsData", limits));
+            viewer.LocalReport.DataSources.Add(new ReportDataSource("JustificationData", justifications));
+            viewer.LocalReport.DataSources.Add(new ReportDataSource("HistoryData", historyTable));
+            var points = PointsTable(Array.Empty<LotBatchLine>());
+            var pointsSource = new ReportDataSource("PointsData", points);
+            viewer.LocalReport.DataSources.Add(pointsSource);
+            viewer.LocalReport.SetParameters(new[]
             {
-                Heading(doc,"PHỤ LỤC. ĐIỂM ĐO GỐC VÀ LÝ DO LOẠI TRỪ",true);
-                foreach(var l in rows)
-                {
-                    var v=l.Verification;
-                    Heading(doc,$"{v.Scope.Label} · {v.Method}",true);
-                    Table(doc,new[]{"Ngày","Kết quả","ID IQC","Loại trừ","Lý do"},
-                        v.Observations.Select(p=>new[]{p.Date.ToString("dd/MM/yyyy"),F(p.Value),p.ResultId?.ToString()??"Nhập tay",p.Excluded?"Có":"Không",p.ExclusionReason}));
-                }
-            }
-            var dialog=new PrintDialog();
-            if(dialog.PrintTicket!=null)dialog.PrintTicket.PageOrientation=System.Printing.PageOrientation.Landscape;
-            if(dialog.ShowDialog()==true)
+                new ReportParameter("ReportTitle", "HỒ SƠ HIỆU CHỈNH GIỚI HẠN KIỂM SOÁT"),
+                new ReportParameter("FilterScope", scope),
+                new ReportParameter("Summary", summary),
+                new ReportParameter("Rationale", rationale),
+                new ReportParameter("Conclusion", "Kết luận: " + Text(data.Conclusion)),
+                new ReportParameter("Author", Text(record.Author)),
+                new ReportParameter("Approver", approval == null ? "Chưa duyệt" : $"{approval.Actor} · {approval.Time}"),
+                new ReportParameter("IncludeAppendix", "false")
+            });
+            var checkbox = new CheckBox
             {
-                doc.PageWidth=dialog.PrintableAreaWidth;doc.PageHeight=dialog.PrintableAreaHeight;
-                doc.ColumnWidth=Math.Max(1,dialog.PrintableAreaWidth-50);
-                dialog.PrintDocument(((IDocumentPaginatorSource)doc).DocumentPaginator,record.Code);
+                Content = "Kèm phụ lục dữ liệu điểm đo gốc",
+                Margin = new Thickness(12, 8, 12, 8),
+                ToolTip = "Hiện thêm từng điểm đo, kết quả IQC nguồn và lý do loại trừ."
+            };
+            var panel = new DockPanel();
+            DockPanel.SetDock(checkbox, Dock.Top);
+            panel.Children.Add(checkbox);
+            panel.Children.Add(new WindowsFormsHost { Child = viewer });
+            var window = new Window
+            {
+                Title = "Xem trước hồ sơ hiệu chỉnh range",
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                WindowState = WindowState.Maximized,
+                Content = panel
+            };
+            var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+            if (owner != null && owner.IsVisible) window.Owner = owner;
+            viewer.SetDisplayMode(DisplayMode.PrintLayout);
+            viewer.ZoomMode = ZoomMode.FullPage;
+            window.Loaded += (_, _) => viewer.RefreshReport();
+            DataTable? completePoints = null;
+            void UpdateAppendix(object sender, RoutedEventArgs args)
+            {
+                var include = checkbox.IsChecked == true;
+                if (include) completePoints ??= PointsTable(rows);
+                pointsSource.Value = include ? completePoints! : points;
+                viewer.LocalReport.SetParameters(new[] { new ReportParameter("IncludeAppendix", include ? "true" : "false") });
+                viewer.RefreshReport();
             }
+            checkbox.Checked += UpdateAppendix;
+            checkbox.Unchecked += UpdateAppendix;
+            window.Closed += (_, _) => viewer.Dispose();
+            window.ShowDialog();
         }
     }
 }

@@ -55,6 +55,7 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Report\SigmaReport.rdlc" />
     <EmbeddedResource Include="Report\SigmaSummary.rdlc" />
+    <EmbeddedResource Include="Report\LotBatchReport.rdlc" />
   </ItemGroup>
 
   <ItemGroup>

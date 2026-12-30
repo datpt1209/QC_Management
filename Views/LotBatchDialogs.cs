@@ -101,9 +101,10 @@ namespace QC_Management.Views
             var dialog=Dialog(owner,$"Chi tiết · {row.Scope.Test} · {row.Lot} · {row.Level}",970,720);
             var points=new ObservableCollection<LotVerificationWindow.PointRow>(row.Points.Select(p=>new LotVerificationWindow.PointRow(p)));
             var body=Body(dialog);
+            AddDock(body,new TextBlock{Text=$"{row.Scope.Device} | {row.Method} | {row.Unit} | HSD {row.Scope.ExpirationDate:dd/MM/yyyy}",FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)},Dock.Top);
+            var pointsPanel=new DockPanel {Margin=new Thickness(4)};
             var header=new StackPanel();
-            header.Children.Add(new TextBlock{Text=$"{row.Scope.Device} | {row.Method} | {row.Unit} | HSD {row.Scope.ExpirationDate:dd/MM/yyyy}",FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap});
-            var stats=new TextBlock{Text=$"n={row.Stats.Count} · Mean={row.Mean} · SD={row.Sd} · CV={row.Cv}%",Margin=new Thickness(0,4,0,4)};header.Children.Add(stats);
+            var stats=new TextBlock{Text=$"Số điểm = {row.Stats.Count} · Số ngày = {row.Stats.Days} · Mean = {row.Mean} · SD = {row.Sd} · CV = {row.Cv}%",Margin=new Thickness(0,4,0,4),TextWrapping=TextWrapping.Wrap};header.Children.Add(stats);
             var grid=Grid(points,editable);
             grid.Columns.Add(Text("Ngày chạy","Date",110,!editable));grid.Columns.Add(Text("Kết quả","Value",100,!editable));grid.Columns.Add(Text("ID IQC","ResultId",90));
             grid.Columns.Add(new DataGridCheckBoxColumn {Header="Loại trừ",Binding=new Binding("Excluded"){UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged},Width=75,IsReadOnly=!editable});
@@ -139,24 +140,30 @@ namespace QC_Management.Views
                 toolbar.Children.Add(Button("Tính thống kê",(_,_)=>Safe(Refresh)));
                 header.Children.Add(toolbar);
             }
-            AddDock(body,header,Dock.Top);
-            var fields=new StackPanel {Margin=new Thickness(0,8,0,0)};
+            AddDock(pointsPanel,header,Dock.Top);
+            pointsPanel.Children.Add(grid);
+            var fields=new StackPanel {Margin=new Thickness(6)};
+            fields.Children.Add(new TextBlock {Text="Chỉ bổ sung nếu xét nghiệm này dùng thông tin hoặc tiêu chí khác với hồ sơ chung.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)});
+            fields.Children.Add(new TextBlock {Text=$"Mean/SD NSX: {row.Manufacturer}    |    Mean/SD trước hiệu chỉnh: {row.Current}",FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)});
             var first=new WrapPanel();
             TextBox Field(Panel parent,string label,string value,double width)
-            { var stack=new StackPanel{Margin=new Thickness(0,0,8,5)};stack.Children.Add(new TextBlock{Text=label});var x=new TextBox{Text=value,Width=width,IsReadOnly=!editable};stack.Children.Add(x);parent.Children.Add(stack);return x; }
+            { var stack=new StackPanel{Margin=new Thickness(0,0,8,8)};stack.Children.Add(new TextBlock{Text=label,TextWrapping=TextWrapping.Wrap});
+              var x=new TextBox{Text=value,Width=width,IsReadOnly=!editable};
+              if(double.IsNaN(width)){x.AcceptsReturn=true;x.TextWrapping=TextWrapping.Wrap;x.MinHeight=44;}
+              stack.Children.Add(x);parent.Children.Add(stack);return x; }
             var lo=Field(first,"NSX giới hạn thấp",LotBatchRow.Edit(row.ManufacturerLow),125);
             var hi=Field(first,"NSX giới hạn cao",LotBatchRow.Edit(row.ManufacturerHigh),125);
             var cv=Field(first,"CV dài hạn (%)",LotBatchRow.Edit(row.HistoricalCv),120);
             var sd=Field(first,"SD lịch sử",LotBatchRow.Edit(row.HistoricalSd),120);
             fields.Children.Add(first);
             var overrides=new WrapPanel();
-            var minN=Field(overrides,"n riêng (tùy chọn)",row.MinimumCountOverride?.ToString()??"",125);
+            var minN=Field(overrides,"Số điểm riêng (nếu có)",row.MinimumCountOverride?.ToString()??"",145);
             var days=Field(overrides,"Số ngày riêng",row.MinimumDaysOverride?.ToString()??"",125);
             var maxCv=Field(overrides,"CV tối đa riêng (%)",LotBatchRow.Edit(row.MaximumCvOverride),145);
             fields.Children.Add(overrides);
-            var source=Field(fields,"Nguồn NSX riêng (để trống nếu dùng nguồn chung)",row.ManufacturerReference,850);
-            var rationale=Field(fields,"Căn cứ chọn giới hạn riêng (để trống nếu dùng căn cứ chung)",row.Rationale,850);
-            var declined=Field(fields,"Lý do không đề nghị áp dụng (nếu không đạt/không chọn)",row.NotApplied,850);
+            var source=Field(fields,"Nguồn NSX riêng (để trống nếu dùng nguồn chung)",row.ManufacturerReference,double.NaN);
+            var rationale=Field(fields,"Căn cứ chọn giới hạn riêng (để trống nếu dùng căn cứ chung)",row.Rationale,double.NaN);
+            var declined=Field(fields,"Lý do không đề nghị áp dụng (nếu không đạt/không chọn)",row.NotApplied,double.NaN);
             var bottom=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};
             if(editable)bottom.Children.Add(Button("Lưu chi tiết vào hồ sơ",(_,_)=>Safe(()=>{
                 var read=ReadPoints();var lower=LotBatchRow.Number(lo.Text,"Giới hạn NSX thấp");var upper=LotBatchRow.Number(hi.Text,"Giới hạn NSX cao");
@@ -176,8 +183,14 @@ namespace QC_Management.Views
                 row.ManufacturerReference=source.Text.Trim();row.Rationale=rationale.Text.Trim();row.NotApplied=declined.Text.Trim();row.Points=read;row.Accept=false;
                 dialog.DialogResult=true;
             })));
-            bottom.Children.Add(Button(editable?"Hủy":"Đóng",(_,_)=>dialog.Close()));fields.Children.Add(bottom);
-            AddDock(body,fields,Dock.Bottom);body.Children.Add(grid);
+            bottom.Children.Add(Button(editable?"Hủy":"Đóng",(_,_)=>dialog.Close()));AddDock(body,bottom,Dock.Bottom);
+            var tabs=new TabControl();
+            if(Application.Current.TryFindResource("QC.SigmaTabs") is Style tabStyle)tabs.Style=tabStyle;
+            tabs.Items.Add(new TabItem{Header="Điểm đo thực nghiệm",Content=pointsPanel});
+            tabs.Items.Add(new TabItem{Header="Thông tin riêng / căn cứ",Content=new ScrollViewer{Content=fields,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});
+            // Commit the active cell before switching away from the point-entry grid.
+            tabs.SelectionChanged+=(_,e)=>{if(e.Source==tabs&&tabs.SelectedIndex==1&&!Commit(grid))tabs.SelectedIndex=0;};
+            body.Children.Add(tabs);
             return dialog.ShowDialog()==true;
         }
     }

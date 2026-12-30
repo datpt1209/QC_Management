@@ -118,16 +118,44 @@ namespace QC_Management.Views
         private void AddRow(LotBatchRow row)
         { row.PropertyChanged+=RowPropertyChanged;_rows.Add(row);UpdateCount(); }
         private void RowPropertyChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
-        { if(e.PropertyName==nameof(LotBatchRow.Accept))UpdateCount(); }
-        private void UpdateCount(){if(RowCount!=null)RowCount.Text=$"{_rows.Count} range · {_rows.Count(r=>r.Accept)} đề nghị áp dụng";}
+        {
+            if(e.PropertyName==nameof(LotBatchRow.Accept))UpdateCount();
+            if(e.PropertyName==nameof(LotBatchRow.Approach))RefreshHistoricalColumns();
+        }
+        private void UpdateCount()
+        {
+            int accepted=_rows.Count(r=>r.Accept);
+            if(RowCount!=null)RowCount.Text=$"{_rows.Count} dòng · {accepted} chọn cập nhật";
+            if(ReviewCount!=null)ReviewCount.Text=$"{_rows.Count} dòng  ·  {accepted} cập nhật  ·  {_rows.Count-accepted} giữ range cũ";
+            RefreshHistoricalColumns();
+        }
+        private void RefreshHistoricalColumns()
+        {
+            if(CvHistoryColumn==null||SdHistoryColumn==null)return;
+            CvHistoryColumn.Visibility=_rows.Any(r=>r.Approach=="CV dài hạn")?Visibility.Visible:Visibility.Collapsed;
+            SdHistoryColumn.Visibility=_rows.Any(r=>r.Approach=="SD lịch sử")?Visibility.Visible:Visibility.Collapsed;
+        }
+        private void StepChanged(object sender,SelectionChangedEventArgs e)
+        {
+            if(IsLoaded&&e.Source==Tabs)SetButtons();
+        }
+        private void PreviousStep(object sender,RoutedEventArgs e)=>Run(()=>{
+            Commit(); if(Tabs.SelectedIndex>0)Tabs.SelectedIndex--;
+        });
+        private void NextStep(object sender,RoutedEventArgs e)=>Run(()=>{
+            Commit(); if(Tabs.SelectedIndex<Tabs.Items.Count-1)Tabs.SelectedIndex++;
+        });
         private void StartNew(bool confirm)
         {
             if(confirm&&Editable&&_rows.Count>0&&!ConfirmDiscard())return;
             ClearRows();_record=null;ShowRecords();
             BatchDate.SelectedDate=DateTime.Today;BatchName.Text=$"Hiệu chỉnh range {DateTime.Today:dd/MM/yyyy}";
-            Sop.Text=MinCount.Text=MinDays.Text=MaxCv.Text=CommonRationale.Text=Conclusion.Text="";
+            Sop.Text=MaxCv.Text=CommonRationale.Text=Conclusion.Text="";
+            MinCount.Text=MinDays.Text="20";
             NsxReference.Text="Mean/SD theo thông tin LOT QC đã khai báo; giới hạn NSX nhập theo tài liệu nguồn nếu có.";
             CommonApproach.SelectedIndex=0;RecordLabel.Text="Hồ sơ mới";
+            ShowReferences.IsChecked=false; Tabs.SelectedIndex=0;
+            Status.Text="Bước 1: chọn LOT và lấy kết quả QC, sau đó chuyển sang Giới hạn đề xuất.";
             SetButtons();
         }
         private void NewBatch(object sender,RoutedEventArgs e){if(_ready)Run(()=>StartNew(true));}
@@ -165,9 +193,16 @@ namespace QC_Management.Views
             BatchDate.IsEnabled=CommonApproach.IsEnabled=FromDate.IsEnabled=ToDate.IsEnabled=edit;
             AddButton.IsEnabled=RemoveButton.IsEnabled=ImportButton.IsEnabled=CommonButton.IsEnabled=
                 ProposeAllButton.IsEnabled=MarkButton.IsEnabled=SaveButton.IsEnabled=SubmitButton.IsEnabled=edit;
-            LimitsGrid.IsReadOnly=!edit;DetailButton.IsEnabled=_ready;NewButton.IsEnabled=MethodsButton.IsEnabled=_ready;
+            LimitsGrid.IsReadOnly=!edit;DetailButton.IsEnabled=LimitDetailButton.IsEnabled=_ready;NewButton.IsEnabled=MethodsButton.IsEnabled=_ready;
             ApproveButton.IsEnabled=ReturnButton.IsEnabled=pending;ApplyButton.IsEnabled=approved;
             PrintButton.IsEnabled=_ready&&_record!=null;
+            // Show only the actions relevant to the active step and current workflow state.
+            SaveButton.Visibility=edit?Visibility.Visible:Visibility.Collapsed;
+            SubmitButton.Visibility=edit&&Tabs.SelectedIndex==2?Visibility.Visible:Visibility.Collapsed;
+            ApproveButton.Visibility=ReturnButton.Visibility=pending?Visibility.Visible:Visibility.Collapsed;
+            ApplyButton.Visibility=approved?Visibility.Visible:Visibility.Collapsed;
+            PreviousButton.Visibility=Tabs.SelectedIndex>0?Visibility.Visible:Visibility.Collapsed;
+            NextButton.Visibility=Tabs.SelectedIndex<2?Visibility.Visible:Visibility.Collapsed;
         }
 
         private void Commit()
@@ -233,16 +268,19 @@ namespace QC_Management.Views
             }
             Status.Text=$"Đã lấy {total} kết quả mới; {none} range không có IQC trong khoảng ngày. Không gộp sai LOT/level hoặc trùng ID.";
         });
-        private void HistoricalColumns(object sender,RoutedEventArgs e)
+        private void ReferenceColumns(object sender,RoutedEventArgs e)
         {
-            if(CvHistoryColumn==null||SdHistoryColumn==null)return;
-            CvHistoryColumn.Visibility=SdHistoryColumn.Visibility=(sender as CheckBox)?.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
+            if(ManufacturerColumn==null||CurrentColumn==null)return;
+            ManufacturerColumn.Visibility=CurrentColumn.Visibility=(sender as CheckBox)?.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
         }
         private void UseCommon(object sender,RoutedEventArgs e)=>Run(()=>{
             if(!Editable||CommonApproach.SelectedItem is not string approach)return;Commit();
+            int changed=_rows.Count(r=>r.Approach!=approach);
+            if(changed>0 && MessageBox.Show(this,$"Dùng \"{approach}\" cho tất cả {_rows.Count} dòng? {changed} dòng đổi cách tính sẽ cần tính lại Mean/SD.",
+                "Chọn cách tính",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
             foreach(var row in _rows)row.Approach=approach;
-            if(approach is "CV dài hạn" or "SD lịch sử")ShowHistorical.IsChecked=true;
-            Status.Text="Đã gán cách chọn giới hạn chung. Các dòng đổi phương án được xóa đề xuất cũ; bấm Tính đề xuất hoặc nhập giá trị có căn cứ.";
+            RefreshHistoricalColumns();
+            Status.Text=$"Đã chọn {approach} cho tất cả dòng. Có thể đổi riêng từng dòng, sau đó tính Mean/SD.";
         });
         private void ProposeAll(object sender,RoutedEventArgs e)=>Run(()=>{
             if(!Editable)return;Commit();int success=0;List<string> skipped=new();
@@ -261,7 +299,7 @@ namespace QC_Management.Views
                 if(row.Accept)row.NotApplied="";
                 else if(string.IsNullOrWhiteSpace(row.NotApplied))row.NotApplied="Chưa đủ tiêu chí số học hoặc thiếu thông tin; không đề nghị áp dụng.";
             }
-            Status.Text="Đã đánh dấu dòng đủ tiêu chí số học và có đề xuất khớp phương án. Người lập và người duyệt vẫn phải đánh giá căn cứ.";
+            Status.Text=$"Đã chọn {_rows.Count(r=>r.Accept)} dòng đủ tiêu chí số học. Kiểm tra lại, bỏ chọn nếu cần và ghi lý do giữ range cũ.";
         });
 
         private LotBatchSnapshot Snapshot()
@@ -282,9 +320,11 @@ namespace QC_Management.Views
         private void SaveDraft(object sender,RoutedEventArgs e)=>Save(LotVerificationStage.Draft);
         private void Submit(object sender,RoutedEventArgs e)
         {
+            if(string.IsNullOrWhiteSpace(Sop.Text)||string.IsNullOrWhiteSpace(MinCount.Text)||string.IsNullOrWhiteSpace(MinDays.Text))
+            { Tabs.SelectedIndex=0; Status.Text="Bổ sung SOP, số điểm và số ngày tối thiểu."; return; }
             if(string.IsNullOrWhiteSpace(Conclusion.Text)||string.IsNullOrWhiteSpace(NsxReference.Text)||
                 (string.IsNullOrWhiteSpace(CommonRationale.Text)&&_rows.Any(r=>r.Accept&&string.IsNullOrWhiteSpace(r.Rationale))))
-                SharedDetails.IsExpanded=true;
+            { Tabs.SelectedIndex=2; Status.Text="Bổ sung nguồn NSX, căn cứ lựa chọn Mean/SD và kết luận."; return; }
             Save(LotVerificationStage.Pending);
         }
         private void Approve(object sender,RoutedEventArgs e)
