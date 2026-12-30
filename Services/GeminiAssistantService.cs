@@ -32,7 +32,7 @@ namespace QC_Management.Services
             Timeout = TimeSpan.FromSeconds(30)
         };
 
-        private const string ModelId = "gemini-2.5-flash";
+        private const string ModelId = "gemini-3.5-flash-lite";
 
         public static string? GetApiKey()
         {
@@ -41,7 +41,29 @@ namespace QC_Management.Services
                 return envKey.Trim();
 
             var appSettingKey = ConfigurationManager.AppSettings["GeminiApiKey"];
-            return string.IsNullOrWhiteSpace(appSettingKey) ? null : appSettingKey.Trim();
+            if (!string.IsNullOrWhiteSpace(appSettingKey))
+                return appSettingKey.Trim();
+
+            var localKeyFile = System.IO.Path.Combine(AppContext.BaseDirectory, "gemini.key");
+            if (System.IO.File.Exists(localKeyFile))
+            {
+                var fileKey = System.IO.File.ReadAllText(localKeyFile).Trim();
+                if (!string.IsNullOrWhiteSpace(fileKey))
+                    return fileKey;
+            }
+
+            var appDataKeyFile = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "QC_Management",
+                "gemini.key");
+            if (System.IO.File.Exists(appDataKeyFile))
+            {
+                var fileKey = System.IO.File.ReadAllText(appDataKeyFile).Trim();
+                if (!string.IsNullOrWhiteSpace(fileKey))
+                    return fileKey;
+            }
+
+            return null;
         }
 
         public async Task<GeminiCorrectiveSuggestion> SuggestCorrectiveActionAsync(
