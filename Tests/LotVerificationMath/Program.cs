@@ -44,4 +44,30 @@ RejectBatch(new[]{new LotBatchSelection(101,7,true,""),new LotBatchSelection(104
 RejectBatch(new[]{new LotBatchSelection(101,7,false,"Not selected")},"No accepted rows");
 RejectBatch(new[]{new LotBatchSelection(101,7,true,""),new LotBatchSelection(102,7,false,"")},"Unaccepted reason required");
 Require(LotBatchPolicy.SelectedRangeIds(7,new[]{new LotBatchSelection(101,7,false,"")},false).Length==0,"Draft may be incomplete");
-Console.WriteLine("PASS: Lot verification statistics and grouped selection checks");
+// Regression: a changed CV, method or empirical sample must not make a stale proposal eligible.
+var simulatedStats = new LotStatistics(20, 10, 120, 1.2, 1);
+Require(LotVerificationMath.ProposalMatches("CV dài hạn", simulatedStats, 120, 1.8, historicalCv:1.5),
+    "Initial CV-derived SD matches");
+Require(!LotVerificationMath.ProposalMatches("CV dài hạn", simulatedStats, 120, 1.8, historicalCv:1),
+    "Stale 1.8 SD cannot pass after CV changes to 1%");
+Require(LotVerificationMath.ProposalMatches("CV dài hạn", simulatedStats, 120, 1.2, historicalCv:1),
+    "Recalculated 1.2 SD matches");
+Require(!LotVerificationMath.ProposalMatches("CV dài hạn", simulatedStats, 100, 1.2, historicalCv:1),
+    "Changed Mean invalidates CV-derived SD");
+Require(!LotVerificationMath.ProposalMatches("SD lịch sử", simulatedStats, 120, 1.8, historicalSd:1.2),
+    "Changed historical SD invalidates old proposal");
+Require(LotVerificationMath.ProposalMatches("SD lịch sử", simulatedStats, 120, 1.2, historicalSd:1.2),
+    "Current historical SD matches");
+Require(LotVerificationMath.ProposalMatches("Thực nghiệm LOT mới", simulatedStats, 120, 1.2),
+    "Empirical Mean and SD match");
+Require(!LotVerificationMath.ProposalMatches("Thực nghiệm LOT mới", simulatedStats, 120, 1.8),
+    "Old method's SD does not match empirical statistics");
+Require(!LotVerificationMath.ProposalMatches("Thực nghiệm LOT mới", simulatedStats with { Mean=121 }, 120, 1.2),
+    "Changed empirical points invalidate old Mean");
+Require(LotVerificationMath.ProposalMatches("Khác (giải trình)", simulatedStats, 120, 1.8),
+    "Deliberate manual value allowed; rationale validated by service");
+Require(!LotVerificationMath.ProposalMatches("CV dài hạn", simulatedStats, 120, 1.8, historicalCv:0),
+    "Invalid historical CV not accepted");
+Require(!LotVerificationMath.ProposalMatches("CV dài hạn", simulatedStats, 120, null, historicalCv:1),
+    "Missing proposal not eligible");
+Console.WriteLine("PASS: LOT statistics, grouped selection and stale-proposal guards");

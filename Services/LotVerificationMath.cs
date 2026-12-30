@@ -42,6 +42,46 @@ namespace QC_Management.Services
             return sd;
         }
 
+        // Derived proposals must still correspond to the inputs recorded with the selected method.
+        // Deliberately entered/rounded alternatives use the explicit manual method and a documented rationale.
+        public static bool IsDerivedApproach(string approach) =>
+            approach is "Thực nghiệm LOT mới" or "CV dài hạn" or "SD lịch sử";
+
+        private static bool Near(double? left, double? right)
+        {
+            if (!left.HasValue || !right.HasValue || !double.IsFinite(left.Value) || !double.IsFinite(right.Value))
+                return false;
+            if (left.Value == right.Value) return true;
+            // Relative floating-point tolerance, not a clinical rounding allowance.
+            return Math.Abs(left.Value - right.Value) <= 1e-9 * Math.Max(Math.Abs(left.Value), Math.Abs(right.Value));
+        }
+
+        public static bool ProposalMatches(string approach, LotStatistics stats, double? mean, double? sd,
+            double? historicalCv = null, double? historicalSd = null)
+        {
+            if (!mean.HasValue || !sd.HasValue || !double.IsFinite(mean.Value) ||
+                !double.IsFinite(sd.Value) || sd.Value <= 0 || !double.IsFinite(mean.Value-2*sd.Value) ||
+                !double.IsFinite(mean.Value+2*sd.Value) || !double.IsFinite(4*sd.Value)) return false;
+            switch (approach)
+            {
+                case "Thực nghiệm LOT mới":
+                    return Near(mean, stats.Mean) && Near(sd, stats.Sd);
+                case "CV dài hạn":
+                    if (!historicalCv.HasValue || !double.IsFinite(historicalCv.Value) || historicalCv.Value <= 0)
+                        return false;
+                    try { return Near(sd, SdFromCv(mean.Value, historicalCv.Value)); }
+                    catch (ArgumentException) { return false; }
+                case "SD lịch sử":
+                    return historicalSd is > 0 && Near(sd, historicalSd);
+                case "NSX / peer group":
+                case "Khác (giải trình)":
+                    // Source and rationale are separately required on submission/approval/application.
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         public static bool MeetsCriteria(LotStatistics stats, int? minCount, int? minDays, double? maxCv)
             => minCount.HasValue && minCount.Value >= 2 && minDays.HasValue && minDays.Value >= 1 &&
                (!maxCv.HasValue || (double.IsFinite(maxCv.Value) && maxCv.Value > 0)) &&

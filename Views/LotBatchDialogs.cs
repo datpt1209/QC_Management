@@ -173,7 +173,7 @@ namespace QC_Management.Views
                     throw new InvalidOperationException("Giới hạn NSX, CV/SD lịch sử không hợp lệ.");
                 row.ManufacturerLow=lower;row.ManufacturerHigh=upper;row.HistoricalCv=hcv;row.HistoricalSd=hsd;
                 row.MinimumCountOverride=ownN;row.MinimumDaysOverride=ownDays;row.MaximumCvOverride=ownCv;
-                row.ManufacturerReference=source.Text.Trim();row.Rationale=rationale.Text.Trim();row.NotApplied=declined.Text.Trim();row.Points=read;
+                row.ManufacturerReference=source.Text.Trim();row.Rationale=rationale.Text.Trim();row.NotApplied=declined.Text.Trim();row.Points=read;row.Accept=false;
                 dialog.DialogResult=true;
             })));
             bottom.Children.Add(Button(editable?"Hủy":"Đóng",(_,_)=>dialog.Close()));fields.Children.Add(bottom);

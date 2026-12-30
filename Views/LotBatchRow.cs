@@ -2,6 +2,7 @@ using QC_Management.Services;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace QC_Management.Views
 {
@@ -19,8 +20,31 @@ namespace QC_Management.Views
         private bool _accept;
         private List<LotObservation> _points = new();
         public string Method { get => _method; set { if(SetProperty(ref _method,value))Accept=false; } }
-        public string Approach { get => _approach; set { if(SetProperty(ref _approach,value))Accept=false; } }
-        public string ProposedMean { get => _proposedMean; set { if (SetProperty(ref _proposedMean, value)) { Accept=false; OnPropertyChanged(nameof(ProposedRange)); } } }
+        public string Approach
+        {
+            get => _approach;
+            set
+            {
+                if (SetProperty(ref _approach, value))
+                {
+                    // Changing methods must not carry a calculation made under the former method.
+                    InvalidateProposal(clearMean: true);
+                }
+            }
+        }
+        public string ProposedMean
+        {
+            get => _proposedMean;
+            set
+            {
+                if (SetProperty(ref _proposedMean, value))
+                {
+                    Accept=false;
+                    if (Approach == "CV dài hạn") ProposedSd="";
+                    OnPropertyChanged(nameof(ProposedRange));
+                }
+            }
+        }
         public string ProposedSd { get => _proposedSd; set { if (SetProperty(ref _proposedSd, value)) { Accept=false; OnPropertyChanged(nameof(ProposedRange)); } } }
         public bool Accept { get => _accept; set => SetProperty(ref _accept, value); }
         public string NotApplied { get => _notApplied; set => SetProperty(ref _notApplied, value); }
@@ -28,15 +52,39 @@ namespace QC_Management.Views
         public double? ManufacturerHigh { get; set; }
         public string ManufacturerReference { get; set; } = "";
         private double? _historicalCv, _historicalSd;
-        public double? HistoricalCv { get=>_historicalCv; set { if(SetProperty(ref _historicalCv,value)) { Accept=false;OnPropertyChanged(nameof(HistoricalCvText)); } } }
-        public double? HistoricalSd { get=>_historicalSd; set { if(SetProperty(ref _historicalSd,value)) { Accept=false;OnPropertyChanged(nameof(HistoricalSdText)); } } }
+        public double? HistoricalCv { get=>_historicalCv; set { if(SetProperty(ref _historicalCv,value)) { Accept=false; if (Approach=="CV dài hạn") InvalidateProposal(false); OnPropertyChanged(nameof(HistoricalCvText)); } } }
+        public double? HistoricalSd { get=>_historicalSd; set { if(SetProperty(ref _historicalSd,value)) { Accept=false; if (Approach=="SD lịch sử") InvalidateProposal(false); OnPropertyChanged(nameof(HistoricalSdText)); } } }
         public string HistoricalCvText { get=>Edit(HistoricalCv); set=>HistoricalCv=Number(value,"CV dài hạn"); }
         public string HistoricalSdText { get=>Edit(HistoricalSd); set=>HistoricalSd=Number(value,"SD lịch sử"); }
         public int? MinimumCountOverride { get; set; }
         public int? MinimumDaysOverride { get; set; }
         public double? MaximumCvOverride { get; set; }
         public string Rationale { get; set; } = "";
-        public List<LotObservation> Points { get => _points; set { _points=value; Accept=false; RefreshStats(); } }
+        public List<LotObservation> Points
+        {
+            get => _points;
+            set
+            {
+                // Validate the new data before replacing the existing observations.
+                var calculated = LotVerificationMath.Calculate(value);
+                bool changed = !_points.SequenceEqual(value);
+                _points = value;
+                Stats = calculated;
+                NotifyStatistics();
+                if (changed)
+                {
+                    Accept = false;
+                    if (LotVerificationMath.IsDerivedApproach(Approach)) InvalidateProposal(clearMean: true);
+                }
+            }
+        }
+
+        private void InvalidateProposal(bool clearMean)
+        {
+            Accept=false;
+            if (clearMean) ProposedMean="";
+            ProposedSd="";
+        }
         public LotStatistics Stats { get; private set; } = new(0,0,null,null,null);
         public string NDays => $"{Stats.Count} / {Stats.Days}";
         public string Mean => Fmt(Stats.Mean);
@@ -58,15 +106,22 @@ namespace QC_Management.Views
         public LotBatchRow(LotBatchLine line) : this(line.Verification.Scope, line.Verification.Method)
         {
             var s=line.Verification;
-            Approach=s.Approach; ProposedMean=Edit(s.ProposedMean); ProposedSd=Edit(s.ProposedSd);
+            Approach=s.Approach;
             ManufacturerLow=s.ManufacturerLow; ManufacturerHigh=s.ManufacturerHigh; ManufacturerReference=s.ManufacturerReference;
             HistoricalCv=s.HistoricalCv; HistoricalSd=s.HistoricalSd; Rationale=s.RangeRationale;
-            NotApplied=line.NotAppliedReason; Points=new List<LotObservation>(s.Observations); Accept=line.Accept;
+            NotApplied=line.NotAppliedReason; Points=new List<LotObservation>(s.Observations);
+            // Restoring a saved snapshot must preserve its exact values; set proposal after inputs.
+            ProposedMean=Edit(s.ProposedMean); ProposedSd=Edit(s.ProposedSd); Accept=line.Accept;
         }
 
         public void RefreshStats()
         {
             Stats=LotVerificationMath.Calculate(_points);
+            NotifyStatistics();
+        }
+
+        private void NotifyStatistics()
+        {
             foreach (var name in new[] {nameof(NDays),nameof(Mean),nameof(Sd),nameof(Cv),nameof(EmpiricalRange)})
                 OnPropertyChanged(name);
         }
@@ -102,10 +157,11 @@ namespace QC_Management.Views
         {
             try
             {
-                return Scope.ExpirationDate>=DateTime.Today && LotVerificationMath.MeetsCriteria(Stats,MinimumCountOverride??n,MinimumDaysOverride??days,MaximumCvOverride??cv) && Number(ProposedMean,"Mean").HasValue &&
-                    Number(ProposedSd,"SD") is >0 && !string.IsNullOrWhiteSpace(Method) &&
-                    !string.IsNullOrWhiteSpace(Approach) &&
-                    (Approach!="CV dài hạn" || HistoricalCv is >0) && (Approach!="SD lịch sử" || HistoricalSd is >0);
+                return Scope.ExpirationDate>=DateTime.Today &&
+                    LotVerificationMath.MeetsCriteria(Stats,MinimumCountOverride??n,MinimumDaysOverride??days,MaximumCvOverride??cv) &&
+                    !string.IsNullOrWhiteSpace(Method) &&
+                    LotVerificationMath.ProposalMatches(Approach, Stats, Number(ProposedMean,"Mean"),
+                        Number(ProposedSd,"SD"), HistoricalCv, HistoricalSd);
             }
             catch { return false; }
         }

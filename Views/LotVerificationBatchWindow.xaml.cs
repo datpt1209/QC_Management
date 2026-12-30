@@ -242,7 +242,7 @@ namespace QC_Management.Views
             if(!Editable||CommonApproach.SelectedItem is not string approach)return;Commit();
             foreach(var row in _rows)row.Approach=approach;
             if(approach is "CV dài hạn" or "SD lịch sử")ShowHistorical.IsChecked=true;
-            Status.Text="Đã gán cách chọn giới hạn chung; có thể thay đổi từng dòng. Bấm Tính đề xuất để tính theo dữ liệu.";
+            Status.Text="Đã gán cách chọn giới hạn chung. Các dòng đổi phương án được xóa đề xuất cũ; bấm Tính đề xuất hoặc nhập giá trị có căn cứ.";
         });
         private void ProposeAll(object sender,RoutedEventArgs e)=>Run(()=>{
             if(!Editable)return;Commit();int success=0;List<string> skipped=new();
@@ -261,7 +261,7 @@ namespace QC_Management.Views
                 if(row.Accept)row.NotApplied="";
                 else if(string.IsNullOrWhiteSpace(row.NotApplied))row.NotApplied="Chưa đủ tiêu chí số học hoặc thiếu thông tin; không đề nghị áp dụng.";
             }
-            Status.Text="Đã đánh dấu các dòng đủ điều kiện số học. Người lập và người duyệt vẫn cần đánh giá căn cứ lựa chọn.";
+            Status.Text="Đã đánh dấu dòng đủ tiêu chí số học và có đề xuất khớp phương án. Người lập và người duyệt vẫn phải đánh giá căn cứ.";
         });
 
         private LotBatchSnapshot Snapshot()

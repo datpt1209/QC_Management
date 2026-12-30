@@ -203,6 +203,9 @@ namespace QC_Management
                 throw new InvalidOperationException("Nhập CV dài hạn và căn cứ lựa chọn.");
             if (submit && s.Approach == "SD lịch sử" && !s.HistoricalSd.HasValue)
                 throw new InvalidOperationException("Nhập SD lịch sử và căn cứ lựa chọn.");
+            if (submit && !LotVerificationMath.ProposalMatches(s.Approach, s.Statistics,
+                s.ProposedMean, s.ProposedSd, s.HistoricalCv, s.HistoricalSd))
+                throw new InvalidOperationException("Mean/SD đề xuất không khớp phương án đã chọn. Tính lại đề xuất; nếu sử dụng giá trị khác hoặc làm tròn có chủ đích, chọn Khác (giải trình) và ghi căn cứ.");
 
             var imported = s.Observations.Where(p => p.ResultId.HasValue).ToList();
             if (imported.Select(p => p.ResultId).Distinct().Count() != imported.Count)
