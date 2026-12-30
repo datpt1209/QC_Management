@@ -17,7 +17,7 @@ namespace QC_Management.Views
         private static string Range(double? mean, double? sd) => LotBatchRow.Range(mean, sd);
         private static string Lot(LotVerificationScope s) => string.IsNullOrWhiteSpace(s.DetailLot) || s.DetailLot == s.Lot ? s.Lot : $"{s.Lot} / {s.DetailLot}";
         private static string LotLevel(LotVerificationScope s) => $"{Lot(s)}\n{s.Level}";
-        private static string MeanSd(double? mean, double? sd) => $"Mean: {F(mean)}\nSD: {F(sd)}";
+        private static string Cv(double? mean, double? sd) => mean.HasValue && sd.HasValue && double.IsFinite(mean.Value) && double.IsFinite(sd.Value) && mean.Value != 0 && sd.Value >= 0 ? F(sd.Value / Math.Abs(mean.Value) * 100) : "—";
         private static string Spread(double? mean, double? sd) =>
             $"{Range(mean, sd)}\nKhoảng: {F(sd * 4)}";
         private static string Text(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
@@ -52,14 +52,17 @@ namespace QC_Management.Views
             var trail = history.Where(h => h.FileId == record.FileId && h.StepNo <= record.StepNo)
                 .Append(record).GroupBy(h => h.StepNo).Select(g => g.Last()).OrderBy(h => h.StepNo).ToArray();
 
-            var statistics = Table("TestUnit", "Level", "Lot", "Expiry", "Method", "CountDays", "Mean", "SD", "CV", "Range");
-            var limits = Table("Test", "Level", "Lot", "Manufacturer", "Current", "Proposed", "Approach", "Decision");
+            var statistics = Table("TestKey", "TestUnit", "Level", "Lot", "Expiry", "Method", "CountDays", "Mean", "SD", "CV", "Range");
+            var limits = Table("TestKey", "TestUnit", "Level", "Lot", "NsxMean", "NsxSD", "NsxCV", "CurrentMean", "CurrentSD", "CurrentCV", "ProposedMean", "ProposedSD", "ProposedCV", "Approach", "Decision");
             var justifications = Table("TestLot", "HistoryValues", "Criteria", "Rationale", "Source");
+            var ranges = Table("TestLot", "ManufacturerRange", "CurrentRange", "ProposedRange");
             foreach (var line in rows)
             {
                 var v = line.Verification;
                 var s = v.Statistics;
-                statistics.Rows.Add($"{v.Scope.Test}\n({Text(v.Scope.Unit)})", v.Scope.Level, Lot(v.Scope),
+                var testKey = $"{v.Scope.TestId}|{v.Scope.Unit}";
+                var testUnit = $"{v.Scope.Test}\n({Text(v.Scope.Unit)})";
+                statistics.Rows.Add(testKey, testUnit, v.Scope.Level, Lot(v.Scope),
                     v.Scope.ExpirationDate.ToString("dd/MM/yyyy"), Text(v.Method), $"{s.Count} / {s.Days}",
                     F(s.Mean), F(s.Sd), F(s.Cv), Spread(s.Mean, s.Sd));
 
@@ -68,10 +71,11 @@ namespace QC_Management.Views
                     ? $"{F(v.ManufacturerLow)} – {F(v.ManufacturerHigh)}\nKhoảng: {F(v.ManufacturerHigh - v.ManufacturerLow)}" : "—";
                 var currentMean = v.Scope.CurrentMean ?? v.Scope.LabMean;
                 var currentSd = v.Scope.CurrentSd ?? v.Scope.LabSd;
-                limits.Rows.Add(v.Scope.Test, v.Scope.Level, Lot(v.Scope),
-                    $"{MeanSd(v.Scope.ManufacturerMean, v.Scope.ManufacturerSd)}\nRange: {manufacturerRange}",
-                    $"{MeanSd(currentMean, currentSd)}\nRange: {Spread(currentMean, currentSd)}",
-                    $"{MeanSd(v.ProposedMean, v.ProposedSd)}\nRange: {Spread(v.ProposedMean, v.ProposedSd)}", Text(v.Approach),
+                ranges.Rows.Add($"{v.Scope.Test}\n{LotLevel(v.Scope)}", manufacturerRange, Spread(currentMean,currentSd), Spread(v.ProposedMean,v.ProposedSd));
+                limits.Rows.Add(testKey, testUnit, v.Scope.Level, Lot(v.Scope),
+                    F(v.Scope.ManufacturerMean), F(v.Scope.ManufacturerSd), Cv(v.Scope.ManufacturerMean,v.Scope.ManufacturerSd),
+                    F(currentMean), F(currentSd), Cv(currentMean,currentSd),
+                    F(v.ProposedMean), F(v.ProposedSd), Cv(v.ProposedMean,v.ProposedSd), Text(v.Approach),
                     line.Accept ? record.State == LotVerificationStage.Applied ? "Đã áp dụng" : "Đề nghị cập nhật"
                         : $"Giữ nguyên\n{Text(line.NotAppliedReason)}");
 
@@ -102,6 +106,7 @@ namespace QC_Management.Views
             viewer.LocalReport.DataSources.Add(new ReportDataSource("LimitsData", limits));
             viewer.LocalReport.DataSources.Add(new ReportDataSource("JustificationData", justifications));
             viewer.LocalReport.DataSources.Add(new ReportDataSource("HistoryData", historyTable));
+            viewer.LocalReport.DataSources.Add(new ReportDataSource("RangeEvidenceData", ranges));
             var points = PointsTable(Array.Empty<LotBatchLine>());
             var pointsSource = new ReportDataSource("PointsData", points);
             viewer.LocalReport.DataSources.Add(pointsSource);
@@ -117,9 +122,9 @@ namespace QC_Management.Views
             });
             var checkbox = new CheckBox
             {
-                Content = "Kèm phụ lục dữ liệu điểm đo gốc",
+                Content = "Kèm phụ lục giới hạn và điểm đo gốc",
                 Margin = new Thickness(12, 8, 12, 8),
-                ToolTip = "Hiện thêm từng điểm đo, kết quả IQC nguồn và lý do loại trừ."
+                ToolTip = "Hiện giới hạn thấp/cao, khoảng range, từng điểm đo IQC nguồn và lý do loại trừ."
             };
             var panel = new DockPanel();
             DockPanel.SetDock(checkbox, Dock.Top);
