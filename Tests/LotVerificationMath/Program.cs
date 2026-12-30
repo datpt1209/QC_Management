@@ -70,4 +70,18 @@ Require(!LotVerificationMath.ProposalMatches("CV dài hạn", simulatedStats, 12
     "Invalid historical CV not accepted");
 Require(!LotVerificationMath.ProposalMatches("CV dài hạn", simulatedStats, 120, null, historicalCv:1),
     "Missing proposal not eligible");
-Console.WriteLine("PASS: LOT statistics, grouped selection and stale-proposal guards");
+// Round only the visible text, never the numbers used for proposed limit validation.
+var invariant=System.Globalization.CultureInfo.InvariantCulture;
+Require(LotBatchPresentation.Format(1.752615, invariant)=="1.753", "Three decimal display");
+Require(LotBatchPresentation.Format(12.5, invariant)=="12.5", "Trim insignificant zeros");
+Require(LotBatchPresentation.Format(0.0001, invariant)=="<0.001", "Nonzero SD is not represented as zero");
+Require(LotBatchPresentation.Format(-0.0001, invariant)==">−0.001", "Negative near-zero value is not zero");
+Require(LotBatchPresentation.Format(1.752615, System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))=="1,753", "Respect culture");
+var exactSd=LotVerificationMath.SdFromCv(120.87,1.45);
+Require(LotVerificationMath.ProposalMatches("CV dài hạn", simulatedStats, 120.87,exactSd,historicalCv:1.45), "Keep full precision");
+Require(!LotVerificationMath.ProposalMatches("CV dài hạn", simulatedStats, 120.87,1.753,historicalCv:1.45), "Do not use rounded display values as calculation inputs");
+var note=LotBatchPresentation.MergeNotes("Đạt","Căn cứ riêng","IFU 123");
+Require(note.Contains("Đạt")&&note.Contains("Căn cứ riêng")&&note.Contains("IFU 123"),"Preserve legacy notes");
+Require(LotBatchPresentation.MergeNotes(note,note,"IFU 123")==note,"Reload new combined note without duplication");
+Require(LotBatchPresentation.MergeNotes("Đạt","Đạt",LotBatchPresentation.DefaultManufacturerReference)=="Đạt","One note, no default-source repetition");
+Console.WriteLine("PASS: LOT statistics, grouped selection, stale-proposal guards, decimal display and notes");

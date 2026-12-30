@@ -194,11 +194,20 @@ namespace QC_Management
             if (s.HistoricalCv.HasValue && (!double.IsFinite(s.HistoricalCv.Value) || s.HistoricalCv.Value <= 0) ||
                 s.HistoricalSd.HasValue && (!double.IsFinite(s.HistoricalSd.Value) || s.HistoricalSd.Value <= 0))
                 throw new InvalidOperationException("CV/SD lịch sử phải là số dương hữu hạn.");
-            if (submit && (string.IsNullOrWhiteSpace(s.Sop) || string.IsNullOrWhiteSpace(s.Conclusion) ||
-                string.IsNullOrWhiteSpace(s.Method) || !s.MinimumCount.HasValue || !s.MinimumDays.HasValue ||
-                s.Observations.Count == 0 || !s.ProposedMean.HasValue || !s.ProposedSd.HasValue ||
-                string.IsNullOrWhiteSpace(s.RangeRationale) || string.IsNullOrWhiteSpace(s.Approach) || string.IsNullOrWhiteSpace(s.ManufacturerReference)))
-                throw new InvalidOperationException("Nhập SOP, phương pháp, tiêu chí n/số ngày, dữ liệu, nguồn NSX, Mean/SD đề xuất, lý do lựa chọn và kết luận trước khi gửi. CV tối đa chỉ nhập nếu SOP quy định.");
+            if (submit)
+            {
+                if (string.IsNullOrWhiteSpace(s.Sop) || !s.MinimumCount.HasValue || !s.MinimumDays.HasValue)
+                    throw new InvalidOperationException("Nhập SOP, số điểm và số ngày tối thiểu.");
+                if (string.IsNullOrWhiteSpace(s.Method))
+                    throw new InvalidOperationException("Nhập phương pháp xét nghiệm.");
+                if (s.Observations.Count == 0)
+                    throw new InvalidOperationException("Chưa có dữ liệu QC thực tế.");
+                if (!s.ProposedMean.HasValue || !s.ProposedSd.HasValue || string.IsNullOrWhiteSpace(s.Approach))
+                    throw new InvalidOperationException("Chọn phương pháp áp dụng và tính hoặc nhập Mean/SD đề xuất.");
+                if (string.IsNullOrWhiteSpace(s.Conclusion) || string.IsNullOrWhiteSpace(s.RangeRationale) ||
+                    string.IsNullOrWhiteSpace(s.ManufacturerReference))
+                    throw new InvalidOperationException("Bổ sung nhận xét, căn cứ chọn giới hạn hoặc nguồn NSX nếu chưa có.");
+            }
             if (submit && s.Approach == "CV dài hạn" && !s.HistoricalCv.HasValue)
                 throw new InvalidOperationException("Nhập CV dài hạn và căn cứ lựa chọn.");
             if (submit && s.Approach == "SD lịch sử" && !s.HistoricalSd.HasValue)

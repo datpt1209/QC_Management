@@ -58,7 +58,7 @@ namespace QC_Management
             LotVerificationStage.Draft => "Bản nháp",
             LotVerificationStage.Pending => "Chờ duyệt",
             LotVerificationStage.Approved => "Đã duyệt",
-            LotVerificationStage.Returned => "Yêu cầu sửa",
+            LotVerificationStage.Returned => "Yêu cầu bổ sung",
             LotVerificationStage.Applied => "Đã áp dụng",
             _ => "Không xác định"
         };
@@ -274,7 +274,7 @@ namespace QC_Management
                 snapshot = last.Snapshot();
                 if (target == LotVerificationStage.Returned)
                 {
-                    if (string.IsNullOrWhiteSpace(reason)) throw new InvalidOperationException("Nhập lý do yêu cầu sửa.");
+                    if (string.IsNullOrWhiteSpace(reason)) throw new InvalidOperationException("Nhập nội dung cần bổ sung.");
                 }
                 else
                 {

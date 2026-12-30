@@ -42,18 +42,19 @@ namespace QC_Management.Views
                     Accept=false;
                     if (Approach == "CV dài hạn") ProposedSd="";
                     OnPropertyChanged(nameof(ProposedRange));
+                    OnPropertyChanged(nameof(ProposedMeanDisplay));
                 }
             }
         }
-        public string ProposedSd { get => _proposedSd; set { if (SetProperty(ref _proposedSd, value)) { Accept=false; OnPropertyChanged(nameof(ProposedRange)); } } }
+        public string ProposedSd { get => _proposedSd; set { if (SetProperty(ref _proposedSd, value)) { Accept=false; OnPropertyChanged(nameof(ProposedRange)); OnPropertyChanged(nameof(ProposedSdDisplay)); } } }
         public bool Accept { get => _accept; set => SetProperty(ref _accept, value); }
         public string NotApplied { get => _notApplied; set => SetProperty(ref _notApplied, value); }
         public double? ManufacturerLow { get; set; }
         public double? ManufacturerHigh { get; set; }
         public string ManufacturerReference { get; set; } = "";
         private double? _historicalCv, _historicalSd;
-        public double? HistoricalCv { get=>_historicalCv; set { if(SetProperty(ref _historicalCv,value)) { Accept=false; if (Approach=="CV dài hạn") InvalidateProposal(false); OnPropertyChanged(nameof(HistoricalCvText)); } } }
-        public double? HistoricalSd { get=>_historicalSd; set { if(SetProperty(ref _historicalSd,value)) { Accept=false; if (Approach=="SD lịch sử") InvalidateProposal(false); OnPropertyChanged(nameof(HistoricalSdText)); } } }
+        public double? HistoricalCv { get=>_historicalCv; set { if(SetProperty(ref _historicalCv,value)) { Accept=false; if (Approach=="CV dài hạn") InvalidateProposal(false); OnPropertyChanged(nameof(HistoricalCvText)); OnPropertyChanged(nameof(HistoricalCvDisplay)); } } }
+        public double? HistoricalSd { get=>_historicalSd; set { if(SetProperty(ref _historicalSd,value)) { Accept=false; if (Approach=="SD lịch sử") InvalidateProposal(false); OnPropertyChanged(nameof(HistoricalSdText)); OnPropertyChanged(nameof(HistoricalSdDisplay)); } } }
         public string HistoricalCvText { get=>Edit(HistoricalCv); set=>HistoricalCv=Number(value,"CV dài hạn"); }
         public string HistoricalSdText { get=>Edit(HistoricalSd); set=>HistoricalSd=Number(value,"SD lịch sử"); }
         public int? MinimumCountOverride { get; set; }
@@ -91,6 +92,15 @@ namespace QC_Management.Views
         public string Sd => Fmt(Stats.Sd);
         public string Cv => Fmt(Stats.Cv);
         public string EmpiricalRange => Range(Stats.Mean,Stats.Sd);
+        public string ProposedMeanDisplay => Display(ProposedMean);
+        public string ProposedSdDisplay => Display(ProposedSd);
+        public string HistoricalCvDisplay => HistoricalCv.HasValue?Fmt(HistoricalCv):"";
+        public string HistoricalSdDisplay => HistoricalSd.HasValue?Fmt(HistoricalSd):"";
+        private static string Display(string value)
+        {
+            if(string.IsNullOrWhiteSpace(value))return "";
+            try{return Fmt(Number(value,"Giá trị"));}catch(InvalidOperationException){return value;}
+        }
         public string ProposedRange
         {
             get
@@ -167,7 +177,7 @@ namespace QC_Management.Views
         }
 
         public static string Edit(double? value) => value?.ToString("R",CultureInfo.InvariantCulture) ?? "";
-        public static string Fmt(double? value) => value?.ToString("G6",CultureInfo.CurrentCulture) ?? "—";
+        public static string Fmt(double? value) => LotBatchPresentation.Format(value,CultureInfo.CurrentCulture);
         public static string Range(double? mean,double? sd) => mean.HasValue && sd is >0
             ? $"{Fmt(mean-2*sd)} – {Fmt(mean+2*sd)}" : "—";
         public static double? Number(string text,string label)

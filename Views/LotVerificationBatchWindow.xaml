@@ -4,7 +4,24 @@
         Title="Hồ sơ hiệu chỉnh giới hạn kiểm soát" Width="1280" Height="790" MinWidth="950" MinHeight="620"
         WindowStartupLocation="CenterOwner" Foreground="Black" Background="{DynamicResource QC.Canvas}">
     <Window.Resources>
-        <ResourceDictionary Source="/QC_Management;component/ResourceXAML/LotVerificationTheme.xaml"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/QC_Management;component/ResourceXAML/LotVerificationTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <!-- Same compact outlined fields as QC_InformationView. -->
+            <Style x:Key="LotSystemTextBox" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
+                <Setter Property="Padding" Value="8,3"/><Setter Property="Background" Value="White"/>
+                <Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/><Setter Property="Foreground" Value="Black"/>
+                <Setter Property="Height" Value="34"/><Setter Property="FontSize" Value="12"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+            </Style>
+            <Style x:Key="LotSystemDatePicker" TargetType="DatePicker" BasedOn="{StaticResource MaterialDesignOutlinedDatePicker}">
+                <Setter Property="Padding" Value="8,3"/><Setter Property="Background" Value="White"/>
+                <Setter Property="BorderBrush" Value="{StaticResource QC.Border}"/><Setter Property="Foreground" Value="Black"/>
+                <Setter Property="Height" Value="34"/><Setter Property="FontSize" Value="12"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+            </Style>
+        </ResourceDictionary>
     </Window.Resources>
     <Grid Margin="12">
         <Grid.RowDefinitions>
@@ -40,23 +57,23 @@
                             <TextBlock Text="Thông tin hồ sơ và tiêu chí đánh giá" Style="{StaticResource LotHeading}"/>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="2.1*"/><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="2.1*"/><ColumnDefinition Width="1.28*" MinWidth="120"/><ColumnDefinition Width="1.5*"/>
                                     <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Margin="0,0,8,0"><TextBlock Text="Tên đợt"/><TextBox x:Name="BatchName" Margin="0,3,0,0"/></StackPanel>
-                                <StackPanel Grid.Column="1" Margin="0,0,8,0"><TextBlock Text="Ngày lập"/><DatePicker x:Name="BatchDate" Margin="0,3,0,0"/></StackPanel>
-                                <StackPanel Grid.Column="2" Margin="0,0,8,0"><TextBlock Text="Mã SOP / tiêu chí"/><TextBox x:Name="Sop" Margin="0,3,0,0"/></StackPanel>
-                                <StackPanel Grid.Column="3" Margin="0,0,8,0"><TextBlock Text="Số điểm tối thiểu" TextWrapping="Wrap"/><TextBox x:Name="MinCount" Margin="0,3,0,0" ToolTip="Mặc định 20, điều chỉnh theo SOP"/></StackPanel>
-                                <StackPanel Grid.Column="4" Margin="0,0,8,0"><TextBlock Text="Số ngày tối thiểu" TextWrapping="Wrap"/><TextBox x:Name="MinDays" Margin="0,3,0,0" ToolTip="Mặc định 20, điều chỉnh theo SOP"/></StackPanel>
-                                <StackPanel Grid.Column="5"><TextBlock Text="CV tối đa (%)" TextWrapping="Wrap"/><TextBox x:Name="MaxCv" Margin="0,3,0,0" ToolTip="Để trống nếu SOP không quy định"/></StackPanel>
+                                <StackPanel Margin="0,0,8,0"><TextBlock Text="Tên đợt"/><TextBox x:Name="BatchName" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0"/></StackPanel>
+                                <StackPanel Grid.Column="1" Margin="0,0,8,0"><TextBlock Text="Ngày lập"/><DatePicker x:Name="BatchDate" Style="{StaticResource LotSystemDatePicker}" SelectedDateFormat="Short" Margin="0,3,0,0"/></StackPanel>
+                                <StackPanel Grid.Column="2" Margin="0,0,8,0"><TextBlock Text="Mã SOP / tiêu chí"/><TextBox x:Name="Sop" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0"/></StackPanel>
+                                <StackPanel Grid.Column="3" Margin="0,0,8,0"><TextBlock Text="Số điểm tối thiểu" TextWrapping="Wrap"/><TextBox x:Name="MinCount" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Mặc định 20, điều chỉnh theo SOP"/></StackPanel>
+                                <StackPanel Grid.Column="4" Margin="0,0,8,0"><TextBlock Text="Số ngày tối thiểu" TextWrapping="Wrap"/><TextBox x:Name="MinDays" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Mặc định 20, điều chỉnh theo SOP"/></StackPanel>
+                                <StackPanel Grid.Column="5"><TextBlock Text="CV tối đa (%)" TextWrapping="Wrap"/><TextBox x:Name="MaxCv" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Để trống nếu SOP không quy định"/></StackPanel>
                             </Grid>
                             <TextBlock Text="Chọn LOT và lấy kết quả nội kiểm của đợt. Thống kê Mean, SD, CV được tính tự động." Style="{StaticResource LotHint}"/>
                             <WrapPanel Margin="0,0,0,4">
                                 <Button x:Name="AddButton" Click="AddRanges" Content="+ Chọn LOT / xét nghiệm" Style="{StaticResource LotActionButton}" Margin="0,0,8,4"/>
                                 <TextBlock Text="Từ" VerticalAlignment="Center" Margin="0,0,4,4"/>
-                                <DatePicker x:Name="FromDate" Width="114" Margin="0,0,5,4"/>
+                                <DatePicker x:Name="FromDate" Style="{StaticResource LotSystemDatePicker}" SelectedDateFormat="Short" Width="134" Margin="0,0,5,4"/>
                                 <TextBlock Text="Đến" VerticalAlignment="Center" Margin="0,0,4,4"/>
-                                <DatePicker x:Name="ToDate" Width="114" Margin="0,0,6,4"/>
+                                <DatePicker x:Name="ToDate" Style="{StaticResource LotSystemDatePicker}" SelectedDateFormat="Short" Width="134" Margin="0,0,6,4"/>
                                 <Button x:Name="ImportButton" Click="ImportAll" Content="Lấy kết quả IQC" Style="{StaticResource LotActionButton}" Margin="0,0,8,4"/>
                                 <Button x:Name="DetailButton" Click="OpenDetail" Content="Nhập / xem điểm đo" Style="{StaticResource LotActionButton}" ToolTip="Chọn một dòng để nhập Excel, xem và loại trừ điểm đo có lý do"/>
                                 <Button x:Name="RemoveButton" Click="RemoveRow" Content="Bỏ dòng" Style="{StaticResource LotActionButton}"/>
@@ -83,7 +100,7 @@
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <StackPanel>
                             <TextBlock Text="Chọn cách tính Mean/SD và xét nghiệm cần cập nhật" Style="{StaticResource LotHeading}"/>
-                            <TextBlock Text="Chọn phương pháp riêng ở từng dòng hoặc dùng một phương pháp cho cả hồ sơ. Dòng dùng CV/SD lịch sử cần nhập giá trị đã xác nhận. Các ô màu kem là ô có thể chỉnh sửa." Style="{StaticResource LotHint}"/>
+                            <TextBlock Text="Chọn phương pháp riêng ở từng dòng hoặc dùng một phương pháp cho cả hồ sơ. Dòng dùng CV/SD lịch sử cần nhập giá trị đã xác nhận. Các ô màu kem là ô có thể chỉnh sửa. Số liệu hiển thị tối đa 3 chữ số thập phân." Style="{StaticResource LotHint}"/>
                             <WrapPanel Margin="0,0,0,4">
                                 <TextBlock Text="Cách tính chung:" VerticalAlignment="Center" Margin="0,0,5,4"/>
                                 <ComboBox x:Name="CommonApproach" Width="180" Margin="0,0,5,4" ToolTip="Phương pháp muốn dùng cho tất cả dòng"/>
@@ -126,10 +143,38 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn x:Name="CvHistoryColumn" Header="CV dài hạn (%)" Binding="{Binding HistoricalCvText,UpdateSourceTrigger=LostFocus,ValidatesOnExceptions=True}" Width="0.65*" MinWidth="49" Visibility="Collapsed" ElementStyle="{StaticResource LotCellText}" CellStyle="{StaticResource LotEditableCell}" EditingElementStyle="{StaticResource LotCellInput}"/>
-                                <DataGridTextColumn x:Name="SdHistoryColumn" Header="SD lịch sử" Binding="{Binding HistoricalSdText,UpdateSourceTrigger=LostFocus,ValidatesOnExceptions=True}" Width="0.65*" MinWidth="49" Visibility="Collapsed" ElementStyle="{StaticResource LotCellText}" CellStyle="{StaticResource LotEditableCell}" EditingElementStyle="{StaticResource LotCellInput}"/>
-                                <DataGridTextColumn Header="Mean mới" Binding="{Binding ProposedMean,UpdateSourceTrigger=PropertyChanged}" Width="0.83*" MinWidth="59" ElementStyle="{StaticResource LotCellText}" CellStyle="{StaticResource LotEditableCell}" EditingElementStyle="{StaticResource LotCellInput}"/>
-                                <DataGridTextColumn Header="SD mới" Binding="{Binding ProposedSd,UpdateSourceTrigger=PropertyChanged}" Width="0.75*" MinWidth="55" ElementStyle="{StaticResource LotCellText}" CellStyle="{StaticResource LotEditableCell}" EditingElementStyle="{StaticResource LotCellInput}"/>
+                                <DataGridTemplateColumn x:Name="CvHistoryColumn" Header="CV dài hạn (%)" Width="0.65*" MinWidth="49" Visibility="Collapsed" CellStyle="{StaticResource LotEditableCell}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding HistoricalCvDisplay}" Style="{StaticResource LotCellText}"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate><TextBox Text="{Binding HistoricalCvText,Mode=TwoWay,UpdateSourceTrigger=LostFocus,ValidatesOnExceptions=True}" Style="{StaticResource LotCellInput}"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn x:Name="SdHistoryColumn" Header="SD lịch sử" Width="0.65*" MinWidth="49" Visibility="Collapsed" CellStyle="{StaticResource LotEditableCell}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding HistoricalSdDisplay}" Style="{StaticResource LotCellText}"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate><TextBox Text="{Binding HistoricalSdText,Mode=TwoWay,UpdateSourceTrigger=LostFocus,ValidatesOnExceptions=True}" Style="{StaticResource LotCellInput}"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Mean mới" Width="0.83*" MinWidth="59" CellStyle="{StaticResource LotEditableCell}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding ProposedMeanDisplay}" Style="{StaticResource LotCellText}"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate><TextBox Text="{Binding ProposedMean,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource LotCellInput}"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="SD mới" Width="0.75*" MinWidth="55" CellStyle="{StaticResource LotEditableCell}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding ProposedSdDisplay}" Style="{StaticResource LotCellText}"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate><TextBox Text="{Binding ProposedSd,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource LotCellInput}"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="Range mới ±2SD" Binding="{Binding ProposedRange}" Width="1.24*" MinWidth="97" IsReadOnly="True" ElementStyle="{StaticResource LotCellText}"/>
                                 <DataGridTemplateColumn Header="Cập nhật" Width="0.64*" MinWidth="49" IsReadOnly="True">
                                     <DataGridTemplateColumn.CellTemplate>
@@ -154,29 +199,25 @@
                         </DataGrid>
                     </Grid>
                 </TabItem>
-                <TabItem Header="3. Nhận xét &amp; kết luận">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="8,4,8,4">
-                            <TextBlock Text="Nhận xét và kết luận chung của đợt" Style="{StaticResource LotHeading}"/>
-                            <TextBlock Text="Nhập một lần cho cả hồ sơ. Nếu xét nghiệm có căn cứ khác, dùng nút Bổ sung riêng cho dòng ở bước 2. Các ví dụ dưới đây chỉ để hướng dẫn." Style="{StaticResource LotHint}"/>
-                            <Border Background="#F3F4F6" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+                <TabItem Header="3. Nhận xét &amp; duyệt">
+                    <Grid Margin="8,4,8,4">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel>
+                            <Border Background="#F3F4F6" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                <TextBlock x:Name="ReviewCount" FontSize="16" FontWeight="SemiBold" Foreground="Black"/>
+                            </Border>
+                            <Border x:Name="ReturnRequestPanel" Visibility="Collapsed" Background="#FFF9E8" BorderBrush="#D6B66C" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock x:Name="ReviewCount" FontSize="16" FontWeight="SemiBold" Foreground="Black"/>
-                                    <TextBlock Text="Kiểm tra lại các dòng Cập nhật và lý do giữ range cũ ở bước 2 trước khi gửi duyệt." TextWrapping="Wrap" Foreground="Black"/>
+                                    <TextBlock Text="Yêu cầu bổ sung của người duyệt" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="ReturnRequestText" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="1. Nguồn số liệu nhà sản xuất (NSX)" FontWeight="SemiBold"/>
-                            <TextBlock Text="Mean/SD và giới hạn NSX lấy từ tài liệu nào? Ví dụ: tờ hướng dẫn LOT QC, tên và mã LOT đã khai báo." Style="{StaticResource LotHint}" Margin="0,2,0,0"/>
-                            <TextBox x:Name="NsxReference" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="56" Margin="0,3,0,10"/>
-                            <TextBlock Text="2. Căn cứ chọn giới hạn mới" FontWeight="SemiBold"/>
-                            <TextBlock Text="Vì sao chọn Mean/SD này? Ví dụ: Mean và SD từ dữ liệu thực tế đạt tiêu chí SOP; hoặc Mean LOT mới kết hợp CV dài hạn đã xác nhận, ghi nguồn CV." Style="{StaticResource LotHint}" Margin="0,2,0,0"/>
-                            <TextBox x:Name="CommonRationale" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="60" Margin="0,3,0,10"/>
-                            <TextBlock Text="3. Kết luận đánh giá" FontWeight="SemiBold"/>
-                            <TextBlock Text="Tóm tắt số dòng đạt và quyết định đề nghị cập nhật. Ví dụ: 18/20 dòng đủ tiêu chí, đề nghị cập nhật; 2 dòng giữ giới hạn cũ và bổ sung dữ liệu." Style="{StaticResource LotHint}" Margin="0,2,0,0"/>
-                            <TextBox x:Name="Conclusion" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="60" Margin="0,3,0,10"/>
-                            <TextBlock Text="Gửi duyệt không thay đổi range. Quản lý/Admin duyệt hồ sơ rồi bấm Áp dụng range đã duyệt để cập nhật các dòng được chọn." Style="{StaticResource LotHint}"/>
+                            <TextBlock Text="Nhận xét chung" Style="{StaticResource LotHeading}"/>
+                            <TextBlock Text="Nhận xét kết quả và căn cứ chọn giới hạn mới (ghi nguồn nếu dùng CV/SD lịch sử, NSX/peer group hoặc phương án khác)." Style="{StaticResource LotHint}"/>
                         </StackPanel>
-                    </ScrollViewer>
+                        <TextBox Grid.Row="1" x:Name="Conclusion" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="85" Margin="0,3,0,10"/>
+                        <TextBlock Grid.Row="2" Text="Gửi duyệt không thay đổi range. Nếu chưa đạt, người duyệt có thể yêu cầu bổ sung. Range chỉ đổi sau khi áp dụng hồ sơ đã duyệt." Style="{StaticResource LotHint}"/>
+                    </Grid>
                 </TabItem>
             </TabControl>
         </Border>
@@ -189,7 +230,7 @@
                 <Button x:Name="NextButton" Click="NextStep" Content="Tiếp theo ›" Style="{StaticResource LotPrimaryButton}" Margin="0,0,6,4"/>
                 <Button x:Name="SaveButton" Click="SaveDraft" Content="Lưu nháp" Style="{StaticResource LotActionButton}"/>
                 <Button x:Name="SubmitButton" Click="Submit" Content="Gửi duyệt" Style="{StaticResource LotPrimaryButton}" Margin="0,0,6,4"/>
-                <Button x:Name="ReturnButton" Click="Return" Content="Yêu cầu sửa" Style="{StaticResource LotActionButton}"/>
+                <Button x:Name="ReturnButton" Click="Return" Content="Yêu cầu bổ sung" Style="{StaticResource LotActionButton}"/>
                 <Button x:Name="ApproveButton" Click="Approve" Content="Duyệt hồ sơ" Style="{StaticResource LotPrimaryButton}" Margin="0,0,6,4"/>
                 <Button x:Name="ApplyButton" Click="Apply" Content="Áp dụng range đã duyệt" Style="{StaticResource LotPrimaryButton}" Margin="0,0,6,4"/>
                 <Button x:Name="PrintButton" Click="Print" Content="In / xem báo cáo" ToolTip="Xem trước phiên bản đã lưu" Style="{StaticResource LotActionButton}"/>

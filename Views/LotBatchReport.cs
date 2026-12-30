@@ -1,7 +1,9 @@
 using Microsoft.Reporting.WinForms;
+using QC_Management.Services;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,8 +15,9 @@ namespace QC_Management.Views
     {
         private static string F(double? x) => LotBatchRow.Fmt(x);
         private static string Range(double? mean, double? sd) => LotBatchRow.Range(mean, sd);
-        private static string LotLevel(LotVerificationScope s) => $"{s.Lot} / {s.DetailLot}\n{s.Level}";
-        private static string MeanSd(double? mean, double? sd) => $"{F(mean)} / {F(sd)}";
+        private static string Lot(LotVerificationScope s) => string.IsNullOrWhiteSpace(s.DetailLot) || s.DetailLot == s.Lot ? s.Lot : $"{s.Lot} / {s.DetailLot}";
+        private static string LotLevel(LotVerificationScope s) => $"{Lot(s)}\n{s.Level}";
+        private static string MeanSd(double? mean, double? sd) => $"Mean: {F(mean)}\nSD: {F(sd)}";
         private static string Spread(double? mean, double? sd) =>
             $"{Range(mean, sd)}\nKhoảng: {F(sd * 4)}";
         private static string Text(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
@@ -34,7 +37,7 @@ namespace QC_Management.Views
                 var v = line.Verification;
                 foreach (var p in v.Observations.OrderBy(p => p.Date))
                     table.Rows.Add($"{v.Scope.Test}\n{LotLevel(v.Scope)}", Text(v.Method), p.Date.ToString("dd/MM/yyyy"),
-                        F(p.Value), p.ResultId?.ToString() ?? "Nhập tay", p.Excluded ? "Có" : "Không", Text(p.ExclusionReason));
+                        p.Value.ToString("G",CultureInfo.CurrentCulture), p.ResultId?.ToString() ?? "Nhập tay", p.Excluded ? "Có" : "Không", Text(p.ExclusionReason));
             }
             return table;
         }
@@ -43,29 +46,32 @@ namespace QC_Management.Views
         {
             // Report exclusively from the selected immutable saved snapshot, never the editable grid.
             var data = record.Snapshot();
-            var rows = data.Lines.OrderBy(l => l.Verification.Scope.Lot).ThenBy(l => l.Verification.Scope.DetailLot)
-                .ThenBy(l => l.Verification.Scope.Level).ThenBy(l => l.Verification.Scope.Test).ToArray();
+            var rows = data.Lines.OrderBy(l => l.Verification.Scope.Test, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(l => l.Verification.Scope.Level).ThenBy(l => l.Verification.Scope.Lot)
+                .ThenBy(l => l.Verification.Scope.DetailLot).ThenBy(l => l.Verification.Scope.DetailId).ToArray();
             var trail = history.Where(h => h.FileId == record.FileId && h.StepNo <= record.StepNo)
                 .Append(record).GroupBy(h => h.StepNo).Select(g => g.Last()).OrderBy(h => h.StepNo).ToArray();
 
-            var statistics = Table("LotLevel", "Expiry", "TestUnit", "Method", "CountDays", "Mean", "SD", "CV", "Range");
-            var limits = Table("LotLevel", "Test", "Manufacturer", "ManufacturerRange", "Current",
-                "Proposed", "ProposedRange", "Approach", "Decision");
+            var statistics = Table("TestUnit", "Level", "Lot", "Expiry", "Method", "CountDays", "Mean", "SD", "CV", "Range");
+            var limits = Table("Test", "Level", "Lot", "Manufacturer", "Current", "Proposed", "Approach", "Decision");
             var justifications = Table("TestLot", "HistoryValues", "Criteria", "Rationale", "Source");
             foreach (var line in rows)
             {
                 var v = line.Verification;
                 var s = v.Statistics;
-                statistics.Rows.Add(LotLevel(v.Scope), v.Scope.ExpirationDate.ToString("dd/MM/yyyy"),
-                    $"{v.Scope.Test}\n({Text(v.Scope.Unit)})", Text(v.Method), $"{s.Count} / {s.Days}",
+                statistics.Rows.Add($"{v.Scope.Test}\n({Text(v.Scope.Unit)})", v.Scope.Level, Lot(v.Scope),
+                    v.Scope.ExpirationDate.ToString("dd/MM/yyyy"), Text(v.Method), $"{s.Count} / {s.Days}",
                     F(s.Mean), F(s.Sd), F(s.Cv), Spread(s.Mean, s.Sd));
 
                 // Manufacturer limits come from the recorded reference, not inferred as +/- 2 SD.
                 string manufacturerRange = v.ManufacturerLow.HasValue && v.ManufacturerHigh.HasValue
                     ? $"{F(v.ManufacturerLow)} – {F(v.ManufacturerHigh)}\nKhoảng: {F(v.ManufacturerHigh - v.ManufacturerLow)}" : "—";
-                limits.Rows.Add(LotLevel(v.Scope), v.Scope.Test, MeanSd(v.Scope.ManufacturerMean, v.Scope.ManufacturerSd),
-                    manufacturerRange, MeanSd(v.Scope.CurrentMean ?? v.Scope.LabMean, v.Scope.CurrentSd ?? v.Scope.LabSd),
-                    MeanSd(v.ProposedMean, v.ProposedSd), Spread(v.ProposedMean, v.ProposedSd), Text(v.Approach),
+                var currentMean = v.Scope.CurrentMean ?? v.Scope.LabMean;
+                var currentSd = v.Scope.CurrentSd ?? v.Scope.LabSd;
+                limits.Rows.Add(v.Scope.Test, v.Scope.Level, Lot(v.Scope),
+                    $"{MeanSd(v.Scope.ManufacturerMean, v.Scope.ManufacturerSd)}\nRange: {manufacturerRange}",
+                    $"{MeanSd(currentMean, currentSd)}\nRange: {Spread(currentMean, currentSd)}",
+                    $"{MeanSd(v.ProposedMean, v.ProposedSd)}\nRange: {Spread(v.ProposedMean, v.ProposedSd)}", Text(v.Approach),
                     line.Accept ? record.State == LotVerificationStage.Applied ? "Đã áp dụng" : "Đề nghị cập nhật"
                         : $"Giữ nguyên\n{Text(line.NotAppliedReason)}");
 
@@ -74,7 +80,8 @@ namespace QC_Management.Views
                     v.MinimumDays != data.MinimumDays || v.MaximumCv != data.MaximumCv)
                     justifications.Rows.Add($"{v.Scope.Test}\n{LotLevel(v.Scope)}", $"CV dài hạn: {F(v.HistoricalCv)}%\nSD lịch sử: {F(v.HistoricalSd)}",
                         $"n/ngày: {v.MinimumCount}/{v.MinimumDays}\nCV tối đa: {F(v.MaximumCv)}%",
-                        Text(v.RangeRationale), Text(v.ManufacturerReference));
+                        v.RangeRationale == data.CommonRationale || v.RangeRationale == data.Conclusion ? "—" : Text(v.RangeRationale),
+                        v.ManufacturerReference == data.ManufacturerReference ? "—" : Text(v.ManufacturerReference));
             }
             var historyTable = Table("Time", "Status", "Actor", "Reason");
             foreach (var h in trail)
@@ -83,7 +90,7 @@ namespace QC_Management.Views
             var summary = $"Thiết bị: {data.DeviceName}    |    Người lập: {record.Author}    |    Ngày lập đợt: {data.BatchDate:dd/MM/yyyy}\n" +
                 $"Tên đợt: {data.Title}\n" +
                 $"SOP: {Text(data.Sop)}    |    n tối thiểu: {data.MinimumCount}    |    Số ngày tối thiểu: {data.MinimumDays}    |    CV tối đa (nếu có): {F(data.MaximumCv)}%";
-            var rationale = $"Nguồn NSX chung: {Text(data.ManufacturerReference)}\nCăn cứ chọn giới hạn chung: {Text(data.CommonRationale)}";
+            var rationale = Text(LotBatchPresentation.MergeNotes(data.Conclusion,data.CommonRationale,data.ManufacturerReference));
             var approval = trail.LastOrDefault(h => h.State == LotVerificationStage.Approved);
             string scope = $"{record.Code}  |  {record.Status}  |  {rows.Length} dòng, {rows.Count(l => l.Accept)} dòng " +
                 (record.State == LotVerificationStage.Applied ? "đã áp dụng" : "đề nghị cập nhật");
@@ -104,7 +111,6 @@ namespace QC_Management.Views
                 new ReportParameter("FilterScope", scope),
                 new ReportParameter("Summary", summary),
                 new ReportParameter("Rationale", rationale),
-                new ReportParameter("Conclusion", "Kết luận: " + Text(data.Conclusion)),
                 new ReportParameter("Author", Text(record.Author)),
                 new ReportParameter("Approver", approval == null ? "Chưa duyệt" : $"{approval.Actor} · {approval.Time}"),
                 new ReportParameter("IncludeAppendix", "false")

@@ -1,4 +1,5 @@
 using QC_Management.Models;
+using QC_Management.Services;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -18,6 +19,7 @@ namespace QC_Management.Views
         private Device? _device;
         private LotBatchRow? _selected;
         private bool _ready,_loading,_manager,_syncSelection;
+        private string _manufacturerReference=LotBatchPresentation.DefaultManufacturerReference;
         public HashSet<int> AppliedRangeIds {get;}=new();
         public IReadOnlyList<string> AvailableApproaches => LotVerificationBatchService.Approaches;
 
@@ -152,9 +154,10 @@ namespace QC_Management.Views
             if(confirm&&Editable&&_rows.Count>0&&!ConfirmDiscard())return;
             ClearRows();_record=null;ShowRecords();
             BatchDate.SelectedDate=DateTime.Today;BatchName.Text=$"Hiệu chỉnh range {DateTime.Today:dd/MM/yyyy}";
-            Sop.Text=MaxCv.Text=CommonRationale.Text=Conclusion.Text="";
+            Sop.Text=MaxCv.Text=Conclusion.Text="";
+            ReturnRequestPanel.Visibility=Visibility.Collapsed;ReturnRequestText.Text="";
             MinCount.Text=MinDays.Text="20";
-            NsxReference.Text="Mean/SD theo thông tin LOT QC đã khai báo; giới hạn NSX nhập theo tài liệu nguồn nếu có.";
+            _manufacturerReference=LotBatchPresentation.DefaultManufacturerReference;
             CommonApproach.SelectedIndex=0;RecordLabel.Text="Hồ sơ mới";
             ShowReferences.IsChecked=true; ReferenceColumns(ShowReferences,new RoutedEventArgs()); Tabs.SelectedIndex=0;
             Status.Text="Bước 1: chọn LOT và lấy kết quả QC, sau đó chuyển sang Giới hạn kiểm soát.";
@@ -167,8 +170,12 @@ namespace QC_Management.Views
             var s=record.Snapshot();_record=record;ClearRows();
             BatchName.Text=s.Title;BatchDate.SelectedDate=s.BatchDate;Sop.Text=s.Sop;
             MinCount.Text=s.MinimumCount?.ToString()??"";MinDays.Text=s.MinimumDays?.ToString()??"";
-            MaxCv.Text=LotBatchRow.Edit(s.MaximumCv);CommonRationale.Text=s.CommonRationale;
-            NsxReference.Text=s.ManufacturerReference;Conclusion.Text=s.Conclusion;CommonApproach.SelectedItem=s.CommonApproach;
+            MaxCv.Text=LotBatchRow.Edit(s.MaximumCv);
+            _manufacturerReference=string.IsNullOrWhiteSpace(s.ManufacturerReference)?LotBatchPresentation.DefaultManufacturerReference:s.ManufacturerReference;
+            Conclusion.Text=LotBatchPresentation.MergeNotes(s.Conclusion,s.CommonRationale,s.ManufacturerReference);
+            CommonApproach.SelectedItem=s.CommonApproach;
+            ReturnRequestPanel.Visibility=record.State==LotVerificationStage.Returned&&!string.IsNullOrWhiteSpace(record.Reason)?Visibility.Visible:Visibility.Collapsed;
+            ReturnRequestText.Text=record.State==LotVerificationStage.Returned?record.Reason:"";
             foreach(var line in s.Lines)
             {
                 var row=new LotBatchRow(line);
@@ -191,7 +198,7 @@ namespace QC_Management.Views
             bool edit=Editable;bool pending=_ready&&_manager&&_record is {Historical:false,State:LotVerificationStage.Pending};
             bool approved=_ready&&_manager&&_record is {Historical:false,State:LotVerificationStage.Approved};
             BatchName.IsReadOnly=Sop.IsReadOnly=MinCount.IsReadOnly=MinDays.IsReadOnly=MaxCv.IsReadOnly=
-                NsxReference.IsReadOnly=CommonRationale.IsReadOnly=Conclusion.IsReadOnly=!edit;
+                Conclusion.IsReadOnly=!edit;
             BatchDate.IsEnabled=CommonApproach.IsEnabled=FromDate.IsEnabled=ToDate.IsEnabled=edit;
             AddButton.IsEnabled=RemoveButton.IsEnabled=ImportButton.IsEnabled=CommonButton.IsEnabled=
                 ProposeAllButton.IsEnabled=MarkButton.IsEnabled=SaveButton.IsEnabled=SubmitButton.IsEnabled=edit;
@@ -317,7 +324,10 @@ namespace QC_Management.Views
             var n=LotBatchRow.Integer(MinCount.Text,"n tối thiểu");
             var days=LotBatchRow.Integer(MinDays.Text,"số ngày tối thiểu");
             var cv=LotBatchRow.Number(MaxCv.Text,"CV tối đa");
-            var sop=Sop.Text.Trim();var rationale=CommonRationale.Text.Trim();var nsx=NsxReference.Text.Trim();var conclusion=Conclusion.Text.Trim();
+            var sop=Sop.Text.Trim();var conclusion=Conclusion.Text.Trim();
+            // A single shared note satisfies the existing conclusion/rationale fields; keep source
+            // information from the stored QC scope and preserve all row-specific overrides.
+            var rationale=conclusion;var nsx=_manufacturerReference;
             LotBatchLine Build(LotBatchRow r)
             {try{return r.Snapshot(sop,n,days,cv,rationale,nsx,conclusion);}
                 catch(Exception ex){throw new InvalidOperationException($"{r.Test}/{r.Level}/{r.Lot}: {ex.Message}",ex);}}
@@ -330,9 +340,8 @@ namespace QC_Management.Views
         {
             if(string.IsNullOrWhiteSpace(Sop.Text)||string.IsNullOrWhiteSpace(MinCount.Text)||string.IsNullOrWhiteSpace(MinDays.Text))
             { Tabs.SelectedIndex=0; Status.Text="Bổ sung SOP, số điểm và số ngày tối thiểu."; return; }
-            if(string.IsNullOrWhiteSpace(Conclusion.Text)||string.IsNullOrWhiteSpace(NsxReference.Text)||
-                (string.IsNullOrWhiteSpace(CommonRationale.Text)&&_rows.Any(r=>r.Accept&&string.IsNullOrWhiteSpace(r.Rationale))))
-            { Tabs.SelectedIndex=2; Status.Text="Bổ sung nguồn NSX, căn cứ lựa chọn Mean/SD và kết luận."; return; }
+            if(string.IsNullOrWhiteSpace(Conclusion.Text))
+            { Tabs.SelectedIndex=2; Status.Text="Nhập nhận xét chung trước khi gửi duyệt."; Conclusion.Focus(); return; }
             Save(LotVerificationStage.Pending);
         }
         private void Approve(object sender,RoutedEventArgs e)
@@ -342,14 +351,15 @@ namespace QC_Management.Views
         }
         private void Return(object sender,RoutedEventArgs e)
         {
-            var window=new Window{Owner=this,Title="Yêu cầu sửa hồ sơ",Width=480,Height=220,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+            var window=new Window{Owner=this,Title="Yêu cầu bổ sung hồ sơ",Width=480,Height=220,WindowStartupLocation=WindowStartupLocation.CenterOwner};
             window.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("/QC_Management;component/ResourceXAML/LotVerificationTheme.xaml",UriKind.Relative)});
             window.Foreground=System.Windows.Media.Brushes.Black;
             var panel=new StackPanel{Margin=new Thickness(12)};window.Content=panel;
-            panel.Children.Add(new TextBlock{Text="Lý do yêu cầu sửa",FontWeight=FontWeights.SemiBold});
+            panel.Children.Add(new TextBlock{Text="Nội dung cần bổ sung",FontWeight=FontWeights.SemiBold});
             var reason=new TextBox{AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,Height=75,Margin=new Thickness(0,8,0,8)};panel.Children.Add(reason);
-            var button=new Button{Content="Trả lại",IsDefault=true,HorizontalAlignment=HorizontalAlignment.Right};button.Click+=(_,_)=>{if(!string.IsNullOrWhiteSpace(reason.Text))window.DialogResult=true;};
-            panel.Children.Add(button);if(window.ShowDialog()==true)Save(LotVerificationStage.Returned,reason.Text);
+            var button=new Button{Content="Gửi yêu cầu",Style=(Style)window.FindResource("LotPrimaryButton"),IsDefault=true,HorizontalAlignment=HorizontalAlignment.Right};
+            button.Click+=(_,_)=>{if(!string.IsNullOrWhiteSpace(reason.Text))window.DialogResult=true;else {reason.Focus();MessageBox.Show(window,"Nhập nội dung cần bổ sung.","Yêu cầu bổ sung");}};
+            panel.Children.Add(button);if(window.ShowDialog()==true)Save(LotVerificationStage.Returned,reason.Text.Trim());
         }
         private void Apply(object sender,RoutedEventArgs e)
         {
