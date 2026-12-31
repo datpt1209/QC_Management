@@ -128,7 +128,7 @@
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <Border Grid.Row="0" Style="{StaticResource QC.Card}" Margin="0,0,0,5" Padding="10"><StackPanel>
-                    <DockPanel Margin="0,0,0,8"><Button DockPanel.Dock="Right" Content="+ Thêm loại QC" Command="{Binding AddControlTypeCommand}" Style="{StaticResource QC.ActionButton}" Foreground="{StaticResource QC.Primary}" Margin="4,0,0,0" Height="30"/><TextBlock Text="1. Thông tin lô QC" Foreground="{StaticResource QC.Navy}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel><UniformGrid Columns="2"><StackPanel Margin="0,0,8,5"><TextBlock Text="Loại xét nghiệm" Style="{StaticResource QCInfoLabel}"/><ComboBox
+                    <DockPanel Margin="0,0,0,8"><Button DockPanel.Dock="Right" Click="OpenDxHImport" Content="Nhập LOT DxH" Style="{StaticResource QC.ActionButton}" Foreground="{StaticResource QC.Primary}" Margin="4,0,0,0" Height="30" ToolTip="Đọc barcode 6C Plus và xem trước LOT/Range DxH"/><Button DockPanel.Dock="Right" Content="+ Thêm loại QC" Command="{Binding AddControlTypeCommand}" Style="{StaticResource QC.ActionButton}" Foreground="{StaticResource QC.Primary}" Margin="4,0,0,0" Height="30"/><TextBlock Text="1. Thông tin lô QC" Foreground="{StaticResource QC.Navy}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel><UniformGrid Columns="2"><StackPanel Margin="0,0,8,5"><TextBlock Text="Loại xét nghiệm" Style="{StaticResource QCInfoLabel}"/><ComboBox
                      
                      ItemsSource="{Binding CategoryList}"
                      DisplayMemberPath="Name"

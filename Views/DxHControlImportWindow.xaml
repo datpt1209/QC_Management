@@ -1,0 +1,115 @@
+<Window x:Class="QC_Management.Views.DxHControlImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nhập LOT QC từ barcode DxH" Width="1360" Height="850" MinWidth="850" MinHeight="620"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource QC.Canvas}" Foreground="Black">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/QC_Management;component/ResourceXAML/LotVerificationTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Margin="10">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border Style="{StaticResource QC.Card}" Margin="0,0,0,6">
+            <StackPanel>
+                <TextBlock Text="NHẬP LOT QC DXH" Style="{StaticResource QC.Title}" Foreground="Black"/>
+                <TextBlock Text="COULTER 6C Plus · Nhập một mã barcode đã quét, đối chiếu đúng hóa chất trên tờ hãng. SD NSX = khoảng ± / 2 theo quy ước của khoa." TextWrapping="Wrap" Margin="0,3,0,5"/>
+                <WrapPanel Margin="0,0,0,4">
+                    <TextBlock Text="Thiết bị" VerticalAlignment="Center" Margin="0,0,5,4"/>
+                    <ComboBox x:Name="DevicePicker" DisplayMemberPath="ChartLabel" Width="210" Margin="0,0,10,4" SelectionChanged="DeviceChanged"/>
+                    <TextBlock Text="Loại QC" VerticalAlignment="Center" Margin="0,0,5,4"/>
+                    <ComboBox x:Name="TypePicker" DisplayMemberPath="Name" Width="220" Margin="0,0,8,4" SelectionChanged="TypeChanged"/>
+                    <Button Content="Mở file TXT" Click="OpenFile" Style="{StaticResource LotActionButton}"/>
+                    <Button Content="Đọc barcode" Click="ParseInput" Style="{StaticResource LotPrimaryButton}"/>
+                </WrapPanel>
+                <TextBox x:Name="RawText" Height="70" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" TextChanged="RawChanged"
+                         ToolTip="Dán nguyên chuỗi dữ liệu từ máy quét hoặc mở file DxHControl.txt"/>
+                <TextBlock x:Name="ParseStatus" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Style="{StaticResource QC.Card}" Margin="0,0,0,6">
+            <StackPanel>
+                <TextBlock Text="1. Thông tin 3 LOT QC" Style="{StaticResource LotHeading}"/>
+                <TextBlock Text="Mỗi Level là một LOT vật liệu riêng, HSD lấy nguyên từ barcode. Chọn Level trong hệ thống và nhập ngày sản xuất thực tế (barcode không có NSX). LOT nhập mới luôn chưa kích hoạt."
+                           TextWrapping="Wrap" Margin="0,0,0,5"/>
+                <ItemsControl x:Name="LotRows">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{DynamicResource QC.Border}" BorderThickness="1" CornerRadius="4" Padding="6" Margin="0,0,6,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding ExpirationDisplay}" Margin="0,3,0,4"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,6,0">
+                                            <TextBlock Text="Level trong hệ thống"/><ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedLevel,Mode=TwoWay}" DisplayMemberPath="Name" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="Ngày sản xuất *"/><DatePicker SelectedDate="{Binding ProductionDate,Mode=TwoWay}" Style="{StaticResource MaterialDesignOutlinedDatePicker}" Height="34" SelectedDateFormat="Short" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel Margin="0,5,0,0">
+                    <Button Content="Dùng ngày SX Level 1 cho cả 3" Click="CopyDate" Style="{StaticResource LotActionButton}"/>
+                    <CheckBox x:Name="AllowUpperOnly" Content="Cho phép nhập giới hạn một phía NRBC theo quy ước SD = ±/2"
+                              VerticalAlignment="Center" Margin="0,0,0,4" Click="Recount"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource QC.Card}" Padding="6">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="2. Đối chiếu thông số và giá trị NSX" Style="{StaticResource LotHeading}"/>
+                    <TextBlock Text="Chọn đúng xét nghiệm của thiết bị. Ô Level hiển thị Mean ± của hãng và Mean/SD sẽ nhập theo đơn vị hệ thống. Trường không có trên bảng in được giữ để xem, không nhập. Bỏ tick những dòng không dùng."
+                               TextWrapping="Wrap" Margin="0,0,0,4"/>
+                </StackPanel>
+                <DataGrid Grid.Row="1" x:Name="MappingGrid" Style="{StaticResource LotGrid}" IsReadOnly="True" MinRowHeight="48" FrozenColumnCount="2">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Chọn" Width="65">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding Include,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanInclude}" HorizontalAlignment="Center" VerticalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Thông số" Binding="{Binding Code}" Width="95" ElementStyle="{StaticResource LotCellText}"/>
+                        <DataGridTextColumn Header="ĐVT hãng" Binding="{Binding Unit}" Width="88" ElementStyle="{StaticResource LotCellText}"/>
+                        <DataGridTemplateColumn Header="Xét nghiệm trong hệ thống" Width="1.5*" MinWidth="200">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <ComboBox ItemsSource="{Binding Tests}" SelectedItem="{Binding SelectedTest,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                                          DisplayMemberPath="Label" IsEnabled="{Binding Verified}" ToolTip="{Binding SelectedTest.Label}" Height="34" Margin="2" VerticalAlignment="Center" />
+                            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="ĐVT / xác nhận" Width="120">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <StackPanel Margin="3" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding UnitStatus}" TextWrapping="Wrap"/>
+                                    <CheckBox Content="Cùng thang đo" FontSize="11" IsChecked="{Binding ConfirmUnprinted,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Visibility="{Binding UnprintedVisibility}"/>
+                                </StackPanel>
+                            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Level 1" Binding="{Binding L1}" Width="*" MinWidth="130" ElementStyle="{StaticResource LotCellText}"/>
+                        <DataGridTextColumn Header="Level 2" Binding="{Binding L2}" Width="*" MinWidth="130" ElementStyle="{StaticResource LotCellText}"/>
+                        <DataGridTextColumn Header="Level 3" Binding="{Binding L3}" Width="*" MinWidth="130" ElementStyle="{StaticResource LotCellText}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+        <Border Grid.Row="3" Style="{StaticResource QC.Card}" Margin="0,6,0,0">
+            <StackPanel>
+                <TextBlock x:Name="CountLabel" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <TextBlock Text="Chỉ lưu Mean/SD NSX và range ban đầu bằng NSX; không ghi đè range đã có, không kích hoạt LOT, không tính lại Z-score cũ."
+                           TextWrapping="Wrap" Margin="0,0,0,4"/>
+                <WrapPanel HorizontalAlignment="Right">
+                    <Button Content="Chọn tất cả đã map hợp lệ" Click="SelectValid" Style="{StaticResource LotActionButton}"/>
+                    <Button x:Name="SaveButton" Content="Lưu LOT QC đã chọn" Click="SaveImport" IsEnabled="False" Style="{StaticResource LotPrimaryButton}"/>
+                    <Button Content="Đóng" Click="CloseImport" Style="{StaticResource LotActionButton}"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

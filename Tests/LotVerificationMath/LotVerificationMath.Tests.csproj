@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net6.0</TargetFramework><Nullable>enable</Nullable></PropertyGroup>
-  <ItemGroup><Compile Include="../../Services/LotVerificationMath.cs" Link="LotVerificationMath.cs"/><Compile Include="../../Services/LotBatchPresentation.cs" Link="LotBatchPresentation.cs"/><Compile Include="../../Services/RetrospectiveRangePolicy.cs" Link="RetrospectiveRangePolicy.cs"/><Compile Include="../../Services/DeviceAssignmentPolicy.cs" Link="DeviceAssignmentPolicy.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../../Services/LotVerificationMath.cs" Link="LotVerificationMath.cs"/><Compile Include="../../Services/LotBatchPresentation.cs" Link="LotBatchPresentation.cs"/><Compile Include="../../Services/RetrospectiveRangePolicy.cs" Link="RetrospectiveRangePolicy.cs"/><Compile Include="../../Services/DeviceAssignmentPolicy.cs" Link="DeviceAssignmentPolicy.cs"/><Compile Include="../../Services/DxHControlParser.cs" Link="DxHControlParser.cs"/></ItemGroup>
 </Project>

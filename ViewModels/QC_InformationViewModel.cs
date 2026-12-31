@@ -636,6 +636,24 @@ namespace QC_Management.ViewModels
 
         private bool CanChangeTest(Test p) => SelectedType != null && SelectedTest != null;
 
+        public void RefreshImportedLots(int typeId,IReadOnlyCollection<int> lotIds)
+        {
+            var db=DataProvider.Ins.DB;
+            var type=db.ControlTypes.FirstOrDefault(t=>t.Id==typeId);
+            // SelectedItem's existing setter explicitly handles deselection.
+            SelectedItem=null!;SelectedDetail=null;
+            ListDB=new ObservableCollection<ControlInfo>(db.ControlInfos.Include(l=>l.IdControlTypeNavigation));
+            if(type!=null)
+            {
+                CategoryList=new ObservableCollection<Category>(db.Categories);
+                SelectedCategory=CategoryList.FirstOrDefault(c=>c.Id==type.IdCategory)!;
+                ListType=new ObservableCollection<ControlType>(db.ControlTypes.Where(t=>t.IdCategory==type.IdCategory).OrderBy(t=>t.Name));
+                SelectedType=ListType.FirstOrDefault(t=>t.Id==typeId);
+            }
+            List=ListDB.Where(l=>l.IdControlType==typeId).ToList();
+            SelectedItem=List.FirstOrDefault(l=>lotIds.Contains(l.Id))!;
+        }
+
         public void ReLoad()
         {
             LOT = string.Empty;

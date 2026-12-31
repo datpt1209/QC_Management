@@ -163,3 +163,39 @@ Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange with {Updated
 Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange with {UpdatedAt=null},point,begin,until,current).RangeUpdatedAfterRun,
     "Unknown timestamp must not make a claim about history");
 Console.WriteLine("PASS: retrospective source LOT, target scope, time bounds, range, Z-score and UTC/local range-update warning checks");
+
+
+// Synthetic DxH 44944/1.0 payload: every position and level has distinct values.
+var dxhTokens=new System.Collections.Generic.List<string>{"44944","1.0","100000001","2027-01-05","100000002","2027-01-06","100000003","2027-01-07"};
+for(int position=1;position<=27;position++)
+    for(int level=1;level<=3;level++)
+    {
+        decimal mean=position*10+level;
+        if((position==19||position==25)&&level==1)mean=0;
+        dxhTokens.Add(mean.ToString(invariant));dxhTokens.Add(".6");
+    }
+dxhTokens.AddRange(new[]{"032","713","723","733"});
+var barcode=string.Join(";",dxhTokens)+";";
+var dxh=DxHControlParser.Parse(barcode);
+Require(dxh.Lots.Count==3&&dxh.Lots[2].Lot=="100000003"&&dxh.Lots[2].Expiration==new DateTime(2027,1,7),"Exact independent lot/expiry per level");
+Require(dxh.Parameters.Count==27&&dxh.Parameters[0].Values[0].Mean==11m&&dxh.Parameters[0].Values[2].Mean==13m,"DxH triples decoded without offset error");
+Require(dxh.Parameters[0].Values[0].Sd==.3m,"DxH confirmed NSX SD = limit / 2");
+Require(!dxh.Parameters[11].Verified&&!dxh.Parameters[12].Verified,"Unprinted fields kept separate");
+Require(dxh.Parameters[13].Code=="LY"&&dxh.Parameters[17].Code=="NE"&&dxh.Parameters[23].Code=="NE#","Barcode differential order verified independently from print order");
+Require(dxh.Parameters[18].Values[0].UpperOnly&&dxh.Parameters[24].Values[0].UpperOnly,"NRBC zero-target one-sided warning");
+Require(dxh.Parameters[25].Code=="MDW"&&dxh.Parameters[26].Code=="LDW","MDW/LDW final positions unaffected");
+var testChoices=new[]{new DxHTestChoice(1,"NEU%","NE","%"),new DxHTestChoice(2,"NEU#","NE#","10^9/L")};
+Require(DxHControlParser.Suggest(dxh.Parameters[17],testChoices)?.Id==1&&DxHControlParser.Suggest(dxh.Parameters[23],testChoices)?.Id==2,"Percent and absolute counts never cross-map");
+Require(DxHControlParser.Suggest(dxh.Parameters[17],new[]{testChoices[0],testChoices[0] with {Id=3}})==null,"Ambiguous mapping not guessed");
+Require(DxHControlParser.UnitFactor("g/dL","g/L")==10m&&DxHControlParser.UnitFactor("10^3/µL","10^9/L")==1m&&DxHControlParser.UnitFactor("10^6/µL","T/L")==1m,"Verified unit scaling");
+Require(DxHControlParser.UnitFactor("10^3/µL","%")==null&&DxHControlParser.UnitFactor("","fL")==null&&DxHControlParser.UnitFactor("","fL",true)==1m,"Incompatible and unprinted units need review");
+void RejectDxH(string bad){try{DxHControlParser.Parse(bad);throw new Exception("Malformed scan accepted");}catch(FormatException){}}
+RejectDxH(barcode.Replace("44944","44945"));RejectDxH(barcode.Replace("2027-01-05","2027-02-30"));
+RejectDxH(barcode.Replace("100000002","100000001"));RejectDxH(barcode.Replace("11;.6;","11;"));
+Console.WriteLine("PASS: DxH barcode format, positions, lot/date, SD, unit conversion and matching checks");
+if(args.Length==1)
+{
+    var supplied=DxHControlParser.Parse(System.IO.File.ReadAllText(args[0]));
+    foreach(var p in supplied.Parameters)
+        Console.WriteLine(p.Code+"|"+string.Join("|",System.Linq.Enumerable.Select(p.Values,v=>$"{v.Mean.ToString(invariant)},{v.Limit.ToString(invariant)},{v.Sd.ToString(invariant)}")));
+}

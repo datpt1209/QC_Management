@@ -15,6 +15,23 @@ namespace QC_Management.Views
             InitializeComponent();
         }
 
+        private void OpenDxHImport(object sender,RoutedEventArgs e)
+        {
+            if(DataContext is not QC_InformationViewModel vm)return;
+            try
+            {
+                if(!QC_Management.LotVerificationService.IsManager())
+                {MessageBox.Show("Chỉ Quản lý/Admin được nhập hàng loạt LOT QC.");return;}
+                var dialog=new DxHControlImportWindow(vm.SelectedDetail?.IdDevice??vm.SelectedDevice?.Id,vm.SelectedType?.Id);
+                var owner=Window.GetWindow(this);if(owner!=null)dialog.Owner=owner;
+                if(dialog.ShowDialog()!=true||!dialog.ImportedTypeId.HasValue)return;
+                try{vm.RefreshImportedLots(dialog.ImportedTypeId.Value,dialog.ImportedLotIds);}
+                catch(Exception ex){MessageBox.Show("Đã nhập LOT QC. Làm mới màn hình để xem danh sách: "+ex.Message); }
+            }
+            catch(Exception ex)
+            {MessageBox.Show(QC_Management.LotVerificationBatchService.Error(ex),"Nhập LOT QC DxH");}
+        }
+
         private void OpenLotBatch(object sender, RoutedEventArgs e)
         {
             if (DataContext is not QC_InformationViewModel vm) return;
