@@ -108,6 +108,15 @@ namespace QC_Management.Services
     public sealed record LotBatchSelection(int DetailId, int DeviceId, bool Accept, string NotAppliedReason);
     public static class LotBatchPolicy
     {
+        // A dossier records its own analytical method. A reusable catalog can
+        // complete an editable draft, but must never revise a submitted snapshot.
+        public static string ResolveAnalyticalMethod(string? recorded,string? catalog,bool editable,bool replaceExisting=false)
+        {
+            var previous=recorded??"";
+            if(!editable||string.IsNullOrWhiteSpace(catalog))return previous;
+            return string.IsNullOrWhiteSpace(previous)||replaceExisting?catalog:previous;
+        }
+
         // Drafts can be incomplete. UI and persistence share the required header
         // checklist so a missing field cannot silently stop a submission.
         public static string[] SubmissionHeaderIssues(string? sop,int? minCount,int? minDays,string? conclusion)

@@ -45,6 +45,12 @@ try { LotVerificationMath.Calculate(new[] { new LotObservation(date, double.NaN)
 catch (ArgumentException) { }
 try { LotVerificationMath.SdFromCv(120, 0); throw new Exception("Invalid CV accepted"); }
 catch (ArgumentException) { }
+// Reusing the catalog never rewrites a submitted/approved or historical method.
+Require(LotBatchPolicy.ResolveAnalyticalMethod("","Đo quang",true)=="Đo quang","Fill a missing editable method");
+Require(LotBatchPolicy.ResolveAnalyticalMethod("Enzym","Đo quang",true)=="Enzym","Do not silently replace a recorded draft method");
+Require(LotBatchPolicy.ResolveAnalyticalMethod("Enzym","Đo quang",true,true)=="Đo quang","Explicit replacement in editable draft");
+Require(LotBatchPolicy.ResolveAnalyticalMethod("Enzym","Đo quang",false,true)=="Enzym","Submitted method immutable");
+Require(LotBatchPolicy.ResolveAnalyticalMethod("Enzym",null,true,true)=="Enzym","Missing catalog does not erase method");
 // Drafts can be incomplete; sending must report every missing required field.
 Require(LotBatchPolicy.SubmissionHeaderIssues("",20,20,"").Length==2,"Missing SOP and comment reported");
 Require(LotBatchPolicy.SubmissionHeaderIssues("SOP-IQC",null,null,"Đạt").Length==2,"Missing counts reported");

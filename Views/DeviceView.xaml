@@ -44,7 +44,18 @@
 <Border Grid.Column="2" Style="{StaticResource QC.Card}" Padding="10">
 <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel>
-<DockPanel Margin="0,0,0,8"><TextBlock DockPanel.Dock="Right" Text="{Binding SelectedDeviceName}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource QC.Primary}" FontWeight="SemiBold" Margin="10,0,0,0"/><TextBlock Text="2. Danh mục xét nghiệm" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/></DockPanel>
+<DockPanel Margin="0,0,0,8">
+    <Button DockPanel.Dock="Right" Command="{Binding OpenAnalyticalMethodsCommand}" Style="{StaticResource QC.ActionButton}"
+            Height="30" FontSize="12" Padding="8,3" Margin="8,0,0,0"
+            ToolTip="Khai báo phương pháp một lần cho từng xét nghiệm trên thiết bị đang chọn">
+        <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
+            <TextBlock Text="Phương pháp xét nghiệm" VerticalAlignment="Center"/></StackPanel>
+    </Button>
+    <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="2. Danh mục xét nghiệm" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/>
+        <TextBlock Text="{Binding SelectedDeviceName}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource QC.Primary}" FontWeight="SemiBold" FontSize="12"/>
+    </StackPanel>
+</DockPanel>
 <UniformGrid Columns="3" Margin="0,0,0,8">
 <Border Background="#F1F5F9" CornerRadius="5" Padding="6" Margin="0,0,5,0"><StackPanel><TextBlock Text="Tổng xét nghiệm" Foreground="{StaticResource QC.Muted}" FontSize="11"/><TextBlock Text="{Binding TotalAssignmentCount}" FontWeight="SemiBold" FontSize="17" Foreground="{StaticResource QC.Navy}"/></StackPanel></Border>
 <Border Background="#E8F7EE" CornerRadius="5" Padding="6" Margin="0,0,5,0"><StackPanel><TextBlock Text="Đã gán" Foreground="#237A45" FontSize="11"/><TextBlock Text="{Binding AssignedCount}" FontWeight="SemiBold" FontSize="17" Foreground="#237A45"/></StackPanel></Border>

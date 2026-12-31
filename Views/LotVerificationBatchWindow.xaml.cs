@@ -187,7 +187,7 @@ namespace QC_Management.Views
             SetButtons();
         }
         private void NewBatch(object sender,RoutedEventArgs e){if(_ready)Run(()=>StartNew(true));}
-        private void ShowRecord(LotVerificationBatch record)
+        private void ShowRecord(LotVerificationBatch record,bool refreshMethods=true)
         {
             record=LotVerificationBatchService.Read(record.Id);
             var s=record.Snapshot();_record=record;ClearRows();
@@ -211,9 +211,30 @@ namespace QC_Management.Views
                 if(string.Equals(row.ManufacturerReference,s.ManufacturerReference,StringComparison.Ordinal))row.ManufacturerReference="";
                 AddRow(row);
             }
+            // Only the editable latest draft may obtain a method from the current catalog.
+            // Pending, approved, applied, and historical snapshots remain exactly as saved.
+            if(refreshMethods&&Editable)RefreshDraftMethods();
             RecordLabel.Text=$"{record.Code} · {record.Status} · Người lập: {record.Author} · {record.Actor}: {record.Time}" +
                 (record.Historical?" · Bản lịch sử":"")+(string.IsNullOrWhiteSpace(record.Reason)?"":$" · {record.Reason}");
             SetButtons();
+        }
+
+        private void RefreshDraftMethods()
+        {
+            if(!Editable||_device==null||_rows.Count==0)return;
+            var methods=LotVerificationBatchService.Methods(_device.Id);
+            var differences=_rows.Where(r=>!string.IsNullOrWhiteSpace(r.Method)&&
+                methods.TryGetValue(r.Scope.TestId,out var current)&&!string.IsNullOrWhiteSpace(current)&&
+                !string.Equals(current,r.Method,StringComparison.Ordinal)).ToList();
+            // A blank method can safely be completed from settings; replacing a
+            // method already recorded on a draft is a deliberate user decision.
+            bool replace=differences.Count>0&&MessageBox.Show(this,$"Danh mục phương pháp xét nghiệm khác với {differences.Count} dòng đã ghi trong hồ sơ nháp. Cập nhật theo danh mục hiện tại? Các dòng thay đổi sẽ bỏ tick Cập nhật để kiểm tra lại.",
+                "Cập nhật phương pháp xét nghiệm",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
+            foreach(var row in _rows)
+            {
+                methods.TryGetValue(row.Scope.TestId,out var method);
+                row.Method=LotBatchPolicy.ResolveAnalyticalMethod(row.Method,method,Editable,replace);
+            }
         }
 
         private void SetButtons()
@@ -225,7 +246,7 @@ namespace QC_Management.Views
             BatchDate.IsEnabled=CommonApproach.IsEnabled=FromDate.IsEnabled=ToDate.IsEnabled=edit;
             AddButton.IsEnabled=RemoveButton.IsEnabled=ImportButton.IsEnabled=CommonButton.IsEnabled=
                 ProposeAllButton.IsEnabled=MarkButton.IsEnabled=SaveButton.IsEnabled=SubmitButton.IsEnabled=edit;
-            LimitsGrid.IsReadOnly=!edit;DetailButton.IsEnabled=LimitDetailButton.IsEnabled=_ready;NewButton.IsEnabled=MethodsButton.IsEnabled=_ready;
+            LimitsGrid.IsReadOnly=!edit;DetailButton.IsEnabled=LimitDetailButton.IsEnabled=_ready;NewButton.IsEnabled=_ready;
             ApproveButton.IsEnabled=ReturnButton.IsEnabled=pending;ApplyButton.IsEnabled=approved;
             PrintButton.IsEnabled=_ready&&_record!=null;
             ReviewQueueButton.Visibility=_manager?Visibility.Visible:Visibility.Collapsed;
@@ -298,16 +319,6 @@ namespace QC_Management.Views
         private void OpenDetail(object sender,RoutedEventArgs e)=>Run(()=>{
             if(_selected==null)throw new InvalidOperationException("Chọn dòng xét nghiệm cần xem chi tiết.");
             Commit();LotBatchDialogs.Detail(this,_selected,Editable,sender==LimitDetailButton);
-        });
-        private void EditMethods(object sender,RoutedEventArgs e)=>Run(()=>{
-            if(_device==null)return;Commit();
-            if(!LotBatchDialogs.EditMethods(this,_device.Id,_device.Name))return;
-            if(Editable)
-            {
-                var methods=LotVerificationBatchService.Methods(_device.Id);
-                foreach(var row in _rows)if(methods.TryGetValue(row.Scope.TestId,out var method))row.Method=method;
-            }
-            Status.Text="Đã lưu phương pháp theo thiết bị–xét nghiệm và dùng lại cho các hồ sơ mới; không sửa bản đã duyệt.";
         });
         private void ImportAll(object sender,RoutedEventArgs e)=>Run(()=>{
             if(!Editable||!FromDate.SelectedDate.HasValue||!ToDate.SelectedDate.HasValue||_rows.Count==0)
@@ -471,7 +482,7 @@ namespace QC_Management.Views
             try
             {
                 _records=LotVerificationBatchService.List(_device.Id);
-                SelectRecord(row.Id);ShowRecord(row);
+                SelectRecord(row.Id);ShowRecord(row,refreshMethods:false);
             }
             catch(Exception ex)
             {

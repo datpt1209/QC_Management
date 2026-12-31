@@ -147,6 +147,7 @@ namespace QC_Management
             using var db = new QcManagmentContext();
             using var tx = db.Database.BeginTransaction(IsolationLevel.Serializable);
             var actor = LotVerificationService.Actor(db);
+            if(!actor.Manager)throw new InvalidOperationException("Chỉ Quản lý/Admin được sửa danh mục phương pháp xét nghiệm.");
             foreach (var row in rows)
             {
                 string value = row.Method.Trim();

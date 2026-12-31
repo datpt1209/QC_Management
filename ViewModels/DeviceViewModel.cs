@@ -198,6 +198,7 @@ namespace QC_Management.ViewModels
         public string ChangeStatus => HasChanges ? "Có thay đổi chưa lưu" : "Đã đồng bộ";
         private bool Allowed => UserManager.Instance.CurrentUser is { Id: > 0 } user && user.Role != 2;
         public ICommand OpenDeviceDetailsCommand { get; }
+        public ICommand OpenAnalyticalMethodsCommand { get; }
         public ICommand LoadedCommand { get; }
         public ICommand ReloadCommand { get; }
         public ICommand NewCommand { get; }
@@ -218,6 +219,7 @@ namespace QC_Management.ViewModels
             ToggleVisibleAssignmentsCommand = new RelayCommand<object>(_ => Allowed && !_busy && SelectedItem != null && AssignmentView.Cast<AssignmentRow>().Any(), _ => AllVisibleAssigned = AllVisibleAssigned != true);
             UndoAssignmentsCommand = new RelayCommand<object>(_ => Allowed && !_busy && MappingDirty, _ => UndoAssignments());
             OpenDeviceDetailsCommand = new RelayCommand<object>(_ => Allowed && !_busy && SelectedItem != null, _ => OpenDeviceDetails());
+            OpenAnalyticalMethodsCommand = new RelayCommand<object>(_ => Allowed && !_busy && SelectedItem != null, _ => OpenAnalyticalMethods());
             LoadedCommand = new RelayCommand<object>(_ => !_busy, async _ => await LoadAsync(false));
             ReloadCommand = new RelayCommand<object>(_ => !_busy, async _ => { if (CanLeave()) await LoadAsync(true); });
             NewCommand = new RelayCommand<object>(_ => !_busy, _ => { if (CanLeave()) SelectDevice(null); });
@@ -239,6 +241,32 @@ namespace QC_Management.ViewModels
             var owner = System.Windows.Application.Current.MainWindow;
             if (owner != null) dialog.Owner = owner;
             dialog.ShowDialog();
+        }
+
+        private void OpenAnalyticalMethods()
+        {
+            if(!Allowed||_busy||SelectedItem==null)return;
+            // The method catalog is keyed by persisted device/test pairs. Never
+            // discard or implicitly save pending assignment changes to open it.
+            if(MappingDirty)
+            {
+                MessageBox.Show("Lưu danh mục xét nghiệm trước khi khai báo phương pháp.", "Phương pháp xét nghiệm",
+                    MessageBoxButton.OK,MessageBoxImage.Information);
+                return;
+            }
+            try
+            {
+                var owner=Application.Current.Windows.OfType<Window>().FirstOrDefault(w=>w.IsActive)
+                    ??Application.Current.MainWindow;
+                if(owner==null)throw new InvalidOperationException("Không tìm thấy cửa sổ quản lý thiết bị.");
+                if(QC_Management.Views.LotBatchDialogs.EditMethods(owner,SelectedItem.Id,SelectedItem.Name))
+                    MessageBox.Show(owner,"Đã lưu phương pháp xét nghiệm theo thiết bị đang chọn.","Phương pháp xét nghiệm",
+                        MessageBoxButton.OK,MessageBoxImage.Information);
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show(LotVerificationBatchService.Error(ex),"Phương pháp xét nghiệm",MessageBoxButton.OK,MessageBoxImage.Warning);
+            }
         }
 
         public bool CanLeave()
