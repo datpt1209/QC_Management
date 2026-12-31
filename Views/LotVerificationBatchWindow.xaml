@@ -69,7 +69,7 @@
                                 <StackPanel Grid.Column="4" Margin="0,0,8,0"><TextBlock Text="Số ngày tối thiểu *" TextWrapping="Wrap"/><TextBox x:Name="MinDays" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Mặc định 20, điều chỉnh theo SOP"/></StackPanel>
                                 <StackPanel Grid.Column="5"><TextBlock Text="CV tối đa (%)" TextWrapping="Wrap"/><TextBox x:Name="MaxCv" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Để trống nếu SOP không quy định"/></StackPanel>
                             </Grid>
-                            <TextBlock Text="Chọn khoảng ngày trước. Chỉ hiện LOT đang dùng còn hạn, đủ điểm/ngày. Phương pháp XN lấy từ Quản lý thiết bị → Danh mục xét nghiệm. Bấm Lấy kết quả IQC để tính thống kê." Style="{StaticResource LotHint}"/>
+                            <TextBlock Text="Chọn khoảng ngày trước. Chỉ hiện LOT đang dùng còn hạn, đủ điểm/ngày. Phương pháp XN tự lấy từ cột Phương pháp XN trong Quản lý thiết bị. Bấm Lấy kết quả IQC để tính thống kê." Style="{StaticResource LotHint}"/>
                             <WrapPanel Margin="0,0,0,4">
                                 <TextBlock Text="Từ" VerticalAlignment="Center" Margin="0,0,4,4"/>
                                 <DatePicker x:Name="FromDate" Style="{StaticResource LotSystemDatePicker}" SelectedDateFormat="Short" Width="134" Margin="0,0,5,4"/>

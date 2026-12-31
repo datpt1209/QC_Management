@@ -45,6 +45,24 @@ try { LotVerificationMath.Calculate(new[] { new LotObservation(date, double.NaN)
 catch (ArgumentException) { }
 try { LotVerificationMath.SdFromCv(120, 0); throw new Exception("Invalid CV accepted"); }
 catch (ArgumentException) { }
+// All groups must not be confused with uncategorized tests; status remains independent.
+var catalogRows=new (int? Category,bool Assigned)[138];
+for(int i=0;i<catalogRows.Length;i++)catalogRows[i]=(i%5+1,i<37);
+int visible=0,assignedVisible=0,unassignedVisible=0;
+foreach(var r in catalogRows)
+{
+    if(DeviceAssignmentPolicy.MatchesGroup(r.Category,null,true))
+    {
+        visible++;
+        if(DeviceAssignmentPolicy.MatchesStatus(r.Assigned,"Đã gán"))assignedVisible++;
+        if(DeviceAssignmentPolicy.MatchesStatus(r.Assigned,"Chưa gán"))unassignedVisible++;
+    }
+}
+Require(visible==138&&assignedVisible==37&&unassignedVisible==101,"All-group filters include all assigned and unassigned tests");
+Require(!DeviceAssignmentPolicy.MatchesGroup(1,null,false)&&DeviceAssignmentPolicy.MatchesGroup(null,null,false),"Uncategorized distinct from All");
+Require(DeviceAssignmentPolicy.MatchesGroup(2,2,false)&&!DeviceAssignmentPolicy.MatchesGroup(1,2,false),"Specific group still filters");
+Require(DeviceAssignmentPolicy.MethodChanged("", "Đo quang")&&!DeviceAssignmentPolicy.MethodChanged("Đo quang"," Đo quang "),"Inline method edits tracked, whitespace ignored");
+Require(DeviceAssignmentPolicy.MethodChanged("Đo quang",""),"Clearing an existing method is a change, not silent deletion");
 // Reusing the catalog never rewrites a submitted/approved or historical method.
 Require(LotBatchPolicy.ResolveAnalyticalMethod("","Đo quang",true)=="Đo quang","Fill a missing editable method");
 Require(LotBatchPolicy.ResolveAnalyticalMethod("Enzym","Đo quang",true)=="Enzym","Do not silently replace a recorded draft method");

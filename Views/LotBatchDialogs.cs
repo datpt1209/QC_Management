@@ -133,37 +133,6 @@ namespace QC_Management.Views
             return dialog.ShowDialog()==true?(grid.SelectedItem as ReviewQueueRow)?.Record:null;
         }
 
-        public static bool EditMethods(Window owner,int deviceId,string deviceName)
-        {
-            var rows=LotVerificationBatchService.MethodRows(deviceId);
-            var dialog=Dialog(owner,$"Danh mục phương pháp xét nghiệm · {deviceName}",850,620);
-            var body=Body(dialog);
-            AddDock(body,new TextBlock {Text="Khai báo một lần cho từng xét nghiệm trên thiết bị này. Hồ sơ hiệu chỉnh range mới tự lấy phương pháp; hồ sơ đã gửi duyệt giữ nguyên dữ liệu đã lưu.",
-                TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)},Dock.Top);
-            var grid=Grid(dialog,rows,true);grid.Columns.Add(Text(dialog,"Xét nghiệm","Test",170));grid.Columns.Add(Text(dialog,"Đơn vị","Unit",90));
-            grid.Columns.Add(Text(dialog,"Phương pháp xét nghiệm","Method",0,false));grid.Columns.Add(Text(dialog,"Người cập nhật","UpdatedBy",135));
-            var searchPanel=new WrapPanel{Margin=new Thickness(0,0,0,6)};
-            searchPanel.Children.Add(new TextBlock{Text="Tìm xét nghiệm:",VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)});
-            var search=new TextBox{Width=240,Height=34,Padding=new Thickness(8,3,8,3)};
-            searchPanel.Children.Add(search);
-            var view=CollectionViewSource.GetDefaultView(rows);
-            grid.ItemsSource=view;
-            search.TextChanged+=(_,_)=>{
-                if(!Commit(grid))return;
-                string q=search.Text.Trim();
-                view.Filter=o=>o is AnalyticalMethodRow r&&(q.Length==0||r.Test.IndexOf(q,StringComparison.CurrentCultureIgnoreCase)>=0);
-                view.Refresh();
-            };
-            AddDock(body,searchPanel,Dock.Top);
-            var bottom=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};
-            bottom.Children.Add(Button("Lưu danh mục",(_,_)=>{
-                try { if(!Commit(grid))return;LotVerificationBatchService.SaveMethods(deviceId,rows);dialog.DialogResult=true; }
-                catch(Exception ex){MessageBox.Show(dialog,LotVerificationBatchService.Error(ex),"Phương pháp xét nghiệm");}
-            }));
-            bottom.Children.Add(Button("Đóng",(_,_)=>dialog.Close()));AddDock(body,bottom,Dock.Bottom);
-            body.Children.Add(grid);return dialog.ShowDialog()==true;
-        }
-
         private static DateTime Day(string text)
         {
             if(!DateTime.TryParseExact(text.Trim(),new[]{"dd/MM/yyyy","d/M/yyyy","yyyy-MM-dd"},

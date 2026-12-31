@@ -29,7 +29,7 @@
 <Grid Margin="8">
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
 <DockPanel Margin="0,0,0,8"><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><TextBlock Text="{Binding ChangeStatus}" Foreground="{StaticResource QC.Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/><Button Command="{Binding ReloadCommand}"  Style="{StaticResource QC.ActionButton}" Margin="0,0,6,4"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Width="15" Height="15" Margin="0,0,4,0"/><TextBlock Text="Làm mới"/></StackPanel></Button></StackPanel><TextBlock Text="QUẢN LÝ THIẾT BỊ" Style="{StaticResource QC.Title}"/></DockPanel>
-<Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="33*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="40*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="27*"/></Grid.ColumnDefinitions>
+<Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="29*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="49*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="22*"/></Grid.ColumnDefinitions>
 <Border Style="{StaticResource QC.Card}" Padding="10"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
 <StackPanel Margin="0,0,0,10">
 <DockPanel Margin="0,0,0,10"><Button DockPanel.Dock="Right" Command="{Binding OpenDeviceDetailsCommand}" Style="{StaticResource QC.ActionButton}" Height="28" FontSize="11" Padding="9,3" Margin="0" ToolTip="Hồ sơ chi tiết thiết bị"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="InformationOutline" Width="13" Height="13" Margin="0,0,4,0"/><TextBlock Text="Hồ sơ"/></StackPanel></Button><TextBlock Text="1. Thiết bị" FontWeight="SemiBold" FontSize="15" Foreground="{StaticResource QC.Navy}" VerticalAlignment="Center"/></DockPanel>
@@ -44,18 +44,7 @@
 <Border Grid.Column="2" Style="{StaticResource QC.Card}" Padding="10">
 <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel>
-<DockPanel Margin="0,0,0,8">
-    <Button DockPanel.Dock="Right" Command="{Binding OpenAnalyticalMethodsCommand}" Style="{StaticResource QC.ActionButton}"
-            Height="30" FontSize="12" Padding="8,3" Margin="8,0,0,0"
-            ToolTip="Khai báo phương pháp một lần cho từng xét nghiệm trên thiết bị đang chọn">
-        <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Pencil" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-            <TextBlock Text="Phương pháp xét nghiệm" VerticalAlignment="Center"/></StackPanel>
-    </Button>
-    <StackPanel VerticalAlignment="Center">
-        <TextBlock Text="2. Danh mục xét nghiệm" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/>
-        <TextBlock Text="{Binding SelectedDeviceName}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource QC.Primary}" FontWeight="SemiBold" FontSize="12"/>
-    </StackPanel>
-</DockPanel>
+<DockPanel Margin="0,0,0,8"><TextBlock DockPanel.Dock="Right" Text="{Binding SelectedDeviceName}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource QC.Primary}" FontWeight="SemiBold" Margin="10,0,0,0"/><TextBlock Text="2. Danh mục xét nghiệm" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource QC.Navy}"/></DockPanel>
 <UniformGrid Columns="3" Margin="0,0,0,8">
 <Border Background="#F1F5F9" CornerRadius="5" Padding="6" Margin="0,0,5,0"><StackPanel><TextBlock Text="Tổng xét nghiệm" Foreground="{StaticResource QC.Muted}" FontSize="11"/><TextBlock Text="{Binding TotalAssignmentCount}" FontWeight="SemiBold" FontSize="17" Foreground="{StaticResource QC.Navy}"/></StackPanel></Border>
 <Border Background="#E8F7EE" CornerRadius="5" Padding="6" Margin="0,0,5,0"><StackPanel><TextBlock Text="Đã gán" Foreground="#237A45" FontSize="11"/><TextBlock Text="{Binding AssignedCount}" FontWeight="SemiBold" FontSize="17" Foreground="#237A45"/></StackPanel></Border>
@@ -136,8 +125,8 @@
 </DataGrid.CellStyle>
 <DataGrid.Columns>
 <DataGridTemplateColumn Width="36" MinWidth="36"><DataGridTemplateColumn.Header><CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0" IsChecked="{Binding DataContext.AllVisibleAssigned, RelativeSource={RelativeSource AncestorType=DataGrid}, Mode=OneWay}" Command="{Binding DataContext.ToggleVisibleAssignmentsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" ToolTip="Gán hoặc bỏ gán tất cả xét nghiệm đang hiển thị"/></DataGridTemplateColumn.Header><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsAssigned, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-<DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Name}" Width="1.35*" MinWidth="105" ElementStyle="{StaticResource AssignmentText}"/>
-<DataGridTemplateColumn Width="*" MinWidth="100" SortMemberPath="MapString">
+<DataGridTextColumn Header="Xét nghiệm" Binding="{Binding Name}" Width="1.1*" MinWidth="100" ElementStyle="{StaticResource AssignmentText}"/>
+<DataGridTemplateColumn Width="0.85*" MinWidth="82" SortMemberPath="MapString">
     <DataGridTemplateColumn.Header><TextBlock Text="MapString" FontSize="12" FontWeight="SemiBold" ToolTip="Mã xét nghiệm trên thiết bị đang chọn"/></DataGridTemplateColumn.Header>
     <DataGridTemplateColumn.CellTemplate>
         <DataTemplate>
@@ -145,6 +134,28 @@
                      MaxLength="250" Margin="5,0" Height="28" VerticalAlignment="Center" TextAlignment="Center" Padding="5,1" FontSize="12" VerticalContentAlignment="Center"
                      Foreground="{StaticResource QC.Navy}" CaretBrush="{StaticResource QC.Navy}" SelectionOpacity="0.25"
                      ToolTip="{Binding MapString}" AutomationProperties.Name="MapString">
+                <TextBox.Template>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Frame" Background="White" CornerRadius="4" BorderBrush="{StaticResource QC.Border}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource QC.Primary}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Background" Value="{StaticResource QC.Canvas}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </TextBox.Template>
+            </TextBox>
+        </DataTemplate>
+    </DataGridTemplateColumn.CellTemplate>
+</DataGridTemplateColumn>
+<DataGridTemplateColumn Header="Phương pháp XN" Width="1.7*" MinWidth="145" SortMemberPath="AnalyticalMethod">
+    <DataGridTemplateColumn.CellTemplate>
+        <DataTemplate>
+            <TextBox Text="{Binding AnalyticalMethod,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding CanEditAnalyticalMethod}" MaxLength="500" Margin="4,0" Height="28"
+                     VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="5,1" FontSize="12"
+                     Foreground="Black" CaretBrush="Black" ToolTip="{Binding AnalyticalMethod}" AutomationProperties.Name="Phương pháp xét nghiệm">
                 <TextBox.Template>
                     <ControlTemplate TargetType="TextBox">
                         <Border x:Name="Frame" Background="White" CornerRadius="4" BorderBrush="{StaticResource QC.Border}" BorderThickness="1" Padding="{TemplateBinding Padding}">

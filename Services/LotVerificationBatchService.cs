@@ -127,48 +127,31 @@ namespace QC_Management
                 .ToDictionary(m => m.TestId, m => m.Method);
         }
 
-        public static List<AnalyticalMethodRow> MethodRows(int deviceId)
+        // Stage only changed methods inside the caller's assignment transaction.
+        // Method records are keyed by device/test, not assignment-row ID, and
+        // remain intact when a test is unassigned or re-assigned.
+        internal static void StageMethods(QcManagmentContext db,int deviceId,IReadOnlySet<int> assignedTests,IEnumerable<AnalyticalMethodRow> changes)
         {
-            using var db = new QcManagmentContext();
-            var testIds = db.DeviceTests.AsNoTracking().Where(d => d.IdDevice == deviceId).Select(d => d.IdTest)
-                .Union(db.ControlInfoDetails.AsNoTracking().Where(d => d.IdDevice == deviceId).Select(d => d.IdTest));
-            var tests = db.Tests.AsNoTracking().Where(t => testIds.Contains(t.Id))
-                .OrderBy(t => t.Name).Select(t => new { t.Id, t.Name, Unit = t.IdUnitTableNavigation.Name }).ToList();
-            var methods = db.QcAnalyticalMethods.AsNoTracking().Where(m => m.DeviceId == deviceId).ToDictionary(m => m.TestId);
-            return tests.Select(t => {
-                methods.TryGetValue(t.Id, out var method);
-                return new AnalyticalMethodRow { TestId=t.Id, Test=t.Name, Unit=t.Unit, Method=method?.Method ?? "",
-                    PreviousMethod=method?.Method ?? "", UpdatedBy=method?.UpdatedBy ?? "" };
-            }).ToList();
-        }
-
-        public static void SaveMethods(int deviceId, IEnumerable<AnalyticalMethodRow> rows)
-        {
-            using var db = new QcManagmentContext();
-            using var tx = db.Database.BeginTransaction(IsolationLevel.Serializable);
-            var actor = LotVerificationService.Actor(db);
+            var actor=LotVerificationService.Actor(db);
             if(!actor.Manager)throw new InvalidOperationException("Chỉ Quản lý/Admin được sửa danh mục phương pháp xét nghiệm.");
-            foreach (var row in rows)
+            foreach(var row in changes)
             {
-                string value = row.Method.Trim();
-                if (value == row.PreviousMethod) continue;
-                if (string.IsNullOrWhiteSpace(value) || value.Length > 500)
+                string value=DeviceAssignmentPolicy.NormalizeMethod(row.Method);
+                if(!DeviceAssignmentPolicy.MethodChanged(row.PreviousMethod,value))continue;
+                if(string.IsNullOrWhiteSpace(value)||value.Length>500)
                     throw new InvalidOperationException($"Phương pháp xét nghiệm {row.Test} không được để trống hoặc dài quá 500 ký tự.");
-                if (!db.DeviceTests.Any(x => x.IdDevice == deviceId && x.IdTest == row.TestId) &&
-                    !db.ControlInfoDetails.Any(x => x.IdDevice == deviceId && x.IdTest == row.TestId))
-                    throw new InvalidOperationException("Xét nghiệm không còn được gán thiết bị.");
-                var current = db.QcAnalyticalMethods.SingleOrDefault(x => x.DeviceId == deviceId && x.TestId == row.TestId);
-                if ((current?.Method ?? "") != row.PreviousMethod)
-                    throw new InvalidOperationException("Danh mục đã thay đổi. Mở lại để cập nhật.");
-                if (current == null)
+                if(!assignedTests.Contains(row.TestId))
+                    throw new InvalidOperationException($"Xét nghiệm {row.Test} chưa được gán cho thiết bị.");
+                var current=db.QcAnalyticalMethods.SingleOrDefault(x=>x.DeviceId==deviceId&&x.TestId==row.TestId);
+                if((current?.Method??"")!=row.PreviousMethod)
+                    throw new InvalidOperationException($"Phương pháp của {row.Test} đã thay đổi từ máy khác. Vui lòng làm mới.");
+                if(current==null)
                 {
-                    current = new QcAnalyticalMethod { DeviceId = deviceId, TestId = row.TestId };
+                    current=new QcAnalyticalMethod {DeviceId=deviceId,TestId=row.TestId};
                     db.QcAnalyticalMethods.Add(current);
                 }
-                current.Method=value; current.UpdatedById=actor.Id; current.UpdatedBy=actor.Name; current.UpdatedAt=DateTime.UtcNow;
+                current.Method=value;current.UpdatedById=actor.Id;current.UpdatedBy=actor.Name;current.UpdatedAt=DateTime.UtcNow;
             }
-            db.SaveChanges();
-            tx.Commit();
         }
 
         public static List<LotVerificationBatch> List(int deviceId)
