@@ -52,6 +52,7 @@ namespace QC_Management.Views
             public string OldZ=>F(Preview.Before.Z);
             public string NewZ=>F(Preview.NewZ);
             public string Note=>string.Join(" · ",new[]{Preview.Problem,Preview.Expired?"LOT đích hết hạn tại ngày chạy":"",
+                Preview.RangeUpdatedAfterRun?"Range đích được cập nhật sau ngày giờ chạy":"",
                 Preview.Before.Excluded==true?"Đã loại trừ":"",Preview.Before.ErrorCount>0?$"{Preview.Before.ErrorCount} hồ sơ lỗi":"",
                 Preview.Before.Westgard??"",Preview.Before.OutOfRange==true?"Đánh giá cũ: ngoài giới hạn":""}.Where(t=>!string.IsNullOrWhiteSpace(t)));
         }
@@ -61,7 +62,9 @@ namespace QC_Management.Views
             foreach(var r in _rows)r.PropertyChanged-=RowChanged;
             _rows.Clear();_source=_target=null;
             if(TargetPicker.SelectedItem is HistoricalRange t)
-                TargetLabel.Text=$"Mean/SD áp dụng: {F(t.Mean)} / {F(t.Sd)}";
+                TargetLabel.Text=$"Range hiện tại của LOT đích: Mean {F(t.Mean)} / SD {F(t.Sd)} · "+
+                    (t.UpdatedAtLocal is DateTime at?$"Cập nhật: {at:dd/MM/yyyy HH:mm:ss}":"Chưa ghi nhận thời điểm cập nhật range");
+            else TargetLabel.Text="";
             Status.Text="Chọn LOT và khoảng thời gian, sau đó bấm Xem kết quả.";
             UpdateCount();
         }
@@ -100,8 +103,10 @@ namespace QC_Management.Views
                 var preview=await Task.Run(()=>RetrospectiveRangeService.Preview(source,target,dates.Start,dates.EndExclusive));
                 _source=source;_target=target;_start=dates.Start;_endExclusive=dates.EndExclusive;
                 foreach(var p in preview){var row=new PreviewRow(p,source,target);row.PropertyChanged+=RowChanged;_rows.Add(row);}
+                int beforeUpdate=preview.Count(p=>p.CanApply&&p.RangeUpdatedAfterRun);
                 Status.Text=preview.Count==0?"Không có kết quả thuộc LOT nguồn và khoảng thời gian đã chọn.":
-                    $"Có {preview.Count(p=>p.CanApply)} kết quả có thể hồi cứu; {preview.Count(p=>!p.CanApply)} không hợp lệ. Kiểm tra rồi tích các điểm cần sửa.";
+                    $"Có {preview.Count(p=>p.CanApply)} kết quả có thể hồi cứu; {preview.Count(p=>!p.CanApply)} không hợp lệ. Kiểm tra rồi tích các điểm cần sửa."+
+                    (beforeUpdate>0?$" Lưu ý: {beforeUpdate} điểm trước thời điểm cập nhật range đích.":"");
             }
             catch(Exception ex){Status.Text=ex.Message;MessageBox.Show(this,ex.Message,"Xem trước",MessageBoxButton.OK,MessageBoxImage.Warning);}
             finally{SetBusy(false);}
@@ -117,13 +122,18 @@ namespace QC_Management.Views
             string reason=ReasonText.Text.Trim();
             if(selected.Length==0||reason.Length==0){MessageBox.Show(this,"Chọn kết quả và nhập lý do hồi cứu.");return;}
             int expired=selected.Count(r=>r.Expired);int errors=selected.Count(r=>r.Before.ErrorCount>0||r.Before.OutOfRange==true||!string.IsNullOrWhiteSpace(r.Before.Westgard));
+            int beforeUpdate=selected.Count(r=>r.RangeUpdatedAfterRun);
             string warning=expired>0?$"\nCẢNH BÁO: {expired} điểm chạy sau hạn LOT đích. Chỉ tiếp tục nếu đã xác minh LOT thực tế.":"";
+            if(beforeUpdate>0)
+                warning+=$"\nCẢNH BÁO: {beforeUpdate} điểm chạy trước thời điểm cập nhật range của LOT đích. Xác nhận dùng Mean/SD hiện tại ({F(target.Mean)} / {F(target.Sd)}), không phải range lịch sử tại ngày chạy.";
+            else if(!target.UpdatedAtLocal.HasValue)
+                warning+="\nChưa có thông tin thời điểm cập nhật range đích. Hãy xác minh Mean/SD hiện tại phù hợp để hồi cứu.";
             if(MessageBox.Show(this,$"Hồi cứu {selected.Length} điểm: {source.LotLabel} → {target.LotLabel}.\n{errors} điểm có đánh giá/lỗi cũ (giữ nguyên).\nChỉ thay LOT, Mean/SD và Z-score; có nhật ký trước/sau.{warning}\nXác nhận áp dụng?",
                 "Xác nhận hồi cứu",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
             try
             {
                 SetBusy(true);Status.Text="Đang lưu hồi cứu…";
-                var ids=await Task.Run(()=>RetrospectiveRangeService.Apply(source,target,_start,_endExclusive,selected,reason,expired>0));
+                var ids=await Task.Run(()=>RetrospectiveRangeService.Apply(source,target,_start,_endExclusive,selected,reason,expired>0,beforeUpdate>0));
                 UpdatedIds=ids;
                 SetBusy(false);
                 MessageBox.Show(this,$"Đã hồi cứu {ids.Length} kết quả và lưu nhật ký. Không thay đổi Range đang sử dụng.","Hoàn tất");

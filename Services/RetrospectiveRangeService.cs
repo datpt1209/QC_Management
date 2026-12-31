@@ -74,7 +74,7 @@ namespace QC_Management.Services
         }
 
         public static int[] Apply(HistoricalRange source,HistoricalRange target,DateTime start,DateTime endExclusive,
-            IReadOnlyList<HistoricalQcPreview> selected,string reason,bool confirmExpired)
+            IReadOnlyList<HistoricalQcPreview> selected,string reason,bool confirmExpired,bool confirmRangeUpdatedAfterRun)
         {
             if(string.IsNullOrWhiteSpace(reason))throw new InvalidOperationException("Nhập lý do hồi cứu.");
             if(start>=endExclusive || selected.Count==0 || selected.Count>MaxPreview ||
@@ -99,6 +99,8 @@ namespace QC_Management.Services
                     throw new InvalidOperationException($"Kết quả #{expected.Before.Id} đã thay đổi. Hãy tải lại xem trước; chưa cập nhật dòng nào.");
                 if(actual.Expired && !confirmExpired)
                     throw new InvalidOperationException("Cần xác nhận riêng LOT đích đã hết hạn tại ngày chạy.");
+                if(actual.RangeUpdatedAfterRun && !confirmRangeUpdatedAfterRun)
+                    throw new InvalidOperationException("Cần xác nhận sử dụng range hiện tại của LOT đích cho kết quả trước thời điểm cập nhật range.");
                 changes.Add(actual);
             }
             // Update only historical LOT/range snapshots and score, NO raw QC or original evaluation/CAPA changes.
@@ -115,7 +117,7 @@ namespace QC_Management.Services
             var payload=JsonSerializer.Serialize(new
             {
                 Reason=reason.Trim(),Source=source,Target=target,Start=start,EndExclusive=endExclusive,AppliedAt=at,
-                Points=changes.Select(c=>new{c.Before,After=new{DetailId=target.Id,target.Mean,target.Sd,Z=c.NewZ,AppliedAt=at},c.Expired})
+                Points=changes.Select(c=>new{c.Before,After=new{DetailId=target.Id,target.Mean,target.Sd,Z=c.NewZ,AppliedAt=at},c.Expired,c.RangeUpdatedAfterRun})
             });
             // Reuse audited system log; do not write any result if the audit store is unavailable.
             try

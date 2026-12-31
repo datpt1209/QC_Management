@@ -105,4 +105,21 @@ Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange,point with {V
 Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange,point with {Type=1},begin,until,current).CanApply,"Qualitative result rejected");
 Require(RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange with {Expiration=date.AddDays(1)},point,begin,until,current) is {CanApply:true,Expired:true},"Expired-at-run warning requires explicit confirmation");
 Require(RetrospectiveRangePolicy.Evaluate(sourceRange,sourceRange,point,begin,until,current).CanApply,"Same LOT recalculation allowed");
-Console.WriteLine("PASS: retrospective source LOT, target scope, time bounds, range and Z-score checks");
+// The persisted range-update timestamp is UTC (SQL returns DateTimeKind.Unspecified);
+// IQC run date is local. Same-day updates after the run require a warning.
+var localRun = DateTime.SpecifyKind(point.RunAt,DateTimeKind.Local);
+var laterUtc=DateTime.SpecifyKind(localRun.AddMinutes(30).ToUniversalTime(),DateTimeKind.Unspecified);
+var earlierUtc=DateTime.SpecifyKind(localRun.AddMinutes(-30).ToUniversalTime(),DateTimeKind.Unspecified);
+var atRunUtc=DateTime.SpecifyKind(localRun.ToUniversalTime(),DateTimeKind.Unspecified);
+var changedRange=actualRange with {UpdatedAt=laterUtc,Mean=126};
+var changedPreview=RetrospectiveRangePolicy.Evaluate(sourceRange,changedRange,point,begin,until,current);
+Require(changedPreview.CanApply && changedPreview.RangeUpdatedAfterRun && Close(changedPreview.NewZ,1.3333),
+    "Later current range warns without changing the calculation or blocking intentional use");
+Require(changedRange.UpdatedAtLocal==localRun.AddMinutes(30),"Unspecified SQL date is interpreted as UTC and shown in local time");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange with {UpdatedAt=earlierUtc},point,begin,until,current).RangeUpdatedAfterRun,
+    "Range updated before run does not warn");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange with {UpdatedAt=atRunUtc},point,begin,until,current).RangeUpdatedAfterRun,
+    "Range updated at exact run time does not warn");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange with {UpdatedAt=null},point,begin,until,current).RangeUpdatedAfterRun,
+    "Unknown timestamp must not make a claim about history");
+Console.WriteLine("PASS: retrospective source LOT, target scope, time bounds, range, Z-score and UTC/local range-update warning checks");

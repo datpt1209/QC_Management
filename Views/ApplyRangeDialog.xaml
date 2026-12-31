@@ -25,7 +25,7 @@
             <StackPanel x:Name="FilterPanel">
                 <TextBlock Text="ÁP DỤNG RANGE HỒI CỨU" Style="{StaticResource QC.Title}" Foreground="Black"/>
                 <TextBlock x:Name="ScopeLabel" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,5"/>
-                <TextBlock Text="Chọn LOT đang được gán cho kết quả, sau đó chọn LOT và Range thực tế cần áp dụng. Có thể chọn cùng LOT để chỉ tính lại Z-score." TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <TextBlock Text="Chọn LOT đang được gán cho kết quả và LOT đúng. Hồi cứu sử dụng Mean/SD hiện tại của LOT đích; có thể chọn cùng LOT để chỉ tính lại Z-score." TextWrapping="Wrap" Margin="0,0,0,8"/>
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,8,0">
@@ -33,7 +33,7 @@
                         <ComboBox x:Name="SourcePicker" Style="{StaticResource LotSystemComboBox}" DisplayMemberPath="Label" IsSynchronizedWithCurrentItem="False" SelectionChanged="FilterChanged" Margin="0,3,0,6"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1">
-                        <TextBlock Text="LOT đích (LOT đúng và Range áp dụng)" FontWeight="SemiBold"/>
+                        <TextBlock Text="LOT đích (LOT đúng và range hiện tại)" FontWeight="SemiBold"/>
                         <ComboBox x:Name="TargetPicker" Style="{StaticResource LotSystemComboBox}" DisplayMemberPath="Label" IsSynchronizedWithCurrentItem="False" SelectionChanged="FilterChanged" Margin="0,3,0,6"/>
                     </StackPanel>
                 </Grid>
@@ -45,8 +45,8 @@
                     <DatePicker x:Name="EndDatePicker" Width="134" VerticalAlignment="Center" Style="{StaticResource InputDate}" SelectedDateChanged="FilterChanged" Margin="0,0,4,4"/>
                     <TextBox x:Name="EndTimeText" Width="70" Style="{StaticResource InputDateTime}" VerticalAlignment="Center" Text="23:59" TextChanged="FilterChanged" Margin="0,0,10,4" ToolTip="Giờ kết thúc HH:mm"/>
                     <Button x:Name="PreviewButton" Content="Xem kết quả" Click="Preview_Click" Style="{StaticResource LotPrimaryButton}"/>
-                    <TextBlock x:Name="TargetLabel" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
                 </WrapPanel>
+                <TextBlock x:Name="TargetLabel" FontWeight="SemiBold" Foreground="Black" TextWrapping="Wrap" Margin="0,0,0,4"/>
             </StackPanel>
         </Border>
         <Border Grid.Row="1" Style="{StaticResource QC.Card}" Padding="6" Margin="0,0,0,8">

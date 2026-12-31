@@ -8,13 +8,19 @@ namespace QC_Management.Services
     {
         public string LotLabel => string.IsNullOrWhiteSpace(DetailLot)||DetailLot==Lot?Lot:$"{Lot} / {DetailLot}";
         public string Label => $"{LotLabel} · HSD {Expiration:dd/MM/yyyy} · #{Id}";
+
+        // MeanSdUpdatedAt is stored in UTC, while IQC DateRun is local laboratory time.
+        // SQL datetime materializes without a Kind, so interpret that timestamp as UTC.
+        public DateTime? UpdatedAtLocal => UpdatedAt is DateTime at
+            ? (at.Kind==DateTimeKind.Local ? at : DateTime.SpecifyKind(at,DateTimeKind.Utc).ToLocalTime())
+            : null;
     }
 
     public sealed record HistoricalQcPoint(int Id, int DeviceId, int TestId, int LevelId, int? DetailId,
         DateTime RunAt, int? Type, double? Value, double? Mean, double? Sd, double? Z, DateTime? AppliedAt,
         bool? Excluded, bool? OutOfRange, bool? Corrected, string? Westgard, int ErrorCount);
 
-    public sealed record HistoricalQcPreview(HistoricalQcPoint Before, double? NewZ, string Problem, bool Expired)
+    public sealed record HistoricalQcPreview(HistoricalQcPoint Before, double? NewZ, string Problem, bool Expired, bool RangeUpdatedAfterRun=false)
     {
         public bool CanApply => Problem.Length==0 && NewZ.HasValue;
     }
@@ -42,7 +48,9 @@ namespace QC_Management.Services
                 return Reject("Mean/SD LOT đích không hợp lệ");
             double z=(p.Value.Value-target.Mean.Value)/target.Sd.Value;
             if(!double.IsFinite(z)) return Reject("Không thể tính Z-score hữu hạn");
-            return new(p,Math.Round(z,4),"",p.RunAt.Date>target.Expiration.Date);
+            var localRun=p.RunAt.Kind==DateTimeKind.Utc ? p.RunAt.ToLocalTime() : p.RunAt;
+            bool rangeUpdatedAfterRun=target.UpdatedAtLocal is DateTime updated && localRun<updated;
+            return new(p,Math.Round(z,4),"",p.RunAt.Date>target.Expiration.Date,rangeUpdatedAfterRun);
         }
     }
 }
