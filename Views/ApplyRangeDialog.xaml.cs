@@ -1,93 +1,140 @@
-﻿using System;
+using QC_Management.Services;
+using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
-using System.Globalization;
 
 namespace QC_Management.Views
 {
-    /// <summary>
-    /// Interaction logic for ApplyRangeDialog.xaml
-    /// </summary>
     public partial class ApplyRangeDialog : Window
     {
-        public DateTime Start { get; private set; }
-        public DateTime End { get; private set; }
+        private readonly ObservableCollection<PreviewRow> _rows=new();
+        private HistoricalRange? _source,_target;
+        private DateTime _start,_endExclusive;
+        private bool _initialized,_busy;
+        public int[] UpdatedIds {get;private set;}=Array.Empty<int>();
 
-        public ApplyRangeDialog()
+        public ApplyRangeDialog(int selectedRangeId)
         {
             InitializeComponent();
-
-            // Set defaults
-            StartDatePicker.SelectedDate = DateTime.Today;
-            EndDatePicker.SelectedDate = DateTime.Today;
-            StartTimeText.Text = "00:00";
-            EndTimeText.Text = "23:59";
+            Width=Math.Min(1320,SystemParameters.WorkArea.Width);Height=Math.Min(770,SystemParameters.WorkArea.Height);
+            MinWidth=Math.Min(880,SystemParameters.WorkArea.Width);MinHeight=Math.Min(580,SystemParameters.WorkArea.Height);
+            var choices=RetrospectiveRangeService.Choices(selectedRangeId);
+            var initial=choices.Single(r=>r.Id==selectedRangeId);
+            ScopeLabel.Text=$"{initial.Device}  |  {initial.Test}  |  {initial.Level}";
+            SourcePicker.ItemsSource=TargetPicker.ItemsSource=choices;
+            SourcePicker.SelectedItem=TargetPicker.SelectedItem=initial;
+            StartDatePicker.SelectedDate=EndDatePicker.SelectedDate=DateTime.Today;
+            ResultsGrid.ItemsSource=_rows;
+            Closing+=(_,e)=>{if(_busy)e.Cancel=true;};
+            _initialized=true;Invalidate();
         }
-
-        private void BtnCancel_Click(object sender, RoutedEventArgs e)
+        private static string F(double? v)=>LotBatchPresentation.Format(v,CultureInfo.CurrentCulture);
+        public sealed class PreviewRow : BaseViewModel
         {
-            DialogResult = false;
-            Close();
+            public HistoricalQcPreview Preview {get;}
+            private readonly HistoricalRange _source,_target;
+            private bool _selected;
+            public PreviewRow(HistoricalQcPreview preview,HistoricalRange source,HistoricalRange target)
+            {Preview=preview;_source=source;_target=target;}
+            public bool CanApply=>Preview.CanApply;
+            public bool Selected {get=>_selected;set=>SetProperty(ref _selected,value&&CanApply);}
+            public int Id=>Preview.Before.Id;
+            public string RunAt=>Preview.Before.RunAt.ToString("dd/MM/yyyy HH:mm:ss");
+            public string Value=>Preview.Before.Value?.ToString("G",CultureInfo.CurrentCulture)??"—";
+            public string SourceLot=>_source.LotLabel;
+            public string TargetLot=>_target.LotLabel;
+            public string OldRange=>$"{F(Preview.Before.Mean)} / {F(Preview.Before.Sd)}";
+            public string NewRange=>$"{F(_target.Mean)} / {F(_target.Sd)}";
+            public string OldZ=>F(Preview.Before.Z);
+            public string NewZ=>F(Preview.NewZ);
+            public string Note=>string.Join(" · ",new[]{Preview.Problem,Preview.Expired?"LOT đích hết hạn tại ngày chạy":"",
+                Preview.Before.Excluded==true?"Đã loại trừ":"",Preview.Before.ErrorCount>0?$"{Preview.Before.ErrorCount} hồ sơ lỗi":"",
+                Preview.Before.Westgard??"",Preview.Before.OutOfRange==true?"Đánh giá cũ: ngoài giới hạn":""}.Where(t=>!string.IsNullOrWhiteSpace(t)));
         }
-
-        private void BtnOk_Click(object sender, RoutedEventArgs e)
+        private void FilterChanged(object sender,RoutedEventArgs e){if(_initialized&&!_busy)Invalidate();}
+        private void Invalidate()
         {
-            if (!StartDatePicker.SelectedDate.HasValue || !EndDatePicker.SelectedDate.HasValue)
-            {
-                MessageBox.Show("Vui lòng chọn ngày bắt đầu và ngày kết thúc.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            var startDate = StartDatePicker.SelectedDate.Value.Date;
-            var endDate = EndDatePicker.SelectedDate.Value.Date;
-
-            if (!TimeSpanTryParse(StartTimeText.Text.Trim(), out var startTime))
-            {
-                MessageBox.Show("Giờ bắt đầu không đúng định dạng. Vui lòng dùng HH:mm (ví dụ 08:30).", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            if (!TimeSpanTryParse(EndTimeText.Text.Trim(), out var endTime))
-            {
-                MessageBox.Show("Giờ kết thúc không đúng định dạng. Vui lòng dùng HH:mm (ví dụ 17:00).", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            Start = startDate.Add(startTime);
-            End = endDate.Add(endTime);
-
-            if (Start > End)
-            {
-                MessageBox.Show("Ngày/Giờ bắt đầu phải nhỏ hơn hoặc bằng ngày/giờ kết thúc.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            DialogResult = true;
-            Close();
+            foreach(var r in _rows)r.PropertyChanged-=RowChanged;
+            _rows.Clear();_source=_target=null;
+            if(TargetPicker.SelectedItem is HistoricalRange t)
+                TargetLabel.Text=$"Mean/SD áp dụng: {F(t.Mean)} / {F(t.Sd)}";
+            Status.Text="Chọn LOT và khoảng thời gian, sau đó bấm Xem kết quả.";
+            UpdateCount();
         }
-
-        private bool TimeSpanTryParse(string text, out TimeSpan ts)
+        private void RowChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+        {if(e.PropertyName==nameof(PreviewRow.Selected))UpdateCount();}
+        private void UpdateCount()
         {
-            ts = TimeSpan.Zero;
-            if (TimeSpan.TryParseExact(text, "hh\\:mm", CultureInfo.InvariantCulture, out ts)) return true;
-            if (TimeSpan.TryParseExact(text, "h\\:mm", CultureInfo.InvariantCulture, out ts)) return true;
-            // Allow parse via DateTime fallback
-            if (DateTime.TryParseExact(text, "HH:mm", CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var dt))
-            {
-                ts = dt.TimeOfDay;
-                return true;
-            }
-            return false;
+            int selected=_rows.Count(r=>r.Selected);
+            CountLabel.Text=$"{_rows.Count} kết quả · {selected} được chọn";
+            ApplyButton.IsEnabled=!_busy&&_source!=null&&_target!=null&&selected>0;
+            SelectButton.IsEnabled=!_busy&&_rows.Any(r=>r.CanApply&&!r.Preview.Expired);
         }
+        private void SetBusy(bool busy)
+        {
+            _busy=busy;FilterPanel.IsEnabled=!busy;ResultsGrid.IsEnabled=!busy;ReasonText.IsEnabled=!busy;UpdateCount();
+        }
+        private (DateTime Start,DateTime EndExclusive) Dates()
+        {
+            if(!StartDatePicker.SelectedDate.HasValue||!EndDatePicker.SelectedDate.HasValue||
+                !TimeSpan.TryParseExact(StartTimeText.Text.Trim(),new[]{"hh\\:mm","h\\:mm"},CultureInfo.InvariantCulture,out var from)||
+                !TimeSpan.TryParseExact(EndTimeText.Text.Trim(),new[]{"hh\\:mm","h\\:mm"},CultureInfo.InvariantCulture,out var to))
+                throw new InvalidOperationException("Nhập ngày và giờ HH:mm hợp lệ.");
+            var start=StartDatePicker.SelectedDate.Value.Date.Add(from);
+            // End is inclusive of the selected minute (including seconds).
+            var end=EndDatePicker.SelectedDate.Value.Date.Add(to).AddMinutes(1);
+            if(start>=end||start>DateTime.Now)throw new InvalidOperationException("Khoảng thời gian không hợp lệ hoặc ở tương lai.");
+            return(start,end);
+        }
+        private async void Preview_Click(object sender,RoutedEventArgs e)
+        {
+            try
+            {
+                if(SourcePicker.SelectedItem is not HistoricalRange source||TargetPicker.SelectedItem is not HistoricalRange target)
+                    throw new InvalidOperationException("Chọn LOT nguồn và LOT đích.");
+                var dates=Dates();Invalidate();SetBusy(true);Status.Text="Đang tải kết quả…";
+                var preview=await Task.Run(()=>RetrospectiveRangeService.Preview(source,target,dates.Start,dates.EndExclusive));
+                _source=source;_target=target;_start=dates.Start;_endExclusive=dates.EndExclusive;
+                foreach(var p in preview){var row=new PreviewRow(p,source,target);row.PropertyChanged+=RowChanged;_rows.Add(row);}
+                Status.Text=preview.Count==0?"Không có kết quả thuộc LOT nguồn và khoảng thời gian đã chọn.":
+                    $"Có {preview.Count(p=>p.CanApply)} kết quả có thể hồi cứu; {preview.Count(p=>!p.CanApply)} không hợp lệ. Kiểm tra rồi tích các điểm cần sửa.";
+            }
+            catch(Exception ex){Status.Text=ex.Message;MessageBox.Show(this,ex.Message,"Xem trước",MessageBoxButton.OK,MessageBoxImage.Warning);}
+            finally{SetBusy(false);}
+        }
+        private void Select_Click(object sender,RoutedEventArgs e)
+        {if(!_busy)foreach(var r in _rows)r.Selected=r.CanApply&&!r.Preview.Expired;}
+        private void Clear_Click(object sender,RoutedEventArgs e)
+        {if(!_busy)foreach(var r in _rows)r.Selected=false;}
+        private async void Apply_Click(object sender,RoutedEventArgs e)
+        {
+            if(_busy||_source is not HistoricalRange source||_target is not HistoricalRange target)return;
+            var selected=_rows.Where(r=>r.Selected&&r.CanApply).Select(r=>r.Preview).ToArray();
+            string reason=ReasonText.Text.Trim();
+            if(selected.Length==0||reason.Length==0){MessageBox.Show(this,"Chọn kết quả và nhập lý do hồi cứu.");return;}
+            int expired=selected.Count(r=>r.Expired);int errors=selected.Count(r=>r.Before.ErrorCount>0||r.Before.OutOfRange==true||!string.IsNullOrWhiteSpace(r.Before.Westgard));
+            string warning=expired>0?$"\nCẢNH BÁO: {expired} điểm chạy sau hạn LOT đích. Chỉ tiếp tục nếu đã xác minh LOT thực tế.":"";
+            if(MessageBox.Show(this,$"Hồi cứu {selected.Length} điểm: {source.LotLabel} → {target.LotLabel}.\n{errors} điểm có đánh giá/lỗi cũ (giữ nguyên).\nChỉ thay LOT, Mean/SD và Z-score; có nhật ký trước/sau.{warning}\nXác nhận áp dụng?",
+                "Xác nhận hồi cứu",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+            try
+            {
+                SetBusy(true);Status.Text="Đang lưu hồi cứu…";
+                var ids=await Task.Run(()=>RetrospectiveRangeService.Apply(source,target,_start,_endExclusive,selected,reason,expired>0));
+                UpdatedIds=ids;
+                SetBusy(false);
+                MessageBox.Show(this,$"Đã hồi cứu {ids.Length} kết quả và lưu nhật ký. Không thay đổi Range đang sử dụng.","Hoàn tất");
+                DialogResult=true;
+            }
+            catch(Exception ex)
+            {
+                Invalidate();Status.Text=ex.Message;MessageBox.Show(this,ex.Message,"Không thể áp dụng",MessageBoxButton.OK,MessageBoxImage.Error);
+            }
+            finally{SetBusy(false);}
+        }
+        private void Close_Click(object sender,RoutedEventArgs e){if(!_busy)Close();}
     }
 }

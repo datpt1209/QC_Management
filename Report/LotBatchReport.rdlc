@@ -1378,6 +1378,11 @@
                               <Style>Solid</Style>
                               <Width>0.5pt</Width>
                             </Border>
+                            <LeftBorder>
+                              <Color>Black</Color>
+                              <Style>Solid</Style>
+                              <Width>1.25pt</Width>
+                            </LeftBorder>
                             <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
@@ -1450,6 +1455,11 @@
                               <Style>Solid</Style>
                               <Width>0.5pt</Width>
                             </Border>
+                            <RightBorder>
+                              <Color>Black</Color>
+                              <Style>Solid</Style>
+                              <Width>1.25pt</Width>
+                            </RightBorder>
                             <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
@@ -1486,6 +1496,11 @@
                               <Style>Solid</Style>
                               <Width>0.5pt</Width>
                             </Border>
+                            <LeftBorder>
+                              <Color>Black</Color>
+                              <Style>Solid</Style>
+                              <Width>1.25pt</Width>
+                            </LeftBorder>
                             <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
@@ -1558,6 +1573,11 @@
                               <Style>Solid</Style>
                               <Width>0.5pt</Width>
                             </Border>
+                            <RightBorder>
+                              <Color>Black</Color>
+                              <Style>Solid</Style>
+                              <Width>1.25pt</Width>
+                            </RightBorder>
                             <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
@@ -1594,6 +1614,11 @@
                               <Style>Solid</Style>
                               <Width>0.5pt</Width>
                             </Border>
+                            <LeftBorder>
+                              <Color>Black</Color>
+                              <Style>Solid</Style>
+                              <Width>1.25pt</Width>
+                            </LeftBorder>
                             <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
@@ -1666,6 +1691,11 @@
                               <Style>Solid</Style>
                               <Width>0.5pt</Width>
                             </Border>
+                            <RightBorder>
+                              <Color>Black</Color>
+                              <Style>Solid</Style>
+                              <Width>1.25pt</Width>
+                            </RightBorder>
                             <VerticalAlign>Middle</VerticalAlign>
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
@@ -1861,8 +1891,9 @@
                           <Border>
                             <Color>Black</Color>
                             <Style>Solid</Style>
-                            <Width>0.5pt</Width>
+                            <Width>1.25pt</Width>
                           </Border>
+                          <BackgroundColor>#F4F4F4</BackgroundColor>
                           <VerticalAlign>Middle</VerticalAlign>
                           <PaddingLeft>2pt</PaddingLeft>
                           <PaddingRight>2pt</PaddingRight>
@@ -1903,6 +1934,12 @@
                                 <Style>Solid</Style>
                                 <Width>0.5pt</Width>
                               </Border>
+                              <LeftBorder>
+                                <Color>Black</Color>
+                                <Style>Solid</Style>
+                                <Width>1.25pt</Width>
+                              </LeftBorder>
+                              <BackgroundColor>#F4F4F4</BackgroundColor>
                               <VerticalAlign>Middle</VerticalAlign>
                               <PaddingLeft>2pt</PaddingLeft>
                               <PaddingRight>2pt</PaddingRight>
@@ -1943,6 +1980,7 @@
                                 <Style>Solid</Style>
                                 <Width>0.5pt</Width>
                               </Border>
+                              <BackgroundColor>#F4F4F4</BackgroundColor>
                               <VerticalAlign>Middle</VerticalAlign>
                               <PaddingLeft>2pt</PaddingLeft>
                               <PaddingRight>2pt</PaddingRight>
@@ -1983,6 +2021,12 @@
                                 <Style>Solid</Style>
                                 <Width>0.5pt</Width>
                               </Border>
+                              <RightBorder>
+                                <Color>Black</Color>
+                                <Style>Solid</Style>
+                                <Width>1.25pt</Width>
+                              </RightBorder>
+                              <BackgroundColor>#F4F4F4</BackgroundColor>
                               <VerticalAlign>Middle</VerticalAlign>
                               <PaddingLeft>2pt</PaddingLeft>
                               <PaddingRight>2pt</PaddingRight>
@@ -2023,8 +2067,9 @@
                           <Border>
                             <Color>Black</Color>
                             <Style>Solid</Style>
-                            <Width>0.5pt</Width>
+                            <Width>1.25pt</Width>
                           </Border>
+                          <BackgroundColor>#E6E6E6</BackgroundColor>
                           <VerticalAlign>Middle</VerticalAlign>
                           <PaddingLeft>2pt</PaddingLeft>
                           <PaddingRight>2pt</PaddingRight>
@@ -2065,6 +2110,12 @@
                                 <Style>Solid</Style>
                                 <Width>0.5pt</Width>
                               </Border>
+                              <LeftBorder>
+                                <Color>Black</Color>
+                                <Style>Solid</Style>
+                                <Width>1.25pt</Width>
+                              </LeftBorder>
+                              <BackgroundColor>#E6E6E6</BackgroundColor>
                               <VerticalAlign>Middle</VerticalAlign>
                               <PaddingLeft>2pt</PaddingLeft>
                               <PaddingRight>2pt</PaddingRight>
@@ -2105,6 +2156,7 @@
                                 <Style>Solid</Style>
                                 <Width>0.5pt</Width>
                               </Border>
+                              <BackgroundColor>#E6E6E6</BackgroundColor>
                               <VerticalAlign>Middle</VerticalAlign>
                               <PaddingLeft>2pt</PaddingLeft>
                               <PaddingRight>2pt</PaddingRight>
@@ -2145,6 +2197,12 @@
                                 <Style>Solid</Style>
                                 <Width>0.5pt</Width>
                               </Border>
+                              <RightBorder>
+                                <Color>Black</Color>
+                                <Style>Solid</Style>
+                                <Width>1.25pt</Width>
+                              </RightBorder>
+                              <BackgroundColor>#E6E6E6</BackgroundColor>
                               <VerticalAlign>Middle</VerticalAlign>
                               <PaddingLeft>2pt</PaddingLeft>
                               <PaddingRight>2pt</PaddingRight>
@@ -2185,8 +2243,9 @@
                           <Border>
                             <Color>Black</Color>
                             <Style>Solid</Style>
-                            <Width>0.5pt</Width>
+                            <Width>1.25pt</Width>
                           </Border>
+                          <BackgroundColor>#D7D7D7</BackgroundColor>
                           <VerticalAlign>Middle</VerticalAlign>
                           <PaddingLeft>2pt</PaddingLeft>
                           <PaddingRight>2pt</PaddingRight>
@@ -2227,6 +2286,12 @@
                                 <Style>Solid</Style>
                                 <Width>0.5pt</Width>
                               </Border>
+                              <LeftBorder>
+                                <Color>Black</Color>
+                                <Style>Solid</Style>
+                                <Width>1.25pt</Width>
+                              </LeftBorder>
+                              <BackgroundColor>#D7D7D7</BackgroundColor>
                               <VerticalAlign>Middle</VerticalAlign>
                               <PaddingLeft>2pt</PaddingLeft>
                               <PaddingRight>2pt</PaddingRight>
@@ -2267,6 +2332,7 @@
                                 <Style>Solid</Style>
                                 <Width>0.5pt</Width>
                               </Border>
+                              <BackgroundColor>#D7D7D7</BackgroundColor>
                               <VerticalAlign>Middle</VerticalAlign>
                               <PaddingLeft>2pt</PaddingLeft>
                               <PaddingRight>2pt</PaddingRight>
@@ -2307,6 +2373,12 @@
                                 <Style>Solid</Style>
                                 <Width>0.5pt</Width>
                               </Border>
+                              <RightBorder>
+                                <Color>Black</Color>
+                                <Style>Solid</Style>
+                                <Width>1.25pt</Width>
+                              </RightBorder>
+                              <BackgroundColor>#D7D7D7</BackgroundColor>
                               <VerticalAlign>Middle</VerticalAlign>
                               <PaddingLeft>2pt</PaddingLeft>
                               <PaddingRight>2pt</PaddingRight>

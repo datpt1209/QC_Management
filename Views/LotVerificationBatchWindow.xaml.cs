@@ -298,9 +298,22 @@ namespace QC_Management.Views
             Status.Text=$"Đã chọn {approach} cho tất cả dòng. Có thể đổi riêng từng dòng, sau đó tính Mean/SD.";
         });
         private void ProposeAll(object sender,RoutedEventArgs e)=>Run(()=>{
-            if(!Editable)return;Commit();int success=0;List<string> skipped=new();
-            foreach(var row in _rows){try{row.Propose();success++;}catch(Exception ex){skipped.Add($"{row.Test}/{row.Level}: {ex.Message}");}}
-            Status.Text=$"Đã tính {success}/{_rows.Count} range. {skipped.Count} dòng giữ nguyên, cần bổ sung dữ liệu hoặc nhập tay." +
+            if(!Editable)return;Commit();
+            int? n=LotBatchRow.Integer(MinCount.Text,"n tối thiểu"),days=LotBatchRow.Integer(MinDays.Text,"số ngày");
+            double? cv=LotBatchRow.Number(MaxCv.Text,"CV tối đa");
+            int success=0,selected=0;List<string> skipped=new();
+            foreach(var row in _rows)
+            {
+                try
+                {
+                    row.Propose();success++;
+                    // Auto-select newly calculated rows only; never approve or apply automatically.
+                    row.Accept=row.NumericCandidate(n,days,cv);
+                    if(row.Accept){row.NotApplied="";selected++;}
+                }
+                catch(Exception ex){skipped.Add($"{row.Test}/{row.Level}: {ex.Message}");}
+            }
+            Status.Text=$"Đã tính {success}/{_rows.Count} range; tự chọn {selected} dòng đủ tiêu chí. Kiểm tra lại trước khi gửi duyệt. {skipped.Count} dòng cần bổ sung hoặc nhập tay." +
                 (skipped.Count>0?$" Ví dụ: {skipped[0]}":"");
         });
         private void MarkCandidates(object sender,RoutedEventArgs e)=>Run(()=>{

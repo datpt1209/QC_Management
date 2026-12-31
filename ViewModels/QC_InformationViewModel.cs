@@ -388,63 +388,36 @@ namespace QC_Management.ViewModels
 
             // apply range from SelectedDetail to results (like QC_DetailViewModel)
             ApplyRangeAllCommand = new RelayCommand<object>(
-                (p) => SelectedDetail != null && SelectedDetail.IdTestNavigation != null && SelectedDetail.IdTestNavigation.TestType == 2 && SelectedDetail.IdDevice != null,
-                (p) =>
+                p => SelectedDetail != null && SelectedDetail.IdTestNavigation != null &&
+                    SelectedDetail.IdTestNavigation.TestType == 2 && SelectedDetail.IdDevice != null,
+                p =>
                 {
+                    if(SelectedDetail==null)return;
                     try
                     {
-                        // create dialog on UI thread
-                        Application.Current.Dispatcher.Invoke(() =>
+                        int selectedId=SelectedDetail.Id;
+                        var dlg=new ApplyRangeDialog(selectedId);
+                        var owner=Application.Current?.Windows.OfType<Window>().FirstOrDefault(w=>w.IsActive)??Application.Current?.MainWindow;
+                        if(owner!=null)dlg.Owner=owner;
+                        if(dlg.ShowDialog()==true&&dlg.UpdatedIds.Length>0)
                         {
-                            var dlg = new ApplyRangeDialog
-                            {
-                                WindowStartupLocation = WindowStartupLocation.CenterOwner
-                            };
-
-                            // pick active window as preferred owner, fallback to MainWindow
-                            var owner = Application.Current?.Windows
-                                          .OfType<Window>()
-                                          .FirstOrDefault(w => w.IsActive) ?? Application.Current?.MainWindow;
-
-                            // only set Owner when it's not the dialog itself
-                            if (owner != null && !ReferenceEquals(owner, dlg))
-                            {
-                                dlg.Owner = owner;
-                            }
-
-                            bool? dialogResult;
+                            // Discard unchanged, stale cached result entities only; don't clear unrelated edits.
                             try
                             {
-                                dialogResult = dlg.ShowDialog();
+                                var ids=dlg.UpdatedIds.ToHashSet();
+                                foreach(var entry in DataProvider.Ins.DB.ChangeTracker.Entries<Result>()
+                                    .Where(e=>e.State==EntityState.Unchanged&&ids.Contains(e.Entity.Id)).ToList())
+                                    entry.State=EntityState.Detached;
                             }
-                            catch (Exception showEx)
+                            catch
                             {
-                                MessageBox.Show($"Không thể mở hộp thoại chọn khoảng thời gian: {showEx.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-                                return;
+                                MessageBox.Show("Hồi cứu đã lưu. Nếu màn hình còn dữ liệu cũ, tải lại màn hình kết quả.","Làm mới dữ liệu");
                             }
-
-                            if (dialogResult == true)
-                            {
-                                // run apply on background so UI stays responsive
-                                Task.Run(() =>
-                                {
-                                    try
-                                    {
-                                        ApplyMeanSdToAllRelatedTests(dlg.Start, dlg.End);
-                                    }
-                                    catch (Exception exApply)
-                                    {
-                                        Application.Current.Dispatcher.Invoke(() =>
-                                            MessageBox.Show($"Lỗi khi áp dụng range: {exApply.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error));
-                                    }
-                                });
-                            }
-                        });
+                            QC_Management.Services.ResultChangeNotifier.Notify();
+                            FilterDetailsByDevice();
+                        }
                     }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Lỗi khi khởi tạo hộp thoại: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
+                    catch(Exception ex){MessageBox.Show($"Không thể mở hồi cứu: {ex.Message}","Áp dụng Range",MessageBoxButton.OK,MessageBoxImage.Error);}
                 });
 
             // existing commands (Add/Edit/Delete for ControlInfo) unchanged...
@@ -914,74 +887,6 @@ namespace QC_Management.ViewModels
         }
 
         // Apply mean/sd to ALL related Test results (same Device + Test + Level) within user-specified datetime range
-        private void ApplyMeanSdToAllRelatedTests(DateTime rangeStart, DateTime rangeEnd)
-        {
-            if (SelectedDetail == null) return;
-
-            try
-            {
-                double? mean = SelectedDetail.CurMean ?? SelectedDetail.MeanApp ?? SelectedDetail.MeanNsx;
-                double? sd = SelectedDetail.CurSd ?? SelectedDetail.SdApp ?? SelectedDetail.SdNsx;
-
-                if (!mean.HasValue || !sd.HasValue)
-                {
-                    MessageBox.Show("Không có Mean/SD hợp lệ để áp dụng.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
-
-                if (sd.Value == 0) sd = 0.001;
-
-                // Select results that share same Device, Test and Level and fall within the inclusive datetime range
-                var relatedResults = DataProvider.Ins.DB.Results
-                    .Where(r => r.IdDevice == SelectedDetail.IdDevice
-                                && r.IdTest == SelectedDetail.IdTest
-                                && r.IdLevel == SelectedDetail.IdLevel
-                                && r.DateRun >= rangeStart
-                                && r.DateRun <= rangeEnd)
-                    .ToList();
-
-                if (relatedResults.Count == 0)
-                {
-                    MessageBox.Show($"Không tìm thấy kết quả liên quan trong khoảng {rangeStart} - {rangeEnd}.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
-                    return;
-                }
-
-                var confirm = MessageBox.Show($"Sẽ cập nhật {relatedResults.Count} kết quả (từ {rangeStart} đến {rangeEnd}) — gán AppliedMean/AppliedSd và tính lại ZScore. Tiếp tục?", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                if (confirm != MessageBoxResult.Yes) return;
-
-                var now = DateTime.UtcNow;
-                foreach (var r in relatedResults)
-                {
-                    r.AppliedMean = mean;
-                    r.AppliedSd = sd;
-                    r.AppliedAt = now;
-
-                    if (r.Result1.HasValue)
-                    {
-                        r.ZScore = Math.Round((r.Result1.Value - mean.Value) / sd.Value, 2);
-                    }
-                    else
-                    {
-                        r.ZScore = null;
-                    }
-                }
-
-                DataProvider.Ins.DB.SaveChanges();
-
-                // notify chart(s) to refresh
-                QC_Management.Services.ResultChangeNotifier.Notify();
-
-                MessageBox.Show("Áp dụng Range cho các kết quả liên quan thành công.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
-
-                // refresh detail list
-                FilterDetailsByDevice();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Lỗi khi áp dụng Range tất cả: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
         // Add this method inside the QC_InformationViewModel class
         private void AddRange()
         {

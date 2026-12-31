@@ -85,3 +85,24 @@ Require(note.Contains("Đạt")&&note.Contains("Căn cứ riêng")&&note.Contain
 Require(LotBatchPresentation.MergeNotes(note,note,"IFU 123")==note,"Reload new combined note without duplication");
 Require(LotBatchPresentation.MergeNotes("Đạt","Đạt",LotBatchPresentation.DefaultManufacturerReference)=="Đạt","One note, no default-source repetition");
 Console.WriteLine("PASS: LOT statistics, grouped selection, stale-proposal guards, decimal display and notes");
+
+// Retrospective range correction is limited to the explicitly selected source LOT and exact scope.
+var sourceRange=new HistoricalRange(101,7,42,1,"AU5800","Na","Level 1","LOT-OLD","L1-OLD",
+    date.AddDays(-60),date.AddDays(30),120,2,date.AddDays(-1));
+var actualRange=sourceRange with {Id=102,Lot="LOT-NEW",DetailLot="L1-NEW",Production=date,Expiration=date.AddDays(60),Mean=125,Sd=1.5};
+var point=new HistoricalQcPoint(500,7,42,1,101,date.AddDays(2).AddHours(12),2,128,120,2,4,date.AddDays(2),false,true,false,"1_3s",1);
+var begin=date;var until=date.AddDays(5);var current=date.AddDays(10);
+var retro=RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange,point,begin,until,current);
+Require(retro.CanApply && Close(retro.NewZ,2),"Correct LOT target recomputes Z-score");
+Require(retro.Before==point&&retro.Before.DetailId==101&&retro.Before.Value==128&&retro.Before.ErrorCount==1,"Original data and CAPA evidence retained");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange,point with {DetailId=103},begin,until,current).CanApply,"Different source LOT rejected");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange with {LevelId=2},point,begin,until,current).CanApply,"Different target level rejected");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange,point with {TestId=43},begin,until,current).CanApply,"Different test rejected");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange,point with {RunAt=until},begin,until,current).CanApply,"Exclusive end correct");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange with {Production=date.AddDays(3)},point,begin,until,current).CanApply,"Pre-production LOT rejected");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange with {Sd=0},point,begin,until,current).CanApply,"Zero SD rejected");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange,point with {Value=null},begin,until,current).CanApply,"Missing QC value rejected");
+Require(!RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange,point with {Type=1},begin,until,current).CanApply,"Qualitative result rejected");
+Require(RetrospectiveRangePolicy.Evaluate(sourceRange,actualRange with {Expiration=date.AddDays(1)},point,begin,until,current) is {CanApply:true,Expired:true},"Expired-at-run warning requires explicit confirmation");
+Require(RetrospectiveRangePolicy.Evaluate(sourceRange,sourceRange,point,begin,until,current).CanApply,"Same LOT recalculation allowed");
+Console.WriteLine("PASS: retrospective source LOT, target scope, time bounds, range and Z-score checks");
