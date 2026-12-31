@@ -48,36 +48,89 @@ namespace QC_Management.Views
         private sealed class PickRow : BaseViewModel
         {
             public LotVerificationScope Scope { get; }
+            public string NDays { get; }
             public string Lot => Scope.Lot==Scope.DetailLot||string.IsNullOrWhiteSpace(Scope.DetailLot)?Scope.Lot:$"{Scope.Lot} / {Scope.DetailLot}";
             public string Test => Scope.Test;
             public string Level => Scope.Level;
             public string Expires => Scope.ExpirationDate.ToString("dd/MM/yyyy");
             private bool _selected;
             public bool Selected { get=>_selected; set=>SetProperty(ref _selected,value); }
-            public PickRow(LotVerificationScope s) { Scope=s; }
+            public PickRow(LotRangeCandidate candidate) { Scope=candidate.Scope; NDays=$"{candidate.Coverage.Count} / {candidate.Coverage.Days}"; }
         }
 
-        public static List<LotVerificationScope>? PickRanges(Window owner,List<LotVerificationScope> available)
+        public static List<LotVerificationScope>? PickRanges(Window owner,List<LotRangeCandidate> available,
+            DateTime start,DateTime end,int minimumCount,int minimumDays)
         {
-            var rows=available.Select(s=>new PickRow(s)).ToList();
-            var dialog=Dialog(owner,"Chọn các LOT, level và xét nghiệm trong đợt",820,590);
+            var rows=available.Select(c=>new PickRow(c)).ToList();
+            var dialog=Dialog(owner,"Chọn LOT / xét nghiệm",900,590);
             var body=Body(dialog);var header=new StackPanel();
-            header.Children.Add(new TextBlock {Text="Có thể chọn nhiều LOT và level. Mỗi range chỉ thêm một lần.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,6)});
+            header.Children.Add(new TextBlock {Text=$"LOT đang sử dụng, còn hạn · {start:dd/MM/yyyy} – {end:dd/MM/yyyy} · Tối thiểu {minimumCount} điểm, {minimumDays} ngày (không tính điểm đã loại trừ).",
+                TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,6)});
             var filters=new WrapPanel();header.Children.Add(filters);
-            var lot=new ComboBox {Width=235,Margin=new Thickness(0,0,8,4),ItemsSource=new[]{"Tất cả LOT"}.Concat(rows.Select(r=>r.Lot).Distinct()).ToArray(),SelectedIndex=0};
-            filters.Children.Add(lot);var grid=Grid(dialog,rows,true);
-            grid.Columns.Add(new DataGridCheckBoxColumn {Header="Chọn",Binding=new Binding(nameof(PickRow.Selected)){UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged},Width=55});
-            grid.Columns.Add(Text(dialog,"LOT / LOT chi tiết","Lot",170)); grid.Columns.Add(Text(dialog,"Level","Level",80));
-            grid.Columns.Add(Text(dialog,"Xét nghiệm","Test"));grid.Columns.Add(Text(dialog,"Hạn sử dụng","Expires",110));
-            IEnumerable<PickRow> Filtered() => lot.SelectedIndex<=0?rows:rows.Where(r=>r.Lot==(string)lot.SelectedItem);
-            lot.SelectionChanged+=(_,_)=>{Commit(grid);grid.ItemsSource=Filtered().ToList();};
-            filters.Children.Add(Button("Chọn tất cả đang lọc",(_,_)=>{Commit(grid);foreach(var r in Filtered())r.Selected=true;}));
-            filters.Children.Add(Button("Bỏ chọn tất cả",(_,_)=>{Commit(grid);foreach(var r in rows)r.Selected=false;}));
+            ComboBox Filter(string label,double width,IEnumerable<string> values)
+            {
+                var combo=new ComboBox {Width=width,Margin=new Thickness(0,0,8,4),
+                    ItemsSource=new[]{label}.Concat(values.Distinct().OrderBy(v=>v,StringComparer.CurrentCultureIgnoreCase)).ToArray(),
+                    SelectedIndex=0,Style=(Style)dialog.FindResource("LotSystemComboBox")};
+                filters.Children.Add(combo);return combo;
+            }
+            var test=Filter("Tất cả xét nghiệm",220,rows.Select(r=>r.Test));
+            var lot=Filter("Tất cả LOT",205,rows.Select(r=>r.Scope.Lot));
+            var grid=Grid(dialog,rows,true);
+            grid.Columns.Add(new DataGridCheckBoxColumn {Header="Chọn",Binding=new Binding(nameof(PickRow.Selected)){UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged},Width=68});
+            grid.Columns.Add(Text(dialog,"Xét nghiệm","Test"));grid.Columns.Add(Text(dialog,"LOT / LOT chi tiết","Lot",175));
+            grid.Columns.Add(Text(dialog,"Level","Level",75));grid.Columns.Add(Text(dialog,"Điểm / ngày","NDays",110));grid.Columns.Add(Text(dialog,"Hạn sử dụng","Expires",115));
+            IEnumerable<PickRow> Filtered()=>rows.Where(r=>(test.SelectedIndex<=0||r.Test==(string)test.SelectedItem)&&
+                (lot.SelectedIndex<=0||r.Scope.Lot==(string)lot.SelectedItem));
+            var count=new TextBlock {Margin=new Thickness(0,2,0,4),Foreground=System.Windows.Media.Brushes.Black};
+            void Refresh()
+            {
+                if(!Commit(grid))return;
+                var visible=Filtered().ToList();grid.ItemsSource=visible;
+                count.Text=$"{visible.Count}/{rows.Count} range đủ dữ liệu";
+            }
+            test.SelectionChanged+=(_,_)=>Refresh();lot.SelectionChanged+=(_,_)=>Refresh();
+            filters.Children.Add(Button("Chọn tất cả đang lọc",(_,_)=>{if(Commit(grid))foreach(var r in Filtered())r.Selected=true;}));
+            filters.Children.Add(Button("Bỏ chọn tất cả",(_,_)=>{if(Commit(grid))foreach(var r in rows)r.Selected=false;}));
+            header.Children.Add(count);Refresh();
             AddDock(body,header,Dock.Top);var bottom=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};
-            bottom.Children.Add(Button("Thêm các dòng đã chọn",(_,_)=>{if(Commit(grid))dialog.DialogResult=true;}));
+            bottom.Children.Add(Button("Thêm các dòng đã chọn",(_,_)=>{if(Commit(grid)&&rows.Any(r=>r.Selected))dialog.DialogResult=true;}));
             bottom.Children.Add(Button("Hủy",(_,_)=>dialog.Close()));AddDock(body,bottom,Dock.Bottom);
             body.Children.Add(grid);
             return dialog.ShowDialog()==true?rows.Where(r=>r.Selected).Select(r=>r.Scope).ToList():null;
+        }
+
+        private sealed record ReviewQueueRow(LotVerificationBatch Record,string Device)
+        {
+            public string Code=>Record.Code;
+            public string Title=>Record.Title;
+            public string Author=>Record.Author;
+            public string Time=>Record.Time;
+            public string Status=>Record.State==LotVerificationStage.Approved?"Đã duyệt · Chưa áp dụng":Record.Status;
+        }
+
+        public static LotVerificationBatch? PickReviewQueue(Window owner,List<LotVerificationBatch> records,
+            IReadOnlyDictionary<int,string> devices)
+        {
+            if(records.Count==0){MessageBox.Show(owner,"Không có hồ sơ chờ duyệt hoặc chờ áp dụng.","Hồ sơ chờ duyệt");return null;}
+            var rows=records.Select(r=>new ReviewQueueRow(r,devices.TryGetValue(r.DeviceId,out var name)?name:$"#{r.DeviceId}")).ToList();
+            var dialog=Dialog(owner,"Hồ sơ chờ duyệt / áp dụng · Tất cả thiết bị",1000,550);
+            var body=Body(dialog);
+            AddDock(body,new TextBlock{Text=$"{rows.Count} hồ sơ · Chọn một hồ sơ để xem xét. Phê duyệt không thay đổi range.",
+                TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,8)},Dock.Top);
+            var grid=Grid(dialog,rows,false);grid.SelectionMode=DataGridSelectionMode.Single;
+            grid.Columns.Add(Text(dialog,"Mã hồ sơ","Code",135));grid.Columns.Add(Text(dialog,"Thiết bị","Device",130));
+            grid.Columns.Add(Text(dialog,"Tên hồ sơ","Title"));grid.Columns.Add(Text(dialog,"Người lập","Author",125));
+            grid.Columns.Add(Text(dialog,"Thời điểm","Time",130));grid.Columns.Add(Text(dialog,"Trạng thái","Status",155));
+            var filter=new ComboBox{Width=230,Margin=new Thickness(0,0,0,8),HorizontalAlignment=HorizontalAlignment.Left,
+                Style=(Style)dialog.FindResource("LotSystemComboBox"),ItemsSource=new[]{"Tất cả","Chờ duyệt","Đã duyệt · Chưa áp dụng"},SelectedIndex=0};
+            filter.SelectionChanged+=(_,_)=>{grid.ItemsSource=filter.SelectedIndex<=0?rows:rows.Where(x=>x.Status==(string)filter.SelectedItem).ToList();};
+            AddDock(body,filter,Dock.Top);
+            var bottom=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};
+            bottom.Children.Add(Button("Mở hồ sơ",(_,_)=>{if(grid.SelectedItem is ReviewQueueRow)dialog.DialogResult=true;}));
+            bottom.Children.Add(Button("Đóng",(_,_)=>dialog.Close()));AddDock(body,bottom,Dock.Bottom);
+            body.Children.Add(grid);
+            return dialog.ShowDialog()==true?(grid.SelectedItem as ReviewQueueRow)?.Record:null;
         }
 
         public static bool EditMethods(Window owner,int deviceId,string deviceName)

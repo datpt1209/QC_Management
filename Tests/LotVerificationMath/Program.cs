@@ -14,6 +14,17 @@ var points = new[] {
     new LotObservation(date.AddDays(2), 999, Excluded: true, ExclusionReason: "Excluded test")
 };
 var s = LotVerificationMath.Calculate(points);
+var coverage=LotVerificationMath.Coverage(points);
+Require(coverage.Count==3&&coverage.Days==2&&coverage.Meets(3,2),"Picker counts only included observations and distinct days");
+Require(!coverage.Meets(4,2)&&!coverage.Meets(3,3),"Picker enforces both minimums separately");
+var manySameDay=new LotObservation[20];
+for(int i=0;i<manySameDay.Length;i++)manySameDay[i]=new LotObservation(date.AddMinutes(i),10);
+Require(!LotVerificationMath.Coverage(manySameDay).Meets(20,20),"20 measurements on one day cannot meet 20-day requirement");
+var enough=new LotObservation[20];
+for(int i=0;i<enough.Length;i++)enough[i]=new LotObservation(date.AddDays(i),10);
+Require(LotVerificationMath.Coverage(enough).Meets(20,20),"20 points on 20 days eligible for selection; SD/CV assessed later");
+enough[0]=enough[0] with {Excluded=true};
+Require(!LotVerificationMath.Coverage(enough).Meets(20,20),"Excluded IQC cannot supply missing count/day");
 Require(s.Count == 3 && s.Days == 2, "Count/days exclude flagged points");
 Require(Close(s.Mean, 10) && Close(s.Sd, 1) && Close(s.Cv, 10), "Mean, sample SD, CV");
 Require(LotVerificationMath.MeetsCriteria(s, 3, 2, 10), "Boundary criterion");

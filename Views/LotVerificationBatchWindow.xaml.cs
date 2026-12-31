@@ -68,8 +68,10 @@ namespace QC_Management.Views
                 StartNew(false);
                 if(_initialDevice==d.Id && _initialRange.HasValue)
                 {
-                    var scope=LotVerificationBatchService.AvailableRanges(d.Id).FirstOrDefault(s=>s.DetailId==_initialRange.Value);
-                    if(scope!=null)AddScopes(new[]{scope});
+                    var criteria=PickerCriteria();
+                    var candidate=LotVerificationBatchService.AvailableRanges(d.Id,criteria.Start,criteria.End,criteria.Count,criteria.Days)
+                        .FirstOrDefault(c=>c.Scope.DetailId==_initialRange.Value);
+                    if(candidate!=null)AddScopes(new[]{candidate.Scope});
                 }
             }
             SetButtons();
@@ -113,6 +115,27 @@ namespace QC_Management.Views
             if(Editable&&_rows.Count>0&&!ConfirmDiscard())return;
             Run(()=>LoadDevice(_device));
         }
+
+        private void OpenReviewQueue(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(!_ready||!_manager)return;
+            var devices=LotVerificationBatchService.Devices();
+            var picked=LotBatchDialogs.PickReviewQueue(this,LotVerificationBatchService.ReviewQueue(),
+                devices.ToDictionary(d=>d.Id,d=>d.ChartLabel));
+            if(picked==null)return;
+            if(Editable&&_rows.Count>0&&!ConfirmDiscard())return;
+            var device=devices.FirstOrDefault(d=>d.Id==picked.DeviceId)
+                ??throw new InvalidOperationException("Thiết bị không còn tồn tại.");
+            _loading=true;
+            try{DevicePicker.ItemsSource=devices;DevicePicker.SelectedItem=device;}
+            finally{_loading=false;}
+            LoadDevice(device);
+            var latest=_records.FirstOrDefault(r=>r.FileId==picked.FileId&&!r.Historical)
+                ??throw new InvalidOperationException("Hồ sơ không còn tồn tại.");
+            SelectRecord(latest.Id);ShowRecord(latest);Tabs.SelectedIndex=2;
+            Status.Text=_record?.Historical==true?"Hồ sơ đã có phiên bản mới. Bấm Làm mới để xem.":
+                _record?.State==LotVerificationStage.Pending?"Kiểm tra hồ sơ và duyệt hoặc yêu cầu bổ sung. Range chưa thay đổi.":
+                _record?.State==LotVerificationStage.Approved?"Hồ sơ đã duyệt. Chọn Áp dụng range đã duyệt để cập nhật.":"Trạng thái hồ sơ đã thay đổi; đang hiển thị bản mới nhất.";
+        });
 
         private void ClearRows()
         {
@@ -205,6 +228,8 @@ namespace QC_Management.Views
             LimitsGrid.IsReadOnly=!edit;DetailButton.IsEnabled=LimitDetailButton.IsEnabled=_ready;NewButton.IsEnabled=MethodsButton.IsEnabled=_ready;
             ApproveButton.IsEnabled=ReturnButton.IsEnabled=pending;ApplyButton.IsEnabled=approved;
             PrintButton.IsEnabled=_ready&&_record!=null;
+            ReviewQueueButton.Visibility=_manager?Visibility.Visible:Visibility.Collapsed;
+            ReviewQueueButton.IsEnabled=_ready&&_manager;
             // Show only the actions relevant to the active step and current workflow state.
             SaveButton.Visibility=edit?Visibility.Visible:Visibility.Collapsed;
             SubmitButton.Visibility=edit&&Tabs.SelectedIndex==2?Visibility.Visible:Visibility.Collapsed;
@@ -227,13 +252,29 @@ namespace QC_Management.Views
                 if(existing.Add(s.DetailId))
                 {var row=new LotBatchRow(s,methods.TryGetValue(s.TestId,out var m)?m:"");row.Approach=(string?)CommonApproach.SelectedItem??"";AddRow(row);}
         }
+        private (DateTime Start,DateTime End,int Count,int Days) PickerCriteria()
+        {
+            var n=LotBatchRow.Integer(MinCount.Text,"Số điểm tối thiểu");
+            var days=LotBatchRow.Integer(MinDays.Text,"Số ngày tối thiểu");
+            if(!n.HasValue||n.Value<2||!days.HasValue||days.Value<1)
+                throw new InvalidOperationException("Nhập số điểm tối thiểu (từ 2) và số ngày tối thiểu (từ 1) ở phần 1.");
+            if(!FromDate.SelectedDate.HasValue||!ToDate.SelectedDate.HasValue)
+                throw new InvalidOperationException("Chọn khoảng ngày dữ liệu trước khi chọn LOT/xét nghiệm.");
+            var start=FromDate.SelectedDate.Value.Date;
+            var end=ToDate.SelectedDate.Value.Date;
+            if(start>end||end>DateTime.Today)
+                throw new InvalidOperationException("Khoảng ngày không hợp lệ hoặc ở tương lai.");
+            return (start,end,n.Value,days.Value);
+        }
         private void AddRanges(object sender,RoutedEventArgs e)=>Run(()=>{
             if(!Editable||_device==null)return;Commit();
+            var criteria=PickerCriteria();
             var existing=_rows.Select(r=>r.Scope.DetailId).ToHashSet();
-            var available=LotVerificationBatchService.AvailableRanges(_device.Id).Where(s=>!existing.Contains(s.DetailId)).ToList();
-            if(available.Count==0)throw new InvalidOperationException("Không có range định lượng còn hạn khác để thêm.");
-            var pick=LotBatchDialogs.PickRanges(this,available);
-            if(pick!=null){AddScopes(pick);Status.Text=$"Đã thêm {pick.Count} range vào cùng hồ sơ.";}
+            var available=LotVerificationBatchService.AvailableRanges(_device.Id,criteria.Start,criteria.End,criteria.Count,criteria.Days,existing);
+            if(available.Count==0)
+                throw new InvalidOperationException($"Không có LOT đang sử dụng, còn hạn, đủ {criteria.Count} điểm / {criteria.Days} ngày trong khoảng ngày đã chọn để thêm. Kiểm tra khoảng dữ liệu và tiêu chí ở phần 1.");
+            var pick=LotBatchDialogs.PickRanges(this,available,criteria.Start,criteria.End,criteria.Count,criteria.Days);
+            if(pick!=null){AddScopes(pick);Status.Text=$"Đã thêm {pick.Count} range. Bấm Lấy kết quả IQC để tính thống kê dữ liệu đã chọn.";}
         });
         private void RemoveRow(object sender,RoutedEventArgs e)=>Run(()=>{
             if(!Editable||_selected==null)return;Commit();

@@ -28,6 +28,8 @@ namespace QC_Management
         public DateTime UpdatedAt { get; set; }
     }
 
+    public sealed record LotRangeCandidate(LotVerificationScope Scope, LotDataCoverage Coverage);
+
     public sealed record LotBatchLine(LotVerificationSnapshot Verification, bool Accept, string NotAppliedReason);
     public sealed record LotBatchSnapshot(int DeviceId, string DeviceName, string Title, DateTime BatchDate,
         string Sop, int? MinimumCount, int? MinimumDays, double? MaximumCv, string CommonApproach,
@@ -90,16 +92,32 @@ namespace QC_Management
                 .ThenBy(d => d.Name).ToList();
         }
 
-        public static List<LotVerificationScope> AvailableRanges(int deviceId)
+        public static List<LotRangeCandidate> AvailableRanges(int deviceId, DateTime start, DateTime end,
+            int minimumCount, int minimumDays, IReadOnlyCollection<int>? excludedIds=null)
         {
+            if(minimumCount<2||minimumDays<1)
+                throw new InvalidOperationException("Số điểm tối thiểu từ 2 và số ngày tối thiểu từ 1.");
+            if(start.Date>end.Date||end.Date>DateTime.Today)
+                throw new InvalidOperationException("Khoảng ngày không hợp lệ hoặc ở tương lai.");
             using var db = new QcManagmentContext();
+            DateTime today=DateTime.Today;
             var details = db.ControlInfoDetails.AsNoTracking()
                 .Include(d=>d.IdControlInfoNavigation).Include(d=>d.IdDeviceNavigation)
                 .Include(d=>d.IdTestNavigation).ThenInclude(t=>t.IdUnitTableNavigation).Include(d=>d.IdLevelNavigation)
                 .Where(d => d.IdDevice == deviceId && d.IdTestNavigation.TestType == 2 &&
-                    d.IdControlInfoNavigation.ExpirationDate >= DateTime.Today)
-                .OrderBy(d => d.IdControlInfoNavigation.Lot).ThenBy(d => d.IdLevel).ThenBy(d => d.IdTestNavigation.Name).ToList();
-            return details.Select(LotVerificationService.ScopeFromDetail).ToList();
+                    d.Status == true && d.IdControlInfoNavigation.Status &&
+                    d.IdControlInfoNavigation.ExpirationDate >= today && d.IdControlInfoNavigation.ProductionDate.Date <= today)
+                .ToList();
+            var scopes=details.Where(d=>excludedIds==null||!excludedIds.Contains(d.Id))
+                .Select(LotVerificationService.ScopeFromDetail).ToList();
+            // Use the very same import path/period as the dossier to count unique
+            // days and valid, non-excluded points of each exact range ID.
+            var data=Import(scopes,start,end);
+            return scopes.Select(s=>new LotRangeCandidate(s,LotVerificationMath.Coverage(data[s.DetailId])))
+                .Where(c=>c.Coverage.Meets(minimumCount,minimumDays))
+                .OrderBy(c=>c.Scope.Test,StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(c=>c.Scope.Lot,StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(c=>c.Scope.Level,StringComparer.CurrentCultureIgnoreCase).ThenBy(c=>c.Scope.DetailId).ToList();
         }
 
         public static Dictionary<int,string> Methods(int deviceId)
@@ -169,6 +187,22 @@ namespace QC_Management
             return list;
         }
 
+        // Only the latest version of each dossier can enter the manager queue.
+        // Pending and approved-but-not-applied are distinct workflow stages.
+        public static List<LotVerificationBatch> ReviewQueue()
+        {
+            using var db = new QcManagmentContext();
+            if(!LotVerificationService.Actor(db).Manager)
+                throw new InvalidOperationException("Chỉ Quản lý/Admin được xem danh sách chờ duyệt / áp dụng.");
+            return db.LotVerificationBatches.AsNoTracking()
+                .Where(b => (b.State == LotVerificationStage.Pending || b.State == LotVerificationStage.Approved)
+                    && !db.LotVerificationBatches.Any(n => n.FileId == b.FileId && n.StepNo > b.StepNo))
+                .OrderBy(b => b.State).ThenBy(b => b.RecordedAt)
+                .Select(b=>new LotVerificationBatch {Id=b.Id,FileId=b.FileId,StepNo=b.StepNo,DeviceId=b.DeviceId,
+                    Title=b.Title,BatchDate=b.BatchDate,State=b.State,AuthorId=b.AuthorId,Author=b.Author,
+                    ActorId=b.ActorId,Actor=b.Actor,RecordedAt=b.RecordedAt,Reason=b.Reason}).ToList();
+        }
+
         public static LotVerificationBatch Read(int id)
         {
             using var db = new QcManagmentContext();
@@ -189,14 +223,14 @@ namespace QC_Management
             foreach (var ids in scopeById.Keys.Chunk(500))
             {
                 var rows = db.Results.AsNoTracking().Where(r => r.IdControlDetail.HasValue &&
-                    ids.Contains(r.IdControlDetail.Value) && r.Result1.HasValue && r.DateRun >= start.Date && r.DateRun < limit)
+                    ids.Contains(r.IdControlDetail.Value) && r.Result1.HasValue && r.ResultType != 1 && r.DateRun >= start.Date && r.DateRun < limit)
                     .OrderBy(r => r.DateRun).ThenBy(r => r.Id)
                     .Select(r => new { r.Id, r.IdControlDetail, r.IdDevice, r.IdTest, r.IdLevel, r.Result1, r.DateRun, r.IsExclude }).ToList();
                 foreach (var r in rows)
                 {
                     var s = scopeById[r.IdControlDetail!.Value];
                     if (r.IdDevice != s.DeviceId || r.IdTest != s.TestId || r.IdLevel != s.LevelId ||
-                        r.DateRun.Date < s.ProductionDate || r.DateRun.Date > s.ExpirationDate) continue;
+                        r.DateRun.Date < s.ProductionDate || r.DateRun.Date > s.ExpirationDate || !double.IsFinite(r.Result1!.Value)) continue;
                     result[s.DetailId].Add(new LotObservation(r.DateRun.Date, r.Result1!.Value, r.Id,
                         r.IsExclude == true, r.IsExclude == true ? "Đã loại trừ trong nội kiểm" : ""));
                 }

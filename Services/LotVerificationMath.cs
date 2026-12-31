@@ -7,9 +7,22 @@ namespace QC_Management.Services
     public sealed record LotObservation(DateTime Date, double Value, int? ResultId = null,
         bool Excluded = false, string ExclusionReason = "");
     public sealed record LotStatistics(int Count, int Days, double? Mean, double? Sd, double? Cv);
+    public sealed record LotDataCoverage(int Count, int Days)
+    {
+        public bool Meets(int minCount, int minDays) =>
+            minCount>=2 && minDays>=1 && Count>=minCount && Days>=minDays;
+    }
 
     public static class LotVerificationMath
     {
+        // Picker checks data availability only. Statistical and method suitability
+        // remain a separate step when proposing and approving the range.
+        public static LotDataCoverage Coverage(IEnumerable<LotObservation> observations)
+        {
+            var points=observations.Where(p=>!p.Excluded && double.IsFinite(p.Value)).ToArray();
+            return new(points.Length,points.Select(p=>p.Date.Date).Distinct().Count());
+        }
+
         public static LotStatistics Calculate(IEnumerable<LotObservation> observations)
         {
             var points = observations.Where(p => !p.Excluded).ToArray();

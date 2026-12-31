@@ -39,6 +39,9 @@
                         <TextBlock Text="Chọn hồ sơ đã lập"/>
                         <ComboBox x:Name="Records" Width="320" DisplayMemberPath="Label" SelectionChanged="RecordChanged" Margin="0,3,0,0"/>
                     </StackPanel>
+                    <Button x:Name="ReviewQueueButton" Click="OpenReviewQueue" Content="Hồ sơ chờ duyệt / áp dụng"
+                            Visibility="Collapsed" Style="{StaticResource LotPrimaryButton}" VerticalAlignment="Bottom"
+                            Margin="0,0,8,4" ToolTip="Danh sách hồ sơ chờ duyệt hoặc đã duyệt nhưng chưa áp dụng của tất cả thiết bị"/>
                     <CheckBox x:Name="History" Content="Lịch sử" Height="34" VerticalAlignment="Bottom" VerticalContentAlignment="Center" Margin="0,0,8,4" Click="FilterHistory"/>
                     <Button x:Name="NewButton" Click="NewBatch" Content="+ Hồ sơ mới" Style="{StaticResource LotActionButton}" VerticalAlignment="Bottom" Margin="0,0,6,4"/>
                     <Button Click="Reload" Content="Làm mới" Style="{StaticResource LotActionButton}" VerticalAlignment="Bottom"/>
@@ -67,13 +70,13 @@
                                 <StackPanel Grid.Column="4" Margin="0,0,8,0"><TextBlock Text="Số ngày tối thiểu" TextWrapping="Wrap"/><TextBox x:Name="MinDays" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Mặc định 20, điều chỉnh theo SOP"/></StackPanel>
                                 <StackPanel Grid.Column="5"><TextBlock Text="CV tối đa (%)" TextWrapping="Wrap"/><TextBox x:Name="MaxCv" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Để trống nếu SOP không quy định"/></StackPanel>
                             </Grid>
-                            <TextBlock Text="Chọn LOT và lấy kết quả nội kiểm của đợt. Thống kê Mean, SD, CV được tính tự động." Style="{StaticResource LotHint}"/>
+                            <TextBlock Text="Chọn khoảng ngày trước. Danh sách chỉ hiện LOT đang dùng còn hạn, đủ số điểm và số ngày tối thiểu. Bấm Lấy kết quả IQC để tính thống kê." Style="{StaticResource LotHint}"/>
                             <WrapPanel Margin="0,0,0,4">
-                                <Button x:Name="AddButton" Click="AddRanges" Content="+ Chọn LOT / xét nghiệm" Style="{StaticResource LotActionButton}" Margin="0,0,8,4"/>
                                 <TextBlock Text="Từ" VerticalAlignment="Center" Margin="0,0,4,4"/>
                                 <DatePicker x:Name="FromDate" Style="{StaticResource LotSystemDatePicker}" SelectedDateFormat="Short" Width="134" Margin="0,0,5,4"/>
                                 <TextBlock Text="Đến" VerticalAlignment="Center" Margin="0,0,4,4"/>
                                 <DatePicker x:Name="ToDate" Style="{StaticResource LotSystemDatePicker}" SelectedDateFormat="Short" Width="134" Margin="0,0,6,4"/>
+                                <Button x:Name="AddButton" Click="AddRanges" Content="+ Chọn LOT / xét nghiệm" Style="{StaticResource LotActionButton}" Margin="0,0,8,4"/>
                                 <Button x:Name="ImportButton" Click="ImportAll" Content="Lấy kết quả IQC" Style="{StaticResource LotActionButton}" Margin="0,0,8,4"/>
                                 <Button x:Name="DetailButton" Click="OpenDetail" Content="Nhập / xem điểm đo" Style="{StaticResource LotActionButton}" ToolTip="Chọn một dòng để nhập Excel, xem và loại trừ điểm đo có lý do"/>
                                 <Button x:Name="RemoveButton" Click="RemoveRow" Content="Bỏ dòng" Style="{StaticResource LotActionButton}"/>
