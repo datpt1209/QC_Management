@@ -37,9 +37,9 @@
                     </StackPanel>
                     <StackPanel Margin="0,0,8,4">
                         <TextBlock Text="Chọn hồ sơ đã lập"/>
-                        <ComboBox x:Name="Records" Width="300" DisplayMemberPath="Label" SelectionChanged="RecordChanged" Margin="0,3,0,0"/>
+                        <ComboBox x:Name="Records" Width="320" DisplayMemberPath="Label" SelectionChanged="RecordChanged" Margin="0,3,0,0"/>
                     </StackPanel>
-                    <CheckBox x:Name="History" Content="Lịch sử" VerticalAlignment="Bottom" Margin="0,0,8,8" Click="FilterHistory"/>
+                    <CheckBox x:Name="History" Content="Lịch sử" Height="34" VerticalAlignment="Bottom" VerticalContentAlignment="Center" Margin="0,0,8,4" Click="FilterHistory"/>
                     <Button x:Name="NewButton" Click="NewBatch" Content="+ Hồ sơ mới" Style="{StaticResource LotActionButton}" VerticalAlignment="Bottom" Margin="0,0,6,4"/>
                     <Button Click="Reload" Content="Làm mới" Style="{StaticResource LotActionButton}" VerticalAlignment="Bottom"/>
                     <Button x:Name="MethodsButton" Click="EditMethods" Content="Danh mục phương pháp XN" ToolTip="Khai báo phương pháp một lần theo thiết bị và xét nghiệm" Style="{StaticResource LotActionButton}" VerticalAlignment="Bottom"/>
@@ -103,7 +103,7 @@
                             <TextBlock Text="Chọn phương pháp riêng ở từng dòng hoặc dùng một phương pháp cho cả hồ sơ. Dòng dùng CV/SD lịch sử cần nhập giá trị đã xác nhận. Các ô màu kem là ô có thể chỉnh sửa. Số liệu hiển thị tối đa 3 chữ số thập phân." Style="{StaticResource LotHint}"/>
                             <WrapPanel Margin="0,0,0,4">
                                 <TextBlock Text="Cách tính chung:" VerticalAlignment="Center" Margin="0,0,5,4"/>
-                                <ComboBox x:Name="CommonApproach" Width="180" Margin="0,0,5,4" ToolTip="Phương pháp muốn dùng cho tất cả dòng"/>
+                                <ComboBox x:Name="CommonApproach" Width="210" Margin="0,0,5,4" ToolTip="Phương pháp muốn dùng cho tất cả dòng"/>
                                 <Button x:Name="CommonButton" Click="UseCommon" Content="Dùng cho tất cả dòng" Style="{StaticResource LotActionButton}" ToolTip="Thay cách tính của mọi dòng; có thể chọn lại phương pháp riêng ở bảng"/>
                                 <Button x:Name="ProposeAllButton" Click="ProposeAll" Content="Tính Mean/SD đề xuất" Style="{StaticResource LotActionButton}" Margin="0,0,6,4"/>
                                 <Button x:Name="MarkButton" Click="MarkCandidates" Content="Chọn các dòng đủ tiêu chí" Style="{StaticResource LotActionButton}" ToolTip="Đánh dấu những dòng đủ dữ liệu và đề xuất khớp phương pháp; vẫn cần người lập kiểm tra"/>
@@ -127,8 +127,9 @@
                                             <ComboBox ItemsSource="{Binding AvailableApproaches,RelativeSource={RelativeSource AncestorType=Window}}" SelectedItem="{Binding Approach,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
                                                       Margin="2" VerticalAlignment="Center" ToolTip="{Binding Approach}" PreviewMouseLeftButtonDown="SelectLimitRow">
                                                 <ComboBox.Style>
-                                                    <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                                                        <Setter Property="MinHeight" Value="28"/>
+                                                    <Style TargetType="ComboBox" BasedOn="{StaticResource LotSystemComboBox}">
+                                                        <Setter Property="Height" Value="30"/>
+                                                        <Setter Property="Padding" Value="5,2"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsReadOnly,RelativeSource={RelativeSource AncestorType=DataGrid}}" Value="True">
                                                                 <Setter Property="IsEnabled" Value="False"/>
@@ -137,7 +138,7 @@
                                                     </Style>
                                                 </ComboBox.Style>
                                                 <ComboBox.ItemTemplate>
-                                                    <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="Black"/></DataTemplate>
+                                                    <DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" Foreground="Black"/></DataTemplate>
                                                 </ComboBox.ItemTemplate>
                                             </ComboBox>
                                         </DataTemplate>

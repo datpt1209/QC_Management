@@ -298,14 +298,16 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
-                                        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" ScrollChanged="ChartHorizontal_ScrollChanged">
                                             <lvc:CartesianChart
                                                 PreviewMouseWheel="Chart_PreviewMouseWheel"
                                                 Height="{Binding ChartHeight}"
                                                 x:Name="chart"
                                                 Width="{Binding totalWidth1}"
+                                                MinWidth="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                                                Loaded="ChartHorizontal_Loaded" TargetUpdated="ChartSeries_TargetUpdated"
                                                 HorizontalAlignment="Left"
-                                                Series="{Binding SeriesCollection1,UpdateSourceTrigger=PropertyChanged}"
+                                                Series="{Binding SeriesCollection1,UpdateSourceTrigger=PropertyChanged,NotifyOnTargetUpdated=True}"
                                                 DisableAnimations="True">
                                                 <lvc:CartesianChart.AxisX>
                                                     <lvc:Axis FontSize="10" Labels="{Binding Dates1}">
@@ -355,14 +357,16 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
-                                        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" ScrollChanged="ChartHorizontal_ScrollChanged">
                                             <lvc:CartesianChart
                                                 PreviewMouseWheel="Chart_PreviewMouseWheel"
                                                 Height="{Binding ChartHeight}"
                                                 x:Name="chart2"
                                                 Width="{Binding totalWidth2}"
+                                                MinWidth="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                                                Loaded="ChartHorizontal_Loaded" TargetUpdated="ChartSeries_TargetUpdated"
                                                 HorizontalAlignment="Left"
-                                                Series="{Binding SeriesCollection2}"
+                                                Series="{Binding SeriesCollection2,NotifyOnTargetUpdated=True}"
                                                 DisableAnimations="True">
                                                 <lvc:CartesianChart.AxisX>
                                                     <lvc:Axis FontSize="10" Labels="{Binding Dates2}">
@@ -412,14 +416,16 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
-                                        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" ScrollChanged="ChartHorizontal_ScrollChanged">
                                             <lvc:CartesianChart
                                                 PreviewMouseWheel="Chart_PreviewMouseWheel"
                                                 Height="{Binding ChartHeight}"
                                                 x:Name="chart3"
                                                 Width="{Binding totalWidth3}"
+                                                MinWidth="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                                                Loaded="ChartHorizontal_Loaded" TargetUpdated="ChartSeries_TargetUpdated"
                                                 HorizontalAlignment="Left"
-                                                Series="{Binding SeriesCollection3}"
+                                                Series="{Binding SeriesCollection3,NotifyOnTargetUpdated=True}"
                                                 DisableAnimations="True">
                                                 <lvc:CartesianChart.AxisX>
                                                     <lvc:Axis FontSize="10" Labels="{Binding Dates3}">
@@ -469,14 +475,16 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource QC.Card}" Padding="2" Margin="1,2" Grid.Column="0">
                                     <Grid>
-                                        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" ScrollChanged="ChartHorizontal_ScrollChanged">
                                             <lvc:CartesianChart
                                                 PreviewMouseWheel="Chart_PreviewMouseWheel"
                                                 Height="{Binding ChartHeight}"
                                                 x:Name="chart4"
                                                 Width="{Binding totalWidth4}"
+                                                MinWidth="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                                                Loaded="ChartHorizontal_Loaded" TargetUpdated="ChartSeries_TargetUpdated"
                                                 HorizontalAlignment="Left"
-                                                Series="{Binding SeriesCollection4}"
+                                                Series="{Binding SeriesCollection4,NotifyOnTargetUpdated=True}"
                                                 DisableAnimations="True">
                                                 <lvc:CartesianChart.AxisX>
                                                     <lvc:Axis FontSize="10" Labels="{Binding Dates4}">

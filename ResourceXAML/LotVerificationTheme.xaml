@@ -45,18 +45,18 @@
             </Trigger>
         </Style.Triggers>
     </Style>
-    <Style TargetType="{x:Type ComboBox}">
-        <Setter Property="Foreground" Value="Black"/>
+    <!-- Use the same outlined ComboBox as QC_InformationView. -->
+    <Style x:Key="LotSystemComboBox" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}">
+        <Setter Property="Padding" Value="8,3"/>
         <Setter Property="Background" Value="White"/>
-        <Setter Property="BorderBrush" Value="#9CA3AF"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="MinHeight" Value="30"/>
-        <Setter Property="Padding" Value="5,3"/>
-    </Style>
-    <Style TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="BorderBrush" Value="{DynamicResource QC.Border}"/>
         <Setter Property="Foreground" Value="Black"/>
-        <Setter Property="Padding" Value="5,3"/>
+        <Setter Property="Height" Value="34"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
+    <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource LotSystemComboBox}"/>
     <Style TargetType="{x:Type CheckBox}">
         <Setter Property="Foreground" Value="Black"/>
     </Style>

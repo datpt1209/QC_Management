@@ -9,10 +9,13 @@
                 <ResourceDictionary Source="/QC_Management;component/ResourceXAML/LotVerificationTheme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <Style x:Key="InputDate" TargetType="DatePicker" BasedOn="{StaticResource MaterialDesignOutlinedDatePicker}">
-                <Setter Property="Height" Value="34"/><Setter Property="Padding" Value="6,3"/><Setter Property="Foreground" Value="Black"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#9CA3AF"/>
+                <Setter Property="Height" Value="34"/><Setter Property="Padding" Value="6,3"/><Setter Property="Foreground" Value="Black"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="{DynamicResource QC.Border}"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="FontSize" Value="12"/>
             </Style>
-            <Style x:Key="InputCombo" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}">
-                <Setter Property="Height" Value="36"/><Setter Property="Padding" Value="6,3"/><Setter Property="Foreground" Value="Black"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#9CA3AF"/>
+            <Style x:Key="InputDateTime" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
+                <Setter Property="Height" Value="34"/><Setter Property="Padding" Value="6,3"/>
+                <Setter Property="Foreground" Value="Black"/><Setter Property="Background" Value="White"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource QC.Border}"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
             </Style>
         </ResourceDictionary>
     </Window.Resources>
@@ -27,22 +30,22 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,8,0">
                         <TextBlock Text="LOT nguồn (đang gán trên kết quả)" FontWeight="SemiBold"/>
-                        <ComboBox x:Name="SourcePicker" Style="{StaticResource InputCombo}" DisplayMemberPath="Label" IsSynchronizedWithCurrentItem="False" SelectionChanged="FilterChanged" Margin="0,3,0,6"/>
+                        <ComboBox x:Name="SourcePicker" Style="{StaticResource LotSystemComboBox}" DisplayMemberPath="Label" IsSynchronizedWithCurrentItem="False" SelectionChanged="FilterChanged" Margin="0,3,0,6"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="LOT đích (LOT đúng và Range áp dụng)" FontWeight="SemiBold"/>
-                        <ComboBox x:Name="TargetPicker" Style="{StaticResource InputCombo}" DisplayMemberPath="Label" IsSynchronizedWithCurrentItem="False" SelectionChanged="FilterChanged" Margin="0,3,0,6"/>
+                        <ComboBox x:Name="TargetPicker" Style="{StaticResource LotSystemComboBox}" DisplayMemberPath="Label" IsSynchronizedWithCurrentItem="False" SelectionChanged="FilterChanged" Margin="0,3,0,6"/>
                     </StackPanel>
                 </Grid>
                 <WrapPanel Margin="0,1,0,3">
-                    <TextBlock Text="Từ" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                    <DatePicker x:Name="StartDatePicker" Width="134" Style="{StaticResource InputDate}" SelectedDateChanged="FilterChanged" Margin="0,0,4,4"/>
-                    <TextBox x:Name="StartTimeText" Width="66" Text="00:00" TextChanged="FilterChanged" Margin="0,0,10,4" ToolTip="Giờ bắt đầu HH:mm"/>
-                    <TextBlock Text="Đến" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                    <DatePicker x:Name="EndDatePicker" Width="134" Style="{StaticResource InputDate}" SelectedDateChanged="FilterChanged" Margin="0,0,4,4"/>
-                    <TextBox x:Name="EndTimeText" Width="66" Text="23:59" TextChanged="FilterChanged" Margin="0,0,10,4" ToolTip="Giờ kết thúc HH:mm"/>
+                    <TextBlock Text="Từ" VerticalAlignment="Center" Margin="0,0,5,4"/>
+                    <DatePicker x:Name="StartDatePicker" Width="134" VerticalAlignment="Center" Style="{StaticResource InputDate}" SelectedDateChanged="FilterChanged" Margin="0,0,4,4"/>
+                    <TextBox x:Name="StartTimeText" Width="70" Style="{StaticResource InputDateTime}" VerticalAlignment="Center" Text="00:00" TextChanged="FilterChanged" Margin="0,0,10,4" ToolTip="Giờ bắt đầu HH:mm"/>
+                    <TextBlock Text="Đến" VerticalAlignment="Center" Margin="0,0,5,4"/>
+                    <DatePicker x:Name="EndDatePicker" Width="134" VerticalAlignment="Center" Style="{StaticResource InputDate}" SelectedDateChanged="FilterChanged" Margin="0,0,4,4"/>
+                    <TextBox x:Name="EndTimeText" Width="70" Style="{StaticResource InputDateTime}" VerticalAlignment="Center" Text="23:59" TextChanged="FilterChanged" Margin="0,0,10,4" ToolTip="Giờ kết thúc HH:mm"/>
                     <Button x:Name="PreviewButton" Content="Xem kết quả" Click="Preview_Click" Style="{StaticResource LotPrimaryButton}"/>
-                    <TextBlock x:Name="TargetLabel" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TargetLabel" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
                 </WrapPanel>
             </StackPanel>
         </Border>
@@ -52,11 +55,11 @@
                 <WrapPanel Margin="0,0,0,4">
                     <Button x:Name="SelectButton" Content="Chọn tất cả đủ điều kiện" Click="Select_Click" Style="{StaticResource LotActionButton}"/>
                     <Button Content="Bỏ chọn tất cả" Click="Clear_Click" Style="{StaticResource LotActionButton}"/>
-                    <TextBlock x:Name="CountLabel" VerticalAlignment="Center" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                    <TextBlock x:Name="CountLabel" VerticalAlignment="Center" FontWeight="SemiBold" Margin="8,0,0,4"/>
                 </WrapPanel>
                 <DataGrid Grid.Row="1" x:Name="ResultsGrid" Style="{StaticResource LotGrid}" IsReadOnly="False" SelectionMode="Single">
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="Chọn" Width="50" IsReadOnly="True">
+                        <DataGridTemplateColumn Header="Chọn" Width="68" IsReadOnly="True">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate><CheckBox IsChecked="{Binding Selected,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanApply}" HorizontalAlignment="Center" VerticalAlignment="Center"/></DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>

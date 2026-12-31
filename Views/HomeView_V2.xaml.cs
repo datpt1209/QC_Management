@@ -1,6 +1,10 @@
 ﻿using LiveCharts;
 using LiveCharts.Configurations;
 using LiveCharts.Dtos;
+using LiveCharts.Wpf;
+using System.Linq;
+using System.Windows.Data;
+using System.Windows.Threading;
 using QC_Management.Models;
 using QC_Management.ViewModels;
 using System;
@@ -71,6 +75,59 @@ namespace QC_Management.Views
         //            vm.ChartAreaWidth = chartAreaWidth;
         //    }
         //}
+
+        private void ChartHorizontal_Loaded(object sender, RoutedEventArgs e)
+            => QueueHorizontalChart(sender as CartesianChart, true);
+
+        private void ChartSeries_TargetUpdated(object sender, DataTransferEventArgs e)
+        {
+            if (ReferenceEquals(e.TargetObject, sender) && e.Property.Name == "Series")
+                QueueHorizontalChart(sender as CartesianChart, true);
+        }
+
+        private void ChartHorizontal_ScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            if (sender is not ScrollViewer scroll || !ReferenceEquals(e.OriginalSource, scroll) ||
+                scroll.Content is not CartesianChart chart ||
+                (Math.Abs(e.ViewportWidthChange) < .1 && Math.Abs(e.ExtentWidthChange) < .1)) return;
+
+            // Resize keeps the latest result visible if the user was already at the end.
+            // A pure offset change (user scrolling to older results) never resets the position.
+            var oldScrollable = Math.Max(0, scroll.ScrollableWidth - e.ExtentWidthChange + e.ViewportWidthChange);
+            var oldOffset = e.HorizontalOffset - e.HorizontalChange;
+            QueueHorizontalChart(chart, oldOffset + 1 >= oldScrollable);
+        }
+
+        private void QueueHorizontalChart(CartesianChart? chart, bool followEnd)
+        {
+            if (chart == null) return;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                if (!chart.IsLoaded || FindParent<ScrollViewer>(chart) is not ScrollViewer scroll) return;
+                var viewport = scroll.ViewportWidth;
+                if (viewport <= 0 || double.IsNaN(viewport) || double.IsInfinity(viewport)) return;
+
+                // Add blank positions to reference lines so the plot fills the viewport
+                // even when only a single measurement is present. No fake QC results.
+                var pixelsPerPoint = HomeViewModel_V2.CmToPixels(1.4f);
+                var naturalWidth = double.IsNaN(chart.Width) ? 0.0 : chart.Width;
+                var measuredCount = (int)Math.Round(naturalWidth / pixelsPerPoint);
+                var desiredCount = Math.Max(2, Math.Max(measuredCount,
+                    (int)Math.Ceiling(viewport / pixelsPerPoint)) + 1);
+                if (chart.Series != null)
+                    foreach (var series in chart.Series.OfType<LineSeries>())
+                    {
+                        if (series.Values is not ChartValues<double> reference || reference.Count == 0) continue;
+                        var value = reference[0];
+                        while (reference.Count < desiredCount) reference.Add(value);
+                        while (reference.Count > desiredCount) reference.RemoveAt(reference.Count - 1);
+                    }
+
+                // Wait until WPF has applied the new width/extent before scrolling.
+                if (followEnd) Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle,
+                    new Action(() => { if (scroll.IsLoaded) scroll.ScrollToRightEnd(); }));
+            }));
+        }
 
         private void ListView_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {

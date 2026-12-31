@@ -1066,9 +1066,10 @@ namespace QC_Management.ViewModels
                         float pixelsPerPoint = CmToPixels(cmPerPoint);
                         int numberOfPoints = chartValues.Count;
                         float totalWidth = pixelsPerPoint * numberOfPoints;
-                        int minPointsForScreen = Math.Max((int)Math.Ceiling(ChartAreaWidth / pixelsPerPoint), numberOfPoints);
-                        int sdLineCount = minPointsForScreen + TRAILING_PADDING;
-                        float effectiveWidth = Math.Max(totalWidth, (float)ChartAreaWidth);
+                        // Natural data width. The view expands this to its actual viewport
+                        // and extends only the SD reference series, not the measured points.
+                        int sdLineCount = numberOfPoints + TRAILING_PADDING;
+                        float effectiveWidth = totalWidth;
 
                         var meanValues = new ChartValues<double>(Enumerable.Repeat(0.0, sdLineCount));
                         var plusOneSDValues = new ChartValues<double>(Enumerable.Repeat(1.0, sdLineCount));
