@@ -45,6 +45,11 @@ try { LotVerificationMath.Calculate(new[] { new LotObservation(date, double.NaN)
 catch (ArgumentException) { }
 try { LotVerificationMath.SdFromCv(120, 0); throw new Exception("Invalid CV accepted"); }
 catch (ArgumentException) { }
+// Drafts can be incomplete; sending must report every missing required field.
+Require(LotBatchPolicy.SubmissionHeaderIssues("",20,20,"").Length==2,"Missing SOP and comment reported");
+Require(LotBatchPolicy.SubmissionHeaderIssues("SOP-IQC",null,null,"Đạt").Length==2,"Missing counts reported");
+Require(LotBatchPolicy.SubmissionHeaderIssues("SOP-IQC",1,0,"Đạt").Length==2,"Invalid counts reported");
+Require(LotBatchPolicy.SubmissionHeaderIssues("SOP-IQC",30,15,"Đạt").Length==0,"Custom minimum counts accepted");
 var accepted=LotBatchPolicy.SelectedRangeIds(7,new[]{new LotBatchSelection(101,7,true,""),
     new LotBatchSelection(102,7,false,"Chưa đủ điểm"),new LotBatchSelection(103,7,true,"")},true);
 Require(accepted.Length==2&&accepted[0]==101&&accepted[1]==103,"Grouped record applies only accepted rows");

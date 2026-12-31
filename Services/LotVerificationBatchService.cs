@@ -251,9 +251,12 @@ namespace QC_Management
             if (batch.MinimumCount is <2 || batch.MinimumDays is <1 ||
                 batch.MaximumCv.HasValue && (!double.IsFinite(batch.MaximumCv.Value)||batch.MaximumCv.Value<=0))
                 throw new InvalidOperationException("Tiêu chí chung không hợp lệ.");
-            if (submit && (string.IsNullOrWhiteSpace(batch.Sop) || string.IsNullOrWhiteSpace(batch.Conclusion) ||
-                !batch.MinimumCount.HasValue || !batch.MinimumDays.HasValue))
-                throw new InvalidOperationException("Nhập SOP, số điểm/số ngày theo SOP và nhận xét chung trước khi gửi.");
+            if(submit)
+            {
+                var missing=LotBatchPolicy.SubmissionHeaderIssues(batch.Sop,batch.MinimumCount,batch.MinimumDays,batch.Conclusion);
+                if(missing.Length>0)
+                    throw new InvalidOperationException("Bổ sung: "+string.Join("; ",missing)+".");
+            }
 
             foreach (var line in batch.Lines)
             {

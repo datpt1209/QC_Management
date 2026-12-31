@@ -390,13 +390,46 @@ namespace QC_Management.Views
         }
 
         private void SaveDraft(object sender,RoutedEventArgs e)=>Save(LotVerificationStage.Draft);
-        private void Submit(object sender,RoutedEventArgs e)
-        {
-            if(string.IsNullOrWhiteSpace(Sop.Text)||string.IsNullOrWhiteSpace(MinCount.Text)||string.IsNullOrWhiteSpace(MinDays.Text))
-            { Tabs.SelectedIndex=0; Status.Text="Bổ sung SOP, số điểm và số ngày tối thiểu."; return; }
-            if(string.IsNullOrWhiteSpace(Conclusion.Text))
-            { Tabs.SelectedIndex=2; Status.Text="Nhập nhận xét chung trước khi gửi duyệt."; Conclusion.Focus(); return; }
+        private void Submit(object sender,RoutedEventArgs e)=>Run(()=>{
+            if(!Editable)throw new InvalidOperationException("Hồ sơ không còn ở trạng thái có thể gửi duyệt. Làm mới và xem trạng thái.");
+            Commit();
+
+            int? ReadInteger(string value)=>int.TryParse(value.Trim(),System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture,out int n)?n:null;
+            var n=ReadInteger(MinCount.Text);var days=ReadInteger(MinDays.Text);
+            var issues=LotBatchPolicy.SubmissionHeaderIssues(Sop.Text,n,days,Conclusion.Text);
+            if(issues.Length>0)
+            {
+                Control first=string.IsNullOrWhiteSpace(Sop.Text)?Sop:
+                    !n.HasValue||n.Value<2?MinCount:
+                    !days.HasValue||days.Value<1?MinDays:Conclusion;
+                Tabs.SelectedIndex=ReferenceEquals(first,Conclusion)?2:0;
+                SubmissionBlocked("Bổ sung các thông tin sau trước khi gửi duyệt:\n• "+string.Join("\n• ",issues),first);
+                return;
+            }
+            if(_rows.Count==0)
+            {
+                Tabs.SelectedIndex=0;SubmissionBlocked("Chọn LOT / xét nghiệm và lấy dữ liệu IQC trước.",AddButton);return;
+            }
+            if(!_rows.Any(r=>r.Accept))
+            {
+                Tabs.SelectedIndex=1;SubmissionBlocked("Chưa có dòng nào được tick Cập nhật. Kiểm tra Mean/SD và tiêu chí, sau đó chọn ít nhất một dòng đề nghị áp dụng.",LimitsGrid);return;
+            }
+            var missingReason=_rows.Where(r=>!r.Accept&&string.IsNullOrWhiteSpace(r.NotApplied)).ToList();
+            if(missingReason.Count>0)
+            {
+                Tabs.SelectedIndex=1;LimitsGrid.SelectedItem=missingReason[0];LimitsGrid.ScrollIntoView(missingReason[0]);
+                SubmissionBlocked($"Có {missingReason.Count} dòng không cập nhật chưa ghi lý do giữ range cũ. Bổ sung ở cột Lý do giữ range cũ.\nDòng đầu tiên: {missingReason[0].Test} / {missingReason[0].Lot} / {missingReason[0].Level}.",LimitsGrid);
+                return;
+            }
             Save(LotVerificationStage.Pending);
+        },"Không thể gửi duyệt");
+
+        private void SubmissionBlocked(string message,Control focus)
+        {
+            Status.Text="Chưa gửi duyệt: "+message;
+            MessageBox.Show(this,message,"Chưa gửi duyệt",MessageBoxButton.OK,MessageBoxImage.Warning);
+            focus.Focus();
         }
         private void Approve(object sender,RoutedEventArgs e)
         {
@@ -421,21 +454,49 @@ namespace QC_Management.Views
                 "Áp dụng giới hạn",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes)Save(LotVerificationStage.Applied);
         }
         private void Save(LotVerificationStage stage,string reason="")=>Run(()=>{
-            if(_device==null)return;
+            if(_device==null)throw new InvalidOperationException("Chọn thiết bị trước khi lưu hồ sơ.");
             var data=stage is LotVerificationStage.Draft or LotVerificationStage.Pending?Snapshot():null;
             var row=LotVerificationBatchService.Save(_device.Id,_record,stage,data,reason);
+            // The service returned only after commit; update local state immediately so a
+            // refresh failure cannot leave a submitted draft eligible for duplicate sends.
+            _record=row;
+            string success=stage switch
+            {
+                LotVerificationStage.Draft=>$"Đã lưu nháp {row.Code}. Chưa gửi duyệt.",
+                LotVerificationStage.Pending=>$"Đã gửi duyệt hồ sơ {row.Code}. Trạng thái: Chờ duyệt. Range chưa thay đổi.",
+                _=>$"Đã lưu {row.Code}: {row.Status}."+(stage==LotVerificationStage.Applied?" Không thay đổi kết quả IQC cũ.":"")
+            };
             if(stage==LotVerificationStage.Applied)
                 foreach(var line in row.Snapshot().Lines.Where(l=>l.Accept))AppliedRangeIds.Add(line.Verification.Scope.DetailId);
-            _records=LotVerificationBatchService.List(_device.Id);SelectRecord(row.Id);ShowRecord(row);
-            Status.Text=$"Đã lưu {row.Code}: {row.Status}."+(stage==LotVerificationStage.Applied?" Không thay đổi kết quả IQC cũ.":"");
-        });
+            try
+            {
+                _records=LotVerificationBatchService.List(_device.Id);
+                SelectRecord(row.Id);ShowRecord(row);
+            }
+            catch(Exception ex)
+            {
+                // The write succeeded even though the subsequent read did not.
+                RecordLabel.Text=$"{row.Code} · {row.Status}";
+                SetButtons();Status.Text=success+" Không tải lại được danh sách. Bấm Làm mới.";
+                MessageBox.Show(this,Status.Text+"\n"+LotVerificationBatchService.Error(ex),"Đã lưu, cần làm mới",MessageBoxButton.OK,MessageBoxImage.Warning);
+                return;
+            }
+            Status.Text=success;
+            if(stage==LotVerificationStage.Pending)
+                MessageBox.Show(this,success+"\nQuản lý/Admin có thể mở Hồ sơ chờ duyệt / áp dụng để xem hồ sơ.",
+                    "Gửi duyệt thành công",MessageBoxButton.OK,MessageBoxImage.Information);
+        },stage==LotVerificationStage.Pending?"Không thể hoàn tất gửi duyệt":"Không thể lưu hồ sơ");
         private void Print(object sender,RoutedEventArgs e)=>Run(()=>{
             if(_record==null)return;LotBatchReport.Print(_record,_records);
         });
-        private void Run(Action action)
+        private void Run(Action action,string? errorTitle=null)
         {
             try{action();}
-            catch(Exception ex){SetButtons();Status.Text=LotVerificationBatchService.Error(ex);MessageBox.Show(this,Status.Text,"Hiệu chỉnh range");}
+            catch(Exception ex)
+            {
+                SetButtons();Status.Text=(errorTitle==null?"":errorTitle+": ")+LotVerificationBatchService.Error(ex);
+                MessageBox.Show(this,Status.Text,errorTitle??"Hiệu chỉnh range",MessageBoxButton.OK,MessageBoxImage.Warning);
+            }
         }
         private void CloseWindow(object sender,RoutedEventArgs e)=>Close();
     }

@@ -108,6 +108,18 @@ namespace QC_Management.Services
     public sealed record LotBatchSelection(int DetailId, int DeviceId, bool Accept, string NotAppliedReason);
     public static class LotBatchPolicy
     {
+        // Drafts can be incomplete. UI and persistence share the required header
+        // checklist so a missing field cannot silently stop a submission.
+        public static string[] SubmissionHeaderIssues(string? sop,int? minCount,int? minDays,string? conclusion)
+        {
+            var issues=new List<string>();
+            if(string.IsNullOrWhiteSpace(sop))issues.Add("Mã SOP / tiêu chí");
+            if(!minCount.HasValue||minCount.Value<2)issues.Add("Số điểm tối thiểu (số nguyên từ 2)");
+            if(!minDays.HasValue||minDays.Value<1)issues.Add("Số ngày tối thiểu (số nguyên từ 1)");
+            if(string.IsNullOrWhiteSpace(conclusion))issues.Add("Nhận xét chung");
+            return issues.ToArray();
+        }
+
         // Shared invariants for a grouped record; returns only the ranges explicitly proposed for application.
         public static int[] SelectedRangeIds(int deviceId, IEnumerable<LotBatchSelection> lines, bool submitted)
         {

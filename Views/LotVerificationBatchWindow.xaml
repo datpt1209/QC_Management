@@ -57,7 +57,7 @@
                     <Grid Margin="4">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Thông tin hồ sơ và tiêu chí đánh giá" Style="{StaticResource LotHeading}"/>
+                            <TextBlock Text="Thông tin hồ sơ và tiêu chí đánh giá (* bắt buộc khi gửi duyệt)" Style="{StaticResource LotHeading}"/>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="2.1*"/><ColumnDefinition Width="1.28*" MinWidth="120"/><ColumnDefinition Width="1.5*"/>
@@ -65,9 +65,9 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Margin="0,0,8,0"><TextBlock Text="Tên đợt"/><TextBox x:Name="BatchName" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0"/></StackPanel>
                                 <StackPanel Grid.Column="1" Margin="0,0,8,0"><TextBlock Text="Ngày lập"/><DatePicker x:Name="BatchDate" Style="{StaticResource LotSystemDatePicker}" SelectedDateFormat="Short" Margin="0,3,0,0"/></StackPanel>
-                                <StackPanel Grid.Column="2" Margin="0,0,8,0"><TextBlock Text="Mã SOP / tiêu chí"/><TextBox x:Name="Sop" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0"/></StackPanel>
-                                <StackPanel Grid.Column="3" Margin="0,0,8,0"><TextBlock Text="Số điểm tối thiểu" TextWrapping="Wrap"/><TextBox x:Name="MinCount" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Mặc định 20, điều chỉnh theo SOP"/></StackPanel>
-                                <StackPanel Grid.Column="4" Margin="0,0,8,0"><TextBlock Text="Số ngày tối thiểu" TextWrapping="Wrap"/><TextBox x:Name="MinDays" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Mặc định 20, điều chỉnh theo SOP"/></StackPanel>
+                                <StackPanel Grid.Column="2" Margin="0,0,8,0"><TextBlock Text="Mã SOP / tiêu chí *"/><TextBox x:Name="Sop" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0"/></StackPanel>
+                                <StackPanel Grid.Column="3" Margin="0,0,8,0"><TextBlock Text="Số điểm tối thiểu *" TextWrapping="Wrap"/><TextBox x:Name="MinCount" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Mặc định 20, điều chỉnh theo SOP"/></StackPanel>
+                                <StackPanel Grid.Column="4" Margin="0,0,8,0"><TextBlock Text="Số ngày tối thiểu *" TextWrapping="Wrap"/><TextBox x:Name="MinDays" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Mặc định 20, điều chỉnh theo SOP"/></StackPanel>
                                 <StackPanel Grid.Column="5"><TextBlock Text="CV tối đa (%)" TextWrapping="Wrap"/><TextBox x:Name="MaxCv" Style="{StaticResource LotSystemTextBox}" Margin="0,3,0,0" ToolTip="Để trống nếu SOP không quy định"/></StackPanel>
                             </Grid>
                             <TextBlock Text="Chọn khoảng ngày trước. Danh sách chỉ hiện LOT đang dùng còn hạn, đủ số điểm và số ngày tối thiểu. Bấm Lấy kết quả IQC để tính thống kê." Style="{StaticResource LotHint}"/>
@@ -216,7 +216,7 @@
                                     <TextBlock x:Name="ReturnRequestText" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="Nhận xét chung" Style="{StaticResource LotHeading}"/>
+                            <TextBlock Text="Nhận xét chung *" Style="{StaticResource LotHeading}"/>
                             <TextBlock Text="Nhận xét kết quả và căn cứ chọn giới hạn mới (ghi nguồn nếu dùng CV/SD lịch sử, NSX/peer group hoặc phương án khác)." Style="{StaticResource LotHint}"/>
                         </StackPanel>
                         <TextBox Grid.Row="1" x:Name="Conclusion" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="85" Margin="0,3,0,10"/>
