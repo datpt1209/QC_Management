@@ -41,6 +41,8 @@ namespace QC_Management.Views
         {
             public DxHControlLot Source {get;}
             public IReadOnlyList<LevelQc> Choices {get;}
+            public LevelQc? SuggestedLevel {get;}
+            public bool DefaultApplied {get;set;}
             private LevelQc? _selectedLevel;
             private DateTime? _productionDate;
             public LevelQc? SelectedLevel {get=>_selectedLevel;set=>SetProperty(ref _selectedLevel,value);}
@@ -50,15 +52,24 @@ namespace QC_Management.Views
             public LotRow(DxHControlLot source,IReadOnlyList<LevelQc> choices)
             {
                 Source=source;Choices=choices;
-                string Key(string s)=>new string(s.ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
-                var aliases=source.Level switch
+                var id=DxHControlParser.DefaultLevelId(source.Level,choices.Select(l=>(l.Id,l.Name)));
+                SuggestedLevel=choices.FirstOrDefault(l=>l.Id==id);
+                _selectedLevel=SuggestedLevel;
+            }
+        }
+
+        // Apply the suggestion after the template and its ItemsSource binding
+        // are loaded; keep the editable ComboBox and all subsequent user changes.
+        private void LotLevelLoaded(object sender,RoutedEventArgs e)
+        {
+            if(sender is ComboBox combo&&combo.DataContext is LotRow row&&!row.DefaultApplied)
+            {
+                row.DefaultApplied=true;
+                if(combo.SelectedItem==null&&row.SuggestedLevel!=null)
                 {
-                    1=>new[]{"1","LEVEL1","LV1","L1","LOW","THẤP","MỨC1"},
-                    2=>new[]{"2","LEVEL2","LV2","L2","NORMAL","NORM","TRUNGBÌNH","MỨC2"},
-                    _=>new[]{"3","LEVEL3","LV3","L3","HIGH","CAO","MỨC3"}
-                };
-                var matches=choices.Where(l=>aliases.Contains(Key(l.Name))).ToList();
-                if(matches.Count==1)_selectedLevel=matches[0];
+                    row.SelectedLevel=row.SuggestedLevel;
+                    combo.SetCurrentValue(ComboBox.SelectedItemProperty,row.SuggestedLevel);
+                }
             }
         }
 
@@ -193,7 +204,8 @@ namespace QC_Management.Views
                     if(dates.TryGetValue(row.Source.Lot,out var date))row.ProductionDate=date;
             }
             BuildMappings();
-            ParseStatus.Text=$"Đã đọc {_payload.Format}/{_payload.Version} · 3 LOT · {_payload.Parameters.Count(p=>p.Verified)} thông số (PCT, PDW: RUO).";
+            ParseStatus.Text=$"Đã đọc {_payload.Format}/{_payload.Version} · 3 LOT · {_payload.Parameters.Count(p=>p.Verified)} thông số (PCT, PDW: RUO)."+
+                (_lots.Any(l=>l.SuggestedLevel==null)?" Có Level chưa khớp duy nhất, anh chọn thủ công.":"");
             Recount(null,new RoutedEventArgs());
         });
         private void BuildMappings()

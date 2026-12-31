@@ -23,6 +23,36 @@
                 <Setter Property="HorizontalContentAlignment" Value="Right"/><Setter Property="TextAlignment" Value="Right"/>
                 <Setter Property="IsEnabled" Value="{Binding CanInclude}"/>
             </Style>
+            <Style x:Key="DxHLevel1Header" TargetType="DataGridColumnHeader" BasedOn="{StaticResource LotColumnHeader}">
+                <Setter Property="Background" Value="#DCEAF9"/><Setter Property="BorderBrush" Value="#A5C4E5"/>
+            </Style>
+            <Style x:Key="DxHLevel1Cell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                <Setter Property="Background" Value="#F0F6FD"/><Setter Property="BorderBrush" Value="#A5C4E5"/>
+                <Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#DCEAF9"/></Trigger></Style.Triggers>
+            </Style>
+            <Style x:Key="DxHLevel1Number" TargetType="TextBox" BasedOn="{StaticResource DxHNumber}">
+                <Setter Property="Background" Value="#F0F6FD"/><Setter Property="BorderBrush" Value="#A5C4E5"/>
+            </Style>
+            <Style x:Key="DxHLevel2Header" TargetType="DataGridColumnHeader" BasedOn="{StaticResource LotColumnHeader}">
+                <Setter Property="Background" Value="#DDEFE0"/><Setter Property="BorderBrush" Value="#A8CCAF"/>
+            </Style>
+            <Style x:Key="DxHLevel2Cell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                <Setter Property="Background" Value="#F0F8F1"/><Setter Property="BorderBrush" Value="#A8CCAF"/>
+                <Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#DDEFE0"/></Trigger></Style.Triggers>
+            </Style>
+            <Style x:Key="DxHLevel2Number" TargetType="TextBox" BasedOn="{StaticResource DxHNumber}">
+                <Setter Property="Background" Value="#F0F8F1"/><Setter Property="BorderBrush" Value="#A8CCAF"/>
+            </Style>
+            <Style x:Key="DxHLevel3Header" TargetType="DataGridColumnHeader" BasedOn="{StaticResource LotColumnHeader}">
+                <Setter Property="Background" Value="#FBE8D4"/><Setter Property="BorderBrush" Value="#E3C19C"/>
+            </Style>
+            <Style x:Key="DxHLevel3Cell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                <Setter Property="Background" Value="#FFF6EB"/><Setter Property="BorderBrush" Value="#E3C19C"/>
+                <Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#FBE8D4"/></Trigger></Style.Triggers>
+            </Style>
+            <Style x:Key="DxHLevel3Number" TargetType="TextBox" BasedOn="{StaticResource DxHNumber}">
+                <Setter Property="Background" Value="#FFF6EB"/><Setter Property="BorderBrush" Value="#E3C19C"/>
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
     <Grid Margin="6">
@@ -61,7 +91,7 @@
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                         <StackPanel Margin="0,0,6,0">
-                                            <TextBlock Text="Level" FontSize="11"/><ComboBox Style="{StaticResource DxHCombo}" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedLevel,Mode=TwoWay}" DisplayMemberPath="Name" Margin="0,1,0,0"/>
+                                            <TextBlock Text="Level" FontSize="11"/><ComboBox Style="{StaticResource DxHCombo}" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedLevel,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Loaded="LotLevelLoaded" DisplayMemberPath="Name" Margin="0,1,0,0"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="Ngày SX *" FontSize="11"/><DatePicker SelectedDate="{Binding ProductionDate,Mode=TwoWay}" Style="{StaticResource MaterialDesignOutlinedDatePicker}" Height="27" MinHeight="26" Padding="3,1" SelectedDateFormat="Short" Margin="0,1,0,0"/>
@@ -108,34 +138,34 @@
                                 </StackPanel>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Level 1&#x0a;Mean" Width="*" MinWidth="62">
+                        <DataGridTemplateColumn Header="Level 1&#x0a;Mean" Width="*" MinWidth="62" HeaderStyle="{StaticResource DxHLevel1Header}" CellStyle="{StaticResource DxHLevel1Cell}">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                <TextBox Style="{StaticResource DxHNumber}" Text="{Binding M1,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
+                                <TextBox Style="{StaticResource DxHLevel1Number}" Text="{Binding M1,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Level 1&#x0a;SD" Width="*" MinWidth="62">
+                        <DataGridTemplateColumn Header="Level 1&#x0a;SD" Width="*" MinWidth="62" HeaderStyle="{StaticResource DxHLevel1Header}" CellStyle="{StaticResource DxHLevel1Cell}">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                <TextBox Style="{StaticResource DxHNumber}" Text="{Binding S1,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
+                                <TextBox Style="{StaticResource DxHLevel1Number}" Text="{Binding S1,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Level 2&#x0a;Mean" Width="*" MinWidth="62">
+                        <DataGridTemplateColumn Header="Level 2&#x0a;Mean" Width="*" MinWidth="62" HeaderStyle="{StaticResource DxHLevel2Header}" CellStyle="{StaticResource DxHLevel2Cell}">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                <TextBox Style="{StaticResource DxHNumber}" Text="{Binding M2,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
+                                <TextBox Style="{StaticResource DxHLevel2Number}" Text="{Binding M2,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Level 2&#x0a;SD" Width="*" MinWidth="62">
+                        <DataGridTemplateColumn Header="Level 2&#x0a;SD" Width="*" MinWidth="62" HeaderStyle="{StaticResource DxHLevel2Header}" CellStyle="{StaticResource DxHLevel2Cell}">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                <TextBox Style="{StaticResource DxHNumber}" Text="{Binding S2,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
+                                <TextBox Style="{StaticResource DxHLevel2Number}" Text="{Binding S2,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Level 3&#x0a;Mean" Width="*" MinWidth="62">
+                        <DataGridTemplateColumn Header="Level 3&#x0a;Mean" Width="*" MinWidth="62" HeaderStyle="{StaticResource DxHLevel3Header}" CellStyle="{StaticResource DxHLevel3Cell}">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                <TextBox Style="{StaticResource DxHNumber}" Text="{Binding M3,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
+                                <TextBox Style="{StaticResource DxHLevel3Number}" Text="{Binding M3,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Level 3&#x0a;SD" Width="*" MinWidth="62">
+                        <DataGridTemplateColumn Header="Level 3&#x0a;SD" Width="*" MinWidth="62" HeaderStyle="{StaticResource DxHLevel3Header}" CellStyle="{StaticResource DxHLevel3Cell}">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                <TextBox Style="{StaticResource DxHNumber}" Text="{Binding S3,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
+                                <TextBox Style="{StaticResource DxHLevel3Number}" Text="{Binding S3,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding SourceHint}"/>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
                     </DataGrid.Columns>

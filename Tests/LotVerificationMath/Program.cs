@@ -203,6 +203,13 @@ Require(DxHControlParser.UnitFactor("10^3/µL","%")==null&&DxHControlParser.Unit
 void RejectDxH(string bad){try{DxHControlParser.Parse(bad);throw new Exception("Malformed scan accepted");}catch(FormatException){}}
 RejectDxH(barcode.Replace("44944","44945"));RejectDxH(barcode.Replace("2027-01-05","2027-02-30"));
 RejectDxH(barcode.Replace("100000002","100000001"));RejectDxH(barcode.Replace("11;.6;","11;"));
+var catalogue=new[]{(19,"Level 3 (High)"),(42,"QC Level 01"),(25,"Mức 2"),(56,"Level 4")};
+Require(DxHControlParser.DefaultLevelId(1,catalogue)==42&&DxHControlParser.DefaultLevelId(2,catalogue)==25&&
+    DxHControlParser.DefaultLevelId(3,catalogue)==19,"Level defaults use names, never sorted position or database ID");
+Require(DxHControlParser.DefaultLevelId(1,new[]{(1,"Unknown"),(2,"Level 10")})==null,"Never default to unknown or Level 10");
+Require(DxHControlParser.DefaultLevelId(2,new[]{(1,"QC 2"),(2,"LV2")})==null,"Ambiguous numeric names require manual selection");
+Require(DxHControlParser.DefaultLevelId(2,new[]{(22,"Level 2"),(33,"Normal")})==22,"Explicit Level number wins over descriptor");
+Require(DxHControlParser.DefaultLevelId(3,new[]{(90,"Cao")})==90,"Descriptor supported");
 Console.WriteLine("PASS: DxH barcode format, positions, lot/date, SD, unit conversion and matching checks");
 if(args.Length==1)
 {

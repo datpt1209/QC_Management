@@ -133,6 +133,34 @@ namespace QC_Management.Services
             return value;
         }
 
+        // Match the catalogue's actual Level names (not the database Id or
+        // the position in a sorted list). Numeric names take precedence over
+        // descriptive Low/Normal/High aliases; ambiguity must remain manual.
+        public static int? DefaultLevelId(int level,IEnumerable<(int Id,string Name)> choices)
+        {
+            if(level<1||level>3)return null;
+            string Key(string? name)=>new string((name??"").Normalize(System.Text.NormalizationForm.FormD)
+                .ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
+            string roman=level switch{1=>"I",2=>"II",_=>"III"};
+            var numbers=new[]{level.ToString(CultureInfo.InvariantCulture),"0"+level,roman};
+            var prefixes=new[]{"","L","LV","LVL","LEVEL","QC","QCL","QCLV","QCLEVEL","MUC","CAP","MUCQC"};
+            var labels=prefixes.SelectMany(prefix=>numbers.Select(n=>prefix+n)).ToHashSet(StringComparer.Ordinal);
+            string[] descriptors=level switch
+            {
+                1=>new[]{"LOW","THAP"},
+                2=>new[]{"NORMAL","NORM","MID","MEDIUM","TRUNGBINH","BINHTHUONG"},
+                _=>new[]{"HIGH","CAO"}
+            };
+            var labelled=labels.SelectMany(n=>descriptors.SelectMany(d=>new[]{n+d,d+n})).ToHashSet(StringComparer.Ordinal);
+            var catalogue=choices.Select(c=>(c.Id,Key:Key(c.Name))).ToList();
+            var numeric=catalogue.Where(c=>labels.Contains(c.Key)).ToList();
+            if(numeric.Count!=0)return numeric.Count==1?numeric[0].Id:null;
+            var combined=catalogue.Where(c=>labelled.Contains(c.Key)).ToList();
+            if(combined.Count!=0)return combined.Count==1?combined[0].Id:null;
+            var described=catalogue.Where(c=>descriptors.Any(d=>c.Key==d||c.Key=="QC"+d||c.Key=="LEVEL"+d)).ToList();
+            return described.Count==1?described[0].Id:null;
+        }
+
         private static string NameKey(string? s)=>new string((s??"").Trim().ToUpperInvariant()
             .Where(c=>!char.IsWhiteSpace(c)&&c!='-'&&c!='_').ToArray());
 
