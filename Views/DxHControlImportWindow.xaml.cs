@@ -68,8 +68,10 @@ namespace QC_Management.Views
             public IReadOnlyList<DxHTestChoice> Tests {get;}
             private DxHTestChoice? _selectedTest;
             private bool _confirmUnprinted,_include;
+            private readonly string[] _numbers=new string[6];
             public bool Verified=>Source.Verified;
-            public string Code=>Source.Code;
+            public string Code=>Source.Code+(Source.ResearchOnly?" (RUO)":Source.Values.Any(v=>v.UpperOnly)?" *":"");
+            public bool AutoInclude=>CanInclude&&!Source.ResearchOnly;
             public string Unit=>string.IsNullOrEmpty(Source.Unit)?"—":Source.Unit;
             public DxHTestChoice? SelectedTest
             {
@@ -78,13 +80,13 @@ namespace QC_Management.Views
                 {
                     if(!SetProperty(ref _selectedTest,value))return;
                     _confirmUnprinted=false;OnPropertyChanged(nameof(ConfirmUnprinted));
-                    Refresh();Include=CanInclude;
+                    ResetNumbers();Refresh();Include=AutoInclude;
                 }
             }
             public bool ConfirmUnprinted
             {
                 get=>_confirmUnprinted;
-                set{if(SetProperty(ref _confirmUnprinted,value)){Refresh();Include=CanInclude;}}
+                set{if(SetProperty(ref _confirmUnprinted,value)){ResetNumbers();Refresh();Include=AutoInclude;}}
             }
             public Visibility UnprintedVisibility=>Source.Verified&&Source.Unit.Length==0&&SelectedTest!=null?Visibility.Visible:Visibility.Collapsed;
             public decimal? Factor=>SelectedTest==null?null:DxHControlParser.UnitFactor(Source.Unit,SelectedTest.Unit,ConfirmUnprinted);
@@ -94,23 +96,43 @@ namespace QC_Management.Views
                 SelectedTest==null?"Chưa map":
                 Factor is decimal factor?$"{SelectedTest.Unit}"+(factor!=1m?$" ×{Fmt(factor)}":""):
                 "ĐVT chưa khớp";
-            private static string Fmt(decimal n)=>n.ToString("0.######",CultureInfo.CurrentCulture);
-            private string Value(int level)
+            private static string Fmt(decimal n)=>n.ToString("0.############################",CultureInfo.CurrentCulture);
+            public string M1{get=>_numbers[0];set=>SetNumber(0,value,nameof(M1));}
+            public string S1{get=>_numbers[1];set=>SetNumber(1,value,nameof(S1));}
+            public string M2{get=>_numbers[2];set=>SetNumber(2,value,nameof(M2));}
+            public string S2{get=>_numbers[3];set=>SetNumber(3,value,nameof(S2));}
+            public string M3{get=>_numbers[4];set=>SetNumber(4,value,nameof(M3));}
+            public string S3{get=>_numbers[5];set=>SetNumber(5,value,nameof(S3));}
+            public string SourceHint=>Source.ResearchOnly?
+                "RUO: chỉ dùng nghiên cứu, không dùng chẩn đoán.":
+                Source.Values.Any(v=>v.UpperOnly)?"Level có giới hạn một phía chỉ được nhập nếu xác nhận.":"";
+            private void SetNumber(int index,string value,string property)
             {
-                var v=Source.Values[level-1];
-                string measured=v.UpperOnly?$"NSX ≤ {Fmt(v.Limit)}":$"NSX {Fmt(v.Mean)} ± {Fmt(v.Limit)}";
-                if(!Source.Verified)return measured+"\nChưa xác minh";
-                if(Factor is decimal factor)return measured+$"\nMean/SD: {Fmt(v.Mean*factor)} / {Fmt(v.Sd*factor)}"+(v.UpperOnly?" *":"");
-                return measured+$"\nSD gốc: {Fmt(v.Sd)}";
+                if(_numbers[index]==value)return;
+                _numbers[index]=value;OnPropertyChanged(property);OnPropertyChanged(nameof(EditedValues));
             }
-            public string L1=>Value(1);public string L2=>Value(2);public string L3=>Value(3);
+            public bool ReadValue(int level,out DxHImportValue value)=>DxHControlParser.TryReadImportValue(
+                level,_numbers[(level-1)*2],_numbers[(level-1)*2+1],out value);
+            public bool EditedValues=>Source.Values.Any(v=>ReadValue(v.Lot.Level,out var entered)&&
+                (entered.Mean!=v.Mean*(Factor??1m)||entered.Sd!=v.Sd*(Factor??1m)));
+            private void ResetNumbers()
+            {
+                foreach(var v in Source.Values)
+                {
+                    var index=(v.Lot.Level-1)*2;var factor=Factor??1m;
+                    _numbers[index]=Fmt(v.Mean*factor);_numbers[index+1]=Fmt(v.Sd*factor);
+                }
+                foreach(var p in new[]{nameof(M1),nameof(S1),nameof(M2),nameof(S2),nameof(M3),nameof(S3),nameof(EditedValues)})
+                    OnPropertyChanged(p);
+            }
             public ParameterRow(DxHControlParameter source,IReadOnlyList<DxHTestChoice> tests)
             {
-                Source=source;Tests=tests;_selectedTest=DxHControlParser.Suggest(source,tests);_include=CanInclude;
+                Source=source;Tests=tests;_selectedTest=DxHControlParser.Suggest(source,tests);
+                ResetNumbers();_include=AutoInclude;
             }
             private void Refresh()
             {
-                foreach(var name in new[]{nameof(Factor),nameof(CanInclude),nameof(UnitStatus),nameof(UnprintedVisibility),nameof(L1),nameof(L2),nameof(L3)})
+                foreach(var name in new[]{nameof(Factor),nameof(CanInclude),nameof(UnitStatus),nameof(UnprintedVisibility),nameof(AutoInclude)})
                     OnPropertyChanged(name);
             }
         }
@@ -171,8 +193,7 @@ namespace QC_Management.Views
                     if(dates.TryGetValue(row.Source.Lot,out var date))row.ProductionDate=date;
             }
             BuildMappings();
-            ParseStatus.Text=$"Đã đọc {_payload.Format}/{_payload.Version} · 3 LOT · {_payload.Parameters.Count(p=>p.Verified)} thông số đối chiếu được, "+
-                $"{_payload.Parameters.Count(p=>!p.Verified)} trường chưa xác minh (chỉ xem).";
+            ParseStatus.Text=$"Đã đọc {_payload.Format}/{_payload.Version} · 3 LOT · {_payload.Parameters.Count(p=>p.Verified)} thông số (PCT, PDW: RUO).";
             Recount(null,new RoutedEventArgs());
         });
         private void BuildMappings()
@@ -196,7 +217,7 @@ namespace QC_Management.Views
         });
         private void RowChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if(e.PropertyName==nameof(ParameterRow.Include)||e.PropertyName==nameof(ParameterRow.CanInclude))
+            if(e.PropertyName==nameof(ParameterRow.Include)||e.PropertyName==nameof(ParameterRow.CanInclude)||e.PropertyName==nameof(ParameterRow.EditedValues))
                 Recount(null,new RoutedEventArgs());
         }
         private void Recount(object? sender,RoutedEventArgs e)
@@ -204,13 +225,16 @@ namespace QC_Management.Views
             if(!_ready)return;
             var selected=_rows.Where(r=>r.Include&&r.CanInclude).ToList();
             int values=selected.Sum(r=>r.Source.Values.Count(v=>!v.UpperOnly||AllowUpperOnly.IsChecked==true));
-            CountLabel.Text=$"{selected.Count} thông số đã chọn · {values} range dự kiến nhập · {_rows.Count(r=>r.Verified&&!r.CanInclude)} thông số chưa map/đơn vị chưa khớp"+
-                (AllowUpperOnly.IsChecked==true?" · Bao gồm giới hạn một phía (theo xác nhận)":" · Bỏ qua giới hạn một phía nếu chưa xác nhận");
+            int invalid=selected.Sum(r=>r.Source.Values.Count(v=>(!v.UpperOnly||AllowUpperOnly.IsChecked==true)&&!r.ReadValue(v.Lot.Level,out _)));
+            CountLabel.Text=$"{selected.Count} thông số · {values} range · {_rows.Count(r=>r.Verified&&!r.CanInclude)} chưa map/khác ĐVT"+
+                (invalid>0?$" · {invalid} Mean/SD không hợp lệ":"")+
+                (selected.Any(r=>r.EditedValues)?" · Có chỉnh sửa Mean/SD":"")+
+                (selected.Any(r=>r.Source.Values.Any(v=>v.UpperOnly))&&AllowUpperOnly.IsChecked!=true?" · Bỏ qua giới hạn một phía (*)":"");
             SaveButton.IsEnabled=_payload!=null&&DevicePicker.SelectedItem!=null&&TypePicker.SelectedItem!=null&&values>0;
         }
         private void SelectValid(object sender,RoutedEventArgs e)
         {
-            foreach(var row in _rows)row.Include=row.CanInclude;
+            foreach(var row in _rows)if(!row.Source.ResearchOnly)row.Include=row.CanInclude;
         }
         private void SaveImport(object sender,RoutedEventArgs e)=>Safe(()=>{
             if(_payload==null||DevicePicker.SelectedItem is not Device device||TypePicker.SelectedItem is not ControlType type)
@@ -218,19 +242,35 @@ namespace QC_Management.Views
             if(_lots.Count!=3||_lots.Any(l=>l.SelectedLevel==null||!l.ProductionDate.HasValue))
                 throw new InvalidOperationException("Chọn Level và ngày sản xuất cho cả 3 LOT.");
             var levels=_lots.Select(l=>new DxHLotSelection(l.Source.Level,l.SelectedLevel!.Id,l.ProductionDate!.Value)).ToList();
-            var selected=_rows.Where(r=>r.Include&&r.CanInclude)
-                .Select(r=>new DxHParameterSelection(r.Source.Position,r.SelectedTest!,r.ConfirmUnprinted)).ToList();
+            bool upper=AllowUpperOnly.IsChecked==true;
+            var selectedRows=_rows.Where(r=>r.Include&&r.CanInclude).ToList();
+            var selected=new List<DxHParameterSelection>();
+            int edited=0;
+            foreach(var row in selectedRows)
+            {
+                var values=new List<DxHImportValue>();
+                foreach(var v in row.Source.Values.Where(v=>!v.UpperOnly||upper))
+                {
+                    if(!row.ReadValue(v.Lot.Level,out var entered))
+                        throw new InvalidOperationException($"{row.Code} / Level {v.Lot.Level}: nhập Mean không âm và SD lớn hơn 0.");
+                    values.Add(entered);
+                    if(entered.Mean!=v.Mean*row.Factor!.Value||entered.Sd!=v.Sd*row.Factor.Value)edited++;
+                }
+                selected.Add(new(row.Source.Position,row.SelectedTest!,row.ConfirmUnprinted,values));
+            }
             if(selected.Count==0)throw new InvalidOperationException("Chọn ít nhất một thông số hợp lệ.");
             if(selected.Select(s=>s.Test.Id).Distinct().Count()!=selected.Count)
                 throw new InvalidOperationException("Không map hai thông số vào cùng xét nghiệm.");
             bool expired=_payload.Lots.Any(l=>l.Expiration<DateTime.Today);
-            bool upper=AllowUpperOnly.IsChecked==true;
+            bool research=selectedRows.Any(r=>r.Source.ResearchOnly);
             string warning=expired?"\nCó LOT đã hết hạn: chỉ lưu hồ sơ, không kích hoạt.":"";
             if(upper)warning+="\nĐã chọn nhập cả giới hạn một phía theo quy ước của khoa; kiểm tra kỹ NRBC.";
-            if(MessageBox.Show(this,$"Nhập {selected.Count} thông số của 3 LOT vào {device.Name} / {type.Name}?\nXác nhận đã kiểm tra đúng tờ hãng, hóa chất, Level, tên xét nghiệm và đơn vị.\nSD = ±/2; không ghi đè range đã có, không tự kích hoạt.{warning}",
+            if(research)warning+="\nPCT/PDW: nhà sản xuất ghi RUO, chỉ dùng nghiên cứu, không dùng chẩn đoán. Xác nhận đúng mục đích.";
+            if(edited>0)warning+=$"\nCó {edited} bộ Mean/SD đã chỉnh sửa. Lưu giá trị đã kiểm tra như thông tin NSX, giữ giá trị barcode gốc trong nhật ký.";
+            if(MessageBox.Show(this,$"Nhập {selected.Count} thông số của 3 LOT vào {device.Name} / {type.Name}?\nXác nhận đã kiểm tra đúng tờ hãng, hóa chất, Level, tên xét nghiệm và đơn vị.\nSD mặc định = ±/2; không ghi đè range có sẵn, không tự kích hoạt.{warning}",
                 "Xác nhận nhập LOT QC",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
             SaveButton.IsEnabled=false;
-            var result=DxHControlImportService.Save(RawText.Text,device.Id,type.Id,levels,selected,upper,expired);
+            var result=DxHControlImportService.Save(RawText.Text,device.Id,type.Id,levels,selected,upper,expired,research);
             ImportedLotIds=result.LotIds;ImportedTypeId=type.Id;
             MessageBox.Show(this,$"Đã nhập {result.CreatedLots} LOT mới, {result.CreatedRanges} range mới; {result.ExistingRanges} range đã tồn tại được giữ nguyên.\nBỏ qua {result.SkippedUpperLimits} giới hạn một phía chưa xác nhận. Không tự kích hoạt LOT.",
                 "Hoàn tất",MessageBoxButton.OK,MessageBoxImage.Information);

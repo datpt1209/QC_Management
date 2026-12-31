@@ -10,7 +10,7 @@ using System.Text.Json;
 namespace QC_Management.Services
 {
     internal sealed record DxHLotSelection(int BarcodeLevel,int LevelId,DateTime ProductionDate);
-    internal sealed record DxHParameterSelection(int Position,DxHTestChoice Test, bool ConfirmUnprintedUnit);
+    internal sealed record DxHParameterSelection(int Position,DxHTestChoice Test, bool ConfirmUnprintedUnit, IReadOnlyList<DxHImportValue> Values);
     internal sealed record DxHImportOutcome(int CreatedLots,int CreatedRanges,int ExistingRanges,int SkippedUpperLimits,int[] LotIds);
 
     internal static class DxHControlImportService
@@ -50,9 +50,9 @@ namespace QC_Management.Services
         }
 
         public static DxHImportOutcome Save(string raw,int deviceId,int typeId,IReadOnlyList<DxHLotSelection> levels,
-            IReadOnlyList<DxHParameterSelection> selected,bool allowUpperOnly,bool confirmExpired)
+            IReadOnlyList<DxHParameterSelection> selected,bool allowUpperOnly,bool confirmExpired,bool confirmResearchOnly)
         {
-            // Reparse the exact scan, never accept edited numerical data from the preview.
+            // Reparse the source; separately validate explicit edits and preserve the source in audit.
             var payload=DxHControlParser.Parse(raw);
             if(levels.Count!=3||levels.Select(l=>l.BarcodeLevel).OrderBy(i=>i).SequenceEqual(new[]{1,2,3})==false||
                 levels.Select(l=>l.LevelId).Distinct().Count()!=3)
@@ -87,6 +87,11 @@ namespace QC_Management.Services
                     throw new InvalidOperationException("Danh mục xét nghiệm/đơn vị đã thay đổi. Tải lại bản xem trước.");
                 if(!byPosition.TryGetValue(pick.Position,out var parameter)||!parameter.Verified)
                     throw new InvalidOperationException("Không nhập trường barcode chưa đối chiếu với bảng hãng.");
+                if(parameter.ResearchOnly&&!confirmResearchOnly)
+                    throw new InvalidOperationException("PCT/PDW là RUO; chỉ nhập sau khi xác nhận mục đích nghiên cứu.");
+                var expectedLevels=parameter.Values.Where(v=>!v.UpperOnly||allowUpperOnly).Select(v=>v.Lot.Level).OrderBy(l=>l);
+                if(!pick.Values.Select(v=>v.Level).OrderBy(l=>l).SequenceEqual(expectedLevels))
+                    throw new InvalidOperationException($"Giá trị Level thiếu hoặc trùng: {parameter.Code}.");
                 var factor=DxHControlParser.UnitFactor(parameter.Unit,current.Unit,pick.ConfirmUnprintedUnit);
                 if(!factor.HasValue)throw new InvalidOperationException($"Đơn vị chưa khớp: {parameter.Code} → {current.Name}.");
                 plans.Add((parameter,pick,factor.Value));
@@ -122,8 +127,9 @@ namespace QC_Management.Services
                 {
                     var value=plan.Parameter.Values.Single(v=>v.Lot.Level==lot.Level);
                     if(value.UpperOnly&&!allowUpperOnly){skippedUpper++;continue;}
-                    double mean=(double)(value.Mean*plan.Factor);
-                    double sd=(double)(value.Sd*plan.Factor);
+                    var entered=DxHControlParser.CheckedImportValue(value,plan.Factor,plan.Selection.Values.Single(v=>v.Level==lot.Level));
+                    double mean=(double)entered.Mean;
+                    double sd=(double)entered.Sd;
                     if(!double.IsFinite(mean)||!double.IsFinite(sd)||sd<=0)
                         throw new InvalidOperationException($"Giá trị nhập không hợp lệ: {plan.Parameter.Code} / {lot.Lot}.");
 
@@ -151,7 +157,10 @@ namespace QC_Management.Services
                     }
                     logged.Add(new{lot.Lot,lot.Level,cfg.LevelId,plan.Parameter.Code,plan.Parameter.Unit,
                         plan.Selection.Test.Id,plan.Selection.Test.Name,TargetUnit=plan.Selection.Test.Unit,
-                        value.Mean,value.Limit,value.UpperOnly,plan.Factor,MeanNsx=mean,SdNsx=sd,
+                        value.Mean,value.Limit,value.UpperOnly,plan.Factor,plan.Parameter.ResearchOnly,
+                        SourceMeanInTargetUnit=value.Mean*plan.Factor,SourceSdInTargetUnit=value.Sd*plan.Factor,
+                        Edited=entered.Mean!=value.Mean*plan.Factor||entered.Sd!=value.Sd*plan.Factor,
+                        MeanNsx=mean,SdNsx=sd,
                         AlreadyExists=existing.Count==1});
                 }
             }
@@ -159,7 +168,7 @@ namespace QC_Management.Services
             // Save the manufacturer data and traceability record as one transaction.
             db.SaveChanges();
             var audit=JsonSerializer.Serialize(new{Source="DxH 44944/1.0",DeviceId=deviceId,ControlTypeId=typeId,
-                payload.Raw,SDConvention="Manufacturer limit / 2",AllowUpperOnly=allowUpperOnly,levels,
+                payload.Raw,SDConvention="Manufacturer limit / 2",AllowUpperOnly=allowUpperOnly,ConfirmResearchOnly=confirmResearchOnly,levels,
                 CreatedLots=createdLots,CreatedRanges=createdRanges,ExistingRanges=existingRanges,
                 SkippedUpperLimits=skippedUpper,Parameters=logged});
             try

@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using QC_Management.Services;
 
@@ -180,7 +181,17 @@ var dxh=DxHControlParser.Parse(barcode);
 Require(dxh.Lots.Count==3&&dxh.Lots[2].Lot=="100000003"&&dxh.Lots[2].Expiration==new DateTime(2027,1,7),"Exact independent lot/expiry per level");
 Require(dxh.Parameters.Count==27&&dxh.Parameters[0].Values[0].Mean==11m&&dxh.Parameters[0].Values[2].Mean==13m,"DxH triples decoded without offset error");
 Require(dxh.Parameters[0].Values[0].Sd==.3m,"DxH confirmed NSX SD = limit / 2");
-Require(!dxh.Parameters[11].Verified&&!dxh.Parameters[12].Verified,"Unprinted fields kept separate");
+Require(dxh.Parameters[11].Verified&&dxh.Parameters[11].Code=="PCT"&&dxh.Parameters[11].Unit=="%"&&dxh.Parameters[11].ResearchOnly&&
+    dxh.Parameters[12].Verified&&dxh.Parameters[12].Code=="PDW"&&dxh.Parameters[12].Unit=="fL"&&dxh.Parameters[12].ResearchOnly,
+    "Supplemental RUO source confirms exact PCT and PDW positions and units");
+Require(dxh.Parameters.Count(p=>p.ResearchOnly)==2,"Only supplementary PCT/PDW are flagged RUO");
+Require(DxHControlParser.Suggest(dxh.Parameters[11],new[]{new DxHTestChoice(3,"PCT","PCT","%")})?.Id==3,"PCT exact mapping");
+Require(DxHControlParser.TryReadImportValue(1,"0,069","0.015",out var edited)&&edited.Mean==.069m&&edited.Sd==.015m,"Editable decimal text accepts comma and dot");
+Require(DxHControlParser.TryReadImportValue(3,"0.000000123","0.000000010",out var precise)&&precise.Sd==.000000010m,"Editable precision preserved");
+Require(!DxHControlParser.TryReadImportValue(1,"-1","0.1",out _)&&!DxHControlParser.TryReadImportValue(1,"1","0",out _)&&
+    !DxHControlParser.TryReadImportValue(1,"1,000.1","0.1",out _)&&!DxHControlParser.TryReadImportValue(1,"1","NaN",out _),"Invalid edited values rejected");
+Require(DxHControlParser.CheckedImportValue(dxh.Parameters[11].Values[0],1m,edited)==edited,"Service preserves explicitly edited values");
+
 Require(dxh.Parameters[13].Code=="LY"&&dxh.Parameters[17].Code=="NE"&&dxh.Parameters[23].Code=="NE#","Barcode differential order verified independently from print order");
 Require(dxh.Parameters[18].Values[0].UpperOnly&&dxh.Parameters[24].Values[0].UpperOnly,"NRBC zero-target one-sided warning");
 Require(dxh.Parameters[25].Code=="MDW"&&dxh.Parameters[26].Code=="LDW","MDW/LDW final positions unaffected");
@@ -196,6 +207,13 @@ Console.WriteLine("PASS: DxH barcode format, positions, lot/date, SD, unit conve
 if(args.Length==1)
 {
     var supplied=DxHControlParser.Parse(System.IO.File.ReadAllText(args[0]));
+    if(supplied.Lots[0].Lot=="923176710"&&supplied.Lots[1].Lot=="933186710"&&supplied.Lots[2].Lot=="943196710")
+    {
+        var pct=supplied.Parameters[11];var pdw=supplied.Parameters[12];
+        Require(new[]{.069m,.442m,.220m}.SequenceEqual(pct.Values.Select(v=>v.Mean))&&
+            new[]{.015m,.030m,.020m}.SequenceEqual(pct.Values.Select(v=>v.Sd)),"Actual PCT matches D12143-AA");
+        Require(pdw.Values.All(v=>v.Mean==13m&&v.Sd==1m),"Actual PDW matches D12143-AA");
+    }
     foreach(var p in supplied.Parameters)
         Console.WriteLine(p.Code+"|"+string.Join("|",System.Linq.Enumerable.Select(p.Values,v=>$"{v.Mean.ToString(invariant)},{v.Limit.ToString(invariant)},{v.Sd.ToString(invariant)}")));
 }

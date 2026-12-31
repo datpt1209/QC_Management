@@ -12,7 +12,12 @@ namespace QC_Management.Services
         public decimal Sd => Limit/2m;
     }
     public sealed record DxHControlParameter(int Position,string Code,string Unit,bool Verified,
-        string[] Aliases,IReadOnlyList<DxHControlValue> Values);
+        string[] Aliases,IReadOnlyList<DxHControlValue> Values)
+    {
+        // C07297 supplementary sheet D12143-AA explicitly marks PCT/PDW RUO.
+        public bool ResearchOnly => Code is "PCT" or "PDW";
+    }
+    public sealed record DxHImportValue(int Level,decimal Mean,decimal Sd);
     public sealed record DxHControlPayload(string Format,string Version,string Raw,
         IReadOnlyList<DxHControlLot> Lots,IReadOnlyList<DxHControlParameter> Parameters,IReadOnlyList<string> Footer);
     public sealed record DxHTestChoice(int Id,string Name,string MapString,string Unit)
@@ -26,7 +31,7 @@ namespace QC_Management.Services
 
         // Position is significant. Verified against the supplied C07297 6C Plus
         // Table of Expected Results (UniCel DxH reagents) and the 44944/1.0 payload.
-        // Two unprinted fields are intentionally NOT assigned a clinical name.
+        // PCT and PDW are verified against the supplementary RUO sheet D12143-AA.
         private static readonly Field[] Fields={
             new("WBC","10^3/µL",true),
             new("RBC","10^6/µL",true),
@@ -39,8 +44,8 @@ namespace QC_Management.Services
             new("RDW-SD","fL",true,"RDWSD"),
             new("PLT","10^3/µL",true),
             new("MPV","fL",true),
-            new("Vị trí 12","",false),
-            new("Vị trí 13","",false),
+            new("PCT","%",true,"PLATELETCRIT","THROMBOCRIT"),
+            new("PDW","fL",true),
             new("LY","%",true,"LY%","LYM%","LYMPH%","LYM"),
             new("MO","%",true,"MO%","MON%","MONO%","MONO"),
             new("EO","%",true,"EO%","EOS%","EOS"),
@@ -108,6 +113,24 @@ namespace QC_Management.Services
             if(tail.Any(x=>x.Length!=3||x.Any(c=>c<'0'||c>'9')))
                 throw new FormatException("Phần cuối barcode khác định dạng mẫu đã xác minh.");
             return new(fields[0],fields[1],data,lots,parameters,tail);
+        }
+
+        // The editable preview uses decimal text (comma or dot, no grouping).
+        // Never round the displayed source or silently substitute an invalid edit.
+        public static bool TryReadImportValue(int level,string meanText,string sdText,out DxHImportValue value)
+        {
+            value=new(level,0,0);
+            if(!decimal.TryParse(meanText.Trim().Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out var mean)||
+                !decimal.TryParse(sdText.Trim().Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out var sd)||
+                mean<0||sd<=0)return false;
+            value=new(level,mean,sd);return true;
+        }
+
+        public static DxHImportValue CheckedImportValue(DxHControlValue source,decimal factor,DxHImportValue value)
+        {
+            if(factor<=0||value.Level!=source.Lot.Level||value.Mean<0||value.Sd<=0)
+                throw new InvalidOperationException("Mean phải không âm, SD phải lớn hơn 0 và đúng Level.");
+            return value;
         }
 
         private static string NameKey(string? s)=>new string((s??"").Trim().ToUpperInvariant()
